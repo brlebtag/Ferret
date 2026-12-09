@@ -1,0 +1,81 @@
+# saída: 0
+{
+  "file": "depois.ferret",
+  "warnings": [],
+  "diff": {
+    "file": "depois.ferret",
+    "old": "antes.ferret",
+    "song": {},
+    "locked": [],
+    "notes": {
+      "more": 0,
+      "less": 0,
+      "swaps": 1,
+      "durs": 0,
+      "vels": 0,
+      "bars": [
+        {
+          "bar": 3,
+          "inst": "caixinha",
+          "lines": [
+            26
+          ],
+          "oldLines": [],
+          "swaps": [
+            "D5 → E5"
+          ],
+          "more": 0,
+          "less": 0,
+          "durs": 0
+        }
+      ]
+    },
+    "sound": {
+      "same": false,
+      "lufs": [
+        -16,
+        -16
+      ],
+      "peak": [
+        -1,
+        -2.04
+      ],
+      "limiterDb": [
+        0.18,
+        0
+      ],
+      "sec": [
+        28.57,
+        28.57
+      ],
+      "gainDb": -1.66,
+      "insts": [
+        {
+          "name": "nevoa",
+          "status": "mudou",
+          "db": 6,
+          "lufs": [
+            -24.45,
+            -20.12
+          ]
+        }
+      ],
+      "bars": [
+        {
+          "bar": 1,
+          "lufs": [
+            -19.7,
+            -18.28
+          ]
+        },
+        {
+          "bar": 2,
+          "lufs": [
+            -19.89,
+            -18.21
+          ]
+        }
+      ]
+    }
+  }
+}

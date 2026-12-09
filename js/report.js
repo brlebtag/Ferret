@@ -1,5 +1,7 @@
-/* Ferret — os relatórios em texto: --info (a música por inteiro), --at (um compasso ou um instante: as linhas
-   que tocam ali) e --diff (o que mudou de uma versão para outra). Recebem a partitura e o som (render com stems). */
+/* Ferret — os relatórios: --info (a música por inteiro), --at (um compasso ou um instante: as linhas que tocam
+   ali), --diff (o que mudou de uma versão para outra) e --notes (a conversa: as notas, os pedidos e as escolhas).
+   Cada um tem duas partes: os números (infoData, atData…, que o --json mostra como estão) e o texto em português
+   feito com eles. Recebem a partitura e o som (render com stems). */
 (function (F) {
   'use strict';
   const A = F.analyze;
@@ -9,6 +11,8 @@
   const signed = (v, d = 1) => (v > 0 ? '+' : '') + fmt(v, d);
   const clock = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0').replace('.', ',')}`;
   const hz = (r) => (r ? `${A.fmtHz(r.lo)} a ${A.fmtHz(r.hi)} Hz (mais forte perto de ${A.fmtHz(r.peak)})` : '—');
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  const finite = (v) => (Number.isFinite(v) ? v : null);
 
   // uma tabela de texto: as colunas alinhadas pela mais larga
   function table(rows, indent = '  ') {
@@ -19,6 +23,7 @@
 
   const barSec = (score) => score.barWn * 240 / score.song.tempo;
   const sampleOf = (score, out, sec) => Math.round(sec * out.sr);
+  const barsText = (a, b) => (a === b ? `compasso ${a}` : `compassos ${a} a ${b}`);
 
   // o volume (LUFS) de cada instrumento num trecho, no volume final
   function stemLufsIn(score, out, a, b) {
@@ -26,49 +31,81 @@
     for (const n in out.stems) res[n] = A.sliceLufs(out.stems[n].L, out.stems[n].R, out.sr, a, b, out.master.gainDb);
     return res;
   }
+  // quem soa num trecho, do mais forte para o mais fraco: [{ name, lufs }]
+  const loudest = (score, out, a, b) => Object.entries(stemLufsIn(score, out, a, b)).filter(([, v]) => Number.isFinite(v))
+    .sort((x, y) => y[1] - x[1]).map(([name, lufs]) => ({ name, lufs }));
+
+  // as linhas do código que tocam entre t0 e t1 (em semibreves), com as notas de cada uma
+  function playingLines(score, text, t0, t1) {
+    const lines = text.split(/\r?\n/);
+    const groups = new Map();
+    for (const e of score.events) {
+      if (e.t < t0 - 1e-9 || e.t >= t1 - 1e-9) continue;
+      const k = `${e.line}|${e.play || 0}|${e.inst}`;
+      if (!groups.has(k)) groups.set(k, { line: e.line, src: (lines[e.line - 1] || '').trim(), inst: e.inst, pattern: e.pattern || null, play: e.play || null, drum: !!score.insts[e.inst].drum, evs: [] });
+      groups.get(k).evs.push(e);
+    }
+    return [...groups.values()].sort((x, y) => x.line - y.line || x.inst.localeCompare(y.inst));
+  }
 
   // ---------- --info ----------
-  function info(score, out) {
+  function infoData(score, out) {
     const { song, insts, events, bars } = score;
     const an = A.analyze(score, out);
-    const L = [];
-    L.push(`${score.file}: ${song.tempo} bpm, ${song.key.name}, ${song.meter.join('/')}, seed ${song.seed}, ${bars.length} compassos`);
-    L.push(`duração: ${fmt(out.songSec)} s de música + ${fmt(out.tailSec)} s de cauda`);
-    L.push(`volume: ${fmt(out.master.lufs)} LUFS (meta ${song.target}), pico ${fmt(out.master.peak)} dBFS, o limitador apertou ${fmt(out.master.limiterDb)} dB`);
+    const d = {
+      file: score.file, tempo: song.tempo, key: song.key.name, meter: song.meter.join('/'), seed: song.seed, bars: bars.length,
+      songSec: out.songSec, tailSec: out.tailSec, lufs: out.master.lufs, target: song.target, peak: out.master.peak,
+      limiterDb: out.master.limiterDb, loop: null, sections: [], insts: [],
+    };
     if (out.loop) {
       const lb = Math.round(score.loopStart / score.barWn);
-      L.push(`loop: do compasso ${lb + 1} (seção ${bars[lb].section}) ao fim, ${fmt(out.loop.loopSec)} s, ${out.loop.seam.ok ? 'sem estalo na emenda' : 'PODE ESTALAR NA EMENDA'}`);
-    } else L.push('loop: não tem (o arrange não tem loop=)');
-
-    L.push('', 'seções, na ordem do arrange');
-    const sr = [['compassos', 'seção', 'acordes', 'volume']];
+      d.loop = { bar: lb + 1, section: bars[lb].section, sec: out.loop.loopSec, seamOk: out.loop.seam.ok };
+    }
     for (const s of score.sections) {
       const b0 = Math.round(s.start / score.barWn);
       const a = sampleOf(score, out, s.start * 240 / song.tempo), b = a + sampleOf(score, out, s.bars * barSec(score));
-      const chords = bars.slice(b0, b0 + s.bars).map((x) => x.chord || '—').join(' ');
-      sr.push([s.bars > 1 ? `${b0 + 1} a ${b0 + s.bars}` : `${b0 + 1}`, s.name, chords, `${fmt(A.sliceLufs(out.L, out.R, out.sr, a, b))} LUFS`]);
+      d.sections.push({ name: s.name, from: b0 + 1, to: b0 + s.bars, chords: bars.slice(b0, b0 + s.bars).map((x) => x.chord || ''), lufs: A.sliceLufs(out.L, out.R, out.sr, a, b) });
     }
+    for (const n in insts) {
+      const evs = events.filter((e) => e.inst === n);
+      const ps = evs.filter((e) => e.midi !== null).map((e) => e.midi);
+      const r = an.insts[n] && an.insts[n].range;
+      d.insts.push({
+        name: n, type: insts[n].type, line: insts[n].line, drum: !!insts[n].drum, notes: evs.length,
+        low: ps.length ? noteName(song.key, Math.min(...ps)) : null, high: ps.length ? noteName(song.key, Math.max(...ps)) : null,
+        lufs: out.stemLufs ? finite(out.stemLufs[n]) : null, hz: r ? { lo: r.lo, hi: r.hi, peak: r.peak } : null,
+      });
+    }
+    return d;
+  }
+  function info(score, out) {
+    const d = infoData(score, out);
+    const L = [];
+    L.push(`${d.file}: ${d.tempo} bpm, ${d.key}, ${d.meter}, seed ${d.seed}, ${d.bars} compassos`);
+    L.push(`duração: ${fmt(d.songSec)} s de música + ${fmt(d.tailSec)} s de cauda`);
+    L.push(`volume: ${fmt(d.lufs)} LUFS (meta ${d.target}), pico ${fmt(d.peak)} dBFS, o limitador apertou ${fmt(d.limiterDb)} dB`);
+    if (d.loop) L.push(`loop: do compasso ${d.loop.bar} (seção ${d.loop.section}) ao fim, ${fmt(d.loop.sec)} s, ${d.loop.seamOk ? 'sem estalo na emenda' : 'PODE ESTALAR NA EMENDA'}`);
+    else L.push('loop: não tem (o arrange não tem loop=)');
+
+    L.push('', 'seções, na ordem do arrange');
+    const sr = [['compassos', 'seção', 'acordes', 'volume']];
+    for (const s of d.sections) sr.push([s.to > s.from ? `${s.from} a ${s.to}` : `${s.from}`, s.name, s.chords.map((c) => c || '—').join(' '), `${fmt(s.lufs)} LUFS`]);
     L.push(...table(sr));
 
     L.push('', 'instrumentos');
     const ir = [['nome', 'tipo', 'linha', 'notas', 'do grave ao agudo', 'sozinho', 'onde soa']];
-    for (const n in insts) {
-      const evs = events.filter((e) => e.inst === n);
-      const ps = evs.filter((e) => e.midi !== null).map((e) => e.midi);
-      const range = ps.length ? `${noteName(song.key, Math.min(...ps))} a ${noteName(song.key, Math.max(...ps))}` : '—';
-      const lufs = out.stemLufs && Number.isFinite(out.stemLufs[n]) ? `${fmt(out.stemLufs[n], 0)} LUFS` : 'mudo';
-      ir.push([n, insts[n].type, insts[n].line, `${evs.length}${insts[n].drum ? ' batidas' : ''}`, range, lufs, hz(an.insts[n] && an.insts[n].range)]);
+    for (const i of d.insts) {
+      ir.push([i.name, i.type, i.line, `${i.notes}${i.drum ? ' batidas' : ''}`, i.low ? `${i.low} a ${i.high}` : '—', i.lufs !== null ? `${fmt(i.lufs, 0)} LUFS` : 'mudo', hz(i.hz)]);
     }
     L.push(...table(ir));
     return L.join('\n');
   }
 
   // ---------- --at ----------
-  // onde: { bar: 9 } (1 em diante) ou { sec: 42.5 }. Devolve { text } ou { error }.
-  function at(score, out, where, text) {
+  // onde: { bar: 9 } (1 em diante) ou { sec: 42.5 }. Devolve os números, ou { error }.
+  function atData(score, out, where, text) {
     const { song, bars, events } = score;
     const bs = barSec(score);
-    const lines = text.split(/\r?\n/);
     let bi, tw = null;
     if (where.bar !== undefined) {
       bi = where.bar - 1;
@@ -76,173 +113,302 @@
     } else {
       tw = where.sec;
       if (tw < 0) return { error: 'o tempo começa em 0:00' };
-      if (tw >= out.songSec) {
-        return { text: `${clock(tw)} já é a cauda: a música acaba em ${clock(out.songSec)} (o fim do compasso ${bars.length}), e a cauda vai até ${clock(out.songSec + out.tailSec)}.` };
-      }
+      if (tw >= out.songSec) return { tail: true, sec: tw, songSec: out.songSec, tailSec: out.tailSec, bars: bars.length };
       bi = Math.min(bars.length - 1, Math.floor(tw / bs + 1e-9));
     }
     const bar = bars[bi], a = bi * bs, b = a + bs;
     const secs = score.sections.filter((s) => s.name === bar.section);
-    const occ = secs.length > 1 ? `, a ${secs.findIndex((s) => bi >= Math.round(s.start / score.barWn) && bi < Math.round(s.start / score.barWn) + s.bars) + 1}ª vez dela` : '';
-    const R = [];
-    R.push(`compasso ${bi + 1} de ${bars.length} · seção ${bar.section}${occ} · acorde ${bar.chord || '—'} · de ${clock(a)} a ${clock(b)}`);
-
+    const d = {
+      bar: bi + 1, bars: bars.length, section: bar.section,
+      occurrence: secs.length > 1 ? secs.findIndex((s) => bi >= Math.round(s.start / score.barWn) && bi < Math.round(s.start / score.barWn) + s.bars) + 1 : null,
+      chord: bar.chord || '', from: a, to: b,
+    };
     // o volume ali e quem soa mais
     const sa = sampleOf(score, out, a), sb = sampleOf(score, out, b);
-    const per = Object.entries(stemLufsIn(score, out, sa, sb)).filter(([, v]) => Number.isFinite(v)).sort((x, y) => y[1] - x[1]);
-    R.push(`volume ali: ${fmt(A.sliceLufs(out.L, out.R, out.sr, sa, sb))} LUFS; cada um sozinho: ${per.map(([n, v]) => `${n} ${fmt(v, 0)}`).join(', ') || 'ninguém'}`);
-
+    d.lufs = A.sliceLufs(out.L, out.R, out.sr, sa, sb);
+    d.insts = loudest(score, out, sa, sb);
     // no instante pedido: o que soa
     if (tw !== null) {
       const beatWn = 1 / song.meter[1];
-      const beat = Math.floor((tw / bs - bi) * score.barWn / beatWn + 1e-9) + 1;
-      const now = events.filter((e) => e.t * 240 / song.tempo <= tw + 1e-9 && tw < (e.t + e.dur) * 240 / song.tempo);
-      const byInst = {};
-      for (const e of now) (byInst[e.inst] = byInst[e.inst] || []).push(e.midi === null ? 'x' : noteName(song.key, e.midi));
-      R.push(`em ${clock(tw)} (tempo ${beat} do compasso) soam: ${Object.entries(byInst).map(([n, ns]) => `${n} ${ns.join('+')}`).join(', ') || 'nada (pausa)'}`);
+      const sounding = new Map();
+      for (const e of events) {
+        if (!(e.t * 240 / song.tempo <= tw + 1e-9 && tw < (e.t + e.dur) * 240 / song.tempo)) continue;
+        if (!sounding.has(e.inst)) sounding.set(e.inst, []);
+        sounding.get(e.inst).push(e.midi === null ? 'x' : noteName(song.key, e.midi));
+      }
+      d.at = { sec: tw, beat: Math.floor((tw / bs - bi) * score.barWn / beatWn + 1e-9) + 1, sounding: [...sounding].map(([inst, notes]) => ({ inst, notes })) };
     }
-
-    // as linhas que tocam no compasso
+    // as linhas que tocam no compasso: as notas em ordem, as que começam juntas unidas por +
+    d.lines = playingLines(score, text, bi * score.barWn, (bi + 1) * score.barWn).map((g) => {
+      const l = { line: g.line, src: g.src, inst: g.inst, pattern: g.pattern, play: g.play, drum: g.drum, count: g.evs.length };
+      if (!g.drum) {
+        const onsets = [];
+        for (const e of g.evs.slice().sort((x, y) => x.t - y.t || x.midi - y.midi)) {
+          const last = onsets[onsets.length - 1], nm = noteName(song.key, e.midi);
+          if (last && Math.abs(last.t - e.t) < 1e-9) last.n.push(nm); else onsets.push({ t: e.t, n: [nm] });
+        }
+        l.notes = onsets.map((o) => o.n.join('+'));
+      }
+      return l;
+    });
+    return d;
+  }
+  // o texto de uma linha que toca (do --at e do --notes)
+  const viaText = (l) => (l.play ? `pattern ${l.pattern}, tocado pela linha ${l.play}` : '');
+  const andList = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}` : xs.join(''));
+  function at(score, out, where, text) {
+    const d = atData(score, out, where, text);
+    if (d.error) return d;
+    if (d.tail) return { text: `${clock(d.sec)} já é a cauda: a música acaba em ${clock(d.songSec)} (o fim do compasso ${d.bars}), e a cauda vai até ${clock(d.songSec + d.tailSec)}.` };
+    const R = [];
+    R.push(`compasso ${d.bar} de ${d.bars} · seção ${d.section}${d.occurrence ? `, a ${d.occurrence}ª vez dela` : ''} · acorde ${d.chord || '—'} · de ${clock(d.from)} a ${clock(d.to)}`);
+    R.push(`volume ali: ${fmt(d.lufs)} LUFS; cada um sozinho: ${d.insts.map((i) => `${i.name} ${fmt(i.lufs, 0)}`).join(', ') || 'ninguém'}`);
+    if (d.at) R.push(`em ${clock(d.at.sec)} (tempo ${d.at.beat} do compasso) soam: ${d.at.sounding.map((s) => `${s.inst} ${s.notes.join('+')}`).join(', ') || 'nada (pausa)'}`);
     R.push('', 'as linhas que tocam aqui:');
-    const t0 = bi * score.barWn, t1 = t0 + score.barWn;
-    const groups = new Map();
-    for (const e of events) {
-      if (e.t < t0 - 1e-9 || e.t >= t1 - 1e-9) continue;
-      const k = `${e.line}|${e.play || 0}|${e.inst}`;
-      if (!groups.has(k)) groups.set(k, { line: e.line, play: e.play, pattern: e.pattern, inst: e.inst, evs: [] });
-      groups.get(k).evs.push(e);
-    }
-    const list = [...groups.values()].sort((x, y) => x.line - y.line || x.inst.localeCompare(y.inst));
-    if (!list.length) R.push('  nenhuma: o compasso é só pausa');
-    for (const gp of list) {
-      const src = (lines[gp.line - 1] || '').trim();
-      const via = gp.play ? `   (pattern ${gp.pattern}, tocado pela linha ${gp.play})` : '';
-      R.push(`  linha ${gp.line}: ${src}${via}`);
-      if (score.insts[gp.inst].drum) {
-        R.push(`    ${gp.evs.length} batida${gp.evs.length > 1 ? 's' : ''}`);
-        continue;
-      }
-      // as notas em ordem, as que começam juntas unidas por +
-      const onsets = [];
-      for (const e of gp.evs.slice().sort((x, y) => x.t - y.t || x.midi - y.midi)) {
-        const last = onsets[onsets.length - 1];
-        const nm = noteName(song.key, e.midi);
-        if (last && Math.abs(last.t - e.t) < 1e-9) last.n.push(nm); else onsets.push({ t: e.t, n: [nm] });
-      }
-      const shown = onsets.slice(0, 16).map((o) => o.n.join('+')).join(' ');
-      R.push(`    ${gp.evs.length} nota${gp.evs.length > 1 ? 's' : ''}: ${shown}${onsets.length > 16 ? ` … (mais ${onsets.length - 16})` : ''}`);
+    if (!d.lines.length) R.push('  nenhuma: o compasso é só pausa');
+    for (const l of d.lines) {
+      R.push(`  linha ${l.line}: ${l.src}${l.play ? `   (${viaText(l)})` : ''}`);
+      if (l.drum) { R.push(`    ${l.count} batida${l.count > 1 ? 's' : ''}`); continue; }
+      R.push(`    ${l.count} nota${l.count > 1 ? 's' : ''}: ${l.notes.slice(0, 16).join(' ')}${l.notes.length > 16 ? ` … (mais ${l.notes.length - 16})` : ''}`);
     }
     return { text: R.join('\n') };
   }
 
   // ---------- --diff ----------
-  function diff(nw, outN, old, outO) {
-    const R = [`${nw.file} comparado com ${old.file}`];
-    const sn = nw.song, so = old.song;
-    const ch = [];
-    if (sn.tempo !== so.tempo) ch.push(`tempo ${so.tempo} → ${sn.tempo} bpm`);
-    if (sn.key.name !== so.key.name) ch.push(`tom ${so.key.name} → ${sn.key.name}`);
-    if (sn.meter.join('/') !== so.meter.join('/')) ch.push(`compasso ${so.meter.join('/')} → ${sn.meter.join('/')}`);
-    if (sn.seed !== so.seed) ch.push(`seed ${so.seed} → ${sn.seed}`);
-    if (sn.target !== so.target) ch.push(`meta ${so.target} → ${sn.target} LUFS`);
-    if (sn.room !== so.room) ch.push(`room ${so.room} → ${sn.room}`);
-    if (nw.bars.length !== old.bars.length) ch.push(`${old.bars.length} → ${nw.bars.length} compassos`);
+  // o que estava travado (lock) na versão de antes e não está igual na de agora: cada bloco travado procurado,
+  // linha por linha, no texto novo. opts: { oldText, newText }
+  function lockedChanges(old, oldText, newText) {
+    if (!old.talk || !oldText || !newText) return [];
+    const was = oldText.replace(/^﻿/, '').split(/\r?\n/).map((l) => l.trimEnd());
+    const now = newText.replace(/^﻿/, '').split(/\r?\n/).map((l) => l.trimEnd());
+    const res = [];
+    for (const lk of old.talk.locks) {
+      const block = was.slice(lk.from - 1, lk.to);
+      let found = false;
+      for (let i = 0; i + block.length <= now.length && !found; i++) found = block.every((l, j) => now[i + j] === l);
+      if (found) continue;
+      // a mesma linha (o comando e o nome) ainda existe? então mudou; senão, saiu
+      const head = block[0].trim().split(/\s+/).slice(0, block[0].startsWith(' ') ? 1 : 2).join(' ');
+      const at = now.findIndex((l) => l.trim() === head || l.trim().startsWith(head + ' '));
+      res.push({ from: lk.from, to: lk.to, head: block[0].trim(), status: at >= 0 ? 'mudou' : 'saiu', line: at >= 0 ? at + 1 : null });
+    }
+    return res;
+  }
+
+  const SONG_KEYS = [
+    ['tempo', (s) => s.tempo, (o, n) => `tempo ${o} → ${n} bpm`],
+    ['key', (s) => s.key.name, (o, n) => `tom ${o} → ${n}`],
+    ['meter', (s) => s.meter.join('/'), (o, n) => `compasso ${o} → ${n}`],
+    ['seed', (s) => s.seed, (o, n) => `seed ${o} → ${n}`],
+    ['target', (s) => s.target, (o, n) => `meta ${o} → ${n} LUFS`],
+    ['room', (s) => s.room, (o, n) => `room ${o} → ${n}`],
+  ];
+  function diffData(nw, outN, old, outO, opts = {}) {
+    const d = { file: nw.file, old: old.file, song: {}, locked: lockedChanges(old, opts.oldText, opts.newText) };
+    for (const [k, get] of SONG_KEYS) if (get(nw.song) !== get(old.song)) d.song[k] = [get(old.song), get(nw.song)];
+    if (nw.bars.length !== old.bars.length) d.song.bars = [old.bars.length, nw.bars.length];
     const arrN = nw.sections.map((s) => s.name).join(' '), arrO = old.sections.map((s) => s.name).join(' ');
-    if (arrN !== arrO) ch.push(`arrange "${arrO}" → "${arrN}"`);
-    if (ch.length) R.push(ch.join('; '));
+    if (arrN !== arrO) d.song.arrange = [arrO, arrN];
 
     // as notas: casadas por instrumento e momento
     const key = (e) => `${e.inst}|${e.t.toFixed(6)}`;
     const group = (evs) => { const m = new Map(); for (const e of evs) { const k = key(e); if (!m.has(k)) m.set(k, []); m.get(k).push(e); } return m; };
     const gn = group(nw.events), go = group(old.events);
-    const per = new Map(); // "compasso|inst" -> { bar, inst, lines:Set, oldLines:Set, more, less, swaps:[], durs, vels }
+    const per = new Map(); // "compasso|inst" -> { bar, inst, lines, oldLines, more, less, swaps, durs }
     const slot = (e, sc) => {
       const bar = Math.floor(e.t / sc.barWn + 1e-9) + 1;
       const k = `${String(bar).padStart(5, '0')}|${e.inst}`;
-      if (!per.has(k)) per.set(k, { bar, inst: e.inst, lines: new Set(), oldLines: new Set(), more: 0, less: 0, swaps: [], durs: 0, vels: 0 });
+      if (!per.has(k)) per.set(k, { bar, inst: e.inst, lines: new Set(), oldLines: new Set(), more: 0, less: 0, swaps: [], durs: 0 });
       return per.get(k);
     };
-    let more = 0, less = 0, swaps = 0, durs = 0, vels = 0;
+    const n = { more: 0, less: 0, swaps: 0, durs: 0, vels: 0 };
     const nameOf = (sc, m) => (m === null ? 'x' : noteName(sc.song.key, m));
     for (const [k, en] of gn) {
       const eo = go.get(k) || [];
       const a = en.slice().sort((x, y) => (x.midi || 0) - (y.midi || 0)), b = eo.slice().sort((x, y) => (x.midi || 0) - (y.midi || 0));
-      const n = Math.min(a.length, b.length);
-      for (let i = 0; i < n; i++) {
+      const m = Math.min(a.length, b.length);
+      for (let i = 0; i < m; i++) {
         const s = slot(a[i], nw);
-        if (a[i].midi !== b[i].midi) { s.swaps.push(`${nameOf(old, b[i].midi)} → ${nameOf(nw, a[i].midi)}`); s.lines.add(a[i].line); swaps++; }
-        else if (Math.abs(a[i].dur - b[i].dur) > 1e-9) { s.durs++; s.lines.add(a[i].line); durs++; }
-        else if (Math.abs(a[i].vel - b[i].vel) > 1e-9) { vels++; }
+        if (a[i].midi !== b[i].midi) { s.swaps.push(`${nameOf(old, b[i].midi)} → ${nameOf(nw, a[i].midi)}`); s.lines.add(a[i].line); n.swaps++; }
+        else if (Math.abs(a[i].dur - b[i].dur) > 1e-9) { s.durs++; s.lines.add(a[i].line); n.durs++; }
+        else if (Math.abs(a[i].vel - b[i].vel) > 1e-9) { n.vels++; }
       }
-      for (let i = n; i < a.length; i++) { const s = slot(a[i], nw); s.more++; s.lines.add(a[i].line); more++; }
-      for (let i = n; i < b.length; i++) { const s = slot(b[i], old); s.less++; s.oldLines.add(b[i].line); less++; }
+      for (let i = m; i < a.length; i++) { const s = slot(a[i], nw); s.more++; s.lines.add(a[i].line); n.more++; }
+      for (let i = m; i < b.length; i++) { const s = slot(b[i], old); s.less++; s.oldLines.add(b[i].line); n.less++; }
     }
     for (const [k, eo] of go) {
       if (gn.has(k)) continue;
-      for (const e of eo) { const s = slot(e, old); s.less++; s.oldLines.add(e.line); less++; }
+      for (const e of eo) { const s = slot(e, old); s.less++; s.oldLines.add(e.line); n.less++; }
     }
+    n.bars = [...per.entries()].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([, s]) => s)
+      .filter((s) => s.more || s.less || s.swaps.length || s.durs)
+      .map((s) => ({ bar: s.bar, inst: s.inst, lines: [...s.lines].sort((x, y) => x - y), oldLines: [...s.oldLines].sort((x, y) => x - y), swaps: s.swaps, more: s.more, less: s.less, durs: s.durs }));
+    d.notes = n;
+
+    // o som
+    const same = outN.L.length === outO.L.length && outN.L.every((v, i) => v === outO.L[i]) && outN.R.every((v, i) => v === outO.R[i]);
+    if (same) { d.sound = { same: true }; return d; }
+    // a música é levada à meta: quando um instrumento sobe, o ganho final desce e todos descem junto.
+    // Por isso cada instrumento é comparado sem esse ganho (o que mudou nele mesmo).
+    const dGain = outN.master.gainDb - outO.master.gainDb;
+    const snd = {
+      same: false, lufs: [outO.master.lufs, outN.master.lufs], peak: [outO.master.peak, outN.master.peak],
+      limiterDb: [outO.master.limiterDb, outN.master.limiterDb], sec: [outO.songSec, outN.songSec], gainDb: dGain, insts: [], bars: [],
+    };
+    const anN = A.analyze(nw, outN), anO = A.analyze(old, outO);
+    for (const name of new Set(Object.keys(nw.insts).concat(Object.keys(old.insts)))) {
+      const vN = outN.stemLufs ? finite(outN.stemLufs[name]) : null, vO = outO.stemLufs ? finite(outO.stemLufs[name]) : null;
+      const rN = anN.insts[name] && anN.insts[name].range, rO = anO.insts[name] && anO.insts[name].range;
+      if (!(name in nw.insts)) { snd.insts.push({ name, status: 'saiu' }); continue; }
+      if (!(name in old.insts)) { snd.insts.push({ name, status: 'entrou', lufs: vN, hz: rN ? { lo: rN.lo, hi: rN.hi, peak: rN.peak } : null }); continue; }
+      const it = { name, status: 'mudou' };
+      if (vN !== null && vO !== null && Math.abs(vN - vO - dGain) >= 0.5) { it.db = vN - vO - dGain; it.lufs = [vO, vN]; }
+      if (rN && rO && Math.abs(Math.log2(rN.peak / rO.peak)) >= 1 / 3) it.peakHz = [rO.peak, rN.peak];
+      if (it.db !== undefined || it.peakHz) snd.insts.push(it);
+    }
+    // compasso a compasso
+    const bsN = barSec(nw), bsO = barSec(old);
+    for (let i = 0; i < Math.min(nw.bars.length, old.bars.length); i++) {
+      const vN = A.sliceLufs(outN.L, outN.R, outN.sr, Math.round(i * bsN * outN.sr), Math.round((i + 1) * bsN * outN.sr));
+      const vO = A.sliceLufs(outO.L, outO.R, outO.sr, Math.round(i * bsO * outO.sr), Math.round((i + 1) * bsO * outO.sr));
+      if (Number.isFinite(vN) && Number.isFinite(vO) && Math.abs(vN - vO) >= 1) snd.bars.push({ bar: i + 1, lufs: [vO, vN] });
+    }
+    d.sound = snd;
+    return d;
+  }
+  function diff(nw, outN, old, outO, opts = {}) {
+    const d = diffData(nw, outN, old, outO, opts);
+    const R = [`${d.file} comparado com ${d.old}`];
+    if (d.locked.length) {
+      R.push('atenção: mudou o que estava travado (lock):');
+      for (const l of d.locked) R.push(`  ${l.to > l.from ? `linhas ${l.from} a ${l.to}` : `linha ${l.from}`} (${l.head}): ${l.status === 'mudou' ? `mudou (agora na linha ${l.line})` : 'saiu'}`);
+    }
+    const ch = [];
+    for (const [k, , say] of SONG_KEYS) if (d.song[k]) ch.push(say(...d.song[k]));
+    if (d.song.bars) ch.push(`${d.song.bars[0]} → ${d.song.bars[1]} compassos`);
+    if (d.song.arrange) ch.push(`arrange "${d.song.arrange[0]}" → "${d.song.arrange[1]}"`);
+    if (ch.length) R.push(ch.join('; '));
+
+    const n = d.notes;
     R.push('');
-    if (!more && !less && !swaps && !durs) R.push(`as notas: as mesmas${vels ? ` (só a força mudou, em ${vels}: o sorteio)` : ''}`);
+    if (!n.more && !n.less && !n.swaps && !n.durs) R.push(`as notas: as mesmas${n.vels ? ` (só a força mudou, em ${n.vels}: o sorteio)` : ''}`);
     else {
       const parts = [];
-      if (more) parts.push(`${more} a mais`);
-      if (less) parts.push(`${less} a menos`);
-      if (swaps) parts.push(`${swaps} trocada${swaps > 1 ? 's' : ''}`);
-      if (durs) parts.push(`${durs} com outra duração`);
-      if (vels) parts.push(`${vels} com outra força`);
+      if (n.more) parts.push(`${n.more} a mais`);
+      if (n.less) parts.push(`${n.less} a menos`);
+      if (n.swaps) parts.push(`${n.swaps} trocada${n.swaps > 1 ? 's' : ''}`);
+      if (n.durs) parts.push(`${n.durs} com outra duração`);
+      if (n.vels) parts.push(`${n.vels} com outra força`);
       R.push(`as notas: ${parts.join(', ')}`);
-      const rows = [...per.entries()].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([, s]) => s)
-        .filter((s) => s.more || s.less || s.swaps.length || s.durs);
-      rows.slice(0, 40).forEach((s) => {
+      n.bars.slice(0, 40).forEach((s) => {
         const what = [];
         if (s.swaps.length) what.push(`${s.swaps.length} trocada${s.swaps.length > 1 ? 's' : ''} (${s.swaps.slice(0, 4).join(', ')}${s.swaps.length > 4 ? ', …' : ''})`);
         if (s.more) what.push(`${s.more} a mais`);
         if (s.less) what.push(`${s.less} a menos`);
         if (s.durs) what.push(`${s.durs} com outra duração`);
-        const where = [s.lines.size ? `linha ${[...s.lines].sort((x, y) => x - y).join(', ')}` : '', s.oldLines.size ? `antes na linha ${[...s.oldLines].sort((x, y) => x - y).join(', ')}` : ''].filter(Boolean).join('; ');
+        const where = [s.lines.length ? `linha ${s.lines.join(', ')}` : '', s.oldLines.length ? `antes na linha ${s.oldLines.join(', ')}` : ''].filter(Boolean).join('; ');
         R.push(`  compasso ${s.bar}, ${s.inst} (${where}): ${what.join(', ')}`);
       });
-      if (rows.length > 40) R.push(`  … e mais ${rows.length - 40} compassos com mudança`);
+      if (n.bars.length > 40) R.push(`  … e mais ${n.bars.length - 40} compassos com mudança`);
     }
 
-    // o som
     R.push('');
-    const same = outN.L.length === outO.L.length && outN.L.every((v, i) => v === outO.L[i]) && outN.R.every((v, i) => v === outO.R[i]);
-    if (same) { R.push('o som: igual, amostra por amostra'); return R.join('\n'); }
-    R.push(`o som: volume ${fmt(outO.master.lufs)} → ${fmt(outN.master.lufs)} LUFS, pico ${fmt(outO.master.peak)} → ${fmt(outN.master.peak)} dBFS, limitador ${fmt(outO.master.limiterDb)} → ${fmt(outN.master.limiterDb)} dB, ${fmt(outO.songSec)} → ${fmt(outN.songSec)} s`);
-    // a música é levada à meta: quando um instrumento sobe, o ganho final desce e todos descem junto.
-    // Por isso cada instrumento é comparado sem esse ganho (o que mudou nele mesmo).
-    const dGain = outN.master.gainDb - outO.master.gainDb;
-    if (Math.abs(dGain) >= 0.1) R.push(`o ganho final mudou ${signed(dGain)} dB (a música é levada à meta: quando um instrumento sobe, os outros descem junto)`);
-    const anN = A.analyze(nw, outN), anO = A.analyze(old, outO);
-    const names = [...new Set(Object.keys(nw.insts).concat(Object.keys(old.insts)))];
-    const ir = [];
-    for (const n of names) {
-      const vN = outN.stemLufs ? outN.stemLufs[n] : undefined, vO = outO.stemLufs ? outO.stemLufs[n] : undefined;
-      if (!(n in nw.insts)) { ir.push(`  ${n}: saiu`); continue; }
-      if (!(n in old.insts)) { ir.push(`  ${n}: entrou, ${fmt(vN, 0)} LUFS, ${hz(anN.insts[n] && anN.insts[n].range)}`); continue; }
+    const s = d.sound;
+    if (s.same) { R.push('o som: igual, amostra por amostra'); return R.join('\n'); }
+    R.push(`o som: volume ${fmt(s.lufs[0])} → ${fmt(s.lufs[1])} LUFS, pico ${fmt(s.peak[0])} → ${fmt(s.peak[1])} dBFS, limitador ${fmt(s.limiterDb[0])} → ${fmt(s.limiterDb[1])} dB, ${fmt(s.sec[0])} → ${fmt(s.sec[1])} s`);
+    if (Math.abs(s.gainDb) >= 0.1) R.push(`o ganho final mudou ${signed(s.gainDb)} dB (a música é levada à meta: quando um instrumento sobe, os outros descem junto)`);
+    const ir = s.insts.map((i) => {
+      if (i.status === 'saiu') return `  ${i.name}: saiu`;
+      if (i.status === 'entrou') return `  ${i.name}: entrou, ${fmt(i.lufs, 0)} LUFS, ${hz(i.hz)}`;
       const bits = [];
-      if (Number.isFinite(vN) && Number.isFinite(vO) && Math.abs(vN - vO - dGain) >= 0.5) bits.push(`${signed(vN - vO - dGain)} dB nele (sozinho, ${fmt(vO, 1)} → ${fmt(vN, 1)} LUFS)`);
-      const rN = anN.insts[n] && anN.insts[n].range, rO = anO.insts[n] && anO.insts[n].range;
-      if (rN && rO && Math.abs(Math.log2(rN.peak / rO.peak)) >= 1 / 3) bits.push(`onde soa: perto de ${A.fmtHz(rO.peak)} → ${A.fmtHz(rN.peak)} Hz`);
-      if (bits.length) ir.push(`  ${n}: ${bits.join('; ')}`);
-    }
-    R.push(ir.length ? `os instrumentos${Math.abs(dGain) >= 0.1 ? ', sem contar o ganho final' : ''}:` : 'os instrumentos: o volume e a faixa de cada um não mudaram (menos de 0,5 dB)');
+      if (i.db !== undefined) bits.push(`${signed(i.db)} dB nele (sozinho, ${fmt(i.lufs[0], 1)} → ${fmt(i.lufs[1], 1)} LUFS)`);
+      if (i.peakHz) bits.push(`onde soa: perto de ${A.fmtHz(i.peakHz[0])} → ${A.fmtHz(i.peakHz[1])} Hz`);
+      return `  ${i.name}: ${bits.join('; ')}`;
+    });
+    R.push(ir.length ? `os instrumentos${Math.abs(s.gainDb) >= 0.1 ? ', sem contar o ganho final' : ''}:` : 'os instrumentos: o volume e a faixa de cada um não mudaram (menos de 0,5 dB)');
     R.push(...ir);
-    // compasso a compasso
-    const bsN = barSec(nw), bsO = barSec(old);
-    const nb = Math.min(nw.bars.length, old.bars.length);
-    const br = [];
-    for (let i = 0; i < nb; i++) {
-      const vN = A.sliceLufs(outN.L, outN.R, outN.sr, Math.round(i * bsN * outN.sr), Math.round((i + 1) * bsN * outN.sr));
-      const vO = A.sliceLufs(outO.L, outO.R, outO.sr, Math.round(i * bsO * outO.sr), Math.round((i + 1) * bsO * outO.sr));
-      if (Number.isFinite(vN) && Number.isFinite(vO) && Math.abs(vN - vO) >= 1) br.push(`  compasso ${i + 1}: ${fmt(vO)} → ${fmt(vN)} LUFS (${signed(vN - vO)})`);
-    }
+    const br = s.bars.map((b) => `  compasso ${b.bar}: ${fmt(b.lufs[0])} → ${fmt(b.lufs[1])} LUFS (${signed(b.lufs[1] - b.lufs[0])})`);
     R.push(br.length ? 'os compassos que mudaram de volume (1 LU ou mais):' : 'nenhum compasso mudou de volume em 1 LU ou mais');
     R.push(...br.slice(0, 40));
     if (br.length > 40) R.push(`  … e mais ${br.length - 40}`);
     return R.join('\n');
   }
+
+  // ---------- --notes: a conversa ----------
+  // cada nota e cada pedido, com o volume e as linhas que tocam naqueles compassos; e as escolhas
+  function notesData(score, out, text) {
+    const bs = barSec(score), nb = score.bars.length;
+    const notes = score.talk.notes.map((t) => {
+      const it = {
+        kind: t.kind, line: t.line, from: t.from, to: t.to, text: t.text,
+        status: t.kind === 'note' ? (t.done ? 'resolvida' : 'aberta') : (t.answer !== null ? 'respondida' : 'sem resposta'),
+      };
+      if (t.kind === 'note') { it.done = t.done; it.doneText = t.doneText; } else it.answer = t.answer;
+      if (t.from > nb) { it.beyond = true; return it; }
+      const last = Math.min(t.to, nb), a = sampleOf(score, out, (t.from - 1) * bs), b = sampleOf(score, out, last * bs);
+      it.lufs = A.sliceLufs(out.L, out.R, out.sr, a, b);
+      it.insts = loudest(score, out, a, b);
+      it.lines = playingLines(score, text, (t.from - 1) * score.barWn, last * score.barWn).map((g) => {
+        const bars = g.evs.map((e) => Math.floor(e.t / score.barWn + 1e-9) + 1);
+        return { line: g.line, src: g.src, inst: g.inst, pattern: g.pattern, play: g.play, drum: g.drum, count: g.evs.length, from: Math.min(...bars), to: Math.max(...bars) };
+      });
+      return it;
+    });
+    const choices = score.talk.choices.map((c) => ({ line: c.line, name: c.name, versions: c.versions, use: c.use }));
+    return { file: score.file, bars: nb, notes, choices };
+  }
+  function notes(score, out, text) {
+    const d = notesData(score, out, text);
+    const forClaude = d.notes.filter((n) => n.status === 'aberta' || n.status === 'respondida');
+    const waiting = d.notes.filter((n) => n.status === 'resolvida' || n.status === 'sem resposta');
+    if (!d.notes.length && !d.choices.length) return `${d.file}: nenhuma nota, nenhum pedido e nenhuma escolha.`;
+    const R = [`${d.file}: ${forClaude.length} para o Claude, ${waiting.length} esperando você, ${plural(d.choices.length, 'escolha', 'escolhas')}`];
+    const head = (n) => `  ${n.kind === 'note' ? 'nota' : 'pedido'} da linha ${n.line}, ${barsText(n.from, n.to)}: "${n.text}"`;
+    const detail = (n) => {
+      if (n.beyond) return [`    além do fim: a música tem ${d.bars} compassos`];
+      const L = [`    volume ali: ${fmt(n.lufs)} LUFS; cada um sozinho: ${n.insts.map((i) => `${i.name} ${fmt(i.lufs, 0)}`).join(', ') || 'ninguém'}`];
+      L.push(n.lines.length ? '    as linhas que tocam ali:' : '    nenhuma linha toca ali: é só pausa');
+      for (const l of n.lines.slice(0, 12)) {
+        const what = `${l.count} ${l.drum ? (l.count > 1 ? 'batidas' : 'batida') : (l.count > 1 ? 'notas' : 'nota')}`;
+        L.push(`      linha ${l.line}: ${l.src}   (${[viaText(l), `${barsText(l.from, l.to)}, ${what}`].filter(Boolean).join('; ')})`);
+      }
+      if (n.lines.length > 12) L.push(`      … e mais ${n.lines.length - 12} linhas`);
+      return L;
+    };
+    if (forClaude.length) {
+      R.push('', 'para o Claude:');
+      for (const n of forClaude) {
+        R.push(head(n));
+        if (n.kind === 'ask') R.push(`    resposta: "${n.answer}"`);
+        R.push(...detail(n));
+      }
+    }
+    if (waiting.length) {
+      R.push('', 'esperando você:');
+      for (const n of waiting) {
+        R.push(head(n));
+        R.push(n.kind === 'note'
+          ? `    resolvida${n.doneText ? `: "${n.doneText}"` : ''}. Ouça: se ficou bom, apague a linha; se não, tire o done para reabrir.`
+          : '    sem resposta ainda: ouça e responda com answer="sim" ou answer="não, …"');
+      }
+    }
+    if (d.choices.length) {
+      R.push('', 'as escolhas:');
+      for (const c of d.choices) R.push(`  linha ${c.line}: ${c.name}, as versões ${andList(c.versions)}; toca a ${c.use}`);
+    }
+    return R.join('\n');
+  }
+
+  // ---------- o volume do --check (os avisos vão à parte, em warnings) ----------
+  const plainWarning = (w) => Object.assign({ file: w.file, line: w.line, col: w.col, text: w.text }, w.bars ? { bars: w.bars } : {});
+  function checkData(score, out) {
+    return {
+      songSec: out.songSec, tailSec: out.tailSec, lufs: out.master.lufs, peak: out.master.peak,
+      limiterDb: out.master.limiterDb, loop: out.loop ? { sec: out.loop.loopSec, seamOk: out.loop.seam.ok } : null,
+    };
+  }
+  // o JSON da linha de comando: os números com até duas casas, e o que não é número (−∞, NaN) vira null
+  const json = (v) => JSON.stringify(v, (k, x) => (typeof x === 'number' ? (Number.isFinite(x) ? Math.round(x * 100) / 100 : null) : x), 2);
 
   // "9", "bar=9", "0:42", "0:42,5", "42s", "42.5s" -> { bar } ou { sec }; null se não entende
   function parseAt(s) {
@@ -255,5 +421,5 @@
     return null;
   }
 
-  F.report = { info, at, diff, parseAt, clock };
+  F.report = { info, infoData, at, atData, diff, diffData, notes, notesData, checkData, plainWarning, json, parseAt, clock };
 })(globalThis.Ferret = globalThis.Ferret || {});

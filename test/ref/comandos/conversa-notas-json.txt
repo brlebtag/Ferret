@@ -1,0 +1,260 @@
+# saída: 0
+{
+  "file": "conversa.ferret",
+  "warnings": [],
+  "notes": {
+    "file": "conversa.ferret",
+    "bars": 8,
+    "notes": [
+      {
+        "kind": "note",
+        "line": 24,
+        "from": 3,
+        "to": 4,
+        "text": "a harpa some # embaixo do sino",
+        "status": "resolvida",
+        "done": true,
+        "doneText": "subi a harpa e o sino desceu meia oitava",
+        "lufs": -16.07,
+        "insts": [
+          {
+            "name": "baixo",
+            "lufs": -18.65
+          },
+          {
+            "name": "sino",
+            "lufs": -20.01
+          },
+          {
+            "name": "harpa",
+            "lufs": -23.79
+          }
+        ],
+        "lines": [
+          {
+            "line": 14,
+            "src": "sino : 5 - 6 5 3 - - . | 4 - 3 2 1 - - .",
+            "inst": "sino",
+            "pattern": "tema:b",
+            "play": 20,
+            "drum": false,
+            "count": 8,
+            "from": 3,
+            "to": 4
+          },
+          {
+            "line": 18,
+            "src": "harpa : arp up 1/8 vel=0.4..0.7",
+            "inst": "harpa",
+            "pattern": null,
+            "play": null,
+            "drum": false,
+            "count": 16,
+            "from": 3,
+            "to": 4
+          },
+          {
+            "line": 19,
+            "src": "baixo : root 1/4",
+            "inst": "baixo",
+            "pattern": null,
+            "play": null,
+            "drum": false,
+            "count": 8,
+            "from": 3,
+            "to": 4
+          }
+        ]
+      },
+      {
+        "kind": "note",
+        "line": 25,
+        "from": 6,
+        "to": 6,
+        "text": "o baixo está alto",
+        "status": "aberta",
+        "done": false,
+        "doneText": "",
+        "lufs": -15.67,
+        "insts": [
+          {
+            "name": "baixo",
+            "lufs": -18.33
+          },
+          {
+            "name": "sino",
+            "lufs": -21.02
+          },
+          {
+            "name": "harpa",
+            "lufs": -22.62
+          }
+        ],
+        "lines": [
+          {
+            "line": 14,
+            "src": "sino : 5 - 6 5 3 - - . | 4 - 3 2 1 - - .",
+            "inst": "sino",
+            "pattern": "tema:b",
+            "play": 20,
+            "drum": false,
+            "count": 4,
+            "from": 6,
+            "to": 6
+          },
+          {
+            "line": 18,
+            "src": "harpa : arp up 1/8 vel=0.4..0.7",
+            "inst": "harpa",
+            "pattern": null,
+            "play": null,
+            "drum": false,
+            "count": 8,
+            "from": 6,
+            "to": 6
+          },
+          {
+            "line": 19,
+            "src": "baixo : root 1/4",
+            "inst": "baixo",
+            "pattern": null,
+            "play": null,
+            "drum": false,
+            "count": 4,
+            "from": 6,
+            "to": 6
+          }
+        ]
+      },
+      {
+        "kind": "ask",
+        "line": 26,
+        "from": 5,
+        "to": 8,
+        "text": "o tema b canta mais que o a?",
+        "status": "respondida",
+        "answer": "sim, o b",
+        "lufs": -16.09,
+        "insts": [
+          {
+            "name": "baixo",
+            "lufs": -18.8
+          },
+          {
+            "name": "sino",
+            "lufs": -20.09
+          },
+          {
+            "name": "harpa",
+            "lufs": -23.72
+          }
+        ],
+        "lines": [
+          {
+            "line": 14,
+            "src": "sino : 5 - 6 5 3 - - . | 4 - 3 2 1 - - .",
+            "inst": "sino",
+            "pattern": "tema:b",
+            "play": 20,
+            "drum": false,
+            "count": 16,
+            "from": 5,
+            "to": 8
+          },
+          {
+            "line": 18,
+            "src": "harpa : arp up 1/8 vel=0.4..0.7",
+            "inst": "harpa",
+            "pattern": null,
+            "play": null,
+            "drum": false,
+            "count": 32,
+            "from": 5,
+            "to": 8
+          },
+          {
+            "line": 19,
+            "src": "baixo : root 1/4",
+            "inst": "baixo",
+            "pattern": null,
+            "play": null,
+            "drum": false,
+            "count": 16,
+            "from": 5,
+            "to": 8
+          }
+        ]
+      },
+      {
+        "kind": "ask",
+        "line": 27,
+        "from": 2,
+        "to": 2,
+        "text": "o começo está rápido?",
+        "status": "sem resposta",
+        "answer": null,
+        "lufs": -15.22,
+        "insts": [
+          {
+            "name": "baixo",
+            "lufs": -18.07
+          },
+          {
+            "name": "sino",
+            "lufs": -19.16
+          },
+          {
+            "name": "harpa",
+            "lufs": -23.26
+          }
+        ],
+        "lines": [
+          {
+            "line": 14,
+            "src": "sino : 5 - 6 5 3 - - . | 4 - 3 2 1 - - .",
+            "inst": "sino",
+            "pattern": "tema:b",
+            "play": 20,
+            "drum": false,
+            "count": 4,
+            "from": 2,
+            "to": 2
+          },
+          {
+            "line": 18,
+            "src": "harpa : arp up 1/8 vel=0.4..0.7",
+            "inst": "harpa",
+            "pattern": null,
+            "play": null,
+            "drum": false,
+            "count": 8,
+            "from": 2,
+            "to": 2
+          },
+          {
+            "line": 19,
+            "src": "baixo : root 1/4",
+            "inst": "baixo",
+            "pattern": null,
+            "play": null,
+            "drum": false,
+            "count": 4,
+            "from": 2,
+            "to": 2
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "line": 15,
+        "name": "tema",
+        "versions": [
+          "a",
+          "b"
+        ],
+        "use": "b"
+      }
+    ]
+  }
+}

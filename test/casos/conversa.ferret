@@ -1,0 +1,27 @@
+# a conversa: notas, pedidos, versões de um pattern e travas. Só o choose muda o som (toca a versão escolhida).
+song tempo=96 key=Am seed=5
+
+inst harpa pluck decay=1.6 lock
+inst sino bell decay=1.8
+inst baixo bass
+
+chords roda : i VI III VII
+
+# duas versões do tema; o choose escolhe a b
+pattern tema step=1/8 oct=5 lock
+  sino : 5 - 4 3 1 - - . | 6 - 5 4 3 - - .
+pattern tema:b step=1/8 oct=5
+  sino : 5 - 6 5 3 - - . | 4 - 3 2 1 - - .
+choose tema a b use=b
+
+section a bars=4 chords=roda
+  harpa : arp up 1/8 vel=0.4..0.7
+  baixo : root 1/4
+  play tema
+
+arrange a a loop=a
+
+note 3..4 "a harpa some # embaixo do sino" done="subi a harpa e o sino desceu meia oitava"
+note 6 "o baixo está alto"
+ask 5..8 "o tema b canta mais que o a?" answer="sim, o b"
+ask 2 "o começo está rápido?"

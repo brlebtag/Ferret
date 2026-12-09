@@ -92,6 +92,7 @@ arrange a loop=a
     buildGutter();
     markStale();
     cursorMoved();
+    talkChanged();
   }
   code.addEventListener('input', codeChanged);
 
@@ -303,7 +304,7 @@ arrange a loop=a
   }
 
   // ---------- os números de linha: os avisos marcados, e as linhas que soam agora ----------
-  let gutterN = 0;
+  let gutterN = 0, lockedLines = new Set(); // as linhas travadas (lock), marcadas pela conversa
   const marks = new Map(); // linha -> 'warn' | 'err'
   let lit = new Set();
   function buildGutter(force = false) {
@@ -316,6 +317,7 @@ arrange a loop=a
       const d = document.createElement('div');
       d.textContent = i;
       if (marks.has(i)) d.className = marks.get(i);
+      if (lockedLines.has(i)) d.classList.add('lock');
       frag.appendChild(d);
     }
     gutter.textContent = '';
@@ -820,14 +822,32 @@ arrange a loop=a
     drawMarks(n);
   }
   let lastMarks = '';
+  // as notas e os pedidos da conversa: uma faixa em cima dos compassos (amarela a nota aberta, azul o pedido,
+  // cinza o que já foi resolvido ou respondido). O que está aberto fica por cima: primeiro o cinza, depois o
+  // pedido, e a nota por último
+  function drawPins(g) {
+    const L = sheet.layout, nb = sheet.bars.length;
+    const shutOf = (t) => (t.kind === 'note' ? t.done : t.answer !== null);
+    const rank = (t) => (shutOf(t) ? 0 : t.kind === 'ask' ? 1 : 2);
+    for (const t of talk.notes.slice().sort((x, y) => rank(x) - rank(y))) {
+      if (t.from > nb) continue;
+      const a = barX(t.from - 1), b = barX(Math.min(t.to, nb));
+      const shut = shutOf(t);
+      g.fillStyle = shut ? '#7d7a74' : t.kind === 'note' ? '#f2cc60' : '#6ec6ff';
+      g.fillRect(a + 1, L.Y.sec - 9, Math.max(3, b - a - 2), 5);
+    }
+  }
   function drawMarks(n = undefined) {
     if (n === undefined) n = lineNotes();
     const g = marksEl.getContext('2d');
-    const key = n && sheet ? `${n.line}:${n.at.length ? n.at[0].col : 0}:${result.id}:${marksEl.width}` : '';
+    const pins = sheet ? JSON.stringify(talk.notes.map((t) => [t.kind, t.from, t.to, t.done, t.answer !== null])) : '';
+    const key = (n && sheet ? `${n.line}:${n.at.length ? n.at[0].col : 0}` : '') + `|${sheet ? `${result && result.id}:${marksEl.width}` : ''}|${pins}`;
     if (key === lastMarks) return;
     lastMarks = key;
     g.clearRect(0, 0, marksEl.width, marksEl.height);
-    if (!key) return;
+    if (!sheet) return;
+    drawPins(g);
+    if (!n) return;
     const L = sheet.layout, x = (wn) => xOf(wn * L.secPerWn);
     for (const s of n.secs) {
       const a = x(s.start), b = x(s.start + s.bars * result.barWn);
@@ -925,6 +945,147 @@ arrange a loop=a
     result.loop.heard = m.heard;
     if (src && playing && playing.kind === 'loop') startAudio(songTime());
   }
+
+  // ---------- a conversa: as notas (note), os pedidos (ask) e as escolhas (choose) do código ----------
+  // Lida do texto a cada mudança (sem calcular o som). Cada gesto vira uma mudança pequena no código, com Ctrl+Z.
+  const talkList = $('talkList'), talkNote = $('talkNote');
+  let talk = F.lang.talk(code.value), talkTimer = 0;
+  const LOCKED = 'A linha está travada (lock): tire o lock no código para mudar.';
+  const barsText = (a, b) => (a === b ? `compasso ${a}` : `compassos ${a} a ${b}`);
+  function talkChanged(now = false) {
+    clearTimeout(talkTimer);
+    const go = () => { talk = F.lang.talk(code.value); renderTalk(); markLocks(); drawMarks(); };
+    if (now) go(); else talkTimer = setTimeout(go, 150);
+  }
+  // troca uma linha do código (n começa no 1)
+  function editLine(n, fn) {
+    const ls = code.value.split('\n');
+    if (n < 1 || n > ls.length) return;
+    const nl = fn(ls[n - 1]);
+    if (nl === ls[n - 1]) return;
+    ls[n - 1] = nl;
+    setCode(ls.join('\n'), { keep: true });
+  }
+  // apaga uma linha. A força sorteada (vel=0.4..0.7) usa o número da linha: se tem música recuada depois dela, a
+  // linha fica vazia no lugar, para nada andar
+  function dropLine(n) {
+    const ls = code.value.split('\n');
+    if (n < 1 || n > ls.length) return;
+    if (ls.slice(n).some((l) => /^\s+[^\s#]/.test(l))) ls[n - 1] = ''; else ls.splice(n - 1, 1);
+    setCode(ls.join('\n'), { keep: true });
+  }
+  // os compassos para uma nota nova: os escolhidos na folha, o que está tocando, ou o compasso de onde toca
+  function noteBars() {
+    if (pick && pick.a !== undefined) return [pick.a + 1, pick.b + 1];
+    if (result && src && playing) { const t = songTime(); if (t < result.songSec) { const b = barOfWn(t * result.tempo / 240) + 1; return [b, b]; } }
+    if (pick && pick.from !== undefined) return [pick.from + 1, pick.from + 1];
+    return null;
+  }
+  // + Nota: a linha nova vai para o fim do arquivo, onde não muda o número de nenhuma outra
+  function addNote() {
+    let bars = noteBars();
+    if (!bars) {
+      const a = prompt('Os compassos da nota: um (9) ou um trecho (9..12). Dica: arraste por eles na folha antes.', '1');
+      if (a === null) return;
+      const m = /^\s*(\d+)\s*(?:(?:\.\.|-|a)\s*(\d+))?\s*$/.exec(a);
+      if (!m) { alert('Escreva um compasso (9) ou um trecho (9..12).'); return; }
+      bars = [Number(m[1]), Number(m[2] || m[1])].sort((x, y) => x - y);
+    }
+    const text = prompt(`Nota para o Claude, ${barsText(bars[0], bars[1])}: o que você ouviu?`, '');
+    if (text === null || !text.trim()) return;
+    let t = code.value;
+    if (t && !t.endsWith('\n')) t += '\n';
+    if (!talk.notes.length && t.trim()) t += '\n';
+    t += `note ${bars[0] === bars[1] ? bars[0] : `${bars[0]}..${bars[1]}`} ${F.lang.quote(text)}\n`;
+    setCode(t, { keep: true });
+    talkChanged(true);
+  }
+  function answer(it, yes) {
+    let txt = 'sim';
+    if (!yes) {
+      const r = prompt('O que não ficou bom? (pode deixar vazio)', '');
+      if (r === null) return;
+      txt = r.trim() ? `não, ${r.trim()}` : 'não';
+    }
+    editLine(it.line, (l) => F.lang.setOption(l, 'answer', F.lang.quote(txt)));
+    talkChanged(true);
+  }
+  // trocar a versão: grava o use= e calcula de novo (tocando, continua do mesmo ponto)
+  function pickVersion(c, v) {
+    editLine(c.line, (l) => F.lang.setOption(l, 'use', v));
+    talkChanged(true);
+    refresh();
+  }
+  function renderTalk() {
+    talkList.textContent = '';
+    const btn = (label, title, run, opts = {}) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label; b.title = title;
+      if (opts.cls) b.className = opts.cls;
+      if (opts.locked) { b.disabled = true; b.title = LOCKED; }
+      if (opts.pressed !== undefined) b.setAttribute('aria-pressed', String(opts.pressed));
+      b.addEventListener('click', run);
+      return b;
+    };
+    const div = (cls, text) => { const d = document.createElement('div'); d.className = cls; if (text !== undefined) d.textContent = text; return d; };
+    if (!talk.notes.length && !talk.choices.length) {
+      const li = document.createElement('li');
+      li.className = 'tiEmpty';
+      li.textContent = 'Nada ainda. Arraste por uns compassos na folha e aperte + Nota para apontar um trecho ao Claude.';
+      talkList.appendChild(li);
+      return;
+    }
+    for (const it of talk.notes) {
+      const li = document.createElement('li');
+      const st = it.kind === 'note' ? (it.done ? 'done' : 'open') : (it.answer !== null ? 'done' : 'open');
+      li.className = `ti ${it.kind} ${st}`;
+      const head = div('tiHead');
+      const tag = document.createElement('span');
+      tag.className = 'tag'; tag.textContent = it.kind === 'note' ? (it.done ? 'nota resolvida' : 'nota') : (it.answer !== null ? 'pedido respondido' : 'pedido do Claude');
+      const where = document.createElement('span');
+      where.className = 'where'; where.textContent = barsText(it.from, it.to);
+      head.append(tag, where, div('grow'),
+        btn('▶', `Repete ${barsText(it.from, it.to)}`, () => { const nb = result ? result.bars.length : Infinity; if (it.from <= nb) choose({ a: it.from - 1, b: Math.min(it.to, nb) - 1 }); }, { cls: 'mini' }),
+        btn(`linha ${it.line}`, 'Ir à linha no código', () => goTo(it.line, 1), { cls: 'mini link' }));
+      li.append(head, div('tiText', it.text));
+      const acts = div('tiActs');
+      if (it.kind === 'note') {
+        if (it.done) li.appendChild(div('tiDone', it.doneText ? `O Claude: ${it.doneText}` : 'O Claude marcou como resolvida.'));
+        if (it.done) acts.appendChild(btn('reabrir', 'Não ficou bom: tira o done e a nota volta para o Claude', () => { editLine(it.line, (l) => F.lang.setOption(l, 'done', null)); talkChanged(true); }, { locked: it.lock }));
+        acts.appendChild(btn('apagar', it.done ? 'Ficou bom: apaga a nota' : 'Apaga a nota', () => { dropLine(it.line); talkChanged(true); }, { locked: it.lock }));
+      } else {
+        if (it.answer !== null) li.appendChild(div('tiDone', `Você: ${it.answer}`));
+        acts.append(
+          btn('sim', 'Responde sim', () => answer(it, true), { locked: it.lock, pressed: it.answer !== null && /^sim\b/i.test(it.answer) }),
+          btn('não…', 'Responde não, com um recado (opcional)', () => answer(it, false), { locked: it.lock, pressed: it.answer !== null && /^não\b/i.test(it.answer) }));
+      }
+      li.appendChild(acts);
+      talkList.appendChild(li);
+    }
+    for (const c of talk.choices) {
+      const li = document.createElement('li');
+      li.className = 'ti choose';
+      const head = div('tiHead');
+      const tag = document.createElement('span');
+      tag.className = 'tag'; tag.textContent = 'versões';
+      const where = document.createElement('span');
+      where.className = 'where'; where.textContent = `pattern ${c.name}`;
+      head.append(tag, where, div('grow'), btn(`linha ${c.line}`, 'Ir à linha no código', () => goTo(c.line, 1), { cls: 'mini link' }));
+      const acts = div('tiActs');
+      for (const v of c.versions) acts.appendChild(btn(v, `Toca a versão ${v} (${v === 'a' ? `pattern ${c.name}` : `pattern ${c.name}:${v}`})`, () => { if (v !== c.use) pickVersion(c, v); }, { locked: c.lock, pressed: v === c.use, cls: 'ver' }));
+      li.append(head, acts);
+      talkList.appendChild(li);
+    }
+  }
+  // o número das linhas travadas ganha uma marca
+  function markLocks() {
+    const now = new Set();
+    for (const l of talk.locks) for (let i = l.from; i <= l.to; i++) now.add(i);
+    for (const i of lockedLines) if (!now.has(i)) { const d = gLine(i); if (d) d.classList.remove('lock'); }
+    for (const i of now) { const d = gLine(i); if (d) d.classList.add('lock'); }
+    lockedLines = now;
+  }
+  talkNote.addEventListener('click', addNote);
 
   // ---------- os avisos e erros: clicar leva à linha ----------
   const warnItem = (w) => ({ cls: 'warn', text: w.message, line: w.line, col: w.col });
@@ -1061,6 +1222,7 @@ arrange a loop=a
   ]);
 
   code.setSelectionRange(0, 0); // o cursor começa no alto, e não no fim do texto
+  talkChanged(true);
   buildGutter(true);
   showSheet();
   showName();
@@ -1068,7 +1230,8 @@ arrange a loop=a
   setView(view);
   cursorMoved();
   F.app = {
-    play, stopAudio, goTo, choose, setView, openPath, newFile, refresh,
+    play, stopAudio, goTo, choose, setView, openPath, newFile, refresh, addNote, answer, pickVersion,
+    get talk() { return talk; },
     songTime: () => (src && playing ? songTime() : null),
     get result() { return result; }, get sheet() { return sheet; }, get pick() { return pick; }, listen,
     get view() { return view; }, get pasta() { return pasta; }, get file() { return fileLabel(); },

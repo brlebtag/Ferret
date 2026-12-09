@@ -1,0 +1,13 @@
+# saída: 0
+trava.ferret comparado com conversa.ferret
+atenção: mudou o que estava travado (lock):
+  linha 4 (inst harpa pluck decay=1.6 lock): mudou (agora na linha 4)
+  linhas 11 a 12 (pattern tema step=1/8 oct=5 lock): mudou (agora na linha 11)
+
+as notas: as mesmas
+
+o som: volume -16,0 → -16,0 LUFS, pico -3,7 → -3,8 dBFS, limitador 0,0 → 0,0 dB, 20,0 → 20,0 s
+o ganho final mudou -0,1 dB (a música é levada à meta: quando um instrumento sobe, os outros descem junto)
+os instrumentos, sem contar o ganho final:
+  harpa: +0,7 dB nele (sozinho, -23,5 → -23,0 LUFS)
+nenhum compasso mudou de volume em 1 LU ou mais

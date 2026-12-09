@@ -1,0 +1,6 @@
+# saída: 0
+conversa.ferret comparado com conversa_sem.ferret
+
+as notas: as mesmas
+
+o som: igual, amostra por amostra

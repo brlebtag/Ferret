@@ -1,0 +1,12 @@
+# espera: a_nota_fora.ferret:10:1 aviso: a nota fala do compasso 5, e a música tem 2
+# espera: a_nota_fora.ferret:11:1 aviso: o pedido vai até o compasso 3, e a música acaba no 2
+# espera: a_nota_fora.ferret:12:13 aviso: "feito" sobrando no note
+inst s bell
+chords c : i
+section a bars=2 chords=c
+  s : arp up 1/8
+arrange a
+
+note 5 "o fim some"
+ask 2..3 "acaba bem?"
+note 1 "oi" feito

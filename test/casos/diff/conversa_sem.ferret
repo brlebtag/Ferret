@@ -1,0 +1,27 @@
+# o conversa.ferret sem as notas, os pedidos e os lock (linhas vazias no lugar): o som tem que ser o mesmo
+song tempo=96 key=Am seed=5
+
+inst harpa pluck decay=1.6
+inst sino bell decay=1.8
+inst baixo bass
+
+chords roda : i VI III VII
+
+# duas versões do tema; o choose escolhe a b
+pattern tema step=1/8 oct=5
+  sino : 5 - 4 3 1 - - . | 6 - 5 4 3 - - .
+pattern tema:b step=1/8 oct=5
+  sino : 5 - 6 5 3 - - . | 4 - 3 2 1 - - .
+choose tema a b use=b
+
+section a bars=4 chords=roda
+  harpa : arp up 1/8 vel=0.4..0.7
+  baixo : root 1/4
+  play tema
+
+arrange a a loop=a
+
+
+
+
+

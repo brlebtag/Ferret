@@ -28,6 +28,7 @@ O usuário ouve e corrige pela página; o Claude escreve e confere pelo código.
 - `npm run web -- --dir pasta` abre a página com os `.ferret` da pasta. O que o Claude grava aparece na página na hora (tocando do mesmo compasso); o que o usuário muda lá vai para o disco.
 - Antes de mudar um arquivo que o usuário pode ter mexido, leia de novo do disco: a página grava meio segundo depois de cada mudança dele.
 - Um link direto para um arquivo: `http://localhost:5318/#caminho/da/musica.ferret`.
+- **A conversa fica no arquivo.** Comece pelo `ferret musica.ferret --notes`: as notas do usuário (`note`) e as respostas dele (`ask … answer=`). Resolva e marque `done="o que mudou"`; quem apaga a nota é o usuário, depois de ouvir. Pergunte com `ask` só o que nenhuma medida responde. Ofereça versões com `pattern nome:b` e `choose`. Não mude uma linha com `lock` sem perguntar. Depois que o usuário mexeu, `--diff HEAD` diz o que ele fez, em notas e em som. A skill `ferret` (`.claude/skills/ferret/`) tem o ciclo inteiro.
 
 ## Regras do código
 

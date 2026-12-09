@@ -80,10 +80,10 @@ const ref = fs.readFileSync(refFile, 'utf8');
 const prose = ref.replace(/^```[^\n]*\n[\s\S]*?^```$/gm, ''); // sem os blocos de código, que desalinham as crases
 const words = new Set([...prose.matchAll(/`([^`\n]+)`/g)].flatMap((m) => m[1].split(/\s+/)));
 const need = [];
-for (const c of ['song', 'inst', 'chords', 'pattern', 'section', 'arrange', 'play']) need.push([c, 'o comando']);
+for (const c of ['song', 'inst', 'chords', 'pattern', 'section', 'arrange', 'play', 'note', 'ask', 'choose', 'lock']) need.push([c, 'o comando']);
 for (const t of F.lang.INST_TYPES) need.push([t, 'o tipo de instrumento']);
 for (const k in F.lang.INST_OPTS) for (const o of F.lang.INST_OPTS[k]) need.push([`${o}=`, `a opção de ${k === 'common' ? 'todos os instrumentos' : k}`]);
-for (const o of ['tempo', 'key', 'meter', 'seed', 'target', 'room', 'step', 'oct', 'vel', 'bars', 'gate', 'loop']) need.push([`${o}=`, 'a opção']);
+for (const o of ['tempo', 'key', 'meter', 'seed', 'target', 'room', 'step', 'oct', 'vel', 'bars', 'gate', 'loop', 'done', 'answer', 'use']) need.push([`${o}=`, 'a opção']);
 for (const g of ['hold', 'up', 'down', 'updown', 'root']) need.push([g, 'o gerador']);
 for (const [w, what] of need) {
   if (![...words].some((x) => x === w || x.startsWith(w))) problems.push(`${rel(refFile)}: falta ${what} \`${w}\``);

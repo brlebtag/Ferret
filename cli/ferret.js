@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /* Ferret — linha de comando. Lê um .ferret, calcula o som e grava o WAV (e o loop sem emenda); ou só confere,
-   em texto (--check, --info, --at, --diff) e em imagem (--contact). Usa os mesmos arquivos de js/ que a página,
-   então o som sai igual. */
+   em texto (--check, --info, --at, --diff, --notes) e em imagem (--contact). Com --json, a conferência sai num
+   objeto JSON só, para o Claude (ou um script) ler os números. Usa os mesmos arquivos de js/ que a página, então o
+   som sai igual. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 const { F } = require('./runtime');
 const { encodePng } = require('./png');
 const VERSION = require(path.join(__dirname, '..', 'package.json')).version;
@@ -20,6 +22,9 @@ uso:
   ferret musica.ferret --at 9          o compasso 9: as linhas que tocam ali e quem soa mais
   ferret musica.ferret --at 0:42       o mesmo, no instante 0:42 (e o que soa nele)
   ferret musica.ferret --diff antes.ferret   o que mudou nas notas e no som
+  ferret musica.ferret --diff HEAD     o que mudou desde a última versão gravada no git
+  ferret musica.ferret --notes         a conversa: as notas, os pedidos e as escolhas, com o que toca ali
+  ferret musica.ferret --info --json   o mesmo, num objeto JSON (para o Claude ou um script)
   ferret -e "song tempo=90;inst s bell;chords c : i;section a bars=1 chords=c;  s : arp up 1/8;arrange a"
                                        o código direto, com ; no lugar de cada quebra de linha
   ferret - < musica.ferret             lê da entrada padrão
@@ -31,36 +36,53 @@ opções:
   --contact [x.png]  a folha de conferência: notas, bateria, espectrograma, volume, legenda e avisos
   --info           seções, volume e cada instrumento (notas, volume sozinho, faixa de frequência)
   --at N | M:SS    um compasso (9) ou um instante (0:42, 42s): as linhas que tocam ali
-  --diff antes.ferret  o que mudou: notas por compasso e instrumento, volume, onde cada um soa
+  --diff antes.ferret  o que mudou: notas por compasso e instrumento, volume, onde cada um soa;
+                   no lugar do arquivo, HEAD (ou HEAD~1, um commit) compara com a versão do git.
+                   O que estava travado (lock) e mudou aparece primeiro
+  --notes          as notas (note), os pedidos (ask) e as escolhas (choose): o que é para o Claude,
+                   o que espera você, e o volume e as linhas que tocam em cada trecho
+  --json           a conferência num objeto JSON só, com os avisos dentro (também o erro)
   --no-loop        não grava o _loop.wav
   -q               quieto: só erros e avisos
   --version        a versão
   -h, --help       esta ajuda
 
-Os comandos de conferência (--check, --contact, --info, --at, --diff) não gravam o WAV e podem ir juntos.
+Os comandos de conferência (--check, --contact, --info, --at, --diff, --notes) não gravam o WAV e podem ir juntos.
 A referência da linguagem está em docs/guia/referencia.md.`;
 
 const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
 
-// lê e calcula um arquivo; devolve { score, res } ou o código de saída (1) depois de mostrar o erro
+// lê e calcula um arquivo; devolve { score, res } ou { error } (o FerretError, com os avisos de antes dele)
 function load(text, label, opts) {
   let score;
   try {
     score = F.lang.parse(text, label);
   } catch (e) {
-    if (e instanceof F.lang.FerretError) {
-      for (const w of e.warnings || []) console.error(w.message);
-      console.error(e.message);
-      return 1;
-    }
+    if (e instanceof F.lang.FerretError) return { error: e };
     throw e;
   }
   return { score, res: F.render.render(score, opts) };
 }
 
+// a versão de um arquivo no git: "HEAD", "HEAD~1", um commit. Devolve { text } ou { error }
+const GIT_REV = /^(HEAD([~^]\d*)*|[0-9a-f]{7,40})$/;
+function fromGit(rev, file) {
+  const dir = path.dirname(path.resolve(file)), base = path.basename(file);
+  try {
+    return { text: execFileSync('git', ['show', `${rev}:./${base}`], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }) };
+  } catch (e) {
+    if (e.code === 'ENOENT') return { error: 'o git não está instalado (ou não está no PATH)' };
+    const why = String(e.stderr || e.message || '');
+    if (/not a git repository/i.test(why)) return { error: `a pasta de ${base} não é um repositório git` };
+    if (/exists on disk, but not in|does not exist in|path .* does not exist/i.test(why)) return { error: `${base} não está no git em ${rev}: ele ainda não foi gravado num commit?` };
+    if (/unknown revision|bad revision|invalid object name/i.test(why)) return { error: `não achei ${rev} no git` };
+    return { error: `o git não deu a versão ${rev} de ${base}: ${why.trim()}` };
+  }
+}
+
 function main(argv) {
-  let file = null, text = null, out = null, loop = true, quiet = false;
-  const want = { check: false, contact: null, info: false, at: null, diff: null };
+  let file = null, text = null, out = null, loop = true, quiet = false, asJson = false;
+  const want = { check: false, contact: null, info: false, at: null, diff: null, notes: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-o') out = argv[++i];
@@ -68,13 +90,15 @@ function main(argv) {
     else if (a === '--check') want.check = true;
     else if (a === '--contact') want.contact = argv[i + 1] && /\.png$/i.test(argv[i + 1]) ? argv[++i] : true;
     else if (a === '--info') want.info = true;
+    else if (a === '--notes') want.notes = true;
+    else if (a === '--json') asJson = true;
     else if (a === '--at') {
       const v = argv[++i];
       want.at = v === undefined ? null : F.report.parseAt(v);
       if (!want.at) { console.error(`ferret: --at ${v || ''}: use o número do compasso (--at 9) ou um instante (--at 0:42, --at 42s)`); return 2; }
     } else if (a === '--diff') {
       want.diff = argv[++i];
-      if (!want.diff) { console.error('ferret: --diff precisa do arquivo de antes. Ex.: --diff antes.ferret'); return 2; }
+      if (!want.diff) { console.error('ferret: --diff precisa do arquivo de antes (--diff antes.ferret) ou de uma versão do git (--diff HEAD)'); return 2; }
     } else if (a === '--no-loop') loop = false;
     else if (a === '-q') quiet = true;
     else if (a === '--version') { console.log(VERSION); return 0; }
@@ -89,13 +113,45 @@ function main(argv) {
   }
   const name = file === '-e' || file === '-' ? 'ferret' : path.basename(file).replace(/\.ferret$/i, '');
   const label = file === '-e' || file === '-' ? file : path.basename(file);
-  const inspect = want.check || want.contact || want.info || want.at || want.diff;
+  const inspect = want.check || want.contact || want.info || want.at || want.diff || want.notes;
+
+  // o --json junta tudo num objeto só; sem ele, o texto sai como sempre
+  const doc = { file: label };
+  const say = (s) => { if (!asJson) console.log(s); };
+  const sayErr = (s) => { if (!asJson) console.error(s); };
+  const finish = (code) => { if (asJson) console.log(F.report.json(doc)); return code; };
+  const failed = (e, which) => {
+    if (asJson) {
+      doc.warnings = (e.warnings || []).map(F.report.plainWarning);
+      doc.error = { file: e.file, line: e.line, col: e.col, text: e.text };
+      if (which) doc.error.in = which;
+      return finish(1);
+    }
+    for (const w of e.warnings || []) console.error(w.message);
+    console.error(e.message);
+    return 1;
+  };
+
+  // a versão de antes do --diff é lida primeiro: um arquivo fora do git dá o erro sem esperar o som
+  let oldText, oldLabel;
+  if (want.diff) {
+    oldLabel = path.basename(want.diff);
+    if (!fs.existsSync(want.diff) && GIT_REV.test(want.diff)) {
+      if (file === '-e' || file === '-') { console.error(`ferret: --diff ${want.diff} precisa de um arquivo, para achar a versão dele no git`); return 2; }
+      const g = fromGit(want.diff, file);
+      if (g.error) { console.error(`ferret: --diff ${want.diff}: ${g.error}`); return 1; }
+      oldText = g.text; oldLabel = `${label} no git (${want.diff})`;
+    } else {
+      try { oldText = fs.readFileSync(want.diff, 'utf8'); } catch (e) { console.error(`ferret: não consegui ler ${want.diff}: ${e.code === 'ENOENT' ? 'o arquivo não existe' : e.message}`); return 1; }
+    }
+  }
 
   const t0 = performance.now();
   const cur = load(text, label, { loop, stems: !!inspect });
-  if (typeof cur === 'number') return cur;
+  if (cur.error) return failed(cur.error);
   const { score, res } = cur;
-  for (const w of score.warnings) console.error(w.message);
+  for (const w of score.warnings) sayErr(w.message);
+  doc.warnings = score.warnings.map(F.report.plainWarning);
   const m = res.master;
 
   if (inspect) {
@@ -103,21 +159,29 @@ function main(argv) {
     let more = [];
     if (want.check || want.contact) {
       more = F.check.check(score, res);
-      for (const w of more) console.error(w.message);
+      for (const w of more) sayErr(w.message);
+      doc.warnings = doc.warnings.concat(more.map(F.report.plainWarning));
     }
     const blocks = [];
-    if (want.info) blocks.push(F.report.info(score, res));
+    if (want.info) {
+      if (asJson) doc.info = F.report.infoData(score, res);
+      else blocks.push(F.report.info(score, res));
+    }
     if (want.at) {
-      const r = F.report.at(score, res, want.at, text);
+      const r = asJson ? F.report.atData(score, res, want.at, text) : F.report.at(score, res, want.at, text);
       if (r.error) { console.error(`ferret: --at: ${r.error}`); return 2; }
-      blocks.push(r.text);
+      if (asJson) doc.at = r; else blocks.push(r.text);
     }
     if (want.diff) {
-      let oldText;
-      try { oldText = fs.readFileSync(want.diff, 'utf8'); } catch (e) { console.error(`ferret: não consegui ler ${want.diff}: ${e.code === 'ENOENT' ? 'o arquivo não existe' : e.message}`); return 1; }
-      const old = load(oldText, path.basename(want.diff), { loop: false, stems: true });
-      if (typeof old === 'number') return old;
-      blocks.push(F.report.diff(score, res, old.score, old.res));
+      const old = load(oldText, oldLabel, { loop: false, stems: true });
+      if (old.error) return failed(old.error, 'diff');
+      const opts = { oldText, newText: text };
+      if (asJson) doc.diff = F.report.diffData(score, res, old.score, old.res, opts);
+      else blocks.push(F.report.diff(score, res, old.score, old.res, opts));
+    }
+    if (want.notes) {
+      if (asJson) doc.notes = F.report.notesData(score, res, text);
+      else blocks.push(F.report.notes(score, res, text));
     }
     if (blocks.length) console.log(blocks.join('\n\n'));
     if (want.contact) {
@@ -125,28 +189,32 @@ function main(argv) {
       const img = F.sheet.draw(score, res, score.warnings.concat(more));
       fs.mkdirSync(path.dirname(path.resolve(png)), { recursive: true });
       fs.writeFileSync(png, encodePng(img));
-      if (!quiet) console.log(`${png}: a folha de conferência (${img.w}×${img.h})`);
+      doc.contact = { png, w: img.w, h: img.h };
+      if (!quiet) say(`${png}: a folha de conferência (${img.w}×${img.h})`);
     }
     if (want.check || want.contact) {
+      if (asJson) doc.check = F.report.checkData(score, res);
       const n = score.warnings.length + more.length;
       const secs = (performance.now() - t0) / 1000;
-      if (!quiet || n) console.log(`${label}: ${n ? `${n} aviso${n > 1 ? 's' : ''}` : 'nenhum aviso'}. ${fmt(res.songSec)} s, ${fmt(m.lufs)} LUFS, pico ${fmt(m.peak)} dBFS (conferido em ${fmt(secs)} s)`);
+      if (!quiet || n) say(`${label}: ${n ? `${n} aviso${n > 1 ? 's' : ''}` : 'nenhum aviso'}. ${fmt(res.songSec)} s, ${fmt(m.lufs)} LUFS, pico ${fmt(m.peak)} dBFS (conferido em ${fmt(secs)} s)`);
     }
-    return 0;
+    return finish(0);
   }
 
   const secs = (performance.now() - t0) / 1000;
   const wavPath = out || `${name}.wav`;
   fs.mkdirSync(path.dirname(path.resolve(wavPath)), { recursive: true });
   fs.writeFileSync(wavPath, F.fx.encodeWav(res.L, res.R, res.sr));
-  if (!quiet) console.log(`${wavPath}: ${fmt(res.songSec + res.tailSec)} s (${fmt(res.songSec)} s de música + ${fmt(res.tailSec)} s de cauda), ${fmt(m.lufs)} LUFS, pico ${fmt(m.peak)} dBFS — calculado em ${fmt(secs)} s`);
+  doc.wav = { path: wavPath, songSec: res.songSec, tailSec: res.tailSec, lufs: m.lufs, peak: m.peak };
+  if (!quiet) say(`${wavPath}: ${fmt(res.songSec + res.tailSec)} s (${fmt(res.songSec)} s de música + ${fmt(res.tailSec)} s de cauda), ${fmt(m.lufs)} LUFS, pico ${fmt(m.peak)} dBFS — calculado em ${fmt(secs)} s`);
   if (res.loop) {
     const lp = wavPath.replace(/(\.wav)?$/i, '_loop.wav');
     fs.writeFileSync(lp, F.fx.encodeWav(res.loop.L, res.loop.R, res.sr));
     const bar = Math.round(score.loopStart / score.barWn) + 1;
-    if (!quiet) console.log(`${lp}: ${fmt(res.loop.loopSec)} s (do compasso ${bar} ao fim), ${res.loop.seam.ok ? 'sem estalo na emenda' : 'PODE ESTALAR NA EMENDA (veja --check)'}`);
+    doc.loop = { path: lp, sec: res.loop.loopSec, fromBar: bar, seamOk: res.loop.seam.ok };
+    if (!quiet) say(`${lp}: ${fmt(res.loop.loopSec)} s (do compasso ${bar} ao fim), ${res.loop.seam.ok ? 'sem estalo na emenda' : 'PODE ESTALAR NA EMENDA (veja --check)'}`);
   }
-  return 0;
+  return finish(0);
 }
 
 process.exitCode = main(process.argv.slice(2));

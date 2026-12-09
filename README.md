@@ -53,6 +53,8 @@ A página tem menus (Arquivo, Editar, Tocar, Exibir, Ajuda), três vistas (**Có
 
 **Junto com o Claude:** `npm run web -- --dir musicas/` abre a página com os `.ferret` da pasta. O que você muda na página vai para o disco, e o que o Claude grava lá aparece na página na hora, tocando do mesmo compasso. O Claude escreve e confere pelo código; você ouve e corrige pela página.
 
+Os dois conversam no próprio arquivo. Você aponta um trecho com `note 9..12 "a harpa some"` (o botão **+ Nota** da página escreve para você), e o Claude lê com `--notes`, corrige e marca `done="o que mudou"`. Quando a decisão é de ouvido, ele pergunta com `ask`, e você responde com **sim** ou **não** na página. Para escolher entre versões de um trecho, ele escreve `pattern tema:b` e `choose tema a b`, e você troca na página tocando. `lock` trava o que você já aprovou. Depois que você mexe, `--diff HEAD` mostra ao Claude o que mudou, em notas e em som. A skill `ferret` (em `.claude/skills/`) ensina tudo isso ao Claude.
+
 **Na linha de comando** (Node 18 ou mais novo, sem nada para instalar):
 
 ```text
@@ -60,6 +62,9 @@ node cli/ferret.js exemplos/floresta.ferret            grava floresta.wav e flor
 node cli/ferret.js exemplos/floresta.ferret --check    só confere e mostra os avisos
 node cli/ferret.js exemplos/floresta.ferret --contact  a folha de conferência, floresta.png
 node cli/ferret.js exemplos/floresta.ferret --at 9     as linhas que tocam no compasso 9
+node cli/ferret.js musica.ferret --notes                as notas, os pedidos e as escolhas, com o que toca ali
+node cli/ferret.js musica.ferret --diff HEAD            o que mudou desde a última versão gravada no git
+node cli/ferret.js exemplos/floresta.ferret --info --json   os números, para um programa ler
 npm run web                                            a página em http://localhost:5318
 npm run web -- --dir musicas/                          a página com os .ferret da pasta, lidos e gravados no disco
 ```
@@ -85,14 +90,14 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho.
 | arquivo | o que faz |
 |---|---|
 | `js/theory.js` | tons, escalas, graus e acordes; empilha as notas de um acorde perto do anterior |
-| `js/lang.js` | o leitor: texto `.ferret` → notas no tempo, com os erros e avisos |
+| `js/lang.js` | o leitor: texto `.ferret` → notas no tempo, com os erros e avisos; e a conversa (`note`, `ask`, `choose`, `lock`) |
 | `js/synth.js` | os oito timbres, nota por nota |
 | `js/fx.js` | a sala (reverb), a medida de volume (LUFS), o limitador e o WAV |
 | `js/render.js` | da partitura ao som: mistura, sala, volume final e o loop sem emenda |
 | `js/check.js` | os avisos que dependem do som |
 | `js/analyze.js` | os ouvidos: o espectrograma, onde cada instrumento soa, quem cobre quem |
 | `js/font.js`, `js/raster.js`, `js/sheet.js` | a folha de conferência: uma fonte de pixels, um quadro de pixels e o desenho |
-| `js/report.js` | os relatórios em texto: `--info`, `--at` e `--diff` |
+| `js/report.js` | os relatórios: `--info`, `--at`, `--diff` e `--notes`, em texto e em JSON (`--json`) |
 | `js/job.js` | o trabalho da página, em partes (o som, o loop, a folha), com a memória das notas e o mudo e solo |
 | `js/job.js`, `js/worker.js`, `js/app.js` | a página: calcula numa thread separada (ou na própria página, aberta do disco) e toca |
 | `js/pasta.js` | o modo pasta da página: lê e grava os `.ferret` no disco, e ouve o que outro programa muda |
@@ -102,6 +107,7 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho.
 | `cli/web.js` | o servidor local da página, e o modo pasta (`--dir`); `cli/png.js` grava a folha em PNG |
 | `test/regress.js`, `test/web.js` | os testes: `npm test` (o `web.js` confere o modo pasta do servidor) |
 | `docs/guia/` | a referência da linguagem |
+| `.claude/skills/ferret/` | a skill do Claude: compor, conferir sem ouvir e conversar com você pelo arquivo |
 | `docs/logo.weasel` | o logo, desenhado no [Weasel](https://github.com/brlebtag/Weasel) (`logo.svg`, `logo.png` e `icone.png` saem dele) |
 | `docs/planos/` | os planos: o que já foi feito e o que vem |
 

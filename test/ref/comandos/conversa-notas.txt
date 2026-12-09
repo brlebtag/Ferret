@@ -1,0 +1,26 @@
+# saída: 0
+conversa.ferret: 2 para o Claude, 2 esperando você, 1 escolha
+
+para o Claude:
+  nota da linha 25, compasso 6: "o baixo está alto"
+    volume ali: -15,7 LUFS; cada um sozinho: baixo -18, sino -21, harpa -23
+    as linhas que tocam ali:
+      linha 14: sino : 5 - 6 5 3 - - . | 4 - 3 2 1 - - .   (pattern tema:b, tocado pela linha 20; compasso 6, 4 notas)
+      linha 18: harpa : arp up 1/8 vel=0.4..0.7   (compasso 6, 8 notas)
+      linha 19: baixo : root 1/4   (compasso 6, 4 notas)
+  pedido da linha 26, compassos 5 a 8: "o tema b canta mais que o a?"
+    resposta: "sim, o b"
+    volume ali: -16,1 LUFS; cada um sozinho: baixo -19, sino -20, harpa -24
+    as linhas que tocam ali:
+      linha 14: sino : 5 - 6 5 3 - - . | 4 - 3 2 1 - - .   (pattern tema:b, tocado pela linha 20; compassos 5 a 8, 16 notas)
+      linha 18: harpa : arp up 1/8 vel=0.4..0.7   (compassos 5 a 8, 32 notas)
+      linha 19: baixo : root 1/4   (compassos 5 a 8, 16 notas)
+
+esperando você:
+  nota da linha 24, compassos 3 a 4: "a harpa some # embaixo do sino"
+    resolvida: "subi a harpa e o sino desceu meia oitava". Ouça: se ficou bom, apague a linha; se não, tire o done para reabrir.
+  pedido da linha 27, compasso 2: "o começo está rápido?"
+    sem resposta ainda: ouça e responda com answer="sim" ou answer="não, …"
+
+as escolhas:
+  linha 15: tema, as versões a e b; toca a b

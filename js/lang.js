@@ -43,19 +43,135 @@
     return h >>> 0;
   }
 
-  // # só é comentário no começo ou depois de um espaço (o 7# é sustenido)
+  // # só é comentário no começo ou depois de um espaço (o 7# é sustenido), e fora das aspas
   function stripComment(line) {
+    let q = false;
     for (let i = 0; i < line.length; i++) {
-      if (line[i] === '#' && (i === 0 || /\s/.test(line[i - 1]))) return line.slice(0, i);
+      if (line[i] === '"') q = !q;
+      else if (!q && line[i] === '#' && (i === 0 || /\s/.test(line[i - 1]))) return line.slice(0, i);
     }
     return line;
   }
+  // as palavras da linha; um texto entre aspas ("a harpa some", answer="não, some no 11") é uma palavra só.
+  // open: as aspas abriram e não fecharam
   function words(line) {
     const out = [];
-    const re = /\S+/g;
-    let m;
-    while ((m = re.exec(line))) out.push({ w: m[0], col: m.index + 1 });
+    let i = 0;
+    while (i < line.length) {
+      if (/\s/.test(line[i])) { i++; continue; }
+      const start = i;
+      let q = false;
+      while (i < line.length && (q || !/\s/.test(line[i]))) { if (line[i] === '"') q = !q; i++; }
+      const x = { w: line.slice(start, i), col: start + 1 };
+      if (q) x.open = true;
+      out.push(x);
+    }
     return out;
+  }
+  const unquote = (s) => (s.length >= 2 && s[0] === '"' && s[s.length - 1] === '"' ? s.slice(1, -1) : s);
+  // um texto pronto para ir entre aspas: sem aspas dentro e numa linha só
+  const quote = (s) => `"${String(s).replace(/"/g, "'").replace(/\s*[\r\n]+\s*/g, ' ').trim()}"`;
+
+  // ---------- a conversa: note, ask e choose ----------
+  // note 9..12 "texto" [done | done="o que mudou"] · ask 9..12 "texto" [answer="sim"] · choose nome a b [use=b]
+  // fail e warn são os do parse; o talk() passa uns que só pulam a linha
+  function readTalk(ws, ln, fail, warn) {
+    const cmd = ws[0].w;
+    if (cmd === 'choose') {
+      if (ws.length < 2) fail(ln, ws[0].col, 'choose precisa do nome do pattern e das versões. Ex.: choose tema a b use=b');
+      const name = ws[1].w;
+      if (name.includes(':')) fail(ln, ws[1].col, `no choose vai só o nome do pattern (${name.split(':')[0]}), sem a versão. Ex.: choose ${name.split(':')[0]} a b`);
+      const versions = [], cols = {};
+      let use = null, useCol = 0;
+      for (const x of ws.slice(2)) {
+        const eq = x.w.indexOf('=');
+        if (eq > 0) {
+          if (x.w.slice(0, eq) === 'use') { use = x.w.slice(eq + 1); useCol = x.col; } else warn(ln, x.col, `a opção ${x.w.slice(0, eq)}= não existe no choose; ela é ignorada. Use: use=`);
+          continue;
+        }
+        if (!/^[a-z0-9]+$/i.test(x.w)) fail(ln, x.col, `"${x.w}" não é o nome de uma versão. Use letras ou números: choose ${name} a b`);
+        if (versions.includes(x.w)) fail(ln, x.col, `a versão ${x.w} aparece duas vezes no choose ${name}`);
+        versions.push(x.w); cols[x.w] = x.col;
+      }
+      if (versions.length < 2) fail(ln, ws[1].col, `choose ${name} precisa de duas versões ou mais. Ex.: choose ${name} a b`);
+      if (use !== null && !versions.includes(use)) fail(ln, useCol, `use=${use}: essa versão não está na lista do choose (${versions.join(', ')})`);
+      return { kind: 'choose', line: ln, col: ws[1].col, name, versions, cols, use: use === null ? versions[0] : use };
+    }
+    const ex = cmd === 'note' ? 'note 9..12 "a harpa some"' : 'ask 9..12 "a melodia aparece?"';
+    const r = ws[1] && /^(\d+)(?:\.\.(\d+))?$/.exec(ws[1].w);
+    if (!r) fail(ln, (ws[1] || ws[0]).col, `${cmd} precisa dos compassos: um (9) ou um trecho (9..12). Ex.: ${ex}`);
+    const from = Number(r[1]), to = r[2] ? Number(r[2]) : from;
+    if (from < 1) fail(ln, ws[1].col, 'os compassos começam no 1');
+    if (to < from) fail(ln, ws[1].col, `${ws[1].w}: o trecho vai do menor para o maior (${to}..${from})`);
+    const t = ws[2];
+    if (!t || !/^".*"$/.test(t.w)) fail(ln, (t || ws[1]).col, `${cmd} precisa de um recado entre aspas. Ex.: ${ex}`);
+    if (!unquote(t.w).trim()) fail(ln, t.col, `o recado do ${cmd} está vazio. Ex.: ${ex}`);
+    const item = { kind: cmd, line: ln, col: ws[0].col, from, to, text: unquote(t.w), done: false, doneText: '', answer: null };
+    for (const x of ws.slice(3)) {
+      const eq = x.w.indexOf('=');
+      const k = eq > 0 ? x.w.slice(0, eq) : x.w, v = eq > 0 ? unquote(x.w.slice(eq + 1)) : null;
+      if (cmd === 'note' && k === 'done') { item.done = true; item.doneText = v || ''; continue; }
+      if (cmd === 'ask' && k === 'answer' && v !== null) { item.answer = v; continue; }
+      warn(ln, x.col, `"${x.w}" sobrando no ${cmd}; ele é ignorado. ${cmd === 'note' ? 'Use done="o que mudou"' : 'Use answer="sim"'}`);
+    }
+    return item;
+  }
+
+  // só a conversa de um texto (as notas, os pedidos, as escolhas e as travas), sem ler a música: a página mostra
+  // enquanto você escreve. Uma linha com erro é pulada (o parse é quem diz o erro).
+  // locks: [{ from, to }]; o lock na linha de um pattern ou de uma section trava as linhas recuadas dele
+  function talk(text) {
+    const out = { notes: [], choices: [], locks: [] };
+    const SKIP = {}, skip = () => { throw SKIP; }, nop = () => {};
+    let head = null;
+    text.replace(/^﻿/, '').split(/\r?\n/).forEach((raw, i) => {
+      const ln = i + 1, body = stripComment(raw);
+      if (!body.trim()) return;
+      const all = words(body), indented = /^\s/.test(body);
+      let locked = false;
+      const ws = all.filter((x, j) => (j >= 1 && x.w === 'lock' ? ((locked = true), false) : true));
+      if (indented) {
+        if (head) head.to = ln;
+        if (locked) out.locks.push({ from: ln, to: ln });
+        return;
+      }
+      head = null;
+      if (locked) {
+        const l = { from: ln, to: ln };
+        out.locks.push(l);
+        if (ws[0].w === 'pattern' || ws[0].w === 'section') head = l;
+      }
+      if (!['note', 'ask', 'choose'].includes(ws[0].w) || all.some((x) => x.open)) return;
+      try {
+        const t = readTalk(ws, ln, skip, nop);
+        t.lock = locked;
+        (t.kind === 'choose' ? out.choices : out.notes).push(t);
+      } catch (e) { if (e !== SKIP) throw e; }
+    });
+    return out;
+  }
+
+  // muda, põe ou tira uma opção numa linha, sem mexer no resto (o lock continua no fim, o comentário também):
+  // setOption('ask 9 "oi"', 'answer', '"sim"') -> 'ask 9 "oi" answer="sim"'; token true: a palavra solta; null: tira
+  function setOption(line, key, token) {
+    const body = stripComment(line), comment = line.slice(body.length);
+    let b = body;
+    const ws = words(body);
+    for (let j = ws.length - 1; j >= 1; j--) {
+      const x = ws[j];
+      if (x.w !== key && !x.w.startsWith(key + '=')) continue;
+      let s = x.col - 1;
+      const e = s + x.w.length;
+      while (s > 0 && /[ \t]/.test(b[s - 1])) s--;
+      b = b.slice(0, s) + b.slice(e);
+    }
+    if (token !== null && token !== undefined) {
+      const add = token === true ? key : `${key}=${token}`;
+      const trimmed = b.replace(/\s+$/, ''), tail = b.slice(trimmed.length);
+      const m = /(\s+lock)$/.exec(trimmed);
+      b = m ? `${trimmed.slice(0, m.index)} ${add}${m[1]}${tail}` : `${trimmed} ${add}${tail}`;
+    }
+    return b + comment;
   }
   function fraction(s) {
     const m = /^(\d+)\/(\d+)$/.exec(s);
@@ -115,13 +231,21 @@
       return null;
     }
 
+    const chooses = {}, notes = [];
     const lines = text.replace(/^﻿/, '').split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
       const ln = i + 1;
       const body = stripComment(lines[i]);
       if (!body.trim()) continue;
-      const ws = words(body);
+      const all = words(body);
       const indented = /^\s/.test(body);
+      const open = all.find((x) => x.open);
+      if (open) fail(ln, open.col, 'as aspas abertas aqui não fecham. Feche o texto com outra " (aspas dentro do texto não valem: use \').');
+      // lock: uma palavra solta que trava a linha; o som não muda, então ela sai daqui
+      if (!indented && all[1] && all[1].w === 'lock' && ['inst', 'chords', 'pattern', 'section', 'choose'].includes(all[0].w)) {
+        fail(ln, all[1].col, `lock é a palavra que trava a linha, e não pode ser um nome. Ex.: ${all[0].w} tema … lock`);
+      }
+      const ws = all.filter((x, j) => !(j >= 1 && x.w === 'lock'));
 
       if (indented) {
         if (!block) fail(ln, ws[0].col, 'linha recuada fora de um pattern ou section. Tire o recuo ou ponha um pattern/section antes.');
@@ -202,8 +326,11 @@
         chords[name] = { name, list, line: ln, col: cs.name.col };
       } else if (cmd === 'pattern') {
         if (ws.length < 2) fail(ln, ws[0].col, 'pattern precisa de nome. Ex.: pattern batida');
+        const name = ws[1].w;
+        // uma versão: pattern tema:b (o choose escolhe qual toca)
+        if (name.includes(':') && !/^[^:]+:[a-z0-9]+$/i.test(name)) fail(ln, ws[1].col, `${name}: o nome de uma versão é o do pattern, dois-pontos e uma letra ou número. Ex.: pattern tema:b`);
         const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel']);
-        block = { kind: 'pattern', name: ws[1].w, opts, tracks: [], line: ln, col: ws[1].col };
+        block = { kind: 'pattern', name, opts, tracks: [], line: ln, col: ws[1].col };
         patterns[block.name] = block;
       } else if (cmd === 'section') {
         if (ws.length < 2) fail(ln, ws[0].col, 'section precisa de nome. Ex.: section a bars=8 chords=verso');
@@ -213,8 +340,24 @@
       } else if (cmd === 'arrange') {
         const { rest, opts } = splitOpts(ws.slice(1), ln, ['loop']);
         arrange = { list: rest, opts, line: ln };
+      } else if (cmd === 'note' || cmd === 'ask') {
+        notes.push(readTalk(ws, ln, fail, warn));
+      } else if (cmd === 'choose') {
+        const c = readTalk(ws, ln, fail, warn);
+        if (chooses[c.name]) fail(ln, c.col, `a escolha de ${c.name} já existe (linha ${chooses[c.name].line})`);
+        chooses[c.name] = c;
       } else {
-        fail(ln, ws[0].col, `não conheço "${cmd}". Os comandos são: song, inst, chords, pattern, section, arrange`);
+        fail(ln, ws[0].col, `não conheço "${cmd}". Os comandos são: song, inst, chords, pattern, section, arrange, e a conversa: note, ask, choose`);
+      }
+    }
+
+    // as versões de cada escolha: a versão v é o pattern nome:v; a versão a também pode ser o próprio pattern nome
+    const versionOf = (name, v) => patterns[`${name}:${v}`] || (v === 'a' ? patterns[name] : undefined);
+    for (const name in chooses) {
+      const c = chooses[name];
+      for (const v of c.versions) {
+        if (v === 'a' && patterns[name] && patterns[`${name}:a`]) fail(c.line, c.cols[v], `a versão a pode ser o pattern ${name} (linha ${patterns[name].line}) ou o ${name}:a (linha ${patterns[`${name}:a`].line}): apague um dos dois ou mude o nome`);
+        if (!versionOf(name, v)) fail(c.line, c.cols[v], v === 'a' ? `a versão a não existe. Ela é o pattern ${name} (ou ${name}:a): crie com pattern ${name}` : `a versão ${v} não existe. Crie com: pattern ${name}:${v}`);
       }
     }
 
@@ -229,7 +372,7 @@
     const barWn = mNum / mDen; // um compasso, em semibreves
     const events = [], bars = [], secList = [];
     const key = song.key;
-    const used = { patterns: new Set(), chords: new Set(), sections: new Set() };
+    const used = { patterns: new Set(), chords: new Set(), sections: new Set(), chooses: new Set() };
 
     // um pattern vira notas: devolve { length (semibreves), notes:[{inst,t,dur,midi,vel,line}] }
     const patCache = {};
@@ -326,9 +469,12 @@
         const rng = mulberry32(hash(`${song.seed}|${sec.name}|${occ[sx.w]}|${it.line}`));
         if (it.kind === 'play') {
           for (const px of it.pats) {
-            const p = patterns[px.w];
+            // play tema: a versão escolhida no choose tema (play tema:b toca sempre a b)
+            const ch = chooses[px.w];
+            const p = ch ? versionOf(px.w, ch.use) : patterns[px.w];
             if (!p) fail(it.line, px.col, `o pattern ${px.w} não existe`);
             used.patterns.add(p.name);
+            if (ch) used.chooses.add(px.w);
             const pn = patternNotes(p);
             if (pn.length > len + 1e-9 && occ[sx.w] === 1) {
               warn(it.line, px.col, `o pattern ${p.name} tem ${pn.length / barWn} compassos e a seção ${sec.name} só ${nBars}: o fim dele não toca`);
@@ -401,7 +547,22 @@
     // ---------- o que foi escrito e não toca ----------
     const playing = new Set(events.map((e) => e.inst));
     for (const n in insts) if (!playing.has(n)) warn(insts[n].line, 1, `o instrumento ${n} não toca em nenhuma seção`);
-    for (const n in patterns) if (!used.patterns.has(n)) warn(patterns[n].line, patterns[n].col, `o pattern ${n} não toca: nenhuma seção tem play ${n}`);
+    // as versões de uma escolha não tocam todas: quem avisa é a escolha que não toca
+    const inChoose = new Set();
+    for (const name in chooses) for (const v of chooses[name].versions) inChoose.add(versionOf(name, v).name);
+    for (const n in patterns) {
+      if (used.patterns.has(n) || inChoose.has(n)) continue;
+      const m = /^(.+):([a-z0-9]+)$/i.exec(n), c = m && chooses[m[1]];
+      const why = !m ? `nenhuma seção tem play ${n}` : c ? `a escolha da linha ${c.line} não tem a versão ${m[2]}` : `falta escolher a versão: choose ${m[1]} a ${m[2]}`;
+      warn(patterns[n].line, patterns[n].col, `o pattern ${n} não toca: ${why}`);
+    }
+    for (const n in chooses) if (!used.chooses.has(n)) warn(chooses[n].line, chooses[n].col, `a escolha ${n} não toca: nenhuma seção tem play ${n}`);
+    // as notas e os pedidos além do fim (o arrange pode ter encolhido)
+    for (const t of notes) {
+      if (t.to <= bars.length) continue;
+      const what = t.kind === 'note' ? 'a nota' : 'o pedido';
+      warn(t.line, t.col, t.from > bars.length ? `${what} fala do compasso ${t.from}, e a música tem ${bars.length}. Mude os compassos ou apague a linha.` : `${what} vai até o compasso ${t.to}, e a música acaba no ${bars.length}. Mude os compassos.`);
+    }
     for (const n in chords) if (!used.chords.has(n)) warn(chords[n].line, chords[n].col, `os acordes ${n} não são usados: nenhuma seção tem chords=${n}`);
     for (const n in sections) if (!used.sections.has(n)) warn(sections[n].line, sections[n].col, `a seção ${n} não está no arrange, então não toca`);
 
@@ -438,8 +599,9 @@
 
     events.sort((a, b) => a.t - b.t || (a.midi || 0) - (b.midi || 0) || (a.inst < b.inst ? -1 : a.inst > b.inst ? 1 : 0));
     warnings.sort((a, b) => a.line - b.line || a.col - b.col);
-    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: t0, loopStart, loopLine: arrange.line, warnings };
+    const conversa = { notes, choices: Object.values(chooses), locks: talk(text).locks };
+    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: t0, loopStart, loopLine: arrange.line, warnings, talk: conversa };
   }
 
-  F.lang = { parse, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE };
+  F.lang = { parse, talk, setOption, quote, unquote, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE };
 })(globalThis.Ferret = globalThis.Ferret || {});

@@ -190,6 +190,40 @@ function runCache() {
   pass(name);
 }
 
+// ---------- o --diff HEAD: um repositório git de verdade, numa pasta temporária ----------
+// grava o antes.ferret num commit, troca pelo depois.ferret e compara: tem que dar o mesmo que o --diff entre os dois
+// arquivos. E um arquivo que ainda não está no git dá um erro que diz isso.
+function runGit() {
+  const name = 'comando diff-head (git)';
+  const { execFileSync } = require('child_process');
+  try { execFileSync('git', ['--version'], { stdio: 'ignore' }); } catch (e) { console.log(`${paint(33, 'pulado')} ${name}: o git não está instalado`); return; }
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ferret-git-'));
+  const casos = path.join(__dirname, 'casos', 'diff'), cli = path.join(ROOT, 'cli', 'ferret.js');
+  const run = (cwd, ...a) => {
+    try { return { out: execFileSync(process.execPath, [cli, ...a], { cwd, encoding: 'utf8', stdio: 'pipe' }), code: 0 }; }
+    catch (e) { return { out: String(e.stdout || ''), err: String(e.stderr || ''), code: e.status }; }
+  };
+  try {
+    const git = (...a) => execFileSync('git', ['-c', 'user.name=Ferret', '-c', 'user.email=ferret@example.invalid', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, stdio: 'pipe' });
+    git('init', '-q');
+    fs.copyFileSync(path.join(__dirname, 'casos', 'conversa.ferret'), path.join(dir, 'm.ferret'));
+    git('add', 'm.ferret');
+    git('commit', '-q', '-m', 'antes');
+    fs.copyFileSync(path.join(casos, 'trava.ferret'), path.join(dir, 'm.ferret'));
+    const got = run(dir, 'm.ferret', '--diff', 'HEAD');
+    // o mesmo que o --diff entre os dois arquivos, com o aviso do lock lido do git: a saída guardada do comando
+    // "conversa-trava" de test/comandos.txt (sem a linha do código de saída), para não calcular tudo outra vez
+    const want = { out: fs.readFileSync(path.join(__dirname, 'ref', 'comandos', 'conversa-trava.txt'), 'utf8').split('\n').slice(1).join('\n') };
+    const body = (s) => s.split('\n').slice(1).join('\n').trimEnd();
+    fs.copyFileSync(path.join(casos, 'antes.ferret'), path.join(dir, 'novo.ferret'));
+    const outside = run(dir, 'novo.ferret', '--diff', 'HEAD');
+    if (!got.out.startsWith('m.ferret comparado com m.ferret no git (HEAD)')) fail(name, `a primeira linha devia dizer "no git (HEAD)", e veio:\n${got.out || got.err}`);
+    else if (body(got.out) !== body(want.out)) fail(name, `o --diff HEAD devia dar o mesmo que o --diff entre os arquivos, e deu:\n${got.out}`);
+    else if (outside.code !== 1 || !outside.err.includes('não está no git em HEAD')) fail(name, `um arquivo fora do git devia dar "não está no git em HEAD", e deu (saída ${outside.code}):\n${outside.err}`);
+    else pass(name);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
 // ---------- a linha de comando de verdade: test/comandos.txt ----------
 // cada linha: "nome: argumentos" (os caminhos a partir da raiz do projeto). A saída guardada tem o código de saída
 // na primeira linha, depois o que saiu (stdout, depois stderr).
@@ -226,8 +260,10 @@ async function commands() {
   const all = fs.readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'))
     .map((l) => { const i = l.indexOf(':'); return { name: l.slice(0, i).trim(), args: l.slice(i + 1).trim().split(/\s+/) }; });
   const todo = all.filter((c) => !only.length || only.some((o) => c.name.includes(o)));
-  // de 4 em 4, para não esperar um por um
-  for (let i = 0; i < todo.length; i += 4) await Promise.all(todo.slice(i, i + 4).map((c) => runCommand(c.name, c.args)));
+  // quatro de cada vez: quando um acaba, o próximo começa (sem esperar o mais lento de cada grupo)
+  let next = 0;
+  const worker = async () => { while (next < todo.length) { const c = todo[next++]; await runCommand(c.name, c.args); } };
+  await Promise.all(Array.from({ length: Math.min(4, todo.length) }, worker));
   const dir = path.join(REF, 'comandos');
   if (!only.length && fs.existsSync(dir)) {
     const names = new Set(all.map((c) => c.name));
@@ -241,6 +277,7 @@ async function commands() {
   for (const f of errors.filter(pick)) runError(f);
   if (!only.length || only.some((o) => 'memória das notas cache'.includes(o))) runCache();
   await commands();
+  if (!only.length || only.some((o) => 'diff-head git'.includes(o))) runGit();
   // referências que sobraram (caso apagado ou renomeado)
   if (!only.length && fs.existsSync(REF)) {
     const names = new Set(normal.map((f) => path.basename(f, '.ferret')));

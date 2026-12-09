@@ -1,0 +1,6 @@
+# espera: e_lock.ferret:2:6 erro: lock é a palavra que trava a linha, e não pode ser um nome
+inst lock bell
+chords c : i
+section a bars=1 chords=c
+  lock : arp up 1/8
+arrange a

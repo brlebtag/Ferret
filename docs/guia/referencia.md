@@ -12,6 +12,7 @@ O mesmo arquivo dá sempre o mesmo som, byte a byte, no navegador e na linha de 
 - [pattern: o que está escrito nota por nota](#pattern-o-que-está-escrito-nota-por-nota)
 - [section: um trecho da música](#section-um-trecho-da-música)
 - [arrange: a ordem e o loop](#arrange-a-ordem-e-o-loop)
+- [A conversa: note, ask, choose e lock](#a-conversa-note-ask-choose-e-lock)
 - [Os avisos](#os-avisos)
 - [Conferir sem ouvir](#conferir-sem-ouvir)
 - [Na página](#na-página)
@@ -51,6 +52,7 @@ Os seis comandos, nesta ordem: `song` (tempo, tom), `inst` (cada instrumento), `
 - `#` começa um comentário quando vem no começo da linha ou depois de um espaço. Grudado num número, é sustenido: `7#` é o sétimo grau meio tom acima.
 - Durações são frações da semibreve: `1/4` é uma semínima, `1/8` uma colcheia, `1/16` uma semicolcheia. Um compasso de 4/4 tem 16 passos de `1/16`.
 - Os números aceitam fração e decimal: `step=1/8`, `vel=0.6`, `vol=-4`.
+- Um texto vai entre aspas: `"a harpa some"`. Dentro das aspas, o `#` não começa comentário. Aspas dentro do texto não valem (use `'`), e aspas que abrem e não fecham dão erro.
 
 ## song: a música
 
@@ -240,6 +242,57 @@ A ordem dos trechos; um trecho pode voltar quantas vezes quiser. Os geradores so
 
 No jogo, toque o `musica.wav` uma vez e emende o `musica_loop.wav` em loop. Na página, a caixa **Repetir o loop** toca assim.
 
+## A conversa: note, ask, choose e lock
+
+São as linhas que você e o Claude usam para conversar sobre a música, no próprio arquivo. Nenhuma delas muda o som, menos o `choose`, que escolhe a versão que toca.
+
+```ferret
+# A conversa num arquivo: duas versões do tema, uma trava, uma nota e um pedido
+song tempo=96 key=Am seed=3
+
+inst harpa pluck lock
+inst sino bell
+inst baixo bass
+
+chords roda : i VI III VII
+
+pattern tema step=1/8 oct=5 lock
+  sino : 5 - 4 3 1 - - . | 6 - 5 4 3 - - .
+pattern tema:b step=1/8 oct=5
+  sino : 5 - 6 5 3 - - . | 4 - 3 2 1 - - .
+choose tema a b use=b
+
+section a bars=4 chords=roda
+  harpa : arp up 1/8
+  baixo : root 1/4
+  play tema
+
+arrange a loop=a
+
+note 3..4 "a harpa some" done="subi a harpa e desci o sino"
+ask 1..4 "o tema b canta mais que o a?" answer="sim"
+```
+
+**`note 3..4 "a harpa some"`: você aponta um trecho.** Os compassos são um só (`note 9 "…"`) ou um trecho (`9..12`), contados como na folha. O recado vai entre aspas.
+
+- Quando o Claude resolve, ele escreve o que fez: `done="subi a harpa e desci o sino"` (ou só `done`).
+- Você ouve. Se ficou bom, apague a linha; se não, tire o `done`, e a nota volta para o Claude.
+
+**`ask 1..4 "o tema b canta mais que o a?"`: o Claude pergunta.** Ele pergunta só o que nenhuma medida responde. A resposta fica na própria linha: `answer="sim"` ou `answer="não, some no 3"`.
+
+**`pattern tema:b` e `choose tema a b use=b`: versões de um trecho.** O `pattern tema:b` é a versão b do `pattern tema`, que é a versão a (ou escreva `pattern tema:a`). O `choose` lista as versões, e o `use=` escolhe a que toca; sem ele, toca a primeira da lista.
+
+- `play tema` toca a versão escolhida, e `play tema:b` toca sempre a b.
+- Uma versão que não está em nenhum `choose` não toca, e dá aviso.
+
+**`lock`: o que está aprovado.** Uma palavra solta no fim de qualquer linha. Na linha de um `pattern` ou de uma `section`, trava também as linhas recuadas dela. O som não muda. Mas:
+
+- na página, os botões que escreveriam nessa linha ficam apagados, e o número dela ganha uma marca;
+- o `--diff` avisa primeiro quando algo travado mudou ou sumiu;
+- o Claude não muda uma linha travada sem perguntar.
+
+**Um cuidado:** a força sorteada (`vel=0.4..0.7`) usa o número da linha. Uma linha nova no meio do arquivo muda a força das notas de baixo dela. Por isso, as notas e os pedidos vão para o fim do arquivo (o **+ Nota** da página faz assim).
+
 ## Os avisos
 
 O Ferret para no primeiro **erro** (uma coisa que ele não entende) e mostra os **avisos** (coisas que ele entende, mas que provavelmente não são o que você quis). Todos dizem o arquivo, a linha e a coluna, e o que fazer:
@@ -254,6 +307,8 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 - um `-` no começo de uma linha, que não segura nada;
 - uma opção que não existe ali (`brilho=` no lugar de `bright=`);
 - um instrumento, pattern, lista de acordes ou seção que foi escrito e não toca;
+- uma versão (`pattern tema:c`) que não está em nenhum `choose`, ou um `choose` que nenhuma seção toca;
+- uma nota ou um pedido além do fim da música (o arrange pode ter encolhido);
 - um pattern mais comprido que a seção (o fim dele não toca);
 - uma nota fora da faixa boa do timbre (um baixo no ré 5, um sino no dó 3);
 - uma nota fora do tom e do acorde, longa (uma semínima ou mais), num tempo forte (o começo do compasso, ou o meio dele em 4/4). Quase sempre é um `#` ou um `b` que escapou. Nota de passagem curta, ou fora do tempo forte, não conta.
@@ -267,7 +322,7 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 
 ## Conferir sem ouvir
 
-Cinco comandos viram o som em texto e imagem. Servem para achar um problema antes de ouvir, e para ir de "o compasso 9 está estranho" à linha do código. Nenhum deles grava o WAV, e podem ir juntos (`--check --contact`).
+Seis comandos viram o som em texto e imagem. Servem para achar um problema antes de ouvir, e para ir de "o compasso 9 está estranho" à linha do código. Nenhum deles grava o WAV, e podem ir juntos (`--check --contact`).
 
 **`--contact`: a folha de conferência**, um PNG com a música inteira:
 
@@ -292,6 +347,25 @@ as linhas que tocam aqui:
 
 **`--diff antes.ferret`: o que mudou** de uma versão para a outra. As notas (a mais, a menos, trocadas, com outra duração), por compasso e instrumento, com a linha; o volume final, o de cada instrumento (sem contar o ganho final, que sobe e desce todo mundo junto) e os compassos que mudaram de volume. Quando nada mudou no som, ele diz "igual, amostra por amostra".
 
+- **`--diff HEAD`** compara com a última versão gravada no git, sem precisar de uma cópia. Também vale `--diff HEAD~1` ou um commit (`--diff 9ab3530`).
+- **O que estava travado vem primeiro.** Um bloco com `lock` que mudou ou saiu aparece no alto, com as linhas: "atenção: mudou o que estava travado (lock)".
+
+**`--notes`: a conversa.** As notas e os pedidos do arquivo, em dois grupos: **para o Claude** (as notas abertas e os pedidos respondidos) e **esperando você** (as notas resolvidas e os pedidos sem resposta). Cada nota e cada pedido vêm com o volume de cada instrumento naqueles compassos e as linhas que tocam ali. Depois, as escolhas, com a versão que toca.
+
+```text
+conversa.ferret: 2 para o Claude, 2 esperando você, 1 escolha
+
+para o Claude:
+  nota da linha 25, compasso 6: "o baixo está alto"
+    volume ali: -15,7 LUFS; cada um sozinho: baixo -18, sino -21, harpa -23
+    as linhas que tocam ali:
+      linha 14: sino : 5 - 6 5 3 - - . | 4 - 3 2 1 - - .   (pattern tema:b, tocado pela linha 20; compasso 6, 4 notas)
+      linha 18: harpa : arp up 1/8 vel=0.4..0.7   (compasso 6, 8 notas)
+      linha 19: baixo : root 1/4   (compasso 6, 4 notas)
+```
+
+**`--json`: os números para um programa.** Junto com `--check`, `--info`, `--at`, `--diff` ou `--notes`, a resposta sai num objeto JSON só, com os números com ponto (e até duas casas): `warnings` (os avisos, com `file`, `line`, `col` e `text`), e `check`, `info`, `at`, `diff` ou `notes`, um para cada comando pedido. Um erro no código também sai em JSON, em `error`, com a linha e a coluna. Sem conferência, ele diz o que gravou, em `wav` e `loop`.
+
 ## Na página
 
 A página é o mesmo Ferret: o mesmo código dá o mesmo som, byte a byte. O que ela tem a mais é para ouvir e apontar:
@@ -315,6 +389,19 @@ A página é o mesmo Ferret: o mesmo código dá o mesmo som, byte a byte. O que
 - **Atalhos:** Ctrl+Enter toca, Esc para, Ctrl+S salva, Ctrl+O abre, Ctrl+G vai para uma linha, Tab recua dois espaços.
 
 A vista e o tema ficam guardados neste navegador; nada disso vai para o código.
+
+### A conversa
+
+Na coluna da direita, a lista **A conversa** mostra as notas, os pedidos e as escolhas do código, e muda enquanto você escreve.
+
+- **+ Nota** aponta um trecho para o Claude. Ela usa os compassos escolhidos na folha (arrastando por eles), ou o compasso que está tocando, e pede o recado. A linha `note` nova vai para o fim do arquivo.
+- **Cada nota e cada pedido** têm o ▶, que repete aqueles compassos, e o número da linha, que leva a ela no código.
+- **A nota** tem **apagar** e, quando o Claude resolveu, **reabrir** (tira o `done`).
+- **O pedido do Claude** tem **sim** e **não…**. O "não…" pede um recado (pode ficar vazio). A resposta vai para o `answer=`.
+- **As versões** têm um botão para cada uma. Trocar escreve o `use=` e calcula de novo; se estava tocando, continua do mesmo ponto.
+- **Na folha,** cada nota e cada pedido ganham uma faixa em cima dos compassos: amarela a nota aberta, azul o pedido, cinza o que já foi resolvido ou respondido.
+
+Cada gesto é uma mudança pequena no código e entra no Ctrl+Z. Numa linha com `lock`, os botões ficam apagados.
 
 ### Junto com o Claude: o modo pasta
 
@@ -342,6 +429,9 @@ ferret musica.ferret --contact       a folha de conferência, musica.png (e os a
 ferret musica.ferret --info          a música em números
 ferret musica.ferret --at 9          o compasso 9: as linhas que tocam ali
 ferret musica.ferret --diff antes.ferret   o que mudou
+ferret musica.ferret --diff HEAD     o que mudou desde a última versão gravada no git
+ferret musica.ferret --notes         a conversa: as notas, os pedidos e as escolhas
+ferret musica.ferret --info --json   o mesmo, num objeto JSON
 ferret -e "song tempo=90;inst s bell;…"   o código direto, com ; no lugar de cada quebra de linha
 ferret - < musica.ferret             lê da entrada padrão
 ```
@@ -353,7 +443,9 @@ ferret - < musica.ferret             lê da entrada padrão
 | `--contact` | a folha de conferência em PNG; `--contact folha.png` escolhe o nome |
 | `--info` | seções, volume e cada instrumento |
 | `--at 9`, `--at 0:42` | um compasso ou um instante: as linhas que tocam ali |
-| `--diff antes.ferret` | o que mudou nas notas e no som |
+| `--diff antes.ferret` | o que mudou nas notas e no som; `--diff HEAD` compara com a versão do git |
+| `--notes` | a conversa: as notas (`note`), os pedidos (`ask`) e as escolhas (`choose`) |
+| `--json` | a conferência num objeto JSON só, com os avisos dentro |
 | `--no-loop` | não grava o `_loop.wav` |
 | `-q` | quieto: só erros e avisos |
 | `--version` | a versão |

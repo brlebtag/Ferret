@@ -1,6 +1,6 @@
 # O estúdio: você na interface, o Claude no código
 
-**Situação:** estudo de 09/12/2026. As 8 decisões foram tomadas no mesmo dia: você aceitou todas as recomendações (seção 7). A etapa 4, a mesa, saiu na 0.4.0 (seção 8, com o "Como ficou" no fim). A etapa 5, a conversa, espera o "pode fazer".
+**Situação:** estudo de 09/12/2026. As 8 decisões foram tomadas no mesmo dia: você aceitou todas as recomendações (seção 7). A etapa 4, a mesa, saiu na 0.4.0 (seção 8, com o "Como ficou" no fim). A etapa 5, a conversa, saiu na 0.5.0 (seção 9, com o "Como ficou" no fim).
 
 **O pedido.** O Ferret deve funcionar como o Weasel. O Claude trabalha no código; uma pessoa ouve e corrige pela interface, e também pode mexer no código quando quiser. Do Weasel, você quer três coisas:
 
@@ -404,3 +404,120 @@ O `cli/web.js` ganhou o `--dir` e passou a exportar `start()`, para o teste liga
 - **A página aberta direto do disco:** o navegador de teste abre um arquivo só como imagem parada, sem rodar nada. Ali, a página segue o mesmo caminho do GitHub Pages: sem pasta.
 - **O Firefox**, como na etapa 3.
 
+
+## 9. A etapa 5 em detalhe: a conversa (09/12/2026)
+
+O que entra. As escolhas pequenas que fiz sozinho estão marcadas com *, para você confirmar.
+
+### 9.1 As linhas novas
+
+Nenhuma delas muda o som, menos o `choose`, que escolhe a versão que toca.
+
+- **O texto vai entre aspas:** `"a harpa some"`. Dentro das aspas, o `#` não começa comentário. Aspas dentro do texto não valem; use `'`*. Aspas abertas e não fechadas dão erro.
+- **`note 9..12 "a harpa some"`:** você aponta um trecho (ou um compasso só: `note 9 "…"`).
+  - Quando o Claude resolve, escreve o que fez: `note 9..12 "a harpa some" done="subi a harpa 3 dB"`.
+  - Você ouve e apaga a linha, ou tira o `done=` para reabrir.
+  - Uma nota além do fim da música dá aviso, e não erro*: o arrange pode ter encolhido.
+- **`ask 9..12 "a melodia aparece por cima?"`:** o Claude pergunta. A resposta fica na linha: `answer="sim"` ou `answer="não, some no 11"`.
+- **As versões:** `pattern tema:b` é a versão b do `pattern tema`, e `choose tema a b use=b` escolhe qual toca.
+  - O `pattern tema` é a versão a*.
+  - Sem `use=`, toca a primeira da lista*.
+  - `play tema` toca a escolhida; `play tema:b` toca sempre a b*.
+  - Uma versão fora de qualquer `choose` dá o aviso de sempre: não toca.
+  - Por enquanto, só o `pattern` tem versões*; o `section` e o `chords` ficam para quando fizer falta.
+- **`lock`:** uma palavra solta, no fim de qualquer linha. Na linha de um `pattern` ou de uma `section`, trava também as linhas recuadas dela*.
+
+**Um cuidado que apareceu no desenho:** o sorteio da força (`vel=0.5..0.9`) usa o número da linha. Uma linha nova no meio do arquivo muda a força das notas de baixo. Por isso, a página põe as notas novas **no fim do arquivo***. Ao apagar uma nota que tem música depois dela, a página deixa a linha vazia no lugar*, para nada andar.
+
+### 9.2 Na linha de comando
+
+- **`--notes`:** o que está aberto, em três grupos:
+  - **para o Claude:** as notas abertas e os pedidos já respondidos;
+  - **esperando você:** as notas resolvidas e os pedidos sem resposta;
+  - **as escolhas:** cada `choose`, com as versões e a que toca.
+
+  Cada nota e cada pedido vêm com o volume de cada instrumento naqueles compassos e as linhas que tocam ali, como no `--at`.
+- **`--diff HEAD`:** compara com a última versão gravada no git (também `HEAD~1` ou um commit). A saída é a do `--diff` de hoje.
+- **O `--diff` avisa do que estava travado:** um bloco com `lock` que mudou ou sumiu aparece primeiro, com as linhas.
+- **`--json`:** junto com o `--check`, o `--info`, o `--at`, o `--diff` e o `--notes`. Sai um objeto JSON só, com os números sem arredondar para o português (ponto, e não vírgula). Os avisos vão dentro dele, e não no texto de erro. O erro do código também vira JSON, com a linha e a coluna*.
+
+### 9.3 Na página
+
+- **A conversa:** uma lista nova na coluna da direita, acima de "A linguagem em um minuto"*. Ela mostra as notas, os pedidos e as escolhas do arquivo e muda enquanto você escreve, sem precisar tocar.
+  - **+ Nota:** usa os compassos escolhidos na folha (arrastando), ou o compasso que está tocando, e pede o recado*. A linha nova vai para o fim do arquivo.
+  - **Cada nota e cada pedido** têm o ▶, que repete aqueles compassos, e "ir à linha".
+  - **A nota** tem "apagar" e, quando resolvida, "reabrir".
+  - **O pedido** tem **sim** e **não…**. O "sim" grava na hora; o "não…" pede o recado*.
+  - **A escolha** tem um botão por versão. Trocar calcula de novo e, se estava tocando, continua do mesmo ponto.
+- **Na folha,** cada nota e cada pedido ganham uma faixa colorida em cima dos compassos*: amarela a nota aberta, azul o pedido, cinza o que já foi resolvido ou respondido.
+- **O `lock`:** o número da linha travada ganha uma marca, e os botões que escreveriam nela ficam apagados*.
+- Cada gesto vira uma mudança pequena no código e entra no Ctrl+Z. No modo pasta, vai para o disco, e o Claude vê.
+
+### 9.4 A skill `ferret`
+
+Ela fica em `.claude/skills/ferret/SKILL.md`, no git, e ensina:
+- o ciclo: escrever, `--check`, ler a folha e só então pedir para ouvir;
+- os timbres e as opções que soam bem;
+- a conversa: começar pelo `--notes`, resolver com `done=`, perguntar com `ask` só o que nenhuma medida responde, oferecer versões com `choose`, não mexer no que tem `lock` sem perguntar, e ler o `--diff HEAD` depois que você mexeu;
+- o `--json`, para os números.
+
+**Para você decidir:** uma cópia curta em `~/.claude/skills/ferret`, como a do Weasel, deixa o Claude usar o Ferret de outro projeto (a trilha de um jogo). Ela muda a configuração do Claude no seu computador, então fica para o seu "pode".
+
+### 9.5 Como conferir
+
+- **Casos novos em `test/casos/`:**
+  - um arquivo com `note`, `ask`, `choose` e `lock`, sem aviso;
+  - os erros (aspas abertas, nota sem recado, versão que não existe, `use=` fora da lista);
+  - os avisos (versão sem `choose`, nota além do fim).
+- **O som não muda:** o mesmo arquivo, com as linhas da conversa trocadas por linhas vazias, dá o mesmo som amostra por amostra (um `--diff` em `test/comandos.txt`).
+- **A linha de comando:** o `--notes`, o `--json` de cada comando e o aviso do `lock` no `--diff` entram em `test/comandos.txt`. O `--diff HEAD` ganha um teste com um repositório git temporário.
+- **No navegador:** a conversa aparece enquanto se escreve; + Nota, ▶, sim e não, a troca de versão tocando, as faixas na folha, o `lock`, e o Ctrl+Z de cada gesto. No modo pasta, cada gesto chega ao disco.
+- **As referências do som não mudam.**
+- **O guia acompanha:** a referência, a ajuda da linha de comando, a ajuda da página, o README e o `CLAUDE.md`.
+- Sai na versão **0.5.0**.
+
+### 9.6 Como ficou (0.5.0, 09/12/2026)
+
+Entrou tudo das seções 9.1 a 9.4, com as escolhas marcadas com * do jeito que estavam. A cópia da skill em `~/.claude/skills/ferret` não foi feita: ela espera o seu "pode".
+
+**Onde ficou cada coisa:**
+- `js/lang.js`: as aspas, o `note`, o `ask`, o `choose`, o `lock` e as versões do pattern. Ganhou também o `talk()`, que lê só a conversa de um texto (a página usa enquanto você escreve), e o `setOption()`, que troca uma opção numa linha sem mexer no resto (nem no comentário, nem no `lock`).
+- `js/report.js`: o `--notes` e o `--json`. Cada relatório agora sai primeiro em números e depois vira texto; o texto do `--info`, do `--at` e do `--diff` ficou igual, letra por letra.
+- `cli/ferret.js`: o `--notes`, o `--json` e o `--diff HEAD` (o git é chamado só ali).
+- `js/app.js`: a lista "A conversa", as faixas na folha e a marca do `lock`.
+- `.claude/skills/ferret/SKILL.md`: a skill.
+
+**Mais escolhas pequenas, feitas na hora (para você confirmar):**
+- **Na folha, o que está aberto fica por cima:** onde uma nota aberta e um pedido respondido se cruzam, a faixa é amarela. Na primeira tentativa, o cinza cobria a nota.
+- **O ▶ de uma nota além do fim** não faz nada; uma nota que passa do fim toca até o último compasso.
+- **O "não…" vazio** grava `answer="não"`; com recado, `answer="não, o recado"`.
+- **+ Nota sem compasso escolhido e sem tocar** pergunta os compassos antes do recado.
+- **Aspas dentro do recado** viram `'`, em vez de dar erro.
+- **O `--diff HEAD`** só aceita `HEAD`, `HEAD~1`, `HEAD^` ou um commit em hexadecimal; um arquivo com esse nome ganha a preferência. Um arquivo que ainda não está em nenhum commit dá erro em português ("ele ainda não foi gravado num commit?").
+- **O `--json`** arredonda os números em duas casas, e um número que não existe (o volume de um silêncio) vira `null`.
+- **Não entrou um erro para dois patterns com o mesmo nome.** Faria sentido, mas mudaria músicas que hoje funcionam (a segunda vence, em silêncio).
+
+**Como foi conferido:**
+- **O `npm test` passa:** 60 conferências, 18 delas novas.
+  - `test/casos/conversa.ferret`, com tudo da conversa e sem aviso;
+  - sete casos de erro e aviso em `test/casos/erros/` (aspas abertas, nota sem recado, versão que não existe, `use=` fora da lista, `lock` como nome, versão sem `choose`, nota além do fim);
+  - nove linhas novas em `test/comandos.txt`: o `--notes` (em texto e em JSON), o `--json` do `--info`, do `--at`, do `--diff`, do `--check` e de um erro, e o aviso do `lock` no `--diff`;
+  - o `--diff HEAD` num repositório git temporário, que também confere o erro do arquivo fora do git.
+- **O som não mudou:** as referências de antes batem, e o mesmo arquivo com as linhas da conversa trocadas por linhas vazias dá "o som: igual, amostra por amostra".
+- **No navegador, no modo pasta:**
+  - a lista aparece e muda enquanto se escreve, no Estúdio e no Dividido, nos dois temas;
+  - **sim**, **não…** com recado, **reabrir**, **apagar** e **+ Nota** (com os compassos escolhidos na folha) chegam ao disco em menos de um segundo, e o Ctrl+Z desfaz;
+  - trocar de versão tocando grava o `use=`, calcula de novo e continua do mesmo ponto;
+  - uma mudança do Claude no disco (resolver e travar uma nota) aparece na lista, com os botões apagados e a marca no número da linha;
+  - as faixas na folha têm as cores certas, compasso por compasso;
+  - o console fica sem erro.
+- **Fora do modo pasta** (o GitHub Pages), o + Nota e o Ctrl+Z também funcionam.
+
+**Um custo que apareceu:** o `npm test` foi de 33 s para 55 s, porque cada comando novo calcula a música inteira. Três mudanças trouxeram para uns 42 s:
+- o `--json` do `--info` e do `--at` passou da floresta (3 s cada) para um caso pequeno, que confere o mesmo formato;
+- o teste do `--diff HEAD` compara com a saída já guardada de outro comando, em vez de calcular as duas músicas de novo;
+- os comandos rodam quatro de cada vez, e o próximo começa quando um acaba (antes, cada grupo de quatro esperava o mais lento).
+
+**E um conserto no caminho:** o `--diff` lia a versão de antes só depois de calcular o som da nova. Um arquivo fora do git, ou um nome errado, esperava o cálculo inteiro para dar o erro; agora o erro vem na hora.
+
+**O que não foi conferido:** o Firefox e a página aberta direto do disco, como na etapa 4.

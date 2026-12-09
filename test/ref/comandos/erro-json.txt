@@ -1,0 +1,11 @@
+# saída: 1
+{
+  "file": "e_aspas.ferret",
+  "warnings": [],
+  "error": {
+    "file": "e_aspas.ferret",
+    "line": 8,
+    "col": 8,
+    "text": "as aspas abertas aqui não fecham. Feche o texto com outra \" (aspas dentro do texto não valem: use ')."
+  }
+}

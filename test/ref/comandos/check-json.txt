@@ -1,0 +1,20 @@
+# saída: 0
+{
+  "file": "a_quieto.ferret",
+  "warnings": [
+    {
+      "file": "a_quieto.ferret",
+      "line": 5,
+      "col": 1,
+      "text": "o instrumento chiado mal se ouve: -57 LUFS sozinho, 41 abaixo da música. Suba o vol= dele (ex.: vol=-17, uns 18 abaixo da música) ou tire o instrumento."
+    }
+  ],
+  "check": {
+    "songSec": 4,
+    "tailSec": 3,
+    "lufs": -16,
+    "peak": -6.93,
+    "limiterDb": 0,
+    "loop": null
+  }
+}

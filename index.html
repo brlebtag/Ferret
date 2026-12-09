@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="docs/logo.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <script>try{var p=localStorage.getItem('ferret.theme'),v=localStorage.getItem('ferret.view'),h=document.documentElement;h.dataset.theme=p==='light'||(p==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';h.dataset.view=v==='code'||v==='studio'?v:'split'}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.view='split'}</script>
-<link rel="stylesheet" href="css/style.css?v=0.4.1">
+<link rel="stylesheet" href="css/style.css?v=0.5.0">
 </head>
 <body>
 <header class="top">
@@ -48,6 +48,14 @@
     </div>
     <ul id="msgs" class="msgs"></ul>
 
+    <section id="talk" class="talk" aria-label="A conversa com o Claude">
+      <div class="talkHead">
+        <b>A conversa</b>
+        <button id="talkNote" type="button" title="Aponta um trecho para o Claude: escreva o que ouviu. Usa os compassos escolhidos na folha (arrastando), ou o que está tocando.">+ Nota</button>
+      </div>
+      <ul id="talkList" class="talkList"></ul>
+    </section>
+
     <details id="help" class="help" open>
       <summary>A linguagem em um minuto</summary>
       <pre><code><b>song</b> tempo=84 key=Dm meter=4/4 seed=7
@@ -65,6 +73,7 @@
       <p>Timbres: <code>pluck</code> <code>bell</code> <code>pad</code> <code>bass</code> <code>kick</code> <code>snare</code> <code>clap</code> <code>hat</code>. Tudo é calculado na hora, sem amostras: o mesmo código dá sempre o mesmo som.</p>
       <p id="helpKeys"><b>Atalhos:</b> <kbd>Ctrl</kbd>+<kbd>Enter</kbd> toca · <kbd>Esc</kbd> para · <kbd>Ctrl</kbd>+<kbd>S</kbd> salva · <kbd>Ctrl</kbd>+<kbd>O</kbd> abre · <kbd>Ctrl</kbd>+<kbd>G</kbd> vai para a linha · <kbd>Tab</kbd> recua dois espaços. Em <b>Exibir</b>: as vistas Código, Dividido e Estúdio, e o tema. No Dividido, o cursor numa linha acende as notas dela na folha.</p>
       <p><b>Junto com o Claude:</b> <code>npm run web -- --dir pasta</code> abre os <code>.ferret</code> da pasta. O que você muda vai para o disco, e o que o Claude grava lá aparece aqui na hora.</p>
+      <p><b>A conversa</b>, no próprio código: <code>note 9..12 "a harpa some"</code> aponta um trecho para o Claude (o <b>+ Nota</b> escreve para você); <code>ask 9..12 "…"</code> é a pergunta dele, que você responde com <b>sim</b> ou <b>não</b>; <code>pattern tema:b</code> e <code>choose tema a b use=b</code> trocam de versão; <code>lock</code> no fim de uma linha trava o que você já aprovou. Nada disso muda o som, menos a versão escolhida.</p>
     </details>
   </section>
 </main>
@@ -89,21 +98,21 @@
   <button id="barWarn" type="button" class="warnBtn" hidden></button>
 </footer>
 
-<script src="js/theory.js?v=0.4.1"></script>
-<script src="js/lang.js?v=0.4.1"></script>
-<script src="js/synth.js?v=0.4.1"></script>
-<script src="js/fx.js?v=0.4.1"></script>
-<script src="js/render.js?v=0.4.1"></script>
-<script src="js/analyze.js?v=0.4.1"></script>
-<script src="js/check.js?v=0.4.1"></script>
-<script src="js/font.js?v=0.4.1"></script>
-<script src="js/raster.js?v=0.4.1"></script>
-<script src="js/sheet.js?v=0.4.1"></script>
-<script src="js/job.js?v=0.4.1"></script>
-<script src="js/examples.js?v=0.4.1"></script>
-<script src="js/theme.js?v=0.4.1"></script>
-<script src="js/menu.js?v=0.4.1"></script>
-<script src="js/pasta.js?v=0.4.1"></script>
-<script src="js/app.js?v=0.4.1"></script>
+<script src="js/theory.js?v=0.5.0"></script>
+<script src="js/lang.js?v=0.5.0"></script>
+<script src="js/synth.js?v=0.5.0"></script>
+<script src="js/fx.js?v=0.5.0"></script>
+<script src="js/render.js?v=0.5.0"></script>
+<script src="js/analyze.js?v=0.5.0"></script>
+<script src="js/check.js?v=0.5.0"></script>
+<script src="js/font.js?v=0.5.0"></script>
+<script src="js/raster.js?v=0.5.0"></script>
+<script src="js/sheet.js?v=0.5.0"></script>
+<script src="js/job.js?v=0.5.0"></script>
+<script src="js/examples.js?v=0.5.0"></script>
+<script src="js/theme.js?v=0.5.0"></script>
+<script src="js/menu.js?v=0.5.0"></script>
+<script src="js/pasta.js?v=0.5.0"></script>
+<script src="js/app.js?v=0.5.0"></script>
 </body>
 </html>

@@ -1,0 +1,95 @@
+# saída: 0
+{
+  "file": "compasso.ferret",
+  "warnings": [],
+  "at": {
+    "bar": 2,
+    "bars": 4,
+    "section": "a",
+    "occurrence": null,
+    "chord": "Em",
+    "from": 1.8,
+    "to": 3.6,
+    "lufs": -15.75,
+    "insts": [
+      {
+        "name": "grave",
+        "lufs": -18.51
+      },
+      {
+        "name": "bumbo",
+        "lufs": -19.44
+      },
+      {
+        "name": "valsa",
+        "lufs": -22.32
+      }
+    ],
+    "at": {
+      "sec": 2,
+      "beat": 1,
+      "sounding": [
+        {
+          "inst": "bumbo",
+          "notes": [
+            "x"
+          ]
+        },
+        {
+          "inst": "grave",
+          "notes": [
+            "E2"
+          ]
+        },
+        {
+          "inst": "valsa",
+          "notes": [
+            "E4"
+          ]
+        }
+      ]
+    },
+    "lines": [
+      {
+        "line": 10,
+        "src": "bumbo : x . . . . . | x . . . x .",
+        "inst": "bumbo",
+        "pattern": "pe",
+        "play": 15,
+        "drum": true,
+        "count": 2
+      },
+      {
+        "line": 13,
+        "src": "valsa : arp updown 1/8 oct=4",
+        "inst": "valsa",
+        "pattern": null,
+        "play": null,
+        "drum": false,
+        "count": 6,
+        "notes": [
+          "E4",
+          "G4",
+          "B4",
+          "E5",
+          "B4",
+          "G4"
+        ]
+      },
+      {
+        "line": 14,
+        "src": "grave : root 1/4",
+        "inst": "grave",
+        "pattern": null,
+        "play": null,
+        "drum": false,
+        "count": 3,
+        "notes": [
+          "E2",
+          "E2",
+          "E2"
+        ]
+      }
+    ]
+  }
+}

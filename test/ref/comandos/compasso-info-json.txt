@@ -1,0 +1,81 @@
+# saída: 0
+{
+  "file": "compasso.ferret",
+  "warnings": [],
+  "info": {
+    "file": "compasso.ferret",
+    "tempo": 100,
+    "key": "G",
+    "meter": "3/4",
+    "seed": 6,
+    "bars": 4,
+    "songSec": 7.2,
+    "tailSec": 3.3,
+    "lufs": -16,
+    "target": -16,
+    "peak": -1.28,
+    "limiterDb": 0,
+    "loop": null,
+    "sections": [
+      {
+        "name": "a",
+        "from": 1,
+        "to": 4,
+        "chords": [
+          "G",
+          "Em",
+          "Am",
+          "D"
+        ],
+        "lufs": -15.91
+      }
+    ],
+    "insts": [
+      {
+        "name": "valsa",
+        "type": "pluck",
+        "line": 3,
+        "drum": false,
+        "notes": 24,
+        "low": "D4",
+        "high": "A5",
+        "lufs": -21.98,
+        "hz": {
+          "lo": 585.94,
+          "hi": 2355.47,
+          "peak": 925.78
+        }
+      },
+      {
+        "name": "grave",
+        "type": "bass",
+        "line": 4,
+        "drum": false,
+        "notes": 12,
+        "low": "A1",
+        "high": "G2",
+        "lufs": -18.77,
+        "hz": {
+          "lo": 35.16,
+          "hi": 199.22,
+          "peak": 58.59
+        }
+      },
+      {
+        "name": "bumbo",
+        "type": "kick",
+        "line": 5,
+        "drum": true,
+        "notes": 6,
+        "low": null,
+        "high": null,
+        "lufs": -19.04,
+        "hz": {
+          "lo": 46.88,
+          "hi": 140.63,
+          "peak": 58.59
+        }
+      }
+    ]
+  }
+}

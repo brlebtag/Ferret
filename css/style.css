@@ -4,7 +4,7 @@
 :root {
   --bg: #14161d; --panel: #1b1e27; --line: #2a2e3b; --text: #e8e6e3; --dim: #a9a6a0; --faint: #7d7a74;
   --accent: #ffb347; --accent-hot: #ffc370; --accent-text: #ffb347; --on-accent: #1b1408;
-  --accent2: #6ec6ff; --err: #ff7b72; --warn: #f2cc60; --ok: #7ee787;
+  --accent2: #6ec6ff; --err: #ff7b72; --warn: #f2cc60; --ok: #7ee787; --lockBg: rgba(110, 198, 255, .14);
   --raise: #262a36; --raise-hot: #2f3442; --hover: #232733; --kbd: #222631; --chip: #20232d;
   --gutter-bg: #171920; --gutter-text: #50566a; --gutter-line: #22252f; --flash: #6ec6ff55;
   --split-line: #343949; --split-hot: #3a4052;
@@ -17,7 +17,7 @@
 :root[data-theme="light"] {
   --bg: #f5f4f0; --panel: #ffffff; --line: #d8d4cb; --text: #1f1d1a; --dim: #55514a; --faint: #85807a;
   --accent: #f0a030; --accent-hot: #f5b14f; --accent-text: #a85d00; --on-accent: #1b1408;
-  --accent2: #0a66c2; --err: #c62f2f; --warn: #946300; --ok: #1d7a3a;
+  --accent2: #0a66c2; --err: #c62f2f; --warn: #946300; --ok: #1d7a3a; --lockBg: rgba(10, 102, 194, .12);
   --raise: #ecebe6; --raise-hot: #e2e0d9; --hover: #f0eee9; --kbd: #f0efea; --chip: #f3f2ee;
   --gutter-bg: #eeede8; --gutter-text: #a19c93; --gutter-line: #e0ddd5; --flash: #0a66c233;
   --split-line: #cbc7bd; --split-hot: #c4bfb3;
@@ -101,6 +101,32 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
 .msgs li.err { border-left-color: var(--err); }
 .msgs li.ok, .msgs li.wait { border-left-color: var(--ok); cursor: default; }
 .msgs li.wait { border-left-color: var(--line); color: var(--faint); }
+
+/* a conversa: as notas, os pedidos e as escolhas do código */
+.talk { display: flex; flex-direction: column; gap: 6px; }
+.talkHead { display: flex; align-items: center; gap: 8px; }
+.talkHead b { font-size: 13px; }
+.talkHead button { padding: 2px 9px; font-size: 12.5px; }
+.talkList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.talkList .tiEmpty { color: var(--faint); font-size: 12.5px; }
+.ti { padding: 6px 9px 7px; border-radius: 6px; background: var(--panel); border-left: 3px solid var(--warn); font-size: 12.5px; display: flex; flex-direction: column; gap: 4px; }
+.ti.ask { border-left-color: var(--accent2); }
+.ti.done { border-left-color: var(--line); }
+.ti.choose { border-left-color: var(--accent); }
+.tiHead { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.tiHead .tag { font-weight: 600; }
+.ti.done .tag { color: var(--dim); font-weight: 400; }
+.tiHead .where { color: var(--dim); font: 12px var(--mono); }
+.tiHead .grow { flex: 1; }
+.ti button { padding: 1px 8px; font-size: 12px; border-radius: 5px; }
+.ti button.mini { padding: 1px 6px; }
+.ti button.link { background: transparent; border-color: transparent; color: var(--accent2); }
+.ti button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.tiText { white-space: pre-wrap; word-break: break-word; }
+.ti.done .tiText { color: var(--dim); }
+.tiDone { color: var(--dim); font-style: italic; white-space: pre-wrap; word-break: break-word; }
+.tiActs { display: flex; gap: 6px; flex-wrap: wrap; }
+.gutter .lock { background: var(--lockBg); }
 .msgs li:hover:not(.ok):not(.wait) { background: var(--hover); }
 
 .help { background: var(--panel); border-radius: 8px; padding: 8px 12px; color: var(--dim); }

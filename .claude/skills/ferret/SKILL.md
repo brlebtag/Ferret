@@ -1,0 +1,137 @@
+---
+name: ferret
+description: Compor, conferir e exportar música no Ferret, a linguagem de música por código deste repositório (arquivos .ferret), e conversar com o usuário pelo próprio arquivo (note, ask, choose, lock, --notes, --diff HEAD). Use sempre que for criar ou mudar um .ferret, fazer a trilha de um jogo (o WAV e o loop sem emenda), conferir como uma música soa sem ouvir, ou responder ao que o usuário apontou na música. Não é para mudar o código do próprio Ferret (js/, cli/): para isso, siga o CLAUDE.md.
+---
+
+# Compor no Ferret
+
+O Ferret é uma linguagem de música. Cada linha de um `.ferret` é uma ordem: o tom, um instrumento, os acordes, as notas de um trecho, a ordem dos trechos. A linha de comando transforma o arquivo num WAV medido (e num `_loop.wav` que emenda em si mesmo) e, para conferir, em texto e imagem.
+
+**Você não ouve. O usuário ouve.** O seu trabalho é escrever, conferir pelas medidas e só então pedir para ele ouvir. O que ele ouviu volta pelo próprio arquivo.
+
+## O ciclo: escrever, conferir, pedir escuta
+
+Da raiz do repositório:
+
+```bash
+node cli/ferret.js musica.ferret --check          # os avisos da escrita e do som (nada é gravado)
+node cli/ferret.js musica.ferret --contact        # a folha de conferência, musica.png: LEIA a imagem
+node cli/ferret.js musica.ferret --info           # duração, volume, cada seção e cada instrumento
+node cli/ferret.js musica.ferret --at 9           # o compasso 9: as linhas que tocam ali e quem soa mais
+node cli/ferret.js musica.ferret --diff antes.ferret   # o que mudou, em notas e em som
+node cli/ferret.js musica.ferret --diff HEAD      # o que mudou desde o último commit (o que o usuário fez)
+node cli/ferret.js musica.ferret --notes          # a conversa: o que o usuário apontou e respondeu
+node cli/ferret.js musica.ferret --info --json    # os mesmos números, em JSON
+node cli/ferret.js musica.ferret                  # grava musica.wav (e musica_loop.wav, com loop=)
+```
+
+1. **`--check` sem aviso**, ou cada aviso entendido. Os avisos dizem a linha e o conserto.
+2. **`--contact` e leia o PNG** com a ferramenta Read: as notas onde deviam estar, o grave sem bloco amarelo no espectrograma, o volume sem buracos, a melodia por cima.
+3. **Mudou um detalhe? Confira que só ele mudou:** copie o arquivo antes (fora da pasta da música) e rode `--diff antes.ferret`. "as notas: as mesmas" e "o som: igual, amostra por amostra" querem dizer que nada mudou.
+4. **Só então peça para o usuário ouvir**, com o link da página (abaixo) e o que ouvir: "os compassos 9 a 12, a harpa entrando".
+
+O que nenhuma medida responde é gosto: se a música combina com a cena. Isso é o usuário quem diz.
+
+## A linguagem numa página
+
+```ferret
+# Floresta: quatro compassos em lá menor, em loop
+song tempo=96 key=Am seed=3 target=-16 room=2.4
+
+inst harpa pluck decay=1.8 reverb=0.3
+inst sino bell decay=1.8 vol=-2
+inst baixo bass
+inst bumbo kick
+
+chords roda : i VI III VII
+
+pattern batida
+  bumbo : x . . . . . . . x . x . . . . .
+pattern tema step=1/8 oct=5
+  sino : 5 - 4 3 1 - - . | 6 - 5 4 3 - - .
+
+section a bars=4 chords=roda
+  harpa : arp up 1/8
+  baixo : root 1/4
+  play batida tema
+
+arrange a loop=a
+```
+
+- **Graus** (`5`, `7#`, `3'` uma oitava acima, `7,` abaixo) ou nomes (`A4`); `-` segura, `.` espera, `|` separa os compassos.
+- **Geradores** na `section`: `chord hold`, `chord 1/4`, `arp up 1/8` (`down`, `updown`), `root 1/4`.
+- **`#` é comentário** só no começo ou depois de um espaço (`7#` é sustenido).
+- A referência completa: `docs/guia/referencia.md`.
+
+## Os timbres e o que soa bem
+
+| tipo | uso | a faixa boa |
+|---|---|---|
+| `pluck` | harpa, violão, pizzicato: arpejos e melodias | C2 a C7 |
+| `bell` | caixinha de música: melodia por cima | G3 a C8 |
+| `pad` | o tapete longo: `chord hold` | C2 a C7 |
+| `bass` | o baixo: `root 1/4` ou um pattern | C1 a C4 |
+| `kick` `snare` `clap` `hat` | a bateria, só em pattern (`x`, `X` forte) | — |
+
+- **O volume final é medido:** a música é levada ao `target=` (−16 LUFS, a meta de jogo). O `vol=` de cada instrumento é o equilíbrio entre eles.
+- **Dois instrumentos na mesma faixa brigam:** o `--check` diz os compassos e quem cobre quem. Mude a oitava (`oct=`) de um deles ou baixe o outro.
+- **A força sorteada** (`vel=0.4..0.7`) sai do `seed=` e do número da linha: o mesmo arquivo dá sempre o mesmo som.
+
+## A conversa com o usuário
+
+O usuário ouve na página e escreve no mesmo arquivo. A conversa fica no código, em quatro linhas que não mudam o som (menos o `choose`):
+
+```text
+note 9..12 "a harpa some"                      o usuário aponta um trecho
+note 9..12 "a harpa some" done="subi a harpa"  você resolveu
+ask 9..12 "o tema aparece por cima?"           você pergunta
+ask 9..12 "…" answer="não, some no 11"         ele respondeu
+pattern tema:b … / choose tema a b use=b       versões, para ele escolher
+pattern tema step=1/8 lock                     o que ele já aprovou
+```
+
+**Comece pelo `--notes`.** Ele separa o que é **para você** (as notas abertas e os pedidos respondidos) do que **espera o usuário**, e diz, para cada trecho, o volume de cada instrumento e as linhas que tocam ali.
+
+**Para resolver uma nota:**
+1. Leia o que toca ali (`--notes` já mostra; `--at 9` dá as notas).
+2. Mude o código, confira (`--check`, a folha) e veja com `--diff antes.ferret` que mudou o que devia.
+3. Marque a nota: `done="subi a harpa 3 dB e tirei o pad do 11"`, curto, dizendo o que mudou. **Não apague a nota:** quem apaga é o usuário, depois de ouvir. Se ele tirar o `done`, ela voltou para você.
+
+**Para perguntar (`ask`):** só o que nenhuma medida responde, e depois de o `--check` e a folha estarem limpos. Uma pergunta por linha, que se responda com sim ou não, sobre poucos compassos. A página toca aquele trecho e tem os botões **sim** e **não**. A resposta chega no `answer=`.
+
+**Para oferecer versões:** escreva o `pattern tema:b` (e `:c`) ao lado do `pattern tema` e um `choose tema a b`. O usuário troca na página, tocando, e a escolha fica no `use=`. As versões que perderam só saem quando ele disser.
+
+**O `lock` é do usuário.** Não mude uma linha travada (nem as linhas recuadas de um `pattern` ou `section` travado) sem perguntar antes. O `--diff` avisa no alto ("atenção: mudou o que estava travado") quando algo travado mudou.
+
+**Depois que o usuário mexeu:** grave as suas versões no git (o commit é quando o usuário pedir); assim, `--diff HEAD` mostra só o que ele fez, em notas e em som.
+
+**Linhas novas da conversa vão no fim do arquivo.** A força sorteada usa o número da linha: uma linha no meio muda a força das notas de baixo. Pelo mesmo motivo, ao apagar uma linha no meio, deixe uma linha vazia no lugar, ou confira com `--diff` (ele diz "só a força mudou").
+
+## Trabalhar ao vivo com o usuário
+
+- `npm run web -- --dir pasta` abre a página com os `.ferret` da pasta. O que você grava aparece lá na hora, tocando do mesmo compasso; o que ele muda vai para o disco.
+- **Leia de novo do disco antes de mudar** um arquivo que ele pode ter mexido: a página grava meio segundo depois de cada mudança dele.
+- Um link direto: `http://localhost:5318/#caminho/da/musica.ferret`.
+
+## Números para um programa: `--json`
+
+Com `--json`, o `--check`, o `--info`, o `--at`, o `--diff` e o `--notes` saem num objeto JSON só: `warnings` (com `file`, `line`, `col`, `text`) e um campo por comando. Um erro no código vem em `error`. Use quando precisar comparar números (o volume de cada instrumento antes e depois, os compassos de uma nota), em vez de ler o texto.
+
+## Armadilhas
+
+- **`#` grudado é sustenido;** o comentário precisa de um espaço antes.
+- **Texto vai entre aspas,** e aspas dentro do texto não valem: use `'`.
+- **Uma nota fora da faixa do timbre** dá aviso. Mude o `oct=` da linha (ou do pattern).
+- **Um pattern mais longo que a seção** perde o fim. O aviso diz quantos compassos cada um tem.
+- **O loop volta para a primeira vez** que a seção do `loop=` aparece. A emenda é conferida no `--check`.
+- **Nada de mudar `js/` ou `cli/` daqui:** isso é trabalho do próprio Ferret, com plano e "pode fazer" (veja o `CLAUDE.md`).
+
+## Onde procurar
+
+| O quê | Onde |
+|---|---|
+| todo comando, com as opções e os padrões | `docs/guia/referencia.md` |
+| a conversa (`note`, `ask`, `choose`, `lock`) | `docs/guia/referencia.md`, "A conversa" |
+| os avisos e o que fazer | `docs/guia/referencia.md`, "Os avisos" |
+| músicas inteiras | `exemplos/floresta.ferret` e `exemplos/timbres.ferret` |
+| o que vem pela frente | `docs/planos/` |
