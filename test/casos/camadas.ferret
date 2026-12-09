@@ -1,0 +1,25 @@
+# Camadas: a música do jogo com uma camada que começa calada, em 6/8, e um loop de uma seção só
+song tempo=100 key=Am meter=6/8 seed=3 room=1
+inst sino  bell decay=1
+inst baixo bass cut=300
+inst bumbo kick
+inst palma clap vol=-6
+
+chords c : i VI
+
+pattern batida step=1/8
+  bumbo : x . . . . . | x . . x . .
+  palma : . . . x . . | . . . x . .
+
+# a camada perigo: o jogo liga quando o inimigo aparece
+layer perigo : bumbo palma off
+
+section intro bars=1 chords=c
+  sino : arp up 1/8 oct=5
+
+section a bars=2 chords=c
+  sino  : arp updown 1/8 oct=5
+  baixo : root 1/4
+  play batida
+
+arrange intro a loop=a

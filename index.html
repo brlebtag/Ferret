@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="docs/logo.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <script>try{var p=localStorage.getItem('ferret.theme'),v=localStorage.getItem('ferret.view'),h=document.documentElement;h.dataset.theme=p==='light'||(p==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';h.dataset.view=v==='code'||v==='studio'?v:'split'}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.view='split'}</script>
-<link rel="stylesheet" href="css/style.css?v=0.6.1">
+<link rel="stylesheet" href="css/style.css?v=0.7.0">
 </head>
 <body>
 <header class="top">
@@ -78,6 +78,7 @@
 <b>section</b> a bars=4 chords=verso
   harpa : arp up 1/8             <i># chord hold, root 1/4…</i>
   <b>play</b> batida tema
+<b>layer</b> perigo : bumbo off          <i># camada do jogo (Godot)</i>
 <b>arrange</b> intro a b loop=a</code></pre>
       <p><b>No estúdio</b>, embaixo: arraste uma seção para mudar a ordem, clique num acorde para trocar, clique numa nota ou num instrumento para ver as <b>Propriedades</b> dele à direita. Uma linha de pattern abre o editor de notas embaixo: clique para pôr uma nota, arraste para mudar, botão direito apaga. Cada gesto muda o código (Ctrl+Z desfaz). <b>Na folha</b>: clique num compasso para tocar dali, arraste por vários para repetir o trecho, clique numa nota para ir à linha que a escreveu. <b>M</b> cala um instrumento; <b>S</b> deixa só ele (só para ouvir: o WAV sai sempre inteiro).</p>
       <p>Timbres: <code>pluck</code> <code>bell</code> <code>pad</code> <code>bass</code> <code>kick</code> <code>snare</code> <code>clap</code> <code>hat</code>. Tudo é calculado na hora, sem amostras: o mesmo código dá sempre o mesmo som.</p>
@@ -115,23 +116,24 @@
   <button id="barWarn" type="button" class="warnBtn" hidden></button>
 </footer>
 
-<script src="js/theory.js?v=0.6.1"></script>
-<script src="js/lang.js?v=0.6.1"></script>
-<script src="js/edit.js?v=0.6.1"></script>
-<script src="js/synth.js?v=0.6.1"></script>
-<script src="js/fx.js?v=0.6.1"></script>
-<script src="js/render.js?v=0.6.1"></script>
-<script src="js/analyze.js?v=0.6.1"></script>
-<script src="js/check.js?v=0.6.1"></script>
-<script src="js/font.js?v=0.6.1"></script>
-<script src="js/raster.js?v=0.6.1"></script>
-<script src="js/sheet.js?v=0.6.1"></script>
-<script src="js/job.js?v=0.6.1"></script>
-<script src="js/examples.js?v=0.6.1"></script>
-<script src="js/theme.js?v=0.6.1"></script>
-<script src="js/menu.js?v=0.6.1"></script>
-<script src="js/pasta.js?v=0.6.1"></script>
-<script src="js/studio.js?v=0.6.1"></script>
-<script src="js/app.js?v=0.6.1"></script>
+<script src="js/theory.js?v=0.7.0"></script>
+<script src="js/lang.js?v=0.7.0"></script>
+<script src="js/edit.js?v=0.7.0"></script>
+<script src="js/synth.js?v=0.7.0"></script>
+<script src="js/fx.js?v=0.7.0"></script>
+<script src="js/render.js?v=0.7.0"></script>
+<script src="js/jogo.js?v=0.7.0"></script>
+<script src="js/analyze.js?v=0.7.0"></script>
+<script src="js/check.js?v=0.7.0"></script>
+<script src="js/font.js?v=0.7.0"></script>
+<script src="js/raster.js?v=0.7.0"></script>
+<script src="js/sheet.js?v=0.7.0"></script>
+<script src="js/job.js?v=0.7.0"></script>
+<script src="js/examples.js?v=0.7.0"></script>
+<script src="js/theme.js?v=0.7.0"></script>
+<script src="js/menu.js?v=0.7.0"></script>
+<script src="js/pasta.js?v=0.7.0"></script>
+<script src="js/studio.js?v=0.7.0"></script>
+<script src="js/app.js?v=0.7.0"></script>
 </body>
 </html>

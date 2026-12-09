@@ -943,6 +943,13 @@ arrange a loop=a
     if (F.studio) F.studio.redraw();
     syncMute();
   }
+  // várias de uma vez (as camadas do jogo, no Mixer): uma mistura só
+  function setListen(kind, names, on) {
+    for (const n of names) { if (on) listen[kind].add(n); else listen[kind].delete(n); }
+    drawChips();
+    if (F.studio) F.studio.redraw();
+    syncMute();
+  }
   function syncMute() {
     if (!result || resultText === null) return;
     const want = F.job.silenced(result.insts.map((i) => i.name), listenPlain());
@@ -1255,7 +1262,7 @@ arrange a loop=a
   F.studio.init({
     text: () => code.value,
     setText: (t) => setCode(t, { keep: true }),
-    file: fileLabel, refresh, choose, goTo, preview, toggleListen,
+    file: fileLabel, refresh, choose, goTo, preview, toggleListen, setListen,
     pick: () => pick, listen: () => listen, result: () => result,
     songTime: () => (src && playing ? songTime() : null),
     popup: (items, x, y) => menus.popup(items, x, y),

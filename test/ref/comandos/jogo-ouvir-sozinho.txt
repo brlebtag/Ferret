@@ -1,0 +1,2 @@
+# saída: 2
+ferret: o --ouvir vai junto com o --godot-check: ferret musica.tres --godot-check --ouvir

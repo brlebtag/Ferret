@@ -1,0 +1,2 @@
+# saída: 1
+ferret: não achei "nao/existe/ffmpeg". O OGG e o MP3 saem pelo ffmpeg (https://ffmpeg.org): instale e deixe no PATH, ou diga onde ele está com --ffmpeg caminho (ou a variável FERRET_FFMPEG)

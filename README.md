@@ -37,7 +37,8 @@ arrange a loop=a
 - **Graus em vez de notas:** `5 - 4 3` é a melodia na escala do tom; trocar `key=Dm` por `key=Em` muda tudo junto.
 - **Acordes que se escrevem sozinhos:** `chord hold` segura a harmonia com as vozes ligadas, `arp up 1/8` faz o arpejo e `root 1/4` a linha de baixo.
 - **Sempre o mesmo som:** o mesmo arquivo dá o mesmo WAV, byte a byte, na página e na linha de comando.
-- **Pronto para o jogo:** o volume final é medido (−16 LUFS por padrão), os picos ficam abaixo de −1 dBFS e o `loop=` gera o `_loop.wav`, que emenda em si mesmo sem estalo.
+- **Pronto para o jogo:** o volume final é medido (−16 LUFS por padrão), os picos ficam abaixo de −1 dBFS e o `loop=` gera o `_loop.wav`, que emenda em si mesmo sem estalo. Com o ffmpeg, sai também em OGG e MP3.
+- **Música que muda com o jogo:** `-o musica.tres` grava a música para o Godot 4, um trecho por seção, em fila, que o jogo troca no compasso; `layer` faz camadas que o jogo liga e desliga aos poucos. O `--godot-check --ouvir` toca no Godot e compara com o que o Ferret calculou.
 - **Avisos que ajudam:** compasso com passos de menos, nota fora da faixa do instrumento, nota fora do tom e do acorde num tempo forte, um instrumento que mal se ouve, instrumentos que brigam na mesma faixa, o limitador apertando demais. Todos com linha e coluna e o que fazer.
 - **Conferir sem ouvir:** a folha de conferência (`--contact`) mostra a música inteira numa imagem; `--at 9` diz que linhas tocam no compasso 9; `--diff` diz o que mudou de uma versão para outra. Assim o Claude confere uma música antes de você ouvir, e você aponta um problema pelo número do compasso.
 
@@ -59,6 +60,8 @@ Os dois conversam no próprio arquivo. Você aponta um trecho com `note 9..12 "a
 
 ```text
 node cli/ferret.js exemplos/floresta.ferret            grava floresta.wav e floresta_loop.wav
+node cli/ferret.js exemplos/floresta.ferret -o floresta.ogg   o mesmo em OGG (ou .mp3), pelo ffmpeg
+node cli/ferret.js exemplos/floresta.ferret -o godot/floresta.tres --godot-check   a música do jogo, conferida no Godot 4
 node cli/ferret.js exemplos/floresta.ferret --check    só confere e mostra os avisos
 node cli/ferret.js exemplos/floresta.ferret --contact  a folha de conferência, floresta.png
 node cli/ferret.js exemplos/floresta.ferret --at 9     as linhas que tocam no compasso 9
@@ -103,9 +106,11 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho.
 | `js/pasta.js` | o modo pasta da página: lê e grava os `.ferret` no disco, e ouve o que outro programa muda |
 | `js/menu.js`, `js/theme.js` | os menus (copiados do Weasel) e o tema da página |
 | `js/studio.js` | o estúdio da página: o arranjo, os acordes, as faixas, as Propriedades e o Mixer |
+| `js/jogo.js` | a música do jogo: os trechos, as camadas, a fila e o texto do `.tres` e dos `.import` do Godot |
 | `js/edit.js` | as trocas pequenas de texto que o estúdio faz (um acorde, uma opção, o arrange, o fixar em pattern) |
 | `js/examples.js` | os exemplos da página, gerado de `exemplos/` por `npm run exemplos` |
 | `cli/ferret.js` | a linha de comando; `cli/runtime.js` carrega os mesmos arquivos de `js/` no Node |
+| `cli/godot.js` | o que precisa de programas de fora: o OGG e o MP3 (ffmpeg) e a conferência no Godot (`--godot-check`) |
 | `cli/web.js` | o servidor local da página, e o modo pasta (`--dir`); `cli/png.js` grava a folha em PNG |
 | `test/regress.js`, `test/web.js` | os testes: `npm test` (o `web.js` confere o modo pasta do servidor) |
 | `docs/guia/` | a referência da linguagem |
@@ -121,7 +126,7 @@ Os arquivos de `js/` são os mesmos na página e no Node, então o som sai igual
 npm test
 ```
 
-Confere a versão, os exemplos da página e o guia, e compara a música de cada exemplo e de cada caso de `test/casos/` com `test/ref/`: as notas, uma por linha, o md5 do WAV, que precisa bater byte a byte, e o md5 dos pixels da folha de conferência. Os exemplos e os casos não podem dar aviso, nem os do som. Os casos de `test/casos/erros/` dizem na linha `# espera:` o erro ou o aviso que devem dar, e `test/comandos.txt` roda a linha de comando de verdade (`--info`, `--at`, `--diff`). O `test/edit.js` confere as trocas de texto do estúdio, sem página. O `test/web.js` liga o servidor numa pasta temporária e confere o modo pasta: ler, gravar, recusar o que não pode e avisar as mudanças. Uma mudança de propósito: `npm run test:update`.
+Confere a versão, os exemplos da página e o guia, e compara a música de cada exemplo e de cada caso de `test/casos/` com `test/ref/`: as notas, uma por linha, o md5 do WAV, que precisa bater byte a byte, e o md5 dos pixels da folha de conferência. Os exemplos e os casos não podem dar aviso, nem os do som. Os casos de `test/casos/erros/` dizem na linha `# espera:` o erro ou o aviso que devem dar, e `test/comandos.txt` roda a linha de comando de verdade (`--info`, `--at`, `--diff`). O `test/edit.js` confere as trocas de texto do estúdio, sem página. O `test/jogo.js` confere a música do jogo sem o Godot: os trechos somados dão a música, a fila não corta cauda nenhuma, e o texto do `.tres` e o som de cada trecho batem com `test/ref/jogo/`; com o ffmpeg, a gravação sai igual duas vezes. O `test/web.js` liga o servidor numa pasta temporária e confere o modo pasta: ler, gravar, recusar o que não pode e avisar as mudanças. Uma mudança de propósito: `npm run test:update`.
 
 ## Os planos
 

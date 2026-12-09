@@ -633,3 +633,67 @@ Escolher uma linha de pattern (clicando numa nota dela, ou com o cursor nela no 
 - **Fixar em pattern** fica nas propriedades da linha de gerador, com a explicação do que fica igual (tudo, menos a força sorteada) e já escolhe a linha nova, com o editor aberto.
 - **As propriedades de uma linha de pattern** agora mostram a opção da própria linha quando ela escreve a sua (`vel=`, `gate=` no fim da linha), e mudam ali.
 - **Conferido no navegador:** pôr, mover, alongar e apagar uma nota reescrevem só os passos certos; o Ctrl+Z desfaz os quatro; a grade da bateria troca o passo; o só aqui e o fixar dão o texto esperado.
+
+### 10.10 Ideia: as divisórias que você ajusta (09/12/2026, espera o "pode fazer")
+
+Você perguntou por que não dá para ajustar a divisão entre o texto e o visual, como no Weasel. Hoje a página só tem a divisória horizontal (a altura do Estúdio e da Folha, no Dividido). A largura do código e da coluna da direita é fixa (1,35 para 1), e na vista Estúdio a coluna da direita tem de 300 a 380 px.
+
+A proposta:
+- **uma divisória vertical** entre o código e a coluna da direita (Código e Dividido), que se arrasta;
+- **outra** entre o estúdio e a coluna da direita, na vista Estúdio;
+- **os tamanhos ficam guardados** no navegador, como a altura de hoje; dois cliques numa divisória voltam ao padrão;
+- no celular (tela estreita), nada muda: as partes continuam uma embaixo da outra.
+
+## 11. A etapa 7 em detalhe: o jogo (09/12/2026)
+
+A antiga etapa 4: a música que muda com o jogo, pronta para o Godot. As escolhas que fiz sozinho estão marcadas com *, para você confirmar. Sai em duas partes:
+- **0.7.0, a música do jogo:** os trechos, as camadas, o OGG e o MP3, e a conferência no Godot;
+- **0.7.1, os efeitos:** `sfx` com variações e o `stinger`. São sons novos, então dependem do seu ouvido.
+
+### 11.1 O que medi antes (Godot 4.7.2, ffmpeg 9)
+
+- **O ffmpeg grava o mesmo OGG e o mesmo MP3, byte a byte,** com as opções `bitexact`. O Godot aceita um `.import` curto, só com o andamento e os compassos, e completa o resto.
+- **O WAV no Godot não tem andamento** (`bpm`): a troca no compasso só funciona com OGG ou MP3.
+- **O Godot deixa a cauda do trecho anterior soar por cima do seguinte** (sem loop, a troca no fim não corta). Então cada trecho leva as notas dele com a cauda inteira, e os trechos em fila somam a música de antes.
+- **O Godot começa o trecho seguinte um pouco antes do fim do compasso:** medi 640 amostras (13 ms) num trecho e 129 (3 ms) no outro, sempre iguais para o mesmo arquivo, com OGG e com MP3. É do Godot, não do arquivo. O `--godot-check --ouvir` mede isso em cada troca.
+- **Sem janela** (`--headless`), o Godot toca no tempo de verdade, e um efeito de captura grava o que sai. Assim o Ferret compara o que o Godot tocou com o que ele calculou.
+
+### 11.2 A música do jogo (0.7.0)
+
+- **`-o godot/floresta.tres`** grava a música interativa do Godot (`AudioStreamInteractive`):
+  - **um trecho para cada vez que uma seção aparece no arrange***: `intro`, `a`, `b`; uma seção repetida vira `a_2`. O nome do trecho é o da seção, então o jogo troca com `trecho("b")`;
+  - cada trecho é um OGG (`floresta_a.ogg`) com o `.import` do andamento e dos compassos;
+  - **em fila, na ordem do arrange:** cada trecho passa para o seguinte, e o último volta para o do `loop=`. Sem `loop=`, a música para no fim;
+  - **quando o jogo pede outro trecho:** a troca é no próximo compasso. O trecho novo entra inteiro, e o velho some em um tempo*.
+- **`layer`, as camadas:** `layer perigo : bumbo palma off`. Cada trecho vira um grupo de OGGs que tocam juntos (`AudioStreamSynchronized`), um por camada. O jogo liga e desliga cada camada aos poucos. O instrumento que não está em nenhuma camada vai para a camada `base`*. O `off` faz a camada começar calada. O `layer` não muda o som do WAV.
+- **`ferret_musica.gd`,** gravado junto com o `.tres`, é o jeito fácil no jogo: num `AudioStreamPlayer`, `trecho("b")` e `camada("perigo", true, 1.0)`.
+- **`-o musica.ogg` e `-o musica.mp3`:** a música inteira (e o `_loop`) em OGG ou MP3, pelo ffmpeg. Você pediu o MP3. O ffmpeg grava o MP3 com a informação do começo e do fim, e o Godot e o próprio ffmpeg tiram o silêncio que o MP3 põe. Mesmo assim, outros tocadores podem não tirar. Para o loop no jogo, o OGG é o mais seguro*.
+- **O ffmpeg e o Godot:** `--ffmpeg caminho` (ou `FERRET_FFMPEG`; sem eles, o `ffmpeg` do sistema) e `--godot caminho` (ou `FERRET_GODOT`; o `WEASEL_GODOT` também vale*).
+- **`--godot-check`:** o Godot abre o `.tres` e diz os trechos, o andamento, os compassos e a fila. Com **`--ouvir`**, o Godot toca a fila até voltar ao loop, e o Ferret compara com o que calculou: em quanto tempo cada trecho entrou e quanto o som difere.
+- **Na página:** o estúdio mostra as camadas, e um clique numa camada cala ou solta todos os instrumentos dela, para ouvir como no jogo. O OGG, o MP3 e o `.tres` ficam na linha de comando, porque precisam do ffmpeg.
+
+### 11.3 Os efeitos (0.7.1)
+
+Fica para a segunda parte, com a sua escuta: `sfx coleta square pitch=880>1320 time=0.12 variations=5` (um som curto, com variações, num `AudioStreamRandomizer`) e o `stinger` (um toque curto por cima da música).
+
+### 11.4 Como conferir
+
+- **Sem o ffmpeg e sem o Godot** (no `npm test`): o texto do `.tres` e dos `.import`, e o md5 do som de cada trecho, contra uma referência; e a soma dos trechos, cada um no seu lugar, dá a música.
+- **Com o ffmpeg:** os arquivos saem iguais em duas rodadas.
+- **Com o Godot:** o `--godot-check --ouvir` na floresta, e a troca de camada no meio, no "Como ficou".
+
+### 11.5 Como ficou (0.7.0)
+
+- **`layer`** na linguagem, com erro claro: o instrumento que não existe, o que já está em outra camada, a camada repetida. A camada `base` junta o resto*.
+- **`-o musica.tres`** grava a música do jogo: um OGG por trecho (ou por camada), os `.import`, o `.tres` e o `ferret_musica.gd`. O som de cada trecho começa no relógio da música inteira, então **os trechos somados dão a música**, amostra por amostra (diferença abaixo de 0,00001; o `test/jogo.js` confere).
+- **O que o Godot fez de diferente do que eu esperava**, medido no 4.7.2 com o `--ouvir`:
+  - na passagem automática, ele usa a regra de troca da tabela: com o "sumir em uma batida", a cauda do trecho que acabou era cortada. Cada par da fila ganhou uma regra própria, sem sumir, e aí a cauda toca até o fim;
+  - quando a fila volta a um trecho cuja cauda ainda soa (o loop `a → b → a`), o Godot recomeça o tocador dele e corta a cauda. Ele também não passa de um trecho para ele mesmo. Por isso **a fila repete as seções do loop com cópias** (`a (2)`, `b (2)`), quantas forem precisas para cada cauda caber. As cópias usam o mesmo arquivo;
+  - o Godot começa cada trecho de 2 a 13 ms antes do compasso (a conta do Godot, sempre igual para o mesmo arquivo). Não dá para corrigir daqui; o `--ouvir` mostra quanto.
+- **Com isso, o Godot toca exatamente o que o Ferret gravou:** na floresta (5 trechos na fila) e no caso das camadas (loop de uma seção, `a → a (2) → a (3)`), a diferença ficou 136 dB abaixo do som, que é o limite da conta.
+- **O `ferret_musica.gd`** foi conferido no Godot: `trecho("a")` com a música parada começa nela; tocando, troca no compasso; `camada("perigo", true, 0.5)` sobe a camada aos poucos (em volume, não em dB); um nome errado dá um erro que lista os nomes certos.
+- **`-o musica.ogg` e `-o musica.mp3`** (com o `_loop`), pelo ffmpeg, na qualidade `-q:a 6` (OGG) e `-q:a 2` (MP3)*. Duas gravações dão os mesmos bytes.
+- **`--godot-check`** num projeto temporário (o do jogo não é tocado), com `--ouvir` para tocar e comparar. O Godot vem de `--godot`, `FERRET_GODOT` ou `WEASEL_GODOT`*.
+- **Na página,** o Mixer ganhou a linha "camadas do jogo": um clique cala ou solta a camada inteira (só para ouvir).
+- **Testes:** `test/jogo.js` (a soma, a fila, o texto do `.tres` e dos `.import`, o md5 de cada trecho, e as duas gravações com o ffmpeg), os casos `camadas.ferret` e `erros/e_layer.ferret`, e cinco comandos novos em `test/comandos.txt` (sem ffmpeg, sem Godot, `--ouvir` sozinho, `--godot-check` fora do lugar).
+- **Para ouvir:** nada mudou no som das músicas de antes. Vale ouvir no Godot a floresta trocando de trecho pelo `trecho()` (o velho some em uma batida), e o `camada()` subindo.

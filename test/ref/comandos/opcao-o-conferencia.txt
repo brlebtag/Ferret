@@ -9,4 +9,4 @@ as linhas que tocam aqui:
     6 notas: E4 G4 B4 E5 B4 G4
   linha 14: grave : root 1/4
     3 notas: E2 E2 E2
-ferret: o -o olhar.png ficou de fora: ele vale só para o WAV, e a conferência não grava WAV. Para a folha, use --contact olhar.png
+ferret: o -o olhar.png ficou de fora: ele vale só para gravar o som, e a conferência não grava som. Para a folha, use --contact olhar.png

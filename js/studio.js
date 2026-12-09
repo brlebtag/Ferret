@@ -951,6 +951,17 @@
       }
       box.appendChild(r);
     }
+    // as camadas do jogo (layer): um clique cala ou solta todos os instrumentos da camada, para ouvir como no jogo
+    const lays = F.jogo ? F.jogo.layersOf(score) : null;
+    if (lays) {
+      const ls = api.listen(), r = el('div', 'mxLayers');
+      r.appendChild(el('span', 'mxHead', 'camadas do jogo'));
+      for (const l of lays) {
+        const off = l.insts.every((n) => ls.muted.has(n));
+        r.appendChild(button(l.name, `camada ${l.name}: ${l.insts.join(', ')}${l.off ? '; no jogo, ela começa calada' : ''}. Clique para ${off ? 'ouvir' : 'calar'} a camada (só para ouvir: o WAV sai inteiro)`, () => api.setListen('muted', l.insts, !off), 'lay' + (off ? ' on' : '') + (l.off ? ' quiet' : '')));
+      }
+      box.appendChild(r);
+    }
     const sl = score.song.line;
     if (sl) box.appendChild(slider('sala da música', [0.1, 12, 0.1, 2.2, 's'], score.song.room, (v) => setOpt(sl, 'room', num(v), 2.2), { disabled: isLocked(sl), tip: 'quanto tempo o eco leva para sumir' }));
     body.appendChild(box);
@@ -958,6 +969,6 @@
 
   F.studio = {
     init, changed, setTab, select,
-    get tab() { return tab; }, get selection() { return sel; }, redraw: () => drawStudio(),
+    get tab() { return tab; }, get selection() { return sel; }, redraw: () => { drawStudio(); renderMixer(); },
   };
 })(globalThis.Ferret = globalThis.Ferret || {});

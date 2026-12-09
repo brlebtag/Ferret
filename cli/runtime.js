@@ -3,7 +3,7 @@
 'use strict';
 const path = require('path');
 
-const MODULES = ['theory', 'lang', 'edit', 'synth', 'fx', 'render', 'analyze', 'check', 'font', 'raster', 'sheet', 'report'];
+const MODULES = ['theory', 'lang', 'edit', 'synth', 'fx', 'render', 'jogo', 'analyze', 'check', 'font', 'raster', 'sheet', 'report'];
 
 if (!globalThis.Ferret || !globalThis.Ferret.report) {
   for (const f of MODULES) require(path.join(__dirname, '..', 'js', f + '.js'));

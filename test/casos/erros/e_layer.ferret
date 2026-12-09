@@ -1,0 +1,10 @@
+# espera: e_layer.ferret:7:21 erro: o instrumento sino já está na camada brilho (linha 6): um instrumento fica numa camada só
+song tempo=100
+inst sino bell
+inst baixo bass
+chords c : i
+layer brilho : sino
+layer outra : baixo sino
+section a bars=1 chords=c
+  sino : arp up 1/8
+arrange a

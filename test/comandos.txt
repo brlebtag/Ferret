@@ -31,3 +31,8 @@ opcao-contact-sozinho: --contact folha
 opcao-repetida: test/casos/compasso.ferret --at 2 --at 3
 # o estúdio (0.6): o fixar em pattern soa igual
 fixar-igual: test/casos/diff/fixar_depois.ferret --diff test/casos/diff/fixar_antes.ferret
+jogo-sem-ffmpeg: test/casos/compasso.ferret -o trilha.ogg --ffmpeg nao/existe/ffmpeg
+jogo-sem-godot: test/ref/jogo/camadas.tres --godot-check --godot nao/existe/godot
+jogo-ouvir-sozinho: test/casos/camadas.ferret --ouvir
+jogo-check-ferret: test/casos/camadas.ferret --godot-check
+jogo-check-o: test/casos/camadas.ferret -o trilha.wav --godot-check

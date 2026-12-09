@@ -1,0 +1,2 @@
+# saída: 2
+ferret: o --godot-check confere a música do jogo, o .tres: ferret camadas.ferret -o godot/camadas.tres --godot-check (ou ferret godot/camadas.tres --godot-check, se ele já existe)

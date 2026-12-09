@@ -23,6 +23,8 @@ node cli/ferret.js musica.ferret --diff HEAD      # o que mudou desde o último 
 node cli/ferret.js musica.ferret --notes          # a conversa: o que o usuário apontou e respondeu
 node cli/ferret.js musica.ferret --info --json    # os mesmos números, em JSON
 node cli/ferret.js musica.ferret                  # grava musica.wav (e musica_loop.wav, com loop=)
+node cli/ferret.js musica.ferret -o musica.ogg     # o mesmo em OGG (ou .mp3), pelo ffmpeg
+node cli/ferret.js musica.ferret -o godot/musica.tres --godot-check --ouvir   # a música do jogo (Godot 4), tocada e comparada
 ```
 
 1. **`--check` sem aviso**, ou cada aviso entendido. Os avisos dizem a linha e o conserto.

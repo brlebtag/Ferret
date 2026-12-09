@@ -237,6 +237,10 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
 .mxName { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .mxName button.link { padding: 1px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mixBox .pRow { margin-top: 4px; }
+.mxLayers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; }
+.mxLayers .mxHead { margin-right: 2px; }
+.mxLayers button.lay.quiet { font-style: italic; }
+.mxLayers button.lay.on { background: #ff7b72; border-color: #ff7b72; color: #1b0d0b; text-decoration: line-through; }
 
 /* a barra de baixo: a gravação, o cursor, o volume e os avisos */
 .bar { flex: none; display: flex; align-items: center; gap: 14px; padding: 2px 12px; min-height: 26px; border-top: 1px solid var(--line); background: var(--panel); font: 12px/1.6 var(--mono); color: var(--dim); }

@@ -1,0 +1,2 @@
+# saída: 1
+ferret: --godot-check: não achei "nao/existe/godot". Diga onde está o Godot 4 com --godot caminho (o programa ou a pasta dele), ou com a variável FERRET_GODOT (a WEASEL_GODOT também vale)

@@ -1,0 +1,14 @@
+{
+ "queue": [
+  "intro",
+  "a",
+  "a (2)",
+  "a (3)"
+ ],
+ "sound": {
+  "camadas_intro_base.ogg": "47b5637522247ed82fcb5d328714935f",
+  "camadas_intro_perigo.ogg": "4412dcfcce27571d77289ede42c36ce0",
+  "camadas_a_base.ogg": "0aa500a7444e501ef9c6801666bc5c0d",
+  "camadas_a_perigo.ogg": "4982bf53c53ccfed412e208cdfaf92a9"
+ }
+}

@@ -25,7 +25,9 @@
   // Calcula o som de [from, fim] (em semibreves). Devolve o mix sem o tratamento final, os canais e os tempos.
   // cache: a memória das notas; mute: os instrumentos que não entram (mudo e solo, na página);
   // stems: devolver o canal de cada instrumento (com o volume e o pan dele).
-  function renderMix(score, from = 0, { cache = null, mute = null, stems: wantStems = true } = {}) {
+  // origin: a amostra da música inteira em que este pedaço começa (os trechos do jogo): cada nota cai na amostra
+  // dela na música, e a sala segue o mesmo relógio, então os trechos somados dão a música de novo
+  function renderMix(score, from = 0, { cache = null, mute = null, stems: wantStems = true, origin = null } = {}) {
     const { song, insts } = score;
     const secPerWn = 240 / song.tempo;
     const songSec = (score.totalWn - from) * secPerWn;
@@ -50,7 +52,7 @@
         const tSec = (ev.t - from) * secPerWn;
         const e = Object.assign({}, ev, { tSec, durSec: ev.dur * secPerWn });
         const rng = mulberry32(hash(`${song.seed}|${ev.inst}|${ev.t.toFixed(6)}|${ev.midi}`));
-        playNote(inst, e, SR, rng, st.L, st.R, Math.round(tSec * SR));
+        playNote(inst, e, SR, rng, st.L, st.R, origin === null ? Math.round(tSec * SR) : Math.round(ev.t * secPerWn * SR) - origin);
       }
       raw[name] = st;
       if (cache) cache.map.set(key, { raw: st, gen: cache.gen });
@@ -92,7 +94,7 @@
     timing.mix = now() - t;
 
     t = now();
-    const wet = FX.reverb(sendL, sendR, SR, { t60: song.room });
+    const wet = FX.reverb(sendL, sendR, SR, { t60: song.room, at: origin || 0 });
     for (let i = 0; i < N; i++) { dryL[i] += wet.L[i] * 0.9; dryR[i] += wet.R[i] * 0.9; }
     FX.dcBlock(dryL, SR); FX.dcBlock(dryR, SR);
     timing.reverb = now() - t;

@@ -7,7 +7,8 @@
   // ---------- reverb: rede de atraso com realimentação (FDN) de 8 linhas ----------
   // A entrada passa por 4 difusores (espalham o ataque), entra nas 8 linhas, e uma matriz de Hadamard
   // mistura as linhas a cada volta. Cada linha perde agudo (damp) e volume (t60) a cada volta.
-  function reverb(inL, inR, sr, { t60 = 2.2, damp = 5200, predelay = 0.018, lowcut = 160 } = {}) {
+  // at: a amostra da música em que este pedaço começa (a variação da leitura segue o relógio da música inteira)
+  function reverb(inL, inR, sr, { t60 = 2.2, damp = 5200, predelay = 0.018, lowcut = 160, at = 0 } = {}) {
     const n = inL.length;
     const outL = new Float32Array(n), outR = new Float32Array(n);
     const ms = [31.7, 37.3, 41.9, 47.3, 53.1, 59.9, 67.7, 73.9];
@@ -41,7 +42,7 @@
       for (let k = 0; k < 8; k++) {
         const ln = lines[k], M = ln.buf.length;
         let dl = D[k];
-        if (modHz[k]) dl += MOD * Math.sin(TAU * modHz[k] * i / sr + k);
+        if (modHz[k]) dl += MOD * Math.sin(TAU * modHz[k] * (at ? i + at : i) / sr + k);
         const pos = ln.w - dl;
         const i0 = Math.floor(pos), fr = pos - i0;
         const y0 = ln.buf[((i0 % M) + M) % M], y1 = ln.buf[(((i0 + 1) % M) + M) % M];

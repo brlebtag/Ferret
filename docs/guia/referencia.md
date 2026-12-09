@@ -241,7 +241,74 @@ A ordem dos trechos; um trecho pode voltar quantas vezes quiser. Os geradores so
 - `musica.wav`: a música inteira, do começo, com a cauda do eco no fim;
 - `musica_loop.wav`: só a parte que repete, com a cauda (o eco e as notas soltando no fim) somada de volta no começo, que é o que se ouviria na segunda volta. Posto em loop num jogo, não tem emenda nem estalo.
 
-No jogo, toque o `musica.wav` uma vez e emende o `musica_loop.wav` em loop. Na página, a caixa **Repetir o loop** toca assim.
+No jogo, toque o `musica.wav` uma vez e emende o `musica_loop.wav` em loop. Na página, a caixa **Repetir o loop** toca assim. Para o Godot 4 há um jeito pronto, que troca de trecho no compasso: veja [A música do jogo](#a-música-do-jogo-godot).
+
+## layer: as camadas do jogo
+
+`layer perigo : bumbo palma off` junta instrumentos numa camada que o jogo liga e desliga aos poucos (a batida que entra quando o inimigo aparece). Ela só vale na música do jogo (`-o musica.tres`, logo abaixo): o WAV, o OGG e o MP3 saem com tudo, como sempre.
+
+- Cada instrumento fica numa camada só. O que não está em nenhuma vai para a camada `base`.
+- `off` faz a camada começar calada no jogo.
+- Na página, o Mixer mostra as camadas: um clique cala ou solta todos os instrumentos de uma camada, para ouvir como no jogo.
+
+```ferret
+# Uma camada que começa calada: a batida entra quando o jogo pedir
+song tempo=100 key=Am meter=6/8 room=1
+inst sino  bell decay=1
+inst baixo bass cut=300
+inst bumbo kick
+inst palma clap vol=-6
+
+chords c : i VI
+
+pattern batida step=1/8
+  bumbo : x . . . . . | x . . x . .
+  palma : . . . x . . | . . . x . .
+
+layer perigo : bumbo palma off
+
+section intro bars=1 chords=c
+  sino : arp up 1/8 oct=5
+
+section a bars=2 chords=c
+  sino  : arp updown 1/8 oct=5
+  baixo : root 1/4
+  play batida
+
+arrange intro a loop=a
+```
+
+## A música do jogo (Godot)
+
+`ferret musica.ferret -o godot/musica.tres` grava a música pronta para o Godot 4 (um `AudioStreamInteractive`):
+
+- **Um trecho para cada vez que uma seção aparece no arrange.** O trecho tem o nome da seção (`intro`, `a`, `b`); uma seção que volta no arrange vira `a_2`. Cada trecho é um OGG (`musica_a.ogg`) com as notas dele e a cauda inteira, e o `.import` ao lado diz ao Godot o andamento e os compassos.
+- **Em fila, na ordem do arrange.** Cada trecho passa para o seguinte no fim dos compassos dele, e a cauda do que acabou continua soando por cima do novo: a fila soa igual ao WAV. O último volta para o trecho do `loop=`; sem `loop=`, a música para no fim.
+- **As cópias do loop.** O Godot corta a cauda de um trecho quando a fila volta para ele antes de ela acabar (num loop de duas seções, `a → b → a`). Por isso, a fila pode repetir as seções do loop com cópias do mesmo som: `intro → a → b → a (2) → b (2) → a`. As cópias não ocupam arquivo a mais.
+- **Quando o jogo pede outro trecho,** a troca é no próximo compasso: o trecho novo entra do começo, e o velho some em uma batida. Pedir o trecho que já vem a seguir na fila troca no compasso, e o velho para ali.
+- **Com `layer`,** cada trecho vira um grupo de OGGs que tocam juntos (`AudioStreamSynchronized`), um por camada: `musica_a_base.ogg`, `musica_a_perigo.ogg`.
+- **O `ferret_musica.gd`,** gravado ao lado, é o jeito fácil no jogo. Ponha o script num `AudioStreamPlayer` com o `.tres` no `stream`:
+
+```text
+$Musica.trecho("b")                  # vai para o trecho b no próximo compasso (parado, começa nele)
+$Musica.camada("perigo", true, 1.0)  # liga a camada perigo aos poucos, em 1 segundo (false desliga)
+```
+
+O OGG sai pelo [ffmpeg](https://ffmpeg.org): instale e deixe no PATH, ou diga onde ele está com `--ffmpeg caminho` (ou a variável `FERRET_FFMPEG`). Com o mesmo ffmpeg, a mesma música dá os mesmos arquivos, byte a byte. O mesmo ffmpeg grava a música inteira em OGG ou MP3: `-o musica.ogg`, `-o musica.mp3` (e o `_loop` junto). Para o loop num jogo, prefira o OGG ou o WAV: alguns tocadores deixam um silêncio curto no começo do MP3.
+
+**Conferir no Godot:** `ferret godot/musica.tres --godot-check` abre a música no Godot 4 (sem janela, num projeto à parte) e diz como ele a entendeu: os trechos, o andamento, os compassos, as camadas e a fila. Com `--ouvir`, o Godot toca a fila até voltar ao loop, e o Ferret compara o que saiu com os trechos que gravou: em que momento cada trecho entrou, e a diferença no som. O Godot vem de `--godot caminho` (o programa ou a pasta dele), ou da variável `FERRET_GODOT` (a `WEASEL_GODOT` também vale). Exportar e conferir vão juntos num comando: `ferret musica.ferret -o godot/musica.tres --godot-check`.
+
+```text
+godot/floresta.tres no Godot 4.7.2-stable (official): 5 trechos, na fila intro → a → b → a (2) → b (2) → a (o loop)
+  intro        2 compassos (8 batidas a 84 por minuto), 5,7 s
+  …
+ouvindo a fila no Godot (53,4 s, no tempo de verdade)...
+  intro → a: entrou 13,4 ms antes do compasso
+  …
+  o som: igual ao que o ferret gravou (a diferença fica 136 dB abaixo do som)
+```
+
+O Godot começa cada trecho um pouquinho antes do compasso (de 2 a 13 ms, medido no 4.7.2); é dele, e o `--ouvir` mostra quanto.
 
 ## A conversa: note, ask, choose e lock
 
@@ -467,6 +534,9 @@ Sem `--dir` (no GitHub Pages, ou com o `index.html` aberto direto do disco), o c
 ```text
 ferret musica.ferret                 grava musica.wav (e musica_loop.wav, se o arrange tem loop=)
 ferret musica.ferret -o trilha.wav   grava trilha.wav (e trilha_loop.wav)
+ferret musica.ferret -o trilha.ogg   o mesmo em OGG (ou .mp3), pelo ffmpeg
+ferret musica.ferret -o godot/trilha.tres   a música do jogo, para o Godot 4
+ferret godot/trilha.tres --godot-check   o Godot abre a música; com --ouvir, toca e compara
 ferret musica.ferret --check         só confere: lê, calcula o som e mostra os avisos (não grava nada)
 ferret musica.ferret --contact       a folha de conferência, musica.png (e os avisos)
 ferret musica.ferret --info          a música em números
@@ -481,7 +551,11 @@ ferret - < musica.ferret             lê da entrada padrão
 
 | opção | o que faz |
 |---|---|
-| `-o arquivo.wav` | onde gravar o WAV (padrão: o nome do `.ferret`, na pasta atual). O nome termina em `.wav` |
+| `-o arquivo.wav` | onde gravar o som (padrão: o nome do `.ferret`, em WAV, na pasta atual). O fim do nome diz o formato: `.wav`, `.ogg` e `.mp3` (pelo ffmpeg), ou `.tres`, [a música do jogo](#a-música-do-jogo-godot) |
+| `--ffmpeg caminho` | onde está o ffmpeg (ou a variável `FERRET_FFMPEG`; sem eles, o ffmpeg do PATH) |
+| `--godot-check` | o Godot 4 abre o `.tres` (o do `-o`, ou o arquivo dado) e diz os trechos, a fila e as camadas |
+| `--ouvir` | com o `--godot-check`: o Godot toca a fila, e o Ferret compara com os trechos e mede cada troca |
+| `--godot caminho` | onde está o Godot 4 (ou a variável `FERRET_GODOT`; a `WEASEL_GODOT` também vale) |
 | `--check` | conferir sem gravar: os avisos da escrita e os do som |
 | `--contact` | a folha de conferência em PNG; `--contact folha.png` escolhe o nome (logo depois, terminando em `.png`) |
 | `--info` | seções, volume e cada instrumento |
@@ -489,15 +563,16 @@ ferret - < musica.ferret             lê da entrada padrão
 | `--diff antes.ferret` | o que mudou nas notas e no som; `--diff HEAD` compara com a versão do git |
 | `--notes` | a conversa: as notas (`note`), os pedidos (`ask`) e as escolhas (`choose`) |
 | `--json` | a conferência num objeto JSON só, com os avisos dentro |
-| `--no-loop` | não grava o `_loop.wav` |
+| `--no-loop` | não grava o `_loop.wav` (nem o `_loop.ogg`, o `_loop.mp3`) |
 | `-q` | quieto: só erros e avisos |
 | `--version` | a versão |
 | `-h`, `--help` | a ajuda |
 
-O WAV sai em 48 kHz, 16 bits, estéreo, no volume do `target=` e com os picos abaixo de −1 dBFS. A saída é 0 quando deu certo, 1 com erro no código e 2 com erro no comando.
+O WAV sai em 48 kHz, 16 bits, estéreo (o OGG e o MP3 saem dele, em qualidade alta: `-q:a 6` e `-q:a 2` no ffmpeg), no volume do `target=` e com os picos abaixo de −1 dBFS. A saída é 0 quando deu certo, 1 com erro no código e 2 com erro no comando.
 
 O Ferret não ignora nada calado:
 
 - **Um arquivo por vez.** Dois arquivos no mesmo comando dão erro.
-- **O `-o` vale só para o WAV.** Numa conferência, que não grava WAV, ele fica de fora, com um aviso. Um `-o` que não termina em `.wav` dá erro, com o nome certo na mensagem (`-o olhar.png` lembra que a folha é `--contact olhar.png`).
+- **O `-o` vale só para gravar o som.** Numa conferência, que não grava som, ele fica de fora, com um aviso. Um `-o` que não termina em `.wav`, `.ogg`, `.mp3` ou `.tres` dá erro, com o nome certo na mensagem (`-o olhar.png` lembra que a folha é `--contact olhar.png`).
+- **O `--ouvir` vai com o `--godot-check`,** e o `--godot-check` confere só o `.tres`: sozinhos ou fora do lugar, eles dão erro, com o comando certo. O `--ffmpeg` e o `--godot` que não servem ao comando ficam de fora, com um aviso.
 - **Uma opção repetida** (`--at 2 --at 3`) vale a última, com um aviso.

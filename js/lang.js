@@ -231,7 +231,7 @@
       return null;
     }
 
-    const chooses = {}, notes = [];
+    const chooses = {}, notes = [], layers = [];
     const lines = text.replace(/^﻿/, '').split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
       const ln = i + 1;
@@ -340,6 +340,21 @@
       } else if (cmd === 'arrange') {
         const { rest, opts } = splitOpts(ws.slice(1), ln, ['loop']);
         arrange = { list: rest, opts, line: ln };
+      } else if (cmd === 'layer') {
+        // as camadas da música do jogo: layer perigo : bumbo palma off. O som do WAV não muda
+        const cs = colonSplit(ws.slice(1));
+        if (!cs) fail(ln, ws[0].col, 'layer precisa de nome e dois-pontos. Ex.: layer perigo : bumbo palma');
+        const name = cs.name.w.replace(/:$/, '');
+        const old = layers.find((x) => x.name === name);
+        if (old) fail(ln, cs.name.col, `a camada ${name} já existe (linha ${old.line})`);
+        const lay = { name, insts: [], off: false, line: ln, col: cs.name.col };
+        for (const x of cs.after) {
+          if (x.w === 'off') lay.off = true;
+          else if (x.w.includes('=')) warn(ln, x.col, `"${x.w}" sobrando no layer ${name}: ele é ignorado. O layer aceita os instrumentos e off (começa calada)`);
+          else lay.insts.push(x);
+        }
+        if (!lay.insts.length) fail(ln, ws[0].col, `layer ${name} precisa de instrumentos. Ex.: layer ${name} : bumbo palma`);
+        layers.push(lay);
       } else if (cmd === 'note' || cmd === 'ask') {
         notes.push(readTalk(ws, ln, fail, warn));
       } else if (cmd === 'choose') {
@@ -347,7 +362,17 @@
         if (chooses[c.name]) fail(ln, c.col, `a escolha de ${c.name} já existe (linha ${chooses[c.name].line})`);
         chooses[c.name] = c;
       } else {
-        fail(ln, ws[0].col, `não conheço "${cmd}". Os comandos são: song, inst, chords, pattern, section, arrange, e a conversa: note, ask, choose`);
+        fail(ln, ws[0].col, `não conheço "${cmd}". Os comandos são: song, inst, chords, pattern, section, arrange, layer, e a conversa: note, ask, choose`);
+      }
+    }
+
+    // as camadas: cada instrumento existe e fica numa camada só
+    const layerOf = {};
+    for (const lay of layers) {
+      for (const x of lay.insts) {
+        if (!insts[x.w]) fail(lay.line, x.col, `o instrumento ${x.w} não existe. Crie com: inst ${x.w} pluck`);
+        if (layerOf[x.w]) fail(lay.line, x.col, `o instrumento ${x.w} já está na camada ${layerOf[x.w].name} (linha ${layerOf[x.w].line}): um instrumento fica numa camada só`);
+        layerOf[x.w] = lay;
       }
     }
 
@@ -607,7 +632,8 @@
     const conversa = { notes, choices: Object.values(chooses), locks: talk(text).locks };
     // o que foi escrito, para o estúdio da página (js/edit.js): as linhas de cada coisa, com as palavras e as colunas
     const defs = { insts, chords, patterns, sections, arrange, chooses, versionOf };
-    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: t0, loopStart, loopLine: arrange.line, warnings, talk: conversa, defs };
+    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: t0, loopStart, loopLine: arrange.line, warnings, talk: conversa, defs,
+      layers: layers.map((l) => ({ name: l.name, insts: l.insts.map((x) => x.w), off: l.off, line: l.line })) };
   }
 
   F.lang = { parse, talk, setOption, quote, unquote, stripComment, words, fraction, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS };
