@@ -1,0 +1,40 @@
+# Timbres — cada instrumento sozinho, 2 compassos cada (5 segundos), para ouvir um por um
+song tempo=96 key=Dm seed=3 target=-16lufs room=2.2
+
+inst caixinha bell  reverb=0.35
+inst harpa    pluck reverb=0.3
+inst pizz     pluck decay=0.5 bright=0.35 reverb=0.3
+inst nevoa    pad   reverb=0.5
+inst baixo    bass
+inst bumbo    kick
+inst caixa    snare reverb=0.2
+inst palma    clap  reverb=0.25
+inst chiado   hat
+
+chords demo : i VI
+
+pattern kit
+  bumbo  : x . . . . . . . x . x . . . . . | x . . . . . . . x . x . . . . .
+  caixa  : . . . . x . . . . . . . x . . . | . . . . . . . . . . . . . . . .
+  palma  : . . . . . . . . . . . . . . . . | . . . . x . . . . . . . x . . .
+  chiado : x . x . x . x . x . x . x . x . | x . x . x . x . x . x . x . x x  vel=0.35..0.7
+
+section caixinha bars=2 chords=demo
+  caixinha : arp updown 1/8 oct=5
+
+section harpa bars=2 chords=demo
+  harpa : arp updown 1/8 oct=3
+
+section pizz bars=2 chords=demo
+  pizz : arp up 1/8 oct=3
+
+section nevoa bars=2 chords=demo
+  nevoa : chord hold
+
+section baixo bars=2 chords=demo
+  baixo : root 1/8
+
+section bateria bars=2
+  play kit
+
+arrange caixinha harpa pizz nevoa baixo bateria

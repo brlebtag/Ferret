@@ -1,0 +1,5 @@
+# espera: e_sem_acordes.ferret:4:7 erro: "arp" precisa de acordes, e a seção a não tem chords=
+inst s bell
+section a bars=1
+  s : arp up 1/8
+arrange a

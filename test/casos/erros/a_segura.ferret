@@ -1,0 +1,8 @@
+# espera: a_segura.ferret:5:7 aviso: o - no começo de p/s não segura nada
+song key=Dm
+inst s bell
+pattern p step=1/8 oct=5
+  s : - 1 2 3 4 5 6 7
+section a bars=1
+  play p
+arrange a

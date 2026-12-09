@@ -1,0 +1,7 @@
+# espera: e_bateria.ferret:4:11 erro: bumbo é bateria: use x (toca), X (forte), . (espera)
+inst bumbo kick
+pattern p
+  bumbo : 1 . . . x . . . x . . . x . . .
+section a bars=1
+  play p
+arrange a

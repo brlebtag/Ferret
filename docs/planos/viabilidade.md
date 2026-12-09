@@ -257,3 +257,38 @@ Depois das notas vêm um reverb de 8 linhas (FDN), o volume levado à meta em LU
 - `floresta_loop.wav`, posto para repetir, serve para ouvir a emenda.
 
 Para cada timbre, a resposta que ajuda é: serve, não serve, ou quase (e o que falta: "mais grave", "muito eletrônico", "a cauda é longa demais").
+
+**O veredito:** "servem". Os oito timbres ficaram como estão, e a etapa 1 começou deles.
+
+## Etapa 1: o núcleo (como ficou)
+
+O protótipo virou o projeto, no molde do Weasel. O som não mudou na passagem: a floresta, o loop e os timbres saíram com o mesmo md5 do protótipo.
+
+**O que entrou:**
+
+- **O núcleo em `js/`** (`theory`, `lang`, `synth`, `fx`, `render`, `check`), umas 1.200 linhas, os mesmos arquivos no Node e no navegador.
+- **A linha de comando** (`cli/ferret.js`): grava o WAV e o `_loop.wav`; `--check` mostra os avisos sem gravar; `-e`, entrada padrão, `-o`, `--no-loop`, `-q`. Sem dependências.
+- **Os avisos novos:** nota fora da faixa boa do timbre, um instrumento que mal se ouve (com o `vol=` sugerido), o limitador apertando mais de 3 dB (com o compasso e o instrumento que pesa mais ali), um `-` que não segura nada, um pattern mais comprido que a seção, e tudo o que foi escrito e não toca. Os avisos que vêm antes de um erro também aparecem.
+- **A página** (`index.html`, no GitHub Pages): o código, Tocar e Parar, Repetir o loop, os avisos clicáveis (levam à linha), onde a música está (compasso, seção e acorde), Baixar WAV e Baixar o loop. O código fica guardado no navegador. O som é calculado numa thread separada; aberta direto do disco, calcula na própria página.
+- **Os testes** (`npm test`): os 2 exemplos e 7 casos comparados por notas e pelo md5 do WAV e do loop, 20 casos de erro e aviso (`# espera:`), a versão, os exemplos da página e o guia (cada exemplo do guia sem aviso, nem os do som; a referência falando de toda opção que o leitor aceita; os links).
+- **A [referência](../guia/referencia.md)**, o README e o `CLAUDE.md`.
+
+**As medidas:**
+
+| Medida | Resultado |
+|---|---|
+| Mesmo arquivo, mesmo som | Sim, entre o Node e a página (Chrome): o mesmo SHA-256 na floresta e no loop. O Firefox ainda não foi testado. |
+| Tempo, linha de comando | A floresta (33,5 s de áudio) em 2,5 s; com `--check`, 3 s. |
+| Tempo, página | 4 a 10 s para a mesma floresta, variando de uma vez para outra. É lento: veja abaixo. |
+| `npm test` | 14 s. |
+
+**O que mudou em relação ao plano:**
+
+- **A página veio antes.** O editor era a etapa 3, mas o GitHub Pages pedia uma página. Ela é simples de propósito: sem piano roll, sem mudo e solo, sem tocar a partir de um compasso. O resto da etapa 3 continua lá.
+- **A folha de conferência ficou para a etapa 2.** O `--contact` do protótipo usa o `@napi-rs/canvas`, e a linha de comando do Ferret não tem dependências. Na etapa 2 ela volta, de outro jeito (um SVG, ou o canvas como dependência opcional).
+- **O `mono` do baixo saiu.** O protótipo aceitava a opção, mas ela não fazia nada.
+
+**O que ficou aberto:**
+
+- **A página é 2 a 3 vezes mais lenta que o Node**, e varia muito. Duas causas prováveis: o loop é calculado de novo do começo da parte que repete (quase o dobro do trabalho), e cada instrumento ganha dois canais do tamanho da música inteira (na floresta, uns 300 MB pedidos à memória a cada cálculo). Na etapa 3, calcular por seção e guardar o que não mudou resolve as duas.
+- **O Firefox:** conferir se dá o mesmo md5.

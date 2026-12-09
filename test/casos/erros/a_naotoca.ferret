@@ -1,0 +1,15 @@
+# espera: a_naotoca.ferret:6:1 aviso: o instrumento flauta não toca em nenhuma seção
+# espera: a_naotoca.ferret:8:8 aviso: os acordes sobra não são usados
+# espera: a_naotoca.ferret:9:9 aviso: o pattern solto não toca
+# espera: a_naotoca.ferret:13:9 aviso: a seção b não está no arrange
+inst sino bell
+inst flauta pad
+chords c : i
+chords sobra : iv
+pattern solto step=1/8 oct=5
+  sino : 1 2 3 4 5 6 7 8
+section a bars=1 chords=c
+  sino : arp up 1/8 oct=5
+section b bars=1 chords=c
+  sino : arp down 1/8 oct=5
+arrange a

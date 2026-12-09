@@ -1,0 +1,8 @@
+# espera: a_longo.ferret:7:8 aviso: o pattern p tem 2 compassos e a seção a só 1: o fim dele não toca
+song key=Dm
+inst s bell
+pattern p step=1/8 oct=5
+  s : 1 2 3 4 5 6 7 8 | 8 7 6 5 4 3 2 1
+section a bars=1
+  play p
+arrange a

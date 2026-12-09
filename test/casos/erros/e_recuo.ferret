@@ -1,0 +1,3 @@
+# espera: e_recuo.ferret:3:3 erro: linha recuada fora de um pattern ou section
+song tempo=90
+  inst s bell

@@ -1,0 +1,21 @@
+# As opções dos timbres: cada instrumento com valores longe do padrão
+song tempo=120 key=D seed=10 room=1.5 target=-18
+inst p1 pluck decay=3 bright=0.9 pan=-1 reverb=0
+inst p2 pluck decay=0.3 bright=0.1 pan=1 reverb=0.6
+inst b1 bell  decay=0.8 bright=1 vol=-3
+inst pd pad   voices=1 detune=0 attack=0.01 release=0.3 cut=4000 res=0.7 width=0
+inst pw pad   voices=9 detune=30 width=1 cut=600
+inst bx bass  cut=1200 res=0.8 env=0 attack=0.03 release=0.4 sub=0 drive=0.5
+
+chords c : I V
+
+section a bars=2 chords=c
+  p1 : arp up 1/8 oct=3
+  p2 : arp down 1/8 oct=4
+  b1 : arp updown 1/4 oct=5
+  pd : chord hold oct=4
+section b bars=2 chords=c
+  pw : chord 1/2 oct=3
+  bx : root 1/8
+
+arrange a b

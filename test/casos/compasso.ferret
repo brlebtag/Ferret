@@ -1,0 +1,17 @@
+# Compasso 3/4: 6 colcheias por compasso, um acorde por compasso, o baixo em semínimas
+song tempo=100 key=G meter=3/4 seed=6 room=0.8
+inst valsa pluck decay=0.8
+inst grave bass cut=300
+inst bumbo kick
+
+chords ciclo : I vi ii V
+
+pattern pe step=1/8
+  bumbo : x . . . . . | x . . . x .
+
+section a bars=4 chords=ciclo
+  valsa : arp updown 1/8 oct=4
+  grave : root 1/4
+  play pe
+
+arrange a

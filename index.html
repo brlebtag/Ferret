@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferret — música por código</title>
+<meta name="description" content="Ferret: uma linguagem de música por código. Escreva acordes, ritmo e melodia em texto e ouça na hora; sai em WAV, com o loop sem emenda.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314161d'/%3E%3Cpath d='M5 12V4l7-1.5v8' stroke='%23ffb347' stroke-width='1.6' fill='none'/%3E%3Ccircle cx='4' cy='12' r='2' fill='%23ffb347'/%3E%3Ccircle cx='11' cy='10.5' r='2' fill='%23ffb347'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=0.1.0">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Ferret <span class="tag">música por código</span> <span id="ver" class="ver"></span></div>
+  <label class="ex">Exemplo <select id="exSel" title="Trocar o código por um exemplo"></select></label>
+  <span class="grow"></span>
+  <a href="https://github.com/brlebtag/Ferret/blob/master/docs/guia/referencia.md" target="_blank" rel="noopener">Referência</a>
+  <a href="https://github.com/brlebtag/Ferret" target="_blank" rel="noopener">GitHub</a>
+</header>
+
+<main>
+  <section class="code">
+    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código da música"></textarea>
+  </section>
+
+  <section class="side">
+    <div class="controls">
+      <button id="play" class="primary" type="button" title="Calcular e tocar (Ctrl+Enter)">▶ Tocar</button>
+      <button id="stop" type="button" title="Parar (Esc)" disabled>■ Parar</button>
+      <label class="check" title="Toca só a parte que repete (do loop= do arrange até o fim), em volta, como no jogo"><input type="checkbox" id="loopMode"> Repetir o loop</label>
+    </div>
+    <div id="pos" class="pos" aria-live="off">—</div>
+    <div id="status" class="status">Escreva e aperte <kbd>Ctrl</kbd>+<kbd>Enter</kbd> para ouvir.</div>
+    <div class="downloads">
+      <button id="dl" type="button" disabled>Baixar WAV</button>
+      <button id="dlLoop" type="button" disabled title="Só a parte que repete, com a cauda somada no começo: põe no jogo em loop e não estala">Baixar o loop</button>
+    </div>
+    <ul id="msgs" class="msgs"></ul>
+
+    <details class="help" open>
+      <summary>A linguagem em um minuto</summary>
+      <pre><code><b>song</b> tempo=84 key=Dm meter=4/4 seed=7
+<b>inst</b> harpa pluck decay=1.8 reverb=0.3
+<b>chords</b> verso : i VI III VII     <i># um acorde por compasso</i>
+<b>pattern</b> batida                    <i># x toca, . espera</i>
+  bumbo : x . . . x . . . x . x . . . . .
+<b>pattern</b> tema step=1/8 oct=5       <i># graus; - segura</i>
+  sino : 5 - 4 3 2 - - . | 3 4 5 7 5 - - -
+<b>section</b> a bars=4 chords=verso
+  harpa : arp up 1/8             <i># chord hold, root 1/4…</i>
+  <b>play</b> batida tema
+<b>arrange</b> intro a b loop=a</code></pre>
+      <p>Timbres: <code>pluck</code> <code>bell</code> <code>pad</code> <code>bass</code> <code>kick</code> <code>snare</code> <code>clap</code> <code>hat</code>. Tudo é calculado na hora, sem amostras: o mesmo código dá sempre o mesmo som. <kbd>Tab</kbd> recua dois espaços.</p>
+    </details>
+  </section>
+</main>
+
+<script src="js/theory.js?v=0.1.0"></script>
+<script src="js/lang.js?v=0.1.0"></script>
+<script src="js/synth.js?v=0.1.0"></script>
+<script src="js/fx.js?v=0.1.0"></script>
+<script src="js/render.js?v=0.1.0"></script>
+<script src="js/check.js?v=0.1.0"></script>
+<script src="js/job.js?v=0.1.0"></script>
+<script src="js/examples.js?v=0.1.0"></script>
+<script src="js/app.js?v=0.1.0"></script>
+</body>
+</html>

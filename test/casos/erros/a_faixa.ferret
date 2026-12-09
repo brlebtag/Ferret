@@ -1,0 +1,7 @@
+# espera: a_faixa.ferret:6:1 aviso: o instrumento grave (bass) toca D5 no compasso 1, fora da faixa boa dele (C1 a C4). Desça com oct= menor.
+song key=Dm
+inst grave bass
+chords c : i
+section a bars=1 chords=c
+  grave : root 1/4 oct=5
+arrange a

@@ -1,0 +1,283 @@
+# Referência da linguagem
+
+Tudo o que o Ferret entende, com os valores padrão. Um arquivo `.ferret` é texto: uma ordem por linha, e as linhas recuadas (com espaço no começo) pertencem ao `pattern` ou à `section` de cima.
+
+O mesmo arquivo dá sempre o mesmo som, byte a byte, no navegador e na linha de comando. O que varia (a força de cada nota numa faixa `vel=0.3..0.6`, a fase de cada oscilador) sai de um sorteio fixo, que só muda com o `seed=`.
+
+- [Uma música inteira](#uma-música-inteira)
+- [Comentários e números](#comentários-e-números)
+- [song: a música](#song-a-música)
+- [inst: os instrumentos](#inst-os-instrumentos)
+- [chords: os acordes](#chords-os-acordes)
+- [pattern: o que está escrito nota por nota](#pattern-o-que-está-escrito-nota-por-nota)
+- [section: um trecho da música](#section-um-trecho-da-música)
+- [arrange: a ordem e o loop](#arrange-a-ordem-e-o-loop)
+- [Os avisos](#os-avisos)
+- [A linha de comando](#a-linha-de-comando)
+
+## Uma música inteira
+
+```ferret
+# Uma música pequena: quatro compassos em ré menor, em loop
+song tempo=90 key=Dm seed=3
+
+inst sino  bell  reverb=0.4
+inst harpa pluck
+inst baixo bass
+inst bumbo kick
+
+chords roda : i VI III VII
+
+pattern batida
+  bumbo : x . . . . . . . x . x . . . . .
+
+pattern tema step=1/8 oct=5
+  sino : 5 - 4 3 2 - - . | 3 4 5 - 3 - - . | 6 - 5 4 3 - 2 - | 1 - - - - - - .
+
+section a bars=4 chords=roda
+  harpa : arp up 1/8 oct=3
+  baixo : root 1/4
+  play batida tema
+
+arrange a loop=a
+```
+
+Os seis comandos, nesta ordem: `song` (tempo, tom), `inst` (cada instrumento), `chords` (as harmonias), `pattern` (ritmos e melodias escritos nota por nota), `section` (um trecho: quantos compassos, que acordes, quem toca) e `arrange` (a ordem dos trechos). Só o `arrange` é obrigatório; o resto tem padrão.
+
+## Comentários e números
+
+- `#` começa um comentário quando vem no começo da linha ou depois de um espaço. Grudado num número, é sustenido: `7#` é o sétimo grau meio tom acima.
+- Durações são frações da semibreve: `1/4` é uma semínima, `1/8` uma colcheia, `1/16` uma semicolcheia. Um compasso de 4/4 tem 16 passos de `1/16`.
+- Os números aceitam fração e decimal: `step=1/8`, `vel=0.6`, `vol=-4`.
+
+## song: a música
+
+```text
+song tempo=84 key=Dm meter=4/4 seed=7 target=-16lufs room=2.4
+```
+
+| opção | padrão | o que faz |
+|---|---|---|
+| `tempo=` | `100` | batidas por minuto (semínimas), de 20 a 400 |
+| `key=` | `C` | o tom: `D` (ré maior), `Dm` (ré menor), `F#m`, `Bb`… Os graus e os acordes em romano contam a partir dele |
+| `meter=` | `4/4` | a fórmula de compasso: `3/4`, `6/8`, `5/4`… (a de baixo: 1, 2, 4, 8 ou 16) |
+| `seed=` | `1` | o número do sorteio. Outro número, outras forças de nota e fases; o mesmo número, o mesmo som |
+| `target=` | `-16` | o volume final, em LUFS (`-16lufs` também vale). −16 é bom para jogo; −14 é o das plataformas de música |
+| `room=` | `2.2` | o tamanho da sala: quantos segundos o eco leva para sumir, de 0.1 a 12. A música ganha uma cauda de `2.5 + room` segundos no fim |
+
+## inst: os instrumentos
+
+```text
+inst nome tipo opção=valor …
+```
+
+O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos oito timbres. Tudo é sintetizado na hora, sem amostras de som.
+
+**Para todos:**
+
+| opção | padrão | o que faz |
+|---|---|---|
+| `vol=` | `0` | volume em dB: `-6` é a metade da força, `+6` o dobro |
+| `pan=` | `0` | de `-1` (todo à esquerda) a `1` (todo à direita) |
+| `reverb=` | `0.2` | quanto do instrumento vai para a sala (o eco), de 0 a 1 |
+
+**Os timbres com nota** (tocam graus, nomes de nota e acordes):
+
+| tipo | o som | opções (padrão) |
+|---|---|---|
+| `pluck` | corda beliscada: harpa, violão, pizzicato | `decay=2` (segundos até sumir, no lá 220; as notas agudas somem antes), `bright=0.5` (0 abafado, 1 brilhante) |
+| `bell` | caixinha de música, sino pequeno | `decay=2` (segundos, no lá 440), `bright=0.5` |
+| `pad` | um tapete de som longo, várias vozes desafinadas de leve | `voices=5`, `detune=12` (centésimos de semitom entre as vozes), `attack=0.6` e `release=1.2` (segundos para entrar e para sair), `cut=1800` (Hz: o filtro; menos é mais escuro), `res=0.1` (0 a 1: o filtro canta), `width=0.8` (0 no meio, 1 aberto) |
+| `bass` | baixo de sintetizador: serra, uma oitava abaixo e o filtro que fecha depois do ataque | `cut=420` (Hz), `res=0.2`, `env=2.5` (quanto o filtro abre no ataque), `attack=0.004`, `release=0.12`, `sub=0.5` (a oitava de baixo, 0 a 1), `drive=1.6` (saturação: mais é mais sujo) |
+
+**A bateria** (toca só em `pattern`, com `x` e `X`):
+
+| tipo | o som | opções (padrão) |
+|---|---|---|
+| `kick` | bumbo | `tune=48` (Hz no fim da batida), `decay=0.4` |
+| `snare` | caixa | `tune=185` (Hz do corpo), `decay=0.17`, `tone=0.4` (0 mais corpo, 1 mais chiado) |
+| `clap` | palmas | `decay=0.14`, `tone=0.5` |
+| `hat` | chimbal | `decay=0.045` (curto é fechado, longo é aberto), `tone=0.5` |
+
+Cada timbre tem uma faixa em que soa bem; uma nota fora dela dá aviso (veja [os avisos](#os-avisos)):
+
+| tipo | faixa |
+|---|---|
+| `bass` | C1 a C4 |
+| `pad`, `pluck` | C2 a C7 |
+| `bell` | G3 a C8 |
+
+## chords: os acordes
+
+```text
+chords nome : acorde acorde acorde …
+```
+
+Uma lista de acordes, **um por compasso**. A seção que usa a lista (`chords=nome`) anda nela compasso a compasso e volta ao começo quando acaba: quatro acordes numa seção de 8 compassos tocam duas vezes.
+
+**Em graus** (contam a partir do tom do `song`): maiúscula é maior, minúscula é menor.
+
+| escrita | o que é | em ré menor |
+|---|---|---|
+| `i` `iv` `v` | menor | Dm, Gm, Am |
+| `III` `VI` `VII` `V` | maior | F, Bb, C, A |
+| `ii°` ou `iio` | diminuto | E° |
+| `III+` | aumentado | F+ |
+| `bII` `#iv` | meio tom abaixo ou acima do grau | Eb, G#m |
+
+**Com nome:** `Dm`, `F#m`, `Bb`, `C°`, `Eaug`, `G+`.
+
+**Extensões**, grudadas nos dois jeitos: `7` (sétima; no diminuto, a diminuta), `maj7`, `6`, `9` (sétima e nona), `add9`, `sus2`, `sus4`. Ex.: `V7`, `VImaj7`, `iv7`, `VIIsus4`, `Fmaj7`, `A9`.
+
+`-` repete o acorde de antes, e `|` só organiza a leitura:
+
+```text
+chords ponte : iv - i - | V7 - - - | VI VII i i
+```
+
+## pattern: o que está escrito nota por nota
+
+```text
+pattern nome step=1/16 oct=4 vel=0.8
+  instrumento : passo passo passo … opções
+```
+
+Um pattern é um bloco de ritmos e melodias, um instrumento por linha recuada. Ele só toca quando uma seção o chama com `play`, e **se repete até encher a seção**; um pattern de 1 compasso numa seção de 4 toca 4 vezes.
+
+| opção | padrão | o que faz |
+|---|---|---|
+| `step=` | `1/16` | quanto dura cada passo. Precisa dividir o compasso |
+| `oct=` | `4` | a oitava do grau 1. Em `key=Dm`, `oct=4` faz o 1 ser o ré 4 |
+| `vel=` | `0.8` | a força das notas, de 0 a 1, ou uma faixa sorteada nota a nota: `vel=0.3..0.6` |
+
+As opções valem para o pattern inteiro ou só para uma linha (no fim dela); a da linha vence.
+
+**Os passos:**
+
+| passo | o que faz |
+|---|---|
+| `1` a `7` | o grau da escala do tom. `8` é o 1 uma oitava acima, `9` o 2 acima, e assim por diante |
+| `7#` `3b` | o grau meio tom acima ou abaixo (o `#` e o `b` vêm depois do número) |
+| `5'` `5''` | uma ou duas oitavas acima |
+| `5,` `7#,` | uma oitava abaixo (o `,` pode vir depois do `#`) |
+| `A4` `C#5` `Bb3` | a nota pelo nome, sem depender do tom |
+| `-` | segura a nota de antes por mais um passo |
+| `.` | pausa |
+| `x` `X` | na bateria: toca, e toca forte (força 1). A bateria não aceita graus |
+| <code>&#124;</code> | a barra de compasso: não toca nada, mas o Ferret confere se cada compasso tem os passos certos |
+
+```ferret
+# Uma frase em sol maior: graus, uma nota com nome e um sustenido
+song tempo=110 key=G
+inst flauta bell
+inst bumbo kick
+pattern frase step=1/8 oct=5
+  flauta : 1 2 3 - 5 - 3 . | 4# 5 6 5 3 - 1 . | D6 - 7 6 5 - - - | 1 - - - - - - .
+  bumbo  : x . . . x . . . x . . . x . . . | x . . . x . . . x . x . X . . .  step=1/16
+section a bars=4
+  play frase
+arrange a
+```
+
+Os patterns podem ter comprimentos diferentes em cada linha: o pattern dura o da linha mais longa, arredondado para compassos inteiros.
+
+## section: um trecho da música
+
+```text
+section nome bars=4 chords=nome
+  instrumento : gerador
+  play pattern pattern …
+```
+
+| opção | padrão | o que faz |
+|---|---|---|
+| `bars=` | `4` | quantos compassos o trecho tem |
+| `chords=` | (nenhum) | a lista de acordes do trecho. Os geradores precisam dela |
+
+Dentro da seção, cada linha recuada é um **gerador** (o Ferret escreve as notas a partir dos acordes) ou um **`play`** (toca patterns escritos à mão).
+
+**Os geradores:**
+
+| gerador | o que toca | padrão |
+|---|---|---|
+| `chord hold` (ou só `chord`) | o acorde inteiro, segurado o compasso todo | `oct=3` |
+| `chord 1/4` | o acorde repetido a cada semínima (ou `1/8`, `1/2`…) | `oct=3`, `gate=0.8` |
+| `arp up 1/8` | o arpejo: as notas do acorde uma de cada vez, subindo, a cada colcheia | `oct=4`, `gate=0.85` |
+| `arp down 1/16` | descendo | |
+| `arp updown 1/8` | sobe e desce, sem repetir as pontas | |
+| `root 1/4` | a fundamental do acorde, no grave: a linha de baixo | `oct=2`, `gate=0.85` |
+
+As opções dos geradores, no fim da linha:
+
+| opção | o que faz |
+|---|---|
+| `oct=` | a oitava. No `chord`, a nota de baixo fica entre o sol dessa oitava e o fá# de cima; no `arp`, o arpejo começa na fundamental dessa oitava; no `root`, o baixo fica entre o sol# de baixo e o sol dessa oitava |
+| `vel=` | a força: `vel=0.5` ou `vel=0.35..0.5` |
+| `gate=` | quanto de cada passo a nota soa: `1` liga uma na outra, `0.5` é curto (o `release=` do timbre vem depois) |
+
+O `chord` escolhe, a cada compasso, a inversão que anda menos em relação ao acorde de antes (condução de vozes), então a harmonia soa ligada. O `root` fica numa faixa fixa de uma oitava, para o baixo não pular de oitava entre ré e si bemol.
+
+**`play`** toca um ou mais patterns ao mesmo tempo; `vel=` multiplica a força de todas as notas deles:
+
+```text
+  play batida tema vel=0.7
+```
+
+## arrange: a ordem e o loop
+
+```text
+arrange intro a b a loop=a
+```
+
+A ordem dos trechos; um trecho pode voltar quantas vezes quiser. Os geradores sorteiam de novo a cada volta (a força das notas com `vel=0.3..0.6` muda um pouco); os patterns tocam sempre igual.
+
+`loop=a` diz onde começa a parte que repete: a música toca a intro uma vez e depois volta sempre para a **primeira** vez que o `a` aparece, até o fim. Com `loop=`, o Ferret grava dois arquivos:
+
+- `musica.wav`: a música inteira, do começo, com a cauda do eco no fim;
+- `musica_loop.wav`: só a parte que repete, com a cauda (o eco e as notas soltando no fim) somada de volta no começo, que é o que se ouviria na segunda volta. Posto em loop num jogo, não tem emenda nem estalo.
+
+No jogo, toque o `musica.wav` uma vez e emende o `musica_loop.wav` em loop. Na página, a caixa **Repetir o loop** toca assim.
+
+## Os avisos
+
+O Ferret para no primeiro **erro** (uma coisa que ele não entende) e mostra os **avisos** (coisas que ele entende, mas que provavelmente não são o que você quis). Todos dizem o arquivo, a linha e a coluna, e o que fazer:
+
+```text
+floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, bVII) ou nomes (Dm, Bb, C7, Fmaj7)
+```
+
+**Avisos da escrita** (aparecem sempre):
+
+- um compasso do pattern com passos demais ou de menos (com `|`), ou um pattern que não fecha o compasso;
+- um `-` no começo de uma linha, que não segura nada;
+- uma opção que não existe ali (`brilho=` no lugar de `bright=`);
+- um instrumento, pattern, lista de acordes ou seção que foi escrito e não toca;
+- um pattern mais comprido que a seção (o fim dele não toca);
+- uma nota fora da faixa boa do timbre (um baixo no ré 5, um sino no dó 3).
+
+**Avisos do som** (só com `--check`, ou na página, porque precisam calcular o som):
+
+- um instrumento que mal se ouve: sozinho, ele fica mais de 25 LU abaixo da música (o aviso sugere um `vol=`);
+- o limitador apertando mais de 3 dB: alguma batida passa muito do resto, e o aviso diz em que compasso e qual instrumento pesa mais ali;
+- um estalo na emenda do loop.
+
+## A linha de comando
+
+```text
+ferret musica.ferret                 grava musica.wav (e musica_loop.wav, se o arrange tem loop=)
+ferret musica.ferret -o trilha.wav   grava trilha.wav (e trilha_loop.wav)
+ferret musica.ferret --check         só confere: lê, calcula o som e mostra os avisos (não grava nada)
+ferret -e "song tempo=90;inst s bell;…"   o código direto, com ; no lugar de cada quebra de linha
+ferret - < musica.ferret             lê da entrada padrão
+```
+
+| opção | o que faz |
+|---|---|
+| `-o arquivo.wav` | onde gravar (padrão: o nome do `.ferret`, na pasta atual) |
+| `--check` | conferir sem gravar: os avisos da escrita e os do som |
+| `--no-loop` | não grava o `_loop.wav` |
+| `-q` | quieto: só erros e avisos |
+| `--version` | a versão |
+| `-h`, `--help` | a ajuda |
+
+O WAV sai em 48 kHz, 16 bits, estéreo, no volume do `target=` e com os picos abaixo de −1 dBFS. A saída é 0 quando deu certo, 1 com erro no código e 2 com erro no comando.

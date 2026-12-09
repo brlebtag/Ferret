@@ -1,0 +1,8 @@
+# espera: a_compasso.ferret:5:25 aviso: o compasso 2 de p/s tem 9 passos de 1/8, e o 4/4 pede 8
+song key=Dm
+inst s bell
+pattern p step=1/8 oct=5
+  s : 1 2 3 4 5 6 7 8 | 1 2 3 4 5 6 7 8 1
+section a bars=2
+  play p
+arrange a

@@ -1,0 +1,17 @@
+# Bateria: x, X (forte), . e a faixa de força; os quatro tambores com as opções
+song tempo=110 key=C seed=5 room=0.5
+inst bumbo   kick  tune=52 decay=0.3
+inst caixa   snare tone=0.6 tune=200 decay=0.12
+inst palma   clap  tone=0.3 decay=0.1 pan=-0.4
+inst chimbal hat   decay=0.06 tone=0.8 pan=0.4 vol=+3
+
+pattern ritmo
+  bumbo   : X . . . x . . . X . x . x . . .
+  caixa   : . . . . X . . . . . . . x . . x
+  palma   : . . . . . . . . . . . . X . . .
+  chimbal : x x x x x x x x x x x x x x x x  vel=0.2..0.8
+
+section a bars=2
+  play ritmo
+
+arrange a

@@ -1,0 +1,6 @@
+# espera: a_opcao.ferret:2:16 aviso: a opção brilho= não existe aqui
+inst sino bell brilho=2
+chords c : i
+section a bars=1 chords=c
+  sino : arp up 1/8 oct=5
+arrange a

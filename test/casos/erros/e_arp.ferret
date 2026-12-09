@@ -1,0 +1,6 @@
+# espera: e_arp.ferret:5:11 erro: arp precisa de direção
+inst s bell
+chords c : i
+section a bars=1 chords=c
+  s : arp 1/8
+arrange a

@@ -1,0 +1,15 @@
+# espera: a_limitador.ferret:5:1 aviso: o limitador apertou
+# espera: e quem mais pesa ali é o instrumento caixa
+# uma batida só, forte demais, no meio de 8 compassos calmos: o volume da música é o do pad, e o pico é o da caixa
+song key=Dm tempo=160 room=0.5
+inst caixa snare vol=+20
+inst nevoa pad
+inst sino bell
+chords c : i
+pattern p step=1
+  caixa : . . . X . . . .
+section a bars=8 chords=c
+  nevoa : chord hold
+  sino : arp up 1/8 oct=5
+  play p
+arrange a

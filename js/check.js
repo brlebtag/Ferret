@@ -1,0 +1,54 @@
+/* Ferret — a conferência depois do som (--check): o que só dá para saber calculando.
+   O leitor já avisa o que está escrito errado (compasso que não fecha, nota fora da faixa, o que não toca);
+   aqui entram o volume de cada instrumento, o limitador e a emenda do loop. */
+(function (F) {
+  'use strict';
+
+  const QUIET_LU = 25;   // um instrumento mais de 25 LU abaixo da música mal se ouve
+  const LIMIT_DB = 3;    // o limitador apertando mais que 3 dB já muda o som (achata as batidas)
+
+  const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
+
+  // score: o que o lang.parse devolveu; out: o render(score, { stems: true })
+  function check(score, out) {
+    const warnings = [];
+    const { file, insts, song } = score;
+    const warn = (line, col, text) => warnings.push({ file, line, col, text, message: `${file}:${line}:${col} aviso: ${text}` });
+    const secPerWn = 240 / song.tempo;
+    const barAt = (sec) => Math.floor(sec / secPerWn / score.barWn + 1e-9) + 1;
+
+    // instrumento que mal se ouve
+    if (out.stemLufs) {
+      for (const n in out.stemLufs) {
+        const v = out.stemLufs[n];
+        if (!Number.isFinite(v)) continue;
+        const below = out.master.lufs - v;
+        if (below > QUIET_LU) {
+          warn(insts[n].line, 1, `o instrumento ${n} mal se ouve: ${fmt(v, 0)} LUFS sozinho, ${fmt(below, 0)} abaixo da música. Suba o vol= dele (ex.: vol=${Math.round((insts[n].opts.vol ?? 0) + below - 18)}, uns 18 abaixo da música) ou tire o instrumento.`);
+        }
+      }
+    }
+
+    // o limitador apertando demais: quem estava mais forte naquele instante?
+    if (out.master.limiterDb > LIMIT_DB && out.stems) {
+      const i = out.master.limiterAt;
+      let who = null, most = 0;
+      for (const n in out.stems) {
+        const v = Math.abs(out.stems[n].L[i] || 0) + Math.abs(out.stems[n].R[i] || 0);
+        if (v > most) { most = v; who = n; }
+      }
+      const sec = i / out.sr;
+      const where = sec < out.songSec ? `no compasso ${barAt(sec)} (${fmt(sec)} s)` : `na cauda (${fmt(sec)} s)`;
+      const line = who ? insts[who].line : song.line;
+      warn(line, 1, `o limitador apertou ${fmt(out.master.limiterDb)} dB ${where}${who ? `, e quem mais pesa ali é o instrumento ${who}` : ''}. Baixe o vol= ${who ? 'dele' : 'do mais forte'} para as batidas não ficarem achatadas.`);
+    }
+
+    // a emenda do loop
+    if (out.loop && !out.loop.seam.ok) {
+      warn(score.loopLine || song.line, 1, `o loop pode estalar na emenda: salto de ${out.loop.seam.jump.toFixed(3)} contra ${out.loop.seam.local.toFixed(3)} dos saltos em volta. Um som do fim não termina a tempo (use release= menor) ou o começo ataca forte demais.`);
+    }
+    return warnings;
+  }
+
+  F.check = { check, QUIET_LU, LIMIT_DB };
+})(globalThis.Ferret = globalThis.Ferret || {});

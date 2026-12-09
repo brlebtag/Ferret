@@ -1,0 +1,17 @@
+# Arpejo e baixo: up, down, updown, gate= e o baixo que não pula oitava
+song tempo=130 key=Em seed=8 room=1
+inst harpa pluck decay=1
+inst sino  bell
+inst grave bass release=0.05 sub=0.8 drive=2.5 env=4 res=0.5
+
+chords roda : i VI III VII
+
+section a bars=4 chords=roda
+  harpa : arp up 1/8 oct=3
+  sino  : arp down 1/16 oct=5 vel=0.2..0.4 gate=0.5
+  grave : root 1/8 gate=0.5
+section b bars=4 chords=roda
+  harpa : arp updown 1/16 oct=4 vel=0.4
+  grave : root 1/2
+
+arrange a b

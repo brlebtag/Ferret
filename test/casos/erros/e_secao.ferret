@@ -1,0 +1,6 @@
+# espera: e_secao.ferret:6:11 erro: a seção b não existe
+inst s bell
+chords c : i
+section a bars=1 chords=c
+  s : arp up 1/8
+arrange a b

@@ -1,0 +1,7 @@
+# espera: e_passo.ferret:4:13 erro: "Z" não é um passo
+inst s bell
+pattern p step=1/8
+  s : 1 2 3 Z 5 6 7 8
+section a bars=1
+  play p
+arrange a

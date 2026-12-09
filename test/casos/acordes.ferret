@@ -1,0 +1,14 @@
+# Acordes: graus com extensões, napolitano (bII), nomes e o - que repete; o pad conduz as vozes
+song tempo=240 key=Dm seed=2 room=0.6
+inst cama  pad attack=0.05 release=0.2
+inst toque pluck decay=0.6
+
+chords graus : i ii° III+ iv7 V7 VImaj7 VIIsus4 bII
+chords nomes : Dm F#m Bbadd9 Csus2 - G6 A9 Dm7
+
+section a bars=8 chords=graus
+  cama : chord hold
+section b bars=8 chords=nomes
+  toque : chord 1/4 oct=4
+
+arrange a b

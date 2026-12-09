@@ -1,2 +1,103 @@
 # Ferret
 Composing Procedural Music with code for Claude
+
+O Ferret é uma linguagem para escrever música em texto: o tom, os acordes, o ritmo e a melodia, uma linha de cada vez. Ele calcula o som na hora, sem amostras, e grava um WAV pronto para o jogo, com a parte que repete num arquivo à parte, sem emenda nem estalo. É irmão do [Weasel](https://github.com/brlebtag/Weasel), que faz o mesmo para desenho.
+
+**[Abrir a página](https://brlebtag.github.io/Ferret/)**: escreva, aperte Ctrl+Enter e ouça.
+
+```ferret
+# Floresta, em quatro compassos
+song tempo=84 key=Dm seed=7 room=2.4
+
+inst caixinha bell  decay=2.2 reverb=0.4
+inst harpa    pluck decay=1.8 reverb=0.3
+inst baixo    bass  vol=-4
+inst nevoa    pad   reverb=0.5 vol=-8
+inst bumbo    kick  vol=-6
+
+chords verso : i VI III VII
+
+pattern batida
+  bumbo : x . . . . . . . x . x . . . . .
+
+pattern tema step=1/8 oct=5
+  caixinha : 5 - 4 3 1 - - . | 6 - 5 4 3 - - . | 7 - 6 5 3 - - . | 8 - 7 4 2 - - .
+
+section a bars=4 chords=verso
+  nevoa : chord hold
+  harpa : arp updown 1/8 oct=3 vel=0.3..0.45
+  baixo : root 1/4
+  play batida tema
+
+arrange a loop=a
+```
+
+- **Graus em vez de notas:** `5 - 4 3` é a melodia na escala do tom; trocar `key=Dm` por `key=Em` muda tudo junto.
+- **Acordes que se escrevem sozinhos:** `chord hold` segura a harmonia com as vozes ligadas, `arp up 1/8` faz o arpejo e `root 1/4` a linha de baixo.
+- **Sempre o mesmo som:** o mesmo arquivo dá o mesmo WAV, byte a byte, na página e na linha de comando.
+- **Pronto para o jogo:** o volume final é medido (−16 LUFS por padrão), os picos ficam abaixo de −1 dBFS e o `loop=` gera o `_loop.wav`, que emenda em si mesmo sem estalo.
+- **Avisos que ajudam:** compasso com passos de menos, nota fora da faixa do instrumento, um instrumento que mal se ouve, o limitador apertando demais. Todos com linha e coluna e o que fazer.
+
+## Como usar
+
+**Na página:** abra [brlebtag.github.io/Ferret](https://brlebtag.github.io/Ferret/), ou o `index.html` direto do disco. Escolha um exemplo, mude o código e aperte **Tocar** (Ctrl+Enter). Os avisos aparecem ao lado; clicar num deles leva à linha. **Baixar WAV** grava a música; **Baixar o loop** grava só a parte que repete.
+
+**Na linha de comando** (Node 18 ou mais novo, sem nada para instalar):
+
+```text
+node cli/ferret.js exemplos/floresta.ferret            grava floresta.wav e floresta_loop.wav
+node cli/ferret.js exemplos/floresta.ferret --check    só confere e mostra os avisos
+npm run web                                            a página em http://localhost:5318
+```
+
+A [referência](docs/guia/referencia.md) explica cada comando e cada opção.
+
+## Os instrumentos
+
+Oito timbres, todos calculados a partir de contas (osciladores, filtros, uma corda simulada):
+
+| tipo | o som |
+|---|---|
+| `pluck` | corda beliscada: harpa, violão, pizzicato |
+| `bell` | caixinha de música |
+| `pad` | um tapete de som longo, de várias vozes |
+| `bass` | baixo de sintetizador |
+| `kick` `snare` `clap` `hat` | bumbo, caixa, palmas e chimbal |
+
+O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho.
+
+## Estrutura do projeto
+
+| arquivo | o que faz |
+|---|---|
+| `js/theory.js` | tons, escalas, graus e acordes; empilha as notas de um acorde perto do anterior |
+| `js/lang.js` | o leitor: texto `.ferret` → notas no tempo, com os erros e avisos |
+| `js/synth.js` | os oito timbres, nota por nota |
+| `js/fx.js` | a sala (reverb), a medida de volume (LUFS), o limitador e o WAV |
+| `js/render.js` | da partitura ao som: mistura, sala, volume final e o loop sem emenda |
+| `js/check.js` | os avisos que dependem do som |
+| `js/job.js`, `js/worker.js`, `js/app.js` | a página: calcula numa thread separada (ou na própria página, aberta do disco) e toca |
+| `js/examples.js` | os exemplos da página, gerado de `exemplos/` por `npm run exemplos` |
+| `cli/ferret.js` | a linha de comando; `cli/runtime.js` carrega os mesmos arquivos de `js/` no Node |
+| `cli/web.js` | o servidor local da página |
+| `test/regress.js` | os testes: `npm test` |
+| `docs/guia/` | a referência da linguagem |
+| `docs/planos/` | os planos: o que já foi feito e o que vem |
+
+Os arquivos de `js/` são os mesmos na página e no Node, então o som sai igual. A página não tem dependências nem compilação.
+
+## Testes
+
+```text
+npm test
+```
+
+Confere a versão, os exemplos da página e o guia, e compara a música de cada exemplo e de cada caso de `test/casos/` com `test/ref/`: as notas, uma por linha, e o md5 do WAV, que precisa bater byte a byte. Os casos de `test/casos/erros/` dizem na linha `# espera:` o erro ou o aviso que devem dar. Uma mudança de propósito no som: `npm run test:update`.
+
+## Os planos
+
+O caminho do Ferret está em [docs/planos](docs/planos/README.md): a [viabilidade](docs/planos/viabilidade.md) conta a ideia, o protótipo e as próximas etapas (variações sorteadas, camadas que entram e saem com o jogo, a exportação para o Godot).
+
+## Licença
+
+[MIT](LICENSE).

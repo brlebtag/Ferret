@@ -1,0 +1,14 @@
+# Loop: a intro toca uma vez; o loop vai de a até o fim, e a cauda (reverb, release longo) volta no começo
+song tempo=100 key=Am seed=9 room=3
+inst nuvem pad attack=0.3 release=2.5 reverb=0.8
+inst gota  bell reverb=0.6
+
+chords c : i iv
+
+section intro bars=1 chords=c
+  gota : arp up 1/8 oct=5
+section a bars=2 chords=c
+  nuvem : chord hold
+  gota  : arp down 1/4 oct=5
+
+arrange intro a loop=a

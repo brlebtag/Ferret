@@ -1,0 +1,12 @@
+# espera: a_quieto.ferret:5:1 aviso: o instrumento chiado mal se ouve
+# espera: (ex.: vol=-17,
+song key=Dm tempo=120 room=0.5
+inst sino bell
+inst chiado hat vol=-40
+chords c : i
+pattern p
+  chiado : x x x x x x x x x x x x x x x x
+section a bars=2 chords=c
+  sino : arp up 1/8 oct=5
+  play p
+arrange a
