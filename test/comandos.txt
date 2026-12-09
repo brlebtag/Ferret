@@ -40,3 +40,5 @@ jogo-check-o: test/casos/camadas.ferret -o trilha.wav --godot-check
 efeitos-info: exemplos/efeitos.ferret --info --at 2
 efeitos-diff-velho: exemplos/floresta.ferret --diff exemplos/efeitos.ferret
 efeitos-notas: exemplos/efeitos.ferret --notes --json
+# o --json de quem grava: o tempo de cada seção, para o filme do Weasel (0.8.0)
+grava-json: test/casos/toque.ferret -o test/out/comando-toque.wav --json

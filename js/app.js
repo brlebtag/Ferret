@@ -1261,6 +1261,7 @@ arrange a loop=a
       { label: 'A linguagem em um minuto', run: () => showHelp() },
       { label: 'Atalhos', run: () => showHelp('helpKeys') },
       '-',
+      { label: 'O guia, passo a passo (no GitHub)', run: () => window.open(REF_URL.replace('referencia.md', 'README.md'), '_blank', 'noopener') },
       { label: 'A referência (no GitHub)', run: () => window.open(REF_URL, '_blank', 'noopener') },
       { label: 'O Ferret no GitHub', run: () => window.open('https://github.com/brlebtag/Ferret', '_blank', 'noopener') },
     ] },

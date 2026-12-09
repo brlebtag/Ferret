@@ -73,7 +73,7 @@ npm run web                                            a página em http://local
 npm run web -- --dir musicas/                          a página com os .ferret da pasta, lidos e gravados no disco
 ```
 
-A [referência](docs/guia/referencia.md) explica cada comando e cada opção.
+Para começar, o [guia](docs/guia/README.md) vai passo a passo, da primeira música à música do jogo. A [referência](docs/guia/referencia.md) explica cada comando e cada opção.
 
 ## Os instrumentos
 
@@ -115,7 +115,7 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho.
 | `cli/godot.js` | o que precisa de programas de fora: o OGG e o MP3 (ffmpeg) e a conferência no Godot (`--godot-check`) |
 | `cli/web.js` | o servidor local da página, e o modo pasta (`--dir`); `cli/png.js` grava a folha em PNG |
 | `test/regress.js`, `test/web.js` | os testes: `npm test` (o `web.js` confere o modo pasta do servidor) |
-| `docs/guia/` | a referência da linguagem |
+| `docs/guia/` | o guia passo a passo (seis capítulos) e a referência da linguagem |
 | `.claude/skills/ferret/` | a skill do Claude: compor, conferir sem ouvir e conversar com você pelo arquivo |
 | `docs/logo.weasel` | o logo, desenhado no [Weasel](https://github.com/brlebtag/Weasel) (`logo.svg`, `logo.png` e `icone.png` saem dele) |
 | `docs/planos/` | os planos: o que já foi feito e o que vem |

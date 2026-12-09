@@ -61,7 +61,7 @@ opções:
 
 Os comandos de conferência (--check, --contact, --info, --at, --diff, --notes) não gravam o WAV e podem ir juntos;
 neles, o -o fica de fora (com um aviso). Um arquivo por vez.
-A referência da linguagem está em docs/guia/referencia.md.`;
+O guia passo a passo está em docs/guia/README.md, e a referência da linguagem em docs/guia/referencia.md.`;
 
 const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
 
@@ -376,7 +376,13 @@ function main(argv) {
   const fxBase = wavPath.replace(/\.(wav|ogg|mp3)$/i, '');
   if (!res) return writeEffects(score, null, fxBase, kind, write, { quiet, say, doc }) ? finish(0) : 1;
   if (!write(wavPath, res.L, res.R)) return 1;
-  doc.wav = { path: wavPath, songSec: res.songSec, tailSec: res.tailSec, lufs: m.lufs, peak: m.peak };
+  // o tempo da música, para quem põe o som num filme (o Weasel): onde começa cada seção, em segundos
+  const wn = 240 / score.song.tempo;
+  doc.wav = {
+    path: wavPath, songSec: res.songSec, tailSec: res.tailSec, lufs: m.lufs, peak: m.peak,
+    tempo: score.song.tempo, meter: score.song.meter.join('/'), bars: score.bars.length, barSec: Number((score.barWn * wn).toFixed(6)),
+    sections: score.sections.map((x) => ({ name: x.name, bar: Math.round(x.start / score.barWn) + 1, bars: x.bars, sec: Number((x.start * wn).toFixed(6)) })),
+  };
   if (!quiet) say(`${wavPath}: ${fmt(res.songSec + res.tailSec)} s (${fmt(res.songSec)} s de música + ${fmt(res.tailSec)} s de cauda), ${fmt(m.lufs)} LUFS, pico ${fmt(m.peak)} dBFS — calculado em ${fmt(secs)} s`);
   if (res.loop) {
     const lp = wavPath.replace(/(\.(wav|ogg|mp3))?$/i, `_loop.${kind}`);

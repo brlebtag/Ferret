@@ -747,3 +747,16 @@ Os sons curtos do jogo, escritos no mesmo `.ferret`. As escolhas que fiz sozinho
   - O md5 de cada efeito entra no `.json` da referência, e o texto do sorteio e dos toques entra no `test/ref/jogo/toque.tres`.
   - Há três casos de erro novos.
 - **Para ouvir:** abra o exemplo dos efeitos na página e toque cada um no estúdio. Confira se a moeda, o pulo, o dano, a queda, o laser, a explosão e o passo soam como o nome, e se o toque `achou` cabe por cima da música.
+
+## 13. A etapa 8: o guia e a ponte (0.8.0)
+
+### 13.1 Como ficou
+
+- **O guia passo a passo,** em `docs/guia/`: seis capítulos e um índice (`README.md`), da primeira música à música do jogo.
+  - 1, a primeira música; 2, os acordes e os geradores; 3, a melodia e a bateria; 4, os timbres e a mistura; 5, a música do jogo (o loop, o Godot, as camadas e os efeitos); 6, conferir e conversar com o Claude.
+  - Os 14 exemplos do guia tocam sem aviso nenhum, nem os do som: o `npm test` confere (o `tools/guia.js` já lia todos os `.md` da pasta).
+  - A página ganhou "O guia, passo a passo" no menu Ajuda, e a ajuda da linha de comando aponta para ele.
+- **A ponte com o Weasel,** do lado do Ferret: o `--json` de quem grava diz o tempo da música.
+  - `wav.tempo`, `wav.meter`, `wav.bars`, `wav.barSec` e `wav.sections` (o nome, o primeiro compasso e o segundo em que cada seção começa).
+  - A referência ganhou "Com o Weasel: a trilha de um filme": o caminho de hoje (gravar o WAV e pôr no `audio`) e o que o JSON dá.
+- **Do lado do Weasel,** só um plano novo: `Weasel/docs/planos/trilha-do-ferret.md`. O `audio` aceitaria um `.ferret`, chamando o Ferret e guardando o WAV num cache pelo md5 do texto, e os planos poderiam ser cortados no compasso. Nada mudou no código, no guia nem nos testes do Weasel. O plano não entrou na lista do README de lá: isso fica para quando o trabalho começar, com o seu "pode fazer" no Weasel.

@@ -1,0 +1,16 @@
+# O guia do Ferret
+
+O Ferret faz música por código: você escreve a música num arquivo de texto (`.ferret`), e ele toca e grava o som. O guia começa do zero, sem pedir que você saiba música, e termina na música de um jogo.
+
+Leia na ordem. Cada capítulo tem exemplos para copiar na página e tocar.
+
+1. [A primeira música](01-primeira-musica.md): abrir a página, cinco linhas que tocam, mudar e ouvir de novo, gravar o WAV.
+2. [Os acordes e quem toca](02-acordes.md): os graus, os geradores (`chord`, `arp`, `root`) e três instrumentos juntos.
+3. [A melodia e a bateria](03-melodia-e-bateria.md): o `pattern`, nota por nota, e a batida com `x`.
+4. [Os timbres e a mistura](04-timbres-e-mistura.md): os oito timbres, o volume, o lado e a sala.
+5. [A música do jogo](05-musica-do-jogo.md): a introdução e o loop, o Godot, as camadas e os efeitos.
+6. [Conferir e conversar com o Claude](06-conferir-e-conversar.md): a folha, os comandos de conferir e a conversa no arquivo.
+
+Depois do guia, a [referência](referencia.md) tem tudo o que o Ferret entende: cada comando, cada opção e os padrões.
+
+Os exemplos do guia são conferidos pelo `npm test`: cada um toca sem aviso nenhum.

@@ -16,6 +16,7 @@ O mesmo arquivo dá sempre o mesmo som, byte a byte, no navegador e na linha de 
 - [sfx: os efeitos](#sfx-os-efeitos)
 - [stinger: os toques](#stinger-os-toques)
 - [A música do jogo (Godot)](#a-música-do-jogo-godot)
+- [Com o Weasel: a trilha de um filme](#com-o-weasel-a-trilha-de-um-filme)
 - [A conversa: note, ask, choose e lock](#a-conversa-note-ask-choose-e-lock)
 - [Os avisos](#os-avisos)
 - [Conferir sem ouvir](#conferir-sem-ouvir)
@@ -373,6 +374,31 @@ ouvindo a fila no Godot (53,4 s, no tempo de verdade)...
 
 O Godot começa cada trecho um pouquinho antes do compasso (de 2 a 13 ms, medido no 4.7.2); é dele, e o `--ouvir` mostra quanto.
 
+## Com o Weasel: a trilha de um filme
+
+O filme do [Weasel](https://github.com/brlebtag/Weasel) (o irmão do Ferret, que desenha por código) toca a música do Ferret pelo `audio`. Hoje, em dois passos: grave o WAV e ponha no filme.
+
+```text
+node cli/ferret.js trilha.ferret -o ../filme/som/trilha.wav
+```
+
+```text
+audio trilha "som/trilha.wav" vol=0.8
+```
+
+Para cortar os planos na virada de uma seção, o `--json` de quem grava diz onde cada coisa fica, em segundos:
+
+```text
+node cli/ferret.js trilha.ferret -o som/trilha.wav --json -q
+```
+
+- `wav.songSec` é a música, e `wav.tailSec` é a cauda da sala no fim;
+- `wav.tempo`, `wav.meter` e `wav.barSec` (quanto dura um compasso);
+- `wav.sections`: cada seção do arrange, com o primeiro compasso (`bar`) e o segundo em que começa (`sec`);
+- `loop`, quando o arrange tem `loop=`, e `efeitos`, os arquivos de cada efeito.
+
+O passo seguinte é o `audio` do Weasel aceitar o `.ferret` direto, chamando o Ferret e guardando o WAV. É um plano do Weasel (`docs/planos/trilha-do-ferret.md`, lá), que espera o "pode fazer".
+
 ## A conversa: note, ask, choose e lock
 
 São as linhas que você e o Claude usam para conversar sobre a música, no próprio arquivo. Nenhuma delas muda o som, menos o `choose`, que escolhe a versão que toca.
@@ -626,7 +652,7 @@ ferret - < musica.ferret             lê da entrada padrão
 | `--at 9`, `--at 0:42` | um compasso ou um instante: as linhas que tocam ali |
 | `--diff antes.ferret` | o que mudou nas notas e no som; `--diff HEAD` compara com a versão do git |
 | `--notes` | a conversa: as notas (`note`), os pedidos (`ask`) e as escolhas (`choose`) |
-| `--json` | a conferência num objeto JSON só, com os avisos dentro |
+| `--json` | a conferência num objeto JSON só, com os avisos dentro; ao gravar, os arquivos, o tempo de cada seção e os efeitos ([para o filme](#com-o-weasel-a-trilha-de-um-filme)) |
 | `--no-loop` | não grava o `_loop.wav` (nem o `_loop.ogg`, o `_loop.mp3`) |
 | `-q` | quieto: só erros e avisos |
 | `--version` | a versão |
