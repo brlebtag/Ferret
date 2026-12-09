@@ -198,6 +198,8 @@ Uma ideia que sai direto do vídeo: o modelo acerta nota e erra timbre. Então o
 4. **Jogo:** trechos em OGG, a música interativa e os efeitos com variações no Godot, `--godot-check`.
 5. **A skill `ferret` para o Claude, o guia** e a ponte com o filme do Weasel.
 
+Em 09/12/2026, o [plano do estúdio](estudio.md) mudou o que vem depois da etapa 3: 4 é a mesa (o mesmo arquivo ao vivo, as vistas e os temas), 5 a conversa com o Claude (notas, pedidos de escuta, versões e travas, com a skill), 6 o estúdio, 7 o jogo (a antiga 4) e 8 o guia e a ponte.
+
 Para ter uma ideia do tamanho: o Weasel foi da primeira versão à 1.126 em umas seis semanas (26/10 a 09/12, 230 commits). As etapas 0 a 2 parecem do tamanho das primeiras semanas dele. O resto cresce com o uso, como o Weasel cresceu.
 
 ## O que falta decidir

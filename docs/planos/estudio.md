@@ -1,6 +1,6 @@
 # O estúdio: você na interface, o Claude no código
 
-**Situação:** estudo de 09/12/2026, esperando as decisões da seção 7.
+**Situação:** estudo de 09/12/2026. As 8 decisões foram tomadas no mesmo dia: você aceitou todas as recomendações (seção 7). A etapa 4, a mesa, está detalhada na seção 8 e espera o "pode fazer".
 
 **O pedido.** O Ferret deve funcionar como o Weasel. O Claude trabalha no código; uma pessoa ouve e corrige pela interface, e também pode mexer no código quando quiser. Do Weasel, você quer três coisas:
 
@@ -74,7 +74,7 @@ Nenhum programa faz o que o Ferret quer fazer: a IA escrever, a pessoa corrigir,
 
 Um seletor no canto de cima, como no Weasel: **Código · Dividido · Estúdio**.
 
-- **Código:** só o código, com a folha de conferência embaixo (a página de hoje).
+- **Código:** só o código, com os botões de tocar e os avisos; a folha fecha, como o desenho fecha no Weasel.
 - **Dividido:** o código de um lado e o estúdio do outro. Escolher algo no estúdio marca a linha no código, sem tirar o foco; pôr o cursor no código acende as notas daquela linha no estúdio.
 - **Estúdio:** só a interface. O código existe, escondido. Um erro no código aparece na barra de baixo, com um botão para abrir a vista Código naquela linha.
 
@@ -248,7 +248,7 @@ Nada que mude o som de um arquivo que já existe:
 - **As três vistas, os menus e o jeito de cada gesto virar uma troca pequena no texto,** com o Ctrl+Z.
 - **O `lock`,** com a mesma regra: só o editor lê.
 
-## 6. Etapas sugeridas
+## 6. As etapas
 
 As antigas etapas 4 (o jogo) e 5 (a skill, o guia e a ponte) mudam de lugar:
 
@@ -264,13 +264,92 @@ As antigas etapas 4 (o jogo) e 5 (a skill, o guia e a ponte) mudam de lugar:
 
 **Antes do estúdio, um protótipo:** o piano roll reescrevendo uma linha de pattern. É a parte arriscada: manter os `|`, os espaços e os comentários a cada gesto.
 
-## 7. O que falta decidir
+## 7. Decisões (09/12/2026)
 
-1. **A ordem das etapas.** Recomendo a da seção 6: a mesa, a conversa, o estúdio, o jogo, o guia.
-2. **O nome da vista sem código.** Recomendo **Estúdio**. A outra opção é **Design**, como no Weasel.
-3. **Onde ficam as notas e os pedidos.** Recomendo no próprio `.ferret`: um arquivo só, que vai junto no git. A outra opção é um arquivo ao lado (`musica.notas`), que deixa o código mais limpo.
-4. **A nota de um gerador na tela.** Recomendo **fixar em pattern** quando você quiser mexer nota por nota. A outra opção é deixar só as opções do gerador.
-5. **Um pattern que toca em vários lugares.** Recomendo mudar em todos, com o aviso e o botão **só aqui**.
-6. **Os temas.** Recomendo Claro, Escuro e Do sistema, como no Weasel, com a folha de conferência igual nos dois.
-7. **Os nomes automáticos.** Recomendo em inglês (`pattern1`, `section1`), como no Weasel.
-8. **O servidor MCP.** Recomendo deixar para depois.
+Você aceitou as oito recomendações:
+
+1. **A ordem das etapas:** a da seção 6. Primeiro a mesa, depois a conversa, o estúdio, o jogo e, por último, o guia.
+2. **O nome da vista sem código:** **Estúdio**.
+3. **As notas e os pedidos** ficam no próprio `.ferret`: um arquivo só, que vai junto no git.
+4. **A nota de um gerador** se mexe na tela depois de **fixar em pattern**.
+5. **Um pattern que toca em vários lugares** muda em todos, com o aviso e o botão **só aqui**.
+6. **Os temas:** Claro, Escuro e Do sistema, com a folha de conferência igual nos dois.
+7. **Os nomes automáticos** em inglês: `pattern1`, `section1`.
+8. **O servidor MCP** fica para depois.
+
+## 8. A etapa 4 em detalhe: a mesa (09/12/2026)
+
+O que entra. As escolhas pequenas que fiz sozinho estão marcadas com *, para você confirmar.
+
+### 8.1 O mesmo arquivo, ao vivo (`--dir`)
+
+`npm run web -- --dir musicas/` abre a página com os `.ferret` dessa pasta e das subpastas.
+
+- **A lista de arquivos** fica no menu Arquivo e num seletor no alto, no lugar do seletor de exemplos. No modo pasta, os exemplos não abrem*: eles seriam gravados na pasta, como no Weasel.
+- **Gravar:** meio segundo depois que você para de digitar*, o arquivo vai para o disco. A barra de baixo diz "gravado", ou "não gravei (o servidor parou?)".
+- **Recarregar:** quando outro programa (o Claude) grava o arquivo aberto, a página lê de novo e calcula.
+  - Se estava tocando, continua do mesmo ponto*. A memória das notas deixa isso rápido, porque só o que mudou é calculado de novo.
+  - Se você também mexeu e a sua mudança ainda não foi gravada, a página pergunta qual versão fica, como no Weasel.
+  - O texto recarregado entra no Ctrl+Z: um Ctrl+Z traz de volta o que estava antes.
+- **Gravar, só do próprio computador:** o celular na rede ouve e vê, mas não grava, como no Weasel.
+- **Sem `--dir`** (no GitHub Pages, ou abrindo o `index.html` direto), tudo fica como hoje, com o código guardado no navegador. O menu Arquivo ganha **Abrir** (um `.ferret` do computador) e **Salvar** (baixa o `.ferret`)*.
+
+### 8.2 As três vistas
+
+O seletor **Código · Dividido · Estúdio** fica no alto, à direita, e também no menu Exibir. A vista fica guardada neste navegador.
+
+- **Código:** o código, os botões de tocar e os avisos, sem a folha.
+- **Dividido:** a página de hoje, com uma coisa nova: **pôr o cursor numa linha acende as notas dela na folha.** É a metade que faltava do Frescobaldi; hoje, só o clique na nota leva ao código.
+- **Estúdio:** sem o código. Até a etapa 6, o estúdio é a folha na tela inteira, com o mudo, o solo e os botões de tocar*. Um erro aparece na barra de baixo; clicar nele abre o Dividido na linha.
+
+### 8.3 Os temas
+
+Claro, Escuro e Do sistema, no menu Exibir › Tema, guardados no navegador.
+
+- **O Escuro é o padrão***, porque é o jeito da página hoje. (No Weasel, o padrão é o Claro.)
+- **A folha e as cores dos instrumentos não mudam com o tema** (decisão 6). No Claro, a folha continua escura, como uma tela dentro da página*.
+- O tema entra antes de a página pintar, para a tela não piscar.
+
+### 8.4 Menus, barra de baixo e atalhos
+
+- **Os menus** são Arquivo, Editar, Tocar, Exibir e Ajuda, só com o que já funciona:
+  - **Arquivo:** Novo, Abrir, Salvar, os exemplos (fora do modo pasta), Baixar WAV e Baixar loop;
+  - **Editar:** Desfazer, Refazer e Ir para a linha;
+  - **Tocar:** Tocar, Parar, Do começo e Só a parte que repete;
+  - **Exibir:** as três vistas e o tema;
+  - **Ajuda:** a linguagem em um minuto, a referência e os atalhos.
+- **Os botões de cima de hoje** (exemplos, Referência e GitHub) vão para os menus*. Tocar e Parar continuam à vista.
+- **A barra de baixo** mostra:
+  - o arquivo e se ele está gravado;
+  - o compasso em que o cursor está*;
+  - o volume (LUFS);
+  - os avisos.
+- **Atalhos novos:**
+  - Ctrl+S grava na hora (fora do modo pasta, baixa o arquivo);
+  - Ctrl+O abre;
+  - Ctrl+G vai para a linha*.
+
+  Trocar de vista fica sem atalho por enquanto*, porque o Ctrl+1, 2 e 3 são do navegador (trocam de aba).
+
+### 8.5 O que fica para depois
+
+- vários arquivos abertos em abas;
+- um atalho para trocar de vista;
+- qualquer gesto na tela que escreva no código (é a etapa 6).
+
+### 8.6 Como conferir
+
+- **Sem protótipo:** o Weasel já faz tudo isso, e o código vem de lá, adaptado (`cli/web.js` e `js/ui-theme.js`).
+- **Um teste do servidor** liga o `web.js` numa pasta temporária e confere:
+  - ler a lista;
+  - gravar um `.ferret`;
+  - recusar outro tipo de arquivo e um caminho fora da pasta;
+  - o aviso de mudança.
+- **No navegador:**
+  - o Claude muda o arquivo no disco, e a página recarrega tocando;
+  - você muda pela página, e o disco muda;
+  - os dois mudando ao mesmo tempo dão a pergunta;
+  - as três vistas e os temas, também numa tela estreita.
+- **O som não muda:** todas as referências continuam iguais.
+- **O guia acompanha:** a referência ("Na página"), a ajuda da página e o README contam o modo pasta, as vistas, os temas e os atalhos.
+- Sai na versão **0.4.0**.
