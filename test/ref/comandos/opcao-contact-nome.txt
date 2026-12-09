@@ -1,0 +1,2 @@
+# saída: 2
+ferret: --contact folha: o nome da folha termina em .png: use --contact folha.png

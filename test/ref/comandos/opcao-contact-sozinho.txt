@@ -1,0 +1,3 @@
+# saída: 1
+ferret: não consegui ler folha: o arquivo não existe
+  (se folha era o nome da folha, ele termina em .png: --contact folha.png)

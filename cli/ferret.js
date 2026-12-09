@@ -30,7 +30,7 @@ uso:
   ferret - < musica.ferret             lê da entrada padrão
 
 opções:
-  -o arquivo.wav   onde gravar (padrão: o nome do .ferret, na pasta atual)
+  -o arquivo.wav   onde gravar o WAV (padrão: o nome do .ferret, na pasta atual); termina em .wav
   --check          conferir sem gravar: os avisos do código e os do som (instrumento que mal se ouve,
                    instrumentos que brigam, limitador apertando, estalo na emenda do loop)
   --contact [x.png]  a folha de conferência: notas, bateria, espectrograma, volume, legenda e avisos
@@ -47,7 +47,8 @@ opções:
   --version        a versão
   -h, --help       esta ajuda
 
-Os comandos de conferência (--check, --contact, --info, --at, --diff, --notes) não gravam o WAV e podem ir juntos.
+Os comandos de conferência (--check, --contact, --info, --at, --diff, --notes) não gravam o WAV e podem ir juntos;
+neles, o -o fica de fora (com um aviso). Um arquivo por vez.
 A referência da linguagem está em docs/guia/referencia.md.`;
 
 const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
@@ -80,15 +81,29 @@ function fromGit(rev, file) {
   }
 }
 
+// "a, b e c"
+const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
+
 function main(argv) {
   let file = null, text = null, out = null, loop = true, quiet = false, asJson = false;
   const want = { check: false, contact: null, info: false, at: null, diff: null, notes: false };
+  // o que a linha de comando não faria calada: os arquivos pedidos (um por vez), as opções com valor repetidas
+  // (vale a última) e a palavra logo depois do --contact que não termina em .png (ela vira a música)
+  const sources = [], given = new Map();
+  let afterContact = null;
+  const note = (opt, shown) => given.set(opt, { n: (given.get(opt) || { n: 0 }).n + 1, shown });
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '-o') out = argv[++i];
-    else if (a === '-e') { text = (argv[++i] || '').split(';').join('\n'); file = '-e'; }
+    if (a === '-o') {
+      out = argv[++i];
+      if (out === undefined || (out.startsWith('-') && out.length > 1)) { console.error('ferret: -o precisa do nome do WAV, como em -o trilha.wav'); return 2; }
+      note('-o', `-o ${out}`);
+    } else if (a === '-e') { text = (argv[++i] || '').split(';').join('\n'); file = '-e'; sources.push('o -e'); }
     else if (a === '--check') want.check = true;
-    else if (a === '--contact') want.contact = argv[i + 1] && /\.png$/i.test(argv[i + 1]) ? argv[++i] : true;
+    else if (a === '--contact') {
+      want.contact = argv[i + 1] && /\.png$/i.test(argv[i + 1]) ? argv[++i] : true;
+      if (want.contact !== true) note('--contact', `--contact ${want.contact}`);
+    }
     else if (a === '--info') want.info = true;
     else if (a === '--notes') want.notes = true;
     else if (a === '--json') asJson = true;
@@ -96,24 +111,52 @@ function main(argv) {
       const v = argv[++i];
       want.at = v === undefined ? null : F.report.parseAt(v);
       if (!want.at) { console.error(`ferret: --at ${v || ''}: use o número do compasso (--at 9) ou um instante (--at 0:42, --at 42s)`); return 2; }
+      note('--at', `--at ${v}`);
     } else if (a === '--diff') {
       want.diff = argv[++i];
       if (!want.diff) { console.error('ferret: --diff precisa do arquivo de antes (--diff antes.ferret) ou de uma versão do git (--diff HEAD)'); return 2; }
+      note('--diff', `--diff ${want.diff}`);
     } else if (a === '--no-loop') loop = false;
     else if (a === '-q') quiet = true;
     else if (a === '--version') { console.log(VERSION); return 0; }
     else if (a === '-h' || a === '--help') { console.log(HELP); return 0; }
-    else if (a === '-') { text = fs.readFileSync(0, 'utf8'); file = '-'; }
+    else if (a === '-') { text = fs.readFileSync(0, 'utf8'); file = '-'; sources.push('a entrada padrão (-)'); }
     else if (a.startsWith('-') && a.length > 1) { console.error(`ferret: não conheço a opção ${a}. Veja ferret --help`); return 2; }
-    else file = a;
+    else {
+      file = a;
+      sources.push(a);
+      if (argv[i - 1] === '--contact' && !/\.ferret$/i.test(a)) afterContact = a;
+    }
+  }
+  if (sources.length > 1) {
+    if (afterContact) console.error(`ferret: --contact ${afterContact}: o nome da folha termina em .png: use --contact ${afterContact}.png`);
+    else console.error(`ferret: um arquivo por vez: recebi ${andList(sources)}. Para conferir ${sources.length > 2 ? 'todos' : 'os dois'}, rode um comando para cada`);
+    return 2;
   }
   if (!file) { console.error(HELP); return 2; }
-  if (text === null) {
-    try { text = fs.readFileSync(file, 'utf8'); } catch (e) { console.error(`ferret: não consegui ler ${file}: ${e.code === 'ENOENT' ? 'o arquivo não existe' : e.message}`); return 1; }
-  }
   const name = file === '-e' || file === '-' ? 'ferret' : path.basename(file).replace(/\.ferret$/i, '');
   const label = file === '-e' || file === '-' ? file : path.basename(file);
   const inspect = want.check || want.contact || want.info || want.at || want.diff || want.notes;
+
+  // o -o grava o WAV: termina em .wav. Numa conferência, que não grava WAV, ele fica de fora, com um aviso
+  const forSheet = (o) => (/\.png$/i.test(o) ? `. Para a folha, use --contact ${o}` : '');
+  if (out !== null && !inspect && !/\.wav$/i.test(out)) {
+    const ext = path.extname(out);
+    if (/[\\/]$/.test(out)) console.error(`ferret: -o ${out}: dê o nome do WAV, e não só a pasta: -o ${out}${name}.wav`);
+    else if (ext) console.error(`ferret: -o ${out}: o -o grava o WAV, então o nome termina em .wav (${out.slice(0, -ext.length)}.wav)${forSheet(out)}`);
+    else console.error(`ferret: -o ${out}: o nome do WAV termina em .wav: use -o ${out}.wav`);
+    return 2;
+  }
+  for (const [opt, g] of given) if (g.n > 1) console.error(`ferret: o ${opt} aparece mais de uma vez; vale o último (${g.shown})`);
+  if (out !== null && inspect) console.error(`ferret: o -o ${out} ficou de fora: ele vale só para o WAV, e a conferência não grava WAV${forSheet(out)}`);
+
+  if (text === null) {
+    try { text = fs.readFileSync(file, 'utf8'); } catch (e) {
+      console.error(`ferret: não consegui ler ${file}: ${e.code === 'ENOENT' ? 'o arquivo não existe' : e.message}`);
+      if (e.code === 'ENOENT' && file === afterContact) console.error(`  (se ${file} era o nome da folha, ele termina em .png: --contact ${file}.png)`);
+      return 1;
+    }
+  }
 
   // o --json junta tudo num objeto só; sem ele, o texto sai como sempre
   const doc = { file: label };

@@ -1,0 +1,2 @@
+# saída: 2
+ferret: -o precisa do nome do WAV, como em -o trilha.wav

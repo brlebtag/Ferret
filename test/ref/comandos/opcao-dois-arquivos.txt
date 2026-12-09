@@ -1,0 +1,2 @@
+# saída: 2
+ferret: um arquivo por vez: recebi test/casos/compasso.ferret e test/casos/conversa.ferret. Para conferir os dois, rode um comando para cada

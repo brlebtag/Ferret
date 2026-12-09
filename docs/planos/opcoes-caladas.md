@@ -1,6 +1,6 @@
 # O que a linha de comando ignora calada
 
-**Situação:** ideia de 09/12/2026, achada ao conferir a cópia da skill em `~/.claude/skills/ferret`. Espera o "pode fazer".
+**Situação:** ideia de 09/12/2026, achada ao conferir a cópia da skill em `~/.claude/skills/ferret`. Feito na 0.5.1, no mesmo dia (veja "Como ficou", no fim).
 
 A linha de comando aceita algumas combinações que não fazem o que parecem, e não diz nada. Para o Claude, isso é pior que um erro. Ele lê "deu certo" e segue achando que o arquivo está onde pediu. Foi assim que a primeira versão da cópia da skill ensinou `--contact -o olhar.png`: o comando rodou sem erro, e a folha não saiu com esse nome.
 
@@ -72,3 +72,19 @@ ferret: não consegui ler folha: o arquivo não existe
 - **O `-o` numa conferência: aviso ou erro?** Recomendo aviso: a conferência saiu certa.
 - **O `-o` sem `.wav`: erro, ou pôr o `.wav` sozinho?** Recomendo erro. Um `-o trilha` que vira `trilha.wav` é gentil, mas um `-o olhar.png` que vira `olhar.png.wav` não é; com uma regra só (termina em `.wav`), não há caso para lembrar.
 - **A versão:** é pequeno e não muda o som. Recomendo a 0.5.1, antes da etapa 6.
+
+## Como ficou (0.5.1, 09/12/2026)
+
+Entrou tudo das partes 1 a 5, com as escolhas marcadas com * do jeito que estavam: o `-o` numa conferência dá aviso, e um `-o` sem `.wav` dá erro. Só o `cli/ferret.js` mudou; a página e o som, não.
+
+**Mais três casos, achados ao fazer:**
+- **Um `-o` sem nome** (no fim do comando, ou seguido de outra opção, como `-o --check`) gravava o WAV no nome de sempre, calado. Agora dá erro: "-o precisa do nome do WAV, como em -o trilha.wav".
+- **Um `-o` que é só a pasta** (`-o sons/`) dá erro, com o nome certo: "-o sons/m.wav".
+- **O `-e` junto com um arquivo** conta como dois: "recebi o -e e m.ferret".
+
+**Uma mudança em relação ao plano:** `ferret m.ferret --contact folha` agora é um erro do `--contact`: "o nome da folha termina em .png: use --contact folha.png". Com a regra de um arquivo por vez, a palavra solta virou um segundo arquivo, e o erro fala dela. A linha a mais no "arquivo não existe" ficou para quando não há outra música (`ferret --contact folha`). Uma palavra terminada em `.ferret` depois do `--contact` continua sendo a música: `ferret --contact m.ferret` funciona como antes.
+
+**Como foi conferido:**
+- Cada caso da tabela, e os três a mais, rodados de uma pasta à parte. Nos casos de erro, nenhum arquivo foi gravado.
+- Nove linhas novas em `test/comandos.txt`, com a saída e o código de saída de cada caso. A do `-o` numa conferência usa o `--at`, porque a linha do `--check` traz o tempo do cálculo, que muda a cada vez.
+- O `npm test` passa, com 69 conferências. As saídas que já existiam não mudaram, e o som também não.

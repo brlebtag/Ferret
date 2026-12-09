@@ -19,3 +19,13 @@ compasso-at-json: test/casos/compasso.ferret --at 0:02 --json
 diff-json: test/casos/diff/depois.ferret --diff test/casos/diff/antes.ferret --json
 check-json: test/casos/erros/a_quieto.ferret --check --json
 erro-json: test/casos/erros/e_aspas.ferret --json
+# o que a linha de comando não ignora calada (0.5.1)
+opcao-o-conferencia: test/casos/compasso.ferret --at 2 -o olhar.png
+opcao-dois-arquivos: test/casos/compasso.ferret test/casos/conversa.ferret --check
+opcao-o-png: test/casos/compasso.ferret -o olhar.png
+opcao-o-sem-wav: test/casos/compasso.ferret -o trilha
+opcao-o-pasta: test/casos/compasso.ferret -o sons/
+opcao-o-vazio: test/casos/compasso.ferret -o
+opcao-contact-nome: test/casos/compasso.ferret --contact folha
+opcao-contact-sozinho: --contact folha
+opcao-repetida: test/casos/compasso.ferret --at 2 --at 3

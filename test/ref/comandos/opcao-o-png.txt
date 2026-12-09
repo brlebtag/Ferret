@@ -1,0 +1,2 @@
+# saída: 2
+ferret: -o olhar.png: o -o grava o WAV, então o nome termina em .wav (olhar.wav). Para a folha, use --contact olhar.png

@@ -1,0 +1,12 @@
+# saída: 0
+compasso 2 de 4 · seção a · acorde Em · de 0:01,8 a 0:03,6
+volume ali: -15,7 LUFS; cada um sozinho: grave -19, bumbo -19, valsa -22
+
+as linhas que tocam aqui:
+  linha 10: bumbo : x . . . . . | x . . . x .   (pattern pe, tocado pela linha 15)
+    2 batidas
+  linha 13: valsa : arp updown 1/8 oct=4
+    6 notas: E4 G4 B4 E5 B4 G4
+  linha 14: grave : root 1/4
+    3 notas: E2 E2 E2
+ferret: o -o olhar.png ficou de fora: ele vale só para o WAV, e a conferência não grava WAV. Para a folha, use --contact olhar.png

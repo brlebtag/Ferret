@@ -438,9 +438,9 @@ ferret - < musica.ferret             lê da entrada padrão
 
 | opção | o que faz |
 |---|---|
-| `-o arquivo.wav` | onde gravar (padrão: o nome do `.ferret`, na pasta atual) |
+| `-o arquivo.wav` | onde gravar o WAV (padrão: o nome do `.ferret`, na pasta atual). O nome termina em `.wav` |
 | `--check` | conferir sem gravar: os avisos da escrita e os do som |
-| `--contact` | a folha de conferência em PNG; `--contact folha.png` escolhe o nome |
+| `--contact` | a folha de conferência em PNG; `--contact folha.png` escolhe o nome (logo depois, terminando em `.png`) |
 | `--info` | seções, volume e cada instrumento |
 | `--at 9`, `--at 0:42` | um compasso ou um instante: as linhas que tocam ali |
 | `--diff antes.ferret` | o que mudou nas notas e no som; `--diff HEAD` compara com a versão do git |
@@ -452,3 +452,9 @@ ferret - < musica.ferret             lê da entrada padrão
 | `-h`, `--help` | a ajuda |
 
 O WAV sai em 48 kHz, 16 bits, estéreo, no volume do `target=` e com os picos abaixo de −1 dBFS. A saída é 0 quando deu certo, 1 com erro no código e 2 com erro no comando.
+
+O Ferret não ignora nada calado:
+
+- **Um arquivo por vez.** Dois arquivos no mesmo comando dão erro.
+- **O `-o` vale só para o WAV.** Numa conferência, que não grava WAV, ele fica de fora, com um aviso. Um `-o` que não termina em `.wav` dá erro, com o nome certo na mensagem (`-o olhar.png` lembra que a folha é `--contact olhar.png`).
+- **Uma opção repetida** (`--at 2 --at 3`) vale a última, com um aviso.

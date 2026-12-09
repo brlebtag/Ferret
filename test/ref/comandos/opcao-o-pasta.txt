@@ -1,0 +1,2 @@
+# saída: 2
+ferret: -o sons/: dê o nome do WAV, e não só a pasta: -o sons/compasso.wav
