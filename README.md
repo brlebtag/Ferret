@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" width="140" alt="Logo do Ferret: um furão de frente, com a máscara escura nos olhos, num selo escuro, e uma onda de som laranja"></p>
+
 # Ferret
 Composing Procedural Music with code for Claude
 
@@ -100,6 +102,7 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho.
 | `cli/web.js` | o servidor local da página, e o modo pasta (`--dir`); `cli/png.js` grava a folha em PNG |
 | `test/regress.js`, `test/web.js` | os testes: `npm test` (o `web.js` confere o modo pasta do servidor) |
 | `docs/guia/` | a referência da linguagem |
+| `docs/logo.weasel` | o logo, desenhado no [Weasel](https://github.com/brlebtag/Weasel) (`logo.svg`, `logo.png` e `icone.png` saem dele) |
 | `docs/planos/` | os planos: o que já foi feito e o que vem |
 
 Os arquivos de `js/` são os mesmos na página e no Node, então o som sai igual. A página não tem dependências nem compilação.

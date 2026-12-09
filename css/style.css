@@ -31,7 +31,8 @@ a { color: var(--accent2); }
 [hidden] { display: none !important; }
 
 .top { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
-.brand { font-weight: 700; font-size: 16px; letter-spacing: .2px; white-space: nowrap; }
+.brand { display: flex; align-items: center; font-weight: 700; font-size: 16px; letter-spacing: .2px; white-space: nowrap; }
+.brand img { display: block; margin-right: 7px; }
 .brand .tag { font-weight: 400; color: var(--dim); font-size: 13px; margin-left: 4px; }
 .brand .ver { font-weight: 400; color: var(--faint); font-size: 12px; margin-left: 4px; }
 .grow { flex: 1; }

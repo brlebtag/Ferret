@@ -1,0 +1,40 @@
+# logo do Ferret: um furão de frente, com a máscara escura nos olhos, num selo escuro, e uma onda de som laranja
+# (a cor de destaque da página). É irmão do logo do Weasel: o mesmo selo, a mesma linha e o mesmo jeito de olho.
+# desenhado no Weasel; para gerar de novo, da pasta do Ferret:
+#   node ../Weasel/cli/weasel.js docs/logo.weasel -o docs/logo.svg
+#   node ../Weasel/cli/weasel.js docs/logo.weasel -o docs/logo.png -t
+#   node ../Weasel/cli/weasel.js docs/logo.weasel -o docs/icone.png -t -s 0.125   (o ícone da aba, 64 px)
+canvas 512 512 bg=none light=-0.6,-0.8
+palette ink=#1c1f2b line=12 pelo=#c9ab86 creme=#fbf1e3 mascara=#57392a rosa=#e9938c focinho=#d77f78
+gradient selo linear 0,0 0,1 box : #2a3d52 #121a24
+gradient rosto linear 0,0 0,1 box : #b89470 #d9bf9c@0.4 #eedfc9
+gradient som linear 0,0 1,0 box : #ffb45c #ff8a1f@0.6 #ff6a1f
+
+layer fundo
+rect placa 16,16 480,480 r=112 c=selo
+stroke onda w=22 c=som taper=0.1,0.4 : 58,436 96,423 134,445 172,400 210,447 248,385 286,440 324,381 362,422 400,386 438,398 454,392
+
+layer orelhas
+ellipse orelhaE 168,158 40,36 rot=-24 c=pelo ink=line
+ellipse orelhaD 344,158 40,36 rot=24 c=pelo ink=line
+ellipse dentroE 171,162 20,17 rot=-24 c=rosa
+ellipse dentroD 341,162 20,17 rot=24 c=rosa
+
+layer cabeca
+shape cara c=rosto ink=line weight=0.4 : 256,114 318,124 362,160 378,218 366,282 330,342 292,386 256,402 220,386 182,342 146,282 134,218 150,160 194,124
+layer rosto clip=cara
+# a máscara: uma faixa escura nos olhos, que desce em V pelos lados do nariz
+shape mascara c=mascara : 128,212 166,184 214,182 256,204 298,182 346,184 384,212 380,256 336,266 298,268 272,286 256,300 240,286 214,268 176,266 132,256
+shape listra c=mascara : 242,210 256,128 270,210
+shape claro c=creme : 256,292 298,294 336,322 330,372 290,412 256,422 222,412 182,372 176,322 214,294
+layer cara
+ellipse olhoE 210,226 19,23 rot=-12 c=ink
+ellipse olhoD 302,226 19,23 rot=12 c=ink
+ellipse brilhoE 216,216 7 c=#ffffff
+ellipse brilhoD 308,216 7 c=#ffffff
+ellipse nariz 256,310 18,12 c=focinho ink=4 inkc=#5a2f30
+stroke boca w=6 c=ink : 236,342 248,350 256,340 264,350 276,342
+stroke bigodeE1 w=4 c=ink taper=0,0.6 : 214,322 166,308 122,306
+stroke bigodeE2 w=4 c=ink taper=0,0.6 : 214,336 168,338 128,348
+stroke bigodeD1 w=4 c=ink taper=0,0.6 : 298,322 346,308 390,306
+stroke bigodeD2 w=4 c=ink taper=0,0.6 : 298,336 344,338 384,348
