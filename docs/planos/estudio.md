@@ -478,7 +478,7 @@ Ela fica em `.claude/skills/ferret/SKILL.md`, no git, e ensina:
 
 ### 9.6 Como ficou (0.5.0, 09/12/2026)
 
-Entrou tudo das seções 9.1 a 9.4, com as escolhas marcadas com * do jeito que estavam. A cópia da skill em `~/.claude/skills/ferret` não foi feita: ela espera o seu "pode".
+Entrou tudo das seções 9.1 a 9.4, com as escolhas marcadas com * do jeito que estavam. A cópia da skill em `~/.claude/skills/ferret` veio depois, com o seu "pode" (veja "A cópia da skill", no fim).
 
 **Onde ficou cada coisa:**
 - `js/lang.js`: as aspas, o `note`, o `ask`, o `choose`, o `lock` e as versões do pattern. Ganhou também o `talk()`, que lê só a conversa de um texto (a página usa enquanto você escreve), e o `setOption()`, que troca uma opção numa linha sem mexer no resto (nem no comentário, nem no `lock`).
@@ -521,3 +521,12 @@ Entrou tudo das seções 9.1 a 9.4, com as escolhas marcadas com * do jeito que 
 **E um conserto no caminho:** o `--diff` lia a versão de antes só depois de calcular o som da nova. Um arquivo fora do git, ou um nome errado, esperava o cálculo inteiro para dar o erro; agora o erro vem na hora.
 
 **O que não foi conferido:** o Firefox e a página aberta direto do disco, como na etapa 4.
+
+**A cópia da skill (09/12/2026).** Com o seu "pode", a skill ganhou uma cópia curta em `~/.claude/skills/ferret`, como a do Weasel. Ela deixa o Claude usar o Ferret de outro projeto, como a trilha de um jogo. A cópia não repete a skill do projeto: manda ler a skill completa e troca os caminhos. Ela também traz:
+- o ciclo com os caminhos completos;
+- o que vale no jogo: o `-o` na pasta dos sons, o `tema.wav` uma vez e o `tema_loop.wav` em loop, e o volume já medido;
+- o "não mude o Ferret daqui, mas conte o que achou": as sugestões viram um plano novo nesta pasta, sem commit.
+
+Cada comando dela foi rodado de uma pasta de jogo de mentira, com git: o `--check`, a folha, o `--diff HEAD`, o WAV com `-o` numa pasta nova, e a página com `--dir`.
+
+**Um achado:** o `--contact -o olhar.png` ignora o `-o` sem avisar, e a folha sai com o nome do `.ferret`. O certo é `--contact olhar.png`. A cópia já ensina assim, mas o Ferret podia avisar: "o -o vale só para o WAV; para a folha, use --contact olhar.png". Fica aberto.
