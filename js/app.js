@@ -16,6 +16,7 @@
   const fileName = $('fileName'), fileSel = $('fileSel'), openFile = $('openFile');
   const barSave = $('barSave'), barCursor = $('barCursor'), barLufs = $('barLufs'), barWarn = $('barWarn');
   const KEY = 'ferret.code', KEY_EX = 'ferret.example', KEY_H = 'ferret.sheetH', KEY_VIEW = 'ferret.view';
+  const KEY_CW = 'ferret.codeW', KEY_SW = 'ferret.sideW';
   const REF_URL = 'https://github.com/brlebtag/Ferret/blob/master/docs/guia/referencia.md';
   const me = document.querySelector('script[src*="app.js"]');
   const VERSION = ((me && me.src.match(/\?v=([\d.]+)/)) || [])[1] || '';
@@ -786,27 +787,57 @@ arrange a loop=a
   canvas.addEventListener('pointercancel', () => { drag = null; showPick(); });
   window.addEventListener('resize', () => { showPick(); });
 
-  // o tamanho da folha: arrastar a divisória
-  const savedH = Number(store.get(KEY_H));
-  if (savedH > 60) document.documentElement.style.setProperty('--sheetH', `${savedH}px`);
-  splitEl.addEventListener('pointerdown', (ev) => {
-    ev.preventDefault();
-    splitEl.setPointerCapture(ev.pointerId);
-    splitEl.classList.add('drag');
-    const y0 = ev.clientY, h0 = sheetBox.getBoundingClientRect().height;
-    const move = (e) => {
-      const h = Math.max(80, Math.min(window.innerHeight - 160, h0 + (y0 - e.clientY)));
-      document.documentElement.style.setProperty('--sheetH', `${h}px`);
-      showPick();
-    };
-    const up = () => {
-      splitEl.removeEventListener('pointermove', move);
-      splitEl.classList.remove('drag');
-      store.set(KEY_H, String(Math.round(sheetBox.getBoundingClientRect().height)));
-    };
-    splitEl.addEventListener('pointermove', move);
-    splitEl.addEventListener('pointerup', up, { once: true });
+  // ---------- as divisórias: a altura da folha, a largura do código e a da coluna da direita (no Estúdio) ----------
+  // Cada uma se arrasta e guarda o tamanho no navegador; dois cliques voltam ao padrão (o do CSS)
+  const rootStyle = document.documentElement.style;
+  const sizes = {
+    // a altura do estúdio e da folha (no Dividido), em px
+    sheetH: (h) => rootStyle.setProperty('--sheetH', `${h}px`),
+    // a largura do código, em % da página (Código e Dividido); a coluna da direita fica com pelo menos 326 px
+    codeW: (p) => rootStyle.setProperty('--codeW', `min(${p}%, calc(100% - 326px))`),
+    // a largura da coluna da direita, em px (Estúdio); o estúdio fica com pelo menos 360 px
+    sideW: (w) => rootStyle.setProperty('--sideW', `min(${w}px, calc(100vw - 366px))`),
+  };
+  const relayout = () => {
+    showPick();
+    if (src && playing) moveHead(songTime());
+  };
+  function divider(el, key, prop, size) {
+    const saved = Number(store.get(key));
+    if (saved > 0) sizes[prop](saved);
+    el.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return;
+      ev.preventDefault();
+      el.setPointerCapture(ev.pointerId);
+      el.classList.add('drag');
+      let last = null;
+      const move = (e) => { last = size(e); sizes[prop](last); relayout(); };
+      const up = () => {
+        el.removeEventListener('pointermove', move);
+        el.classList.remove('drag');
+        if (last !== null) store.set(key, String(last));
+      };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up, { once: true });
+      el.addEventListener('pointercancel', up, { once: true });
+    });
+    el.addEventListener('dblclick', () => {
+      rootStyle.removeProperty(`--${prop}`);
+      store.set(key, '');
+      relayout();
+    });
+  }
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const mainEl = document.querySelector('main');
+  divider(splitEl, KEY_H, 'sheetH', (e) => {
+    const top = sheetBox.getBoundingClientRect().bottom;
+    return Math.round(clamp(top - e.clientY - 3, 80, window.innerHeight - 160));
   });
+  divider($('codeSplit'), KEY_CW, 'codeW', (e) => {
+    const r = mainEl.getBoundingClientRect();
+    return Math.round(clamp((e.clientX - r.left - 3) / r.width * 100, 260 / r.width * 100, Math.min(85, (r.width - 326) / r.width * 100)) * 10) / 10;
+  });
+  divider($('sideSplit'), KEY_SW, 'sideW', (e) => Math.round(clamp(window.innerWidth - e.clientX - 3, 260, window.innerWidth - 366)));
 
   // ---------- o cursor no código: a linha, os compassos, e as notas dela acesas na folha ----------
   function cursorAt() {

@@ -583,12 +583,13 @@ O cursor numa linha do código escolhe o que ela escreve (o instrumento, a seç�
   - **Código:** só o código, sem a folha;
   - **Dividido:** o código e a folha;
   - **Estúdio:** o estúdio e a folha na tela inteira, sem o código. Na folha, clicar numa nota toca do compasso dela. Um erro aparece na barra de baixo, e clicar nele abre o Dividido na linha.
+- **As divisórias** entre as partes se arrastam: a do código e da coluna da direita (no Código e no Dividido), a do estúdio e da coluna da direita (no Estúdio) e a da altura do estúdio e da folha (no Dividido). Dois cliques numa divisória voltam ao tamanho padrão. Numa tela estreita, como a do celular, as partes ficam uma embaixo da outra, sem divisórias.
 - **Os menus:** Arquivo (Novo, Abrir, Salvar, os exemplos, Baixar WAV e Baixar o loop), Editar (Desfazer, Refazer, Ir para a linha), Tocar, Exibir (as vistas e o tema) e Ajuda.
 - **O tema:** Escuro (o padrão), Claro ou Do sistema. A folha e as cores dos instrumentos não mudam com o tema.
 - **A barra de baixo:** se o código está gravado, onde está o cursor, o volume da música e os avisos (clicar leva ao primeiro).
 - **Atalhos:** Ctrl+Enter toca, Esc para, Ctrl+S salva, Ctrl+O abre, Ctrl+G vai para uma linha, Tab recua dois espaços.
 
-A vista, a aba de baixo e o tema ficam guardados neste navegador; nada disso vai para o código.
+A vista, a aba de baixo, o tema e o tamanho das partes ficam guardados neste navegador; nada disso vai para o código.
 
 ### A conversa
 

@@ -10,6 +10,8 @@ A página do Ferret é o `index.html` da pasta do projeto. Abra no navegador (do
 - **o botão Tocar** (ou <kbd>Ctrl</kbd>+<kbd>Enter</kbd>), à direita, com o volume e os avisos;
 - **o estúdio e a folha**, embaixo: a música desenhada.
 
+As divisórias entre as partes se arrastam, para dar mais espaço a uma delas; dois cliques numa divisória voltam ao tamanho padrão.
+
 Apague o que estiver no código e escreva a música abaixo.
 
 ## Cinco linhas

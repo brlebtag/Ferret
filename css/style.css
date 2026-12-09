@@ -68,10 +68,14 @@ button.primary:hover:not(:disabled) { background: var(--accent-hot); }
 .views button + button { border-left: 1px solid var(--line); }
 .views button[aria-pressed="true"] { background: var(--raise); color: var(--text); font-weight: 600; }
 
-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); min-height: 0; }
+/* --codeW: a largura do código, que a divisória muda (js/app.js); sem ela, 1,35 para 1 */
+main { flex: 1; display: grid; grid-template-columns: var(--codeW, minmax(0, 1.35fr)) 6px minmax(320px, 1fr); min-height: 0; }
+.vsplit { cursor: col-resize; background: var(--line); border-left: 1px solid var(--split-line); }
+.vsplit:hover, .vsplit.drag { background: var(--split-hot); }
+.sideSplit { display: none; }
 
 /* o código, com os números de linha */
-.code { display: flex; min-height: 0; border-right: 1px solid var(--line); }
+.code { display: flex; min-height: 0; }
 .gutter {
   flex: none; min-width: 46px; overflow: hidden; padding: 14px 0 80px; margin: 0; text-align: right;
   font: 13.5px/1.55 var(--mono); color: var(--gutter-text); background: var(--gutter-bg); border-right: 1px solid var(--gutter-line); user-select: none;
@@ -266,9 +270,12 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
 
 /* a vista Estúdio: a folha na tela inteira, com os controles à direita; o código fica escondido (fora da tela,
    para o Ctrl+Z e o recarregar da pasta continuarem valendo nele) */
-:root[data-view="studio"] body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); grid-template-rows: auto minmax(0, 1fr) auto; }
+/* --sideW: a largura da coluna da direita, que a divisória muda; sem ela, de 300 a 380 px */
+:root[data-view="studio"] body { display: grid; grid-template-columns: minmax(0, 1fr) 6px var(--sideW, minmax(300px, 380px)); grid-template-rows: auto minmax(0, 1fr) auto; }
 :root[data-view="studio"] .top, :root[data-view="studio"] .bar { grid-column: 1 / -1; }
-:root[data-view="studio"] main { grid-column: 2; grid-row: 2; display: block; min-height: 0; overflow: auto; border-left: 1px solid var(--line); }
+:root[data-view="studio"] main { grid-column: 3; grid-row: 2; display: block; min-height: 0; overflow: auto; }
+:root[data-view="studio"] .codeSplit { display: none; }
+:root[data-view="studio"] .sideSplit { display: block; grid-column: 2; grid-row: 2; }
 :root[data-view="studio"] .side { min-height: 100%; }
 :root[data-view="studio"] .code { position: fixed; left: -10000px; top: 0; width: 600px; height: 300px; }
 :root[data-view="studio"] .split { display: none; }
@@ -283,12 +290,13 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
   .code { border-right: 0; border-bottom: 1px solid var(--line); }
   .top { flex-wrap: wrap; gap: 6px 10px; }
   .menubar { flex-wrap: wrap; }
-  .split { display: none; }
+  .split, .vsplit { display: none; }
   .sheetBox { height: auto; overflow: visible; }
   .bar { flex-wrap: wrap; gap: 2px 12px; }
   .bar .cursor { white-space: normal; }
   :root[data-view="studio"] body { display: flex; flex-direction: column; }
-  :root[data-view="studio"] main { display: block; border-left: 0; order: 3; }
+  :root[data-view="studio"] main { display: block; order: 3; }
+  :root[data-view="studio"] .sideSplit { display: none; }
   :root[data-view="studio"] .sheetBox { height: auto; order: 2; }
   :root[data-view="studio"] .bar { order: 4; }
 }

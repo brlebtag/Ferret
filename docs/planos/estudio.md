@@ -634,7 +634,7 @@ Escolher uma linha de pattern (clicando numa nota dela, ou com o cursor nela no 
 - **As propriedades de uma linha de pattern** agora mostram a opção da própria linha quando ela escreve a sua (`vel=`, `gate=` no fim da linha), e mudam ali.
 - **Conferido no navegador:** pôr, mover, alongar e apagar uma nota reescrevem só os passos certos; o Ctrl+Z desfaz os quatro; a grade da bateria troca o passo; o só aqui e o fixar dão o texto esperado.
 
-### 10.10 Ideia: as divisórias que você ajusta (09/12/2026, espera o "pode fazer")
+### 10.10 As divisórias que você ajusta (09/12/2026; saiu na 0.8.1)
 
 Você perguntou por que não dá para ajustar a divisão entre o texto e o visual, como no Weasel. Hoje a página só tem a divisória horizontal (a altura do Estúdio e da Folha, no Dividido). A largura do código e da coluna da direita é fixa (1,35 para 1), e na vista Estúdio a coluna da direita tem de 300 a 380 px.
 
@@ -643,6 +643,13 @@ A proposta:
 - **outra** entre o estúdio e a coluna da direita, na vista Estúdio;
 - **os tamanhos ficam guardados** no navegador, como a altura de hoje; dois cliques numa divisória voltam ao padrão;
 - no celular (tela estreita), nada muda: as partes continuam uma embaixo da outra.
+
+**Como ficou (0.8.1),** com o seu "pode fazer":
+- As duas divisórias verticais entram na grade da página, como no Weasel: uma coluna de 6 px entre as partes, com a largura numa variável do CSS (`--codeW` e `--sideW`). Sem nada guardado, os tamanhos são os de antes (1,35 para 1, e de 300 a 380 px).
+- A largura do código fica guardada em % da página, e a da coluna da direita do Estúdio, em px*. A coluna da direita nunca fica com menos de 320 px, e o estúdio com menos de 360 px, nem quando a janela encolhe depois.
+- Dois cliques voltam ao padrão nas três divisórias, também na de altura, que já existia.
+- No estúdio, a régua e as faixas se desenham de novo enquanto você arrasta.
+- Conferido na página: as três vistas, os dois cliques e a tela de celular (375 px), onde as divisórias somem e nada passa da largura da tela.
 
 ## 11. A etapa 7 em detalhe: o jogo (09/12/2026)
 
