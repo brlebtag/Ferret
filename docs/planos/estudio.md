@@ -529,4 +529,4 @@ Entrou tudo das seções 9.1 a 9.4, com as escolhas marcadas com * do jeito que 
 
 Cada comando dela foi rodado de uma pasta de jogo de mentira, com git: o `--check`, a folha, o `--diff HEAD`, o WAV com `-o` numa pasta nova, e a página com `--dir`.
 
-**Um achado:** o `--contact -o olhar.png` ignora o `-o` sem avisar, e a folha sai com o nome do `.ferret`. O certo é `--contact olhar.png`. A cópia já ensina assim, mas o Ferret podia avisar: "o -o vale só para o WAV; para a folha, use --contact olhar.png". Fica aberto.
+**Um achado:** o `--contact -o olhar.png` ignora o `-o` sem avisar, e a folha sai com o nome do `.ferret`. O certo é `--contact olhar.png`. A cópia já ensina assim, mas o Ferret podia avisar. Isso virou o plano [O que a linha de comando ignora calada](opcoes-caladas.md), junto com outros quatro casos parecidos.
