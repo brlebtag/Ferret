@@ -29,3 +29,5 @@ opcao-o-vazio: test/casos/compasso.ferret -o
 opcao-contact-nome: test/casos/compasso.ferret --contact folha
 opcao-contact-sozinho: --contact folha
 opcao-repetida: test/casos/compasso.ferret --at 2 --at 3
+# o estúdio (0.6): o fixar em pattern soa igual
+fixar-igual: test/casos/diff/fixar_depois.ferret --diff test/casos/diff/fixar_antes.ferret

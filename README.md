@@ -47,9 +47,9 @@ arrange a loop=a
 
 **Na página:** abra [brlebtag.github.io/Ferret](https://brlebtag.github.io/Ferret/), ou o `index.html` direto do disco. Escolha um exemplo (no menu Arquivo › Exemplos), mude o código e aperte **Tocar** (Ctrl+Enter). Os avisos aparecem ao lado; clicar num deles leva à linha. **Baixar WAV** grava a música; **Baixar o loop** grava só a parte que repete.
 
-Embaixo fica a folha de conferência, a mesma do `--contact`. Clicar num compasso toca dali; arrastar por vários repete o trecho; clicar numa nota leva à linha (e à coluna) que a escreveu, e o cursor numa linha acende as notas dela na folha. Enquanto a música toca, os números das linhas que estão soando acendem no editor. **M** cala um instrumento e **S** deixa só ele: os outros continuam no mesmo volume, como na música de verdade, e o WAV baixado sai sempre inteiro. O que não mudou no código não é calculado de novo, então uma mudança pequena toca em menos de um segundo.
+Embaixo há duas abas. O **Estúdio** mostra as seções, os acordes e uma faixa por instrumento: arrastar uma seção muda a ordem, clicar num acorde troca ele, e à direita as **Propriedades** e o **Mixer** mudam o timbre, o volume e as opções com o mouse. Cada gesto é uma troca pequena no código, com o Ctrl+Z. A **Folha** é a folha de conferência, a mesma do `--contact`. Clicar num compasso toca dali; arrastar por vários repete o trecho; clicar numa nota leva à linha (e à coluna) que a escreveu, e o cursor numa linha acende as notas dela na folha. Enquanto a música toca, os números das linhas que estão soando acendem no editor. **M** cala um instrumento e **S** deixa só ele: os outros continuam no mesmo volume, como na música de verdade, e o WAV baixado sai sempre inteiro. O que não mudou no código não é calculado de novo, então uma mudança pequena toca em menos de um segundo.
 
-A página tem menus (Arquivo, Editar, Tocar, Exibir, Ajuda), três vistas (**Código**, **Dividido** e **Estúdio**, que mostra só a folha), os temas Escuro, Claro e Do sistema, e uma barra embaixo com o cursor, o volume e os avisos.
+A página tem menus (Arquivo, Editar, Tocar, Exibir, Ajuda), três vistas (**Código**, **Dividido** e **Estúdio**, sem o código), os temas Escuro, Claro e Do sistema, e uma barra embaixo com o cursor, o volume e os avisos.
 
 **Junto com o Claude:** `npm run web -- --dir musicas/` abre a página com os `.ferret` da pasta. O que você muda na página vai para o disco, e o que o Claude grava lá aparece na página na hora, tocando do mesmo compasso. O Claude escreve e confere pelo código; você ouve e corrige pela página.
 
@@ -102,6 +102,8 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho.
 | `js/job.js`, `js/worker.js`, `js/app.js` | a página: calcula numa thread separada (ou na própria página, aberta do disco) e toca |
 | `js/pasta.js` | o modo pasta da página: lê e grava os `.ferret` no disco, e ouve o que outro programa muda |
 | `js/menu.js`, `js/theme.js` | os menus (copiados do Weasel) e o tema da página |
+| `js/studio.js` | o estúdio da página: o arranjo, os acordes, as faixas, as Propriedades e o Mixer |
+| `js/edit.js` | as trocas pequenas de texto que o estúdio faz (um acorde, uma opção, o arrange, o fixar em pattern) |
 | `js/examples.js` | os exemplos da página, gerado de `exemplos/` por `npm run exemplos` |
 | `cli/ferret.js` | a linha de comando; `cli/runtime.js` carrega os mesmos arquivos de `js/` no Node |
 | `cli/web.js` | o servidor local da página, e o modo pasta (`--dir`); `cli/png.js` grava a folha em PNG |
@@ -119,7 +121,7 @@ Os arquivos de `js/` são os mesmos na página e no Node, então o som sai igual
 npm test
 ```
 
-Confere a versão, os exemplos da página e o guia, e compara a música de cada exemplo e de cada caso de `test/casos/` com `test/ref/`: as notas, uma por linha, o md5 do WAV, que precisa bater byte a byte, e o md5 dos pixels da folha de conferência. Os exemplos e os casos não podem dar aviso, nem os do som. Os casos de `test/casos/erros/` dizem na linha `# espera:` o erro ou o aviso que devem dar, e `test/comandos.txt` roda a linha de comando de verdade (`--info`, `--at`, `--diff`). O `test/web.js` liga o servidor numa pasta temporária e confere o modo pasta: ler, gravar, recusar o que não pode e avisar as mudanças. Uma mudança de propósito: `npm run test:update`.
+Confere a versão, os exemplos da página e o guia, e compara a música de cada exemplo e de cada caso de `test/casos/` com `test/ref/`: as notas, uma por linha, o md5 do WAV, que precisa bater byte a byte, e o md5 dos pixels da folha de conferência. Os exemplos e os casos não podem dar aviso, nem os do som. Os casos de `test/casos/erros/` dizem na linha `# espera:` o erro ou o aviso que devem dar, e `test/comandos.txt` roda a linha de comando de verdade (`--info`, `--at`, `--diff`). O `test/edit.js` confere as trocas de texto do estúdio, sem página. O `test/web.js` liga o servidor numa pasta temporária e confere o modo pasta: ler, gravar, recusar o que não pode e avisar as mudanças. Uma mudança de propósito: `npm run test:update`.
 
 ## Os planos
 

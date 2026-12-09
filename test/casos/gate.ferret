@@ -1,0 +1,18 @@
+# gate= no pattern: a nota soa só uma parte do que está escrito (o mesmo gate= dos geradores)
+song tempo=110 key=Am seed=3 room=1
+inst corda pluck decay=1.5
+inst baixo bass
+
+pattern curto step=1/8 oct=4 gate=0.5
+  corda : 1 - 3 5 8 - 5 3 | 2 - 4 6 9 - 6 4
+  baixo : 1, - - - 5,, - - - | 2, - - - 6,, - - -  gate=0.85 oct=3
+
+pattern longo step=1/8 oct=4
+  corda : 1 - 3 5 8 - 5 3 | 2 - 4 6 9 - 6 4
+
+section a bars=2
+  play curto
+section b bars=2
+  play longo
+
+arrange a b

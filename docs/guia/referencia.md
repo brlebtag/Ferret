@@ -153,6 +153,7 @@ Um pattern é um bloco de ritmos e melodias, um instrumento por linha recuada. E
 | `step=` | `1/16` | quanto dura cada passo. Precisa dividir o compasso |
 | `oct=` | `4` | a oitava do grau 1. Em `key=Dm`, `oct=4` faz o 1 ser o ré 4 |
 | `vel=` | `0.8` | a força das notas, de 0 a 1, ou uma faixa sorteada nota a nota: `vel=0.3..0.6` |
+| `gate=` | `1` | quanto do que está escrito a nota soa: com `1`, ela vai até a próxima; com `0.5`, solta na metade. É o mesmo `gate=` dos geradores (o `arp` usa `0.85`) |
 
 As opções valem para o pattern inteiro ou só para uma linha (no fim dela); a da linha vence.
 
@@ -368,27 +369,57 @@ para o Claude:
 
 ## Na página
 
-A página é o mesmo Ferret: o mesmo código dá o mesmo som, byte a byte. O que ela tem a mais é para ouvir e apontar:
+A página é o mesmo Ferret: o mesmo código dá o mesmo som, byte a byte. O que ela tem a mais é para ouvir, apontar e mexer com o mouse. Embaixo há duas abas: o **Estúdio** (mais abaixo) e a **Folha**.
 
-- **A folha de conferência, embaixo**, a mesma do `--contact`. Clicar num compasso toca dali em diante; arrastar por vários repete o trecho em volta, até parar. O Ctrl+Enter toca de novo do mesmo ponto (o botão **do começo** volta ao normal).
+- **A folha de conferência, na aba Folha**, a mesma do `--contact`. Clicar num compasso toca dali em diante; arrastar por vários repete o trecho em volta, até parar. O Ctrl+Enter toca de novo do mesmo ponto (o botão **do começo** volta ao normal).
 - **Clicar numa nota** põe o cursor na linha e na coluna que a escreveu. Passar o mouse mostra o instrumento, a nota e a linha (e, num pattern, a linha do `play`).
 - **Os números de linha.** As linhas com aviso ficam marcadas; enquanto a música toca, acendem as linhas que estão soando naquele instante.
 - **Mudo e solo**, em cima da folha: **M** cala um instrumento, **S** deixa só ele. Os outros continuam no mesmo volume (o ganho final é o da música inteira). É só para ouvir: o WAV baixado sai sempre inteiro, e nada muda no código.
 - **O som chega primeiro.** A música toca assim que fica pronta; o loop, os avisos do som e a folha vêm logo depois. O que não mudou no código (as notas de cada instrumento) não é calculado de novo.
 - **O cursor acende as notas.** Com o cursor numa linha, as notas que ela escreve (ou que o `play` dela toca) ganham um contorno branco na folha, e a nota debaixo do cursor fica cheia de branco. Numa linha `section`, os compassos dela ficam marcados. A barra de baixo diz a linha, o instrumento e os compassos.
 
+### O estúdio
+
+A aba **Estúdio** mostra a música alinhada pelos compassos, e cada gesto vira uma mudança pequena no código:
+
+- **A régua:** os números dos compassos. Clicar toca dali; arrastar repete o trecho.
+- **O arranjo:** um bloco por seção, na ordem do `arrange`. Arrastar um bloco muda a ordem; o ⟲ marca onde o loop começa (`loop=`); o × tira o bloco do arrange; o **+** no fim põe uma seção que já existe, ou uma seção nova (`section section1 bars=4`, no fim do arquivo). Clicar num bloco mostra a seção nas Propriedades.
+- **Os acordes:** um por compasso, como estão escritos. Clicar abre os acordes do tom e os emprestados mais usados; escolher troca aquele acorde na linha `chords`. Quando a lista toca em mais de um lugar, o quadro diz em que compassos a troca vale.
+- **Uma faixa por instrumento,** com a cor da folha, o **M** e o **S**. As notas de um pattern são cheias; as de um gerador (`chord`, `arp`, `root`), só o contorno. Clicar numa nota mostra a linha que a escreveu; clicar no nome mostra o instrumento.
+- **Enquanto toca,** uma linha anda pelo estúdio.
+
+À direita, o quadro **Propriedades** mostra o que está escolhido:
+
+- **a música** (quando nada está escolhido): o andamento, o tom, o compasso, a sala, o volume final e o `seed=`, com o botão **outro**, que sorteia de novo;
+- **um instrumento:** o timbre e cada opção dele, num controle deslizante, e o **▶ nota de teste**, que toca uma nota só dele;
+- **uma seção:** os compassos e a lista de acordes, e as linhas dela;
+- **uma linha de gerador:** o tipo (`chord hold`, `arp up 1/8`, `root 1/4`…), a oitava, a força e o `gate=`;
+- **uma linha de pattern:** o passo, a oitava, a força e o `gate=` do pattern.
+
+E o quadro **Mixer**: o volume, o pan e a sala de cada instrumento, e a sala da música.
+
+**Como o código muda:**
+- Só o pedaço que mudou é trocado: os comentários, os espaços e as outras linhas ficam como estão. Tudo entra no Ctrl+Z, também com o foco fora do código.
+- Voltar ao valor padrão tira a opção da linha (o volume em 0 tira o `vol=`). Dois cliques no valor de um controle voltam ao padrão.
+- Linhas novas vão para o fim do arquivo, para não mudar a força sorteada das outras.
+- Numa linha com `lock`, os controles dela ficam apagados.
+- O som é calculado de novo meio segundo depois do gesto (num controle deslizante, quando você solta). Se estava tocando, continua do mesmo ponto.
+- Com um erro no código, o estúdio mostra a última versão boa e espera o conserto.
+
+O cursor numa linha do código escolhe o que ela escreve (o instrumento, a seção, a linha), e as Propriedades mostram.
+
 ### As vistas, os menus e o tema
 
 - **Três vistas**, no alto à direita (e no menu Exibir):
   - **Código:** só o código, sem a folha;
   - **Dividido:** o código e a folha;
-  - **Estúdio:** a folha na tela inteira, sem o código. Lá, clicar numa nota toca do compasso dela. Um erro aparece na barra de baixo, e clicar nele abre o Dividido na linha.
+  - **Estúdio:** o estúdio e a folha na tela inteira, sem o código. Na folha, clicar numa nota toca do compasso dela. Um erro aparece na barra de baixo, e clicar nele abre o Dividido na linha.
 - **Os menus:** Arquivo (Novo, Abrir, Salvar, os exemplos, Baixar WAV e Baixar o loop), Editar (Desfazer, Refazer, Ir para a linha), Tocar, Exibir (as vistas e o tema) e Ajuda.
 - **O tema:** Escuro (o padrão), Claro ou Do sistema. A folha e as cores dos instrumentos não mudam com o tema.
 - **A barra de baixo:** se o código está gravado, onde está o cursor, o volume da música e os avisos (clicar leva ao primeiro).
 - **Atalhos:** Ctrl+Enter toca, Esc para, Ctrl+S salva, Ctrl+O abre, Ctrl+G vai para uma linha, Tab recua dois espaços.
 
-A vista e o tema ficam guardados neste navegador; nada disso vai para o código.
+A vista, a aba de baixo e o tema ficam guardados neste navegador; nada disso vai para o código.
 
 ### A conversa
 

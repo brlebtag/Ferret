@@ -1,0 +1,6 @@
+# saída: 0
+fixar_depois.ferret comparado com fixar_antes.ferret
+
+as notas: as mesmas
+
+o som: igual, amostra por amostra

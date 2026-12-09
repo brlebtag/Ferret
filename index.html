@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="docs/logo.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <script>try{var p=localStorage.getItem('ferret.theme'),v=localStorage.getItem('ferret.view'),h=document.documentElement;h.dataset.theme=p==='light'||(p==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';h.dataset.view=v==='code'||v==='studio'?v:'split'}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.view='split'}</script>
-<link rel="stylesheet" href="css/style.css?v=0.5.1">
+<link rel="stylesheet" href="css/style.css?v=0.6.0">
 </head>
 <body>
 <header class="top">
@@ -22,7 +22,7 @@
   <div id="views" class="views" role="group" aria-label="A vista">
     <button type="button" data-view="code" title="Só o código, sem a folha">Código</button>
     <button type="button" data-view="split" title="O código e a folha">Dividido</button>
-    <button type="button" data-view="studio" title="Sem o código: a folha na tela inteira">Estúdio</button>
+    <button type="button" data-view="studio" title="Sem o código: o estúdio e a folha na tela inteira">Estúdio</button>
   </div>
   <input type="file" id="openFile" accept=".ferret,.txt,text/plain" hidden>
 </header>
@@ -48,6 +48,16 @@
     </div>
     <ul id="msgs" class="msgs"></ul>
 
+    <section id="props" class="props" aria-label="As propriedades do que está escolhido">
+      <div class="propsHead"><b>Propriedades</b> <span id="propsWhat" class="propsWhat"></span></div>
+      <div id="propsBody"></div>
+    </section>
+
+    <details id="mixer" class="mixer" open>
+      <summary>Mixer</summary>
+      <div id="mixerBody"></div>
+    </details>
+
     <section id="talk" class="talk" aria-label="A conversa com o Claude">
       <div class="talkHead">
         <b>A conversa</b>
@@ -69,7 +79,7 @@
   harpa : arp up 1/8             <i># chord hold, root 1/4…</i>
   <b>play</b> batida tema
 <b>arrange</b> intro a b loop=a</code></pre>
-      <p><b>Na folha</b>, embaixo: clique num compasso para tocar dali, arraste por vários para repetir o trecho, clique numa nota para ir à linha que a escreveu. <b>M</b> cala um instrumento; <b>S</b> deixa só ele (só para ouvir: o WAV sai sempre inteiro).</p>
+      <p><b>No estúdio</b>, embaixo: arraste uma seção para mudar a ordem, clique num acorde para trocar, clique numa nota ou num instrumento para ver as <b>Propriedades</b> dele à direita. Cada gesto muda o código (Ctrl+Z desfaz). <b>Na folha</b>: clique num compasso para tocar dali, arraste por vários para repetir o trecho, clique numa nota para ir à linha que a escreveu. <b>M</b> cala um instrumento; <b>S</b> deixa só ele (só para ouvir: o WAV sai sempre inteiro).</p>
       <p>Timbres: <code>pluck</code> <code>bell</code> <code>pad</code> <code>bass</code> <code>kick</code> <code>snare</code> <code>clap</code> <code>hat</code>. Tudo é calculado na hora, sem amostras: o mesmo código dá sempre o mesmo som.</p>
       <p id="helpKeys"><b>Atalhos:</b> <kbd>Ctrl</kbd>+<kbd>Enter</kbd> toca · <kbd>Esc</kbd> para · <kbd>Ctrl</kbd>+<kbd>S</kbd> salva · <kbd>Ctrl</kbd>+<kbd>O</kbd> abre · <kbd>Ctrl</kbd>+<kbd>G</kbd> vai para a linha · <kbd>Tab</kbd> recua dois espaços. Em <b>Exibir</b>: as vistas Código, Dividido e Estúdio, e o tema. No Dividido, o cursor numa linha acende as notas dela na folha.</p>
       <p><b>Junto com o Claude:</b> <code>npm run web -- --dir pasta</code> abre os <code>.ferret</code> da pasta. O que você muda vai para o disco, e o que o Claude grava lá aparece aqui na hora.</p>
@@ -79,7 +89,13 @@
 </main>
 
 <div id="split" class="split" title="Arraste para mudar o tamanho da folha" aria-hidden="true"></div>
-<section id="sheetBox" class="sheetBox" aria-label="A folha de conferência">
+<section id="sheetBox" class="sheetBox" aria-label="O estúdio e a folha de conferência">
+  <div id="tabs" class="tabs" role="tablist" aria-label="O que mostrar embaixo">
+    <button type="button" role="tab" data-tab="studio" title="As seções, os acordes e uma faixa por instrumento: mude a música com o mouse">Estúdio</button>
+    <button type="button" role="tab" data-tab="sheet" title="A folha de conferência: as notas, a bateria, o espectrograma e o volume, do som calculado">Folha</button>
+  </div>
+  <div id="studio" class="studio" role="tabpanel"></div>
+  <div id="sheetPane" role="tabpanel">
   <div id="mix" class="mix"></div>
   <div id="sheetEmpty" class="sheetEmpty">A folha de conferência aparece aqui depois de tocar. Clique num compasso para tocar dali, arraste para repetir um trecho, clique numa nota para ir à linha que a escreveu.</div>
   <div id="sheetWrap" class="sheetWrap" hidden>
@@ -87,6 +103,7 @@
     <canvas id="marks" class="marks" aria-hidden="true"></canvas>
     <div id="sel" class="sel" hidden></div>
     <div id="head" class="head" hidden></div>
+  </div>
   </div>
 </section>
 
@@ -98,21 +115,23 @@
   <button id="barWarn" type="button" class="warnBtn" hidden></button>
 </footer>
 
-<script src="js/theory.js?v=0.5.1"></script>
-<script src="js/lang.js?v=0.5.1"></script>
-<script src="js/synth.js?v=0.5.1"></script>
-<script src="js/fx.js?v=0.5.1"></script>
-<script src="js/render.js?v=0.5.1"></script>
-<script src="js/analyze.js?v=0.5.1"></script>
-<script src="js/check.js?v=0.5.1"></script>
-<script src="js/font.js?v=0.5.1"></script>
-<script src="js/raster.js?v=0.5.1"></script>
-<script src="js/sheet.js?v=0.5.1"></script>
-<script src="js/job.js?v=0.5.1"></script>
-<script src="js/examples.js?v=0.5.1"></script>
-<script src="js/theme.js?v=0.5.1"></script>
-<script src="js/menu.js?v=0.5.1"></script>
-<script src="js/pasta.js?v=0.5.1"></script>
-<script src="js/app.js?v=0.5.1"></script>
+<script src="js/theory.js?v=0.6.0"></script>
+<script src="js/lang.js?v=0.6.0"></script>
+<script src="js/edit.js?v=0.6.0"></script>
+<script src="js/synth.js?v=0.6.0"></script>
+<script src="js/fx.js?v=0.6.0"></script>
+<script src="js/render.js?v=0.6.0"></script>
+<script src="js/analyze.js?v=0.6.0"></script>
+<script src="js/check.js?v=0.6.0"></script>
+<script src="js/font.js?v=0.6.0"></script>
+<script src="js/raster.js?v=0.6.0"></script>
+<script src="js/sheet.js?v=0.6.0"></script>
+<script src="js/job.js?v=0.6.0"></script>
+<script src="js/examples.js?v=0.6.0"></script>
+<script src="js/theme.js?v=0.6.0"></script>
+<script src="js/menu.js?v=0.6.0"></script>
+<script src="js/pasta.js?v=0.6.0"></script>
+<script src="js/studio.js?v=0.6.0"></script>
+<script src="js/app.js?v=0.6.0"></script>
 </body>
 </html>

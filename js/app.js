@@ -93,6 +93,7 @@ arrange a loop=a
     markStale();
     cursorMoved();
     talkChanged();
+    if (F.studio) F.studio.changed();
   }
   code.addEventListener('input', codeChanged);
 
@@ -288,6 +289,10 @@ arrange a loop=a
     else if (ctrl && !e.shiftKey && !e.altKey && k === 's') { e.preventDefault(); saveNow(); }
     else if (ctrl && !e.shiftKey && !e.altKey && k === 'o') { e.preventDefault(); openDialog(); }
     else if (ctrl && !e.shiftKey && !e.altKey && k === 'g') { e.preventDefault(); askLine(); }
+    else if (ctrl && !e.altKey && (k === 'z' || k === 'y') && !/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) {
+      e.preventDefault();
+      editCmd(k === 'y' || e.shiftKey ? 'redo' : 'undo');
+    }
   });
   function askLine() {
     const n = code.value.split('\n').length;
@@ -297,11 +302,16 @@ arrange a loop=a
     if (line >= 1 && line <= n) goTo(line, 1);
   }
   // Editar › Desfazer e Refazer: os do próprio código
+  // Na vista Estúdio o código fica escondido: desfaz nele e devolve o foco a quem tinha
   function editCmd(cmd) {
-    if (view === 'studio') setView('split');
+    const active = document.activeElement;
     code.focus({ preventScroll: true });
     try { document.execCommand(cmd); } catch (e) { /* o navegador não deixa: use Ctrl+Z no código */ }
+    if (view === 'studio' && active && active !== code && active.isConnected && active.focus) active.focus({ preventScroll: true });
+    // desfeito pelo estúdio (fora do código): o som acompanha, como num gesto
+    if (active !== code && result) { clearTimeout(undoTimer); undoTimer = setTimeout(refresh, 500); }
   }
+  let undoTimer = 0;
 
   // ---------- os números de linha: os avisos marcados, e as linhas que soam agora ----------
   let gutterN = 0, lockedLines = new Set(); // as linhas travadas (lock), marcadas pela conversa
@@ -552,6 +562,15 @@ arrange a loop=a
     tick();
   }
 
+  function preview(L, R, sr) {
+    if (!ctx) { try { ctx = new AudioContext({ sampleRate: sr }); } catch (e) { ctx = new AudioContext(); } }
+    if (ctx.state === 'suspended') ctx.resume();
+    const b = ctx.createBuffer(2, L.length, sr);
+    b.copyToChannel(L, 0); b.copyToChannel(R, 1);
+    const s = ctx.createBufferSource();
+    s.buffer = b; s.connect(ctx.destination); s.start();
+  }
+
   function stopAudio(restarting = false) {
     waitLoop = false;
     if (src) {
@@ -666,6 +685,7 @@ arrange a loop=a
   // escolher de onde tocar: clicar num compasso, ou arrastar por vários (repete o trecho)
   let pick = null, drag = null;
   function showPick() {
+    if (F.studio) F.studio.redraw();
     if (!pick || !result) { pickEl.hidden = true; selEl.hidden = true; return; }
     pickEl.hidden = false;
     pickText.textContent = pick.a !== undefined
@@ -906,11 +926,7 @@ arrange a loop=a
         b.type = 'button'; b.textContent = label;
         b.className = (kind === 'muted' ? 'm' : 's') + (listen[kind].has(it.name) ? ' on' : '');
         b.title = `${tip}: ${it.name}`;
-        b.addEventListener('click', () => {
-          listen[kind].has(it.name) ? listen[kind].delete(it.name) : listen[kind].add(it.name);
-          drawChips();
-          syncMute();
-        });
+        b.addEventListener('click', () => toggleListen(kind, it.name));
         chip.appendChild(b);
       }
       mixEl.appendChild(chip);
@@ -920,6 +936,12 @@ arrange a loop=a
       n.className = 'note'; n.textContent = 'só para ouvir: o WAV sai inteiro';
       mixEl.appendChild(n);
     }
+  }
+  function toggleListen(kind, name) {
+    listen[kind].has(name) ? listen[kind].delete(name) : listen[kind].add(name);
+    drawChips();
+    if (F.studio) F.studio.redraw();
+    syncMute();
   }
   function syncMute() {
     if (!result || resultText === null) return;
@@ -1180,7 +1202,7 @@ arrange a loop=a
 
   // ---------- os menus ----------
   const THEMES = { dark: 'Escuro', light: 'Claro', system: 'Do sistema' };
-  F.menu.menubar($('menubar'), [
+  const menus = F.menu.menubar($('menubar'), [
     { label: 'Arquivo', items: () => [
       { label: pasta ? 'Novo…' : 'Novo', run: newFile },
       { label: pasta ? 'Abrir da pasta' : 'Abrir…', key: 'Ctrl+O', run: openDialog },
@@ -1229,6 +1251,19 @@ arrange a loop=a
   showMessages([]);
   setView(view);
   cursorMoved();
+  // o estúdio (js/studio.js): mexe no código pelas trocas pequenas, com o Ctrl+Z
+  F.studio.init({
+    text: () => code.value,
+    setText: (t) => setCode(t, { keep: true }),
+    file: fileLabel, refresh, choose, goTo, preview, toggleListen,
+    pick: () => pick, listen: () => listen, result: () => result,
+    songTime: () => (src && playing ? songTime() : null),
+    popup: (items, x, y) => menus.popup(items, x, y),
+    tabChanged: () => requestAnimationFrame(() => {
+      showPick();
+      if (src && playing) moveHead(songTime()); else headEl.hidden = true;
+    }),
+  });
   F.app = {
     play, stopAudio, goTo, choose, setView, openPath, newFile, refresh, addNote, answer, pickVersion,
     get talk() { return talk; },

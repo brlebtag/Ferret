@@ -253,7 +253,7 @@
           const cs = colonSplit(ws);
           if (!cs) fail(ln, ws[0].col, `no pattern ${block.name}, cada linha é "instrumento : passos". Ex.: bumbo : x . . . x . . .`);
           const nm = cs.name.w.replace(/:$/, '');
-          const { rest, opts } = splitOpts(cs.after, ln, ['step', 'oct', 'vel']);
+          const { rest, opts } = splitOpts(cs.after, ln, ['step', 'oct', 'vel', 'gate']);
           block.tracks.push({ inst: nm, instCol: cs.name.col, steps: rest, opts, line: ln });
         } else {
           if (ws[0].w === 'play') {
@@ -329,7 +329,7 @@
         const name = ws[1].w;
         // uma versão: pattern tema:b (o choose escolhe qual toca)
         if (name.includes(':') && !/^[^:]+:[a-z0-9]+$/i.test(name)) fail(ln, ws[1].col, `${name}: o nome de uma versão é o do pattern, dois-pontos e uma letra ou número. Ex.: pattern tema:b`);
-        const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel']);
+        const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate']);
         block = { kind: 'pattern', name, opts, tracks: [], line: ln, col: ws[1].col };
         patterns[block.name] = block;
       } else if (cmd === 'section') {
@@ -390,6 +390,10 @@
         if (Math.abs(spb - Math.round(spb)) > 1e-9) fail(tr.line, tr.instCol, `step=${o.step} não divide o compasso ${mNum}/${mDen}`);
         const oct = o.oct !== undefined ? Number(o.oct) : 4;
         const vel = velOpt(o, tr.line, 0.8);
+        // gate=: quanto da duração escrita a nota soa (sem ele, soa inteira, como sempre)
+        const gate = o.gate !== undefined ? num(o, 'gate', 1, tr.line) : 1;
+        if (!(gate > 0)) fail(tr.line, (tr.opts['@gate'] || p.opts['@gate'] || tr.instCol), `gate=${o.gate}: use um número maior que 0, como 0.85 (a nota soa 85% do passo)`);
+        const first = notes.length;
         const rng = mulberry32(hash(`${song.seed}|${p.name}|${tr.inst}|${tr.line}`));
         const pick = () => vel[0] + (vel[1] - vel[0]) * rng();
 
@@ -431,6 +435,7 @@
           notes.push(cur);
         }
         checkGroup(group, true);
+        if (gate !== 1) for (let k = first; k < notes.length; k++) notes[k].dur *= gate;
         if (!sawBar && idx % Math.round(spb) !== 0) {
           warn(tr.line, tr.instCol, `${p.name}/${tr.inst} tem ${idx} passos de ${fmtFrac(step)}: não fecha o compasso (${Math.round(spb)} por compasso)`);
         }
@@ -600,8 +605,10 @@
     events.sort((a, b) => a.t - b.t || (a.midi || 0) - (b.midi || 0) || (a.inst < b.inst ? -1 : a.inst > b.inst ? 1 : 0));
     warnings.sort((a, b) => a.line - b.line || a.col - b.col);
     const conversa = { notes, choices: Object.values(chooses), locks: talk(text).locks };
-    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: t0, loopStart, loopLine: arrange.line, warnings, talk: conversa };
+    // o que foi escrito, para o estúdio da página (js/edit.js): as linhas de cada coisa, com as palavras e as colunas
+    const defs = { insts, chords, patterns, sections, arrange, chooses, versionOf };
+    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: t0, loopStart, loopLine: arrange.line, warnings, talk: conversa, defs };
   }
 
-  F.lang = { parse, talk, setOption, quote, unquote, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE };
+  F.lang = { parse, talk, setOption, quote, unquote, stripComment, words, fraction, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS };
 })(globalThis.Ferret = globalThis.Ferret || {});

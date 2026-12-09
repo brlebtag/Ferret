@@ -530,3 +530,95 @@ Entrou tudo das seções 9.1 a 9.4, com as escolhas marcadas com * do jeito que 
 Cada comando dela foi rodado de uma pasta de jogo de mentira, com git: o `--check`, a folha, o `--diff HEAD`, o WAV com `-o` numa pasta nova, e a página com `--dir`.
 
 **Um achado:** o `--contact -o olhar.png` ignora o `-o` sem avisar, e a folha sai com o nome do `.ferret`. O certo é `--contact olhar.png`. A cópia já ensina assim, mas o Ferret podia avisar. Isso virou o plano [O que a linha de comando ignora calada](opcoes-caladas.md), junto com outros quatro casos parecidos.
+
+## 10. A etapa 6 em detalhe: o estúdio (09/12/2026)
+
+Você deu o "pode fazer" para as etapas 6, 7 e 8 de uma vez, com commit e envio. Esta seção diz o que entra na 6. As escolhas que fiz sozinho estão marcadas com *, para você confirmar.
+
+A etapa é grande, então sai em duas partes, cada uma com a sua versão:
+- **0.6.0, o arranjo e a mesa:** a aba Estúdio, com as seções, os acordes e as faixas; e, à direita, as propriedades, o instrumento e o mixer;
+- **0.6.1, o editor de notas:** o piano roll, a grade da bateria, o **fixar em pattern** e o **só aqui**.
+
+### 10.1 Onde fica
+
+- **A área de baixo ganha duas abas:** **Estúdio** e **Folha**. A Folha é a de hoje, sem mudança nenhuma. A aba escolhida fica guardada no navegador; na primeira vez, abre o Estúdio*.
+- **Na vista Estúdio,** essa área ocupa a tela, como a folha ocupa hoje. No Dividido, ela fica embaixo do código.
+- **O que se desenha usa as cores do tema.** As cores dos instrumentos são as da folha, nos dois temas.
+
+### 10.2 A aba Estúdio (0.6.0)
+
+De cima para baixo, alinhado pelos compassos:
+
+- **A régua:** os números dos compassos. Clicar toca dali, e arrastar repete um trecho, como na folha.
+- **O arranjo:** um bloco por seção, na ordem do `arrange`, da largura dos compassos dela.
+  - Arrastar um bloco muda a ordem.
+  - O ⟲ do bloco marca onde o loop começa (`loop=`).
+  - O × tira o bloco do arrange.
+  - O **+** no fim põe uma seção que já existe, ou uma **seção nova** (`section section1 bars=4`, no fim do arquivo).
+  - Clicar num bloco escolhe a seção: as propriedades dela aparecem à direita.
+- **Os acordes:** um por compasso, como estão escritos (`VI`, `Dm`). Clicar abre os acordes comuns no tom: os sete do tom e os emprestados mais usados (o `V` e o `V7` no tom menor; o `bVII` e o `iv` no maior)*. Escolher um troca aquele acorde na linha `chords`. Quando a lista toca em mais de uma seção, o quadro avisa que a troca vale em todas.
+- **As faixas:** uma por instrumento, com a cor dele, o **M** e o **S**. As notas de um pattern aparecem cheias; as de um gerador (`arp`, `chord`, `root`), listradas, porque não são notas soltas no código. Clicar numa nota escolhe a linha que a escreveu; clicar no nome escolhe o instrumento.
+- **Enquanto toca,** uma linha anda pelo estúdio, como na folha.
+
+### 10.3 À direita (0.6.0)
+
+Um quadro novo, **Propriedades**, acima de "A conversa". Ele mostra o que está escolhido:
+
+- **Nada escolhido: a música.** O andamento, o tom, o compasso, a sala, o volume final e o `seed=`, com um botão que sorteia outro.
+- **Um instrumento:** o timbre e cada opção dele, num controle deslizante com a faixa que soa bem, e o ▶ **nota de teste**, que toca uma nota só daquele instrumento.
+- **Uma seção:** quantos compassos e qual lista de acordes.
+- **Uma linha de gerador:** o tipo (`chord hold`, `chord 1/4`, `arp up 1/8`, `root 1/4`), a oitava, a força e o `gate=`.
+- **Uma linha de pattern:** o `step=`, a oitava e a força (as notas, na 0.6.1).
+
+E um quadro **Mixer**: o volume, o pan e a sala de cada instrumento, um embaixo do outro, e a sala da música.
+
+### 10.4 Como o código muda
+
+A regra é a do plano (seção 2.3), e a da conversa:
+- **Cada gesto troca só o pedaço que mudou**, com o Ctrl+Z. Comentários, espaços e as outras linhas ficam como estão.
+- **O valor padrão apaga a opção:** o volume de volta a 0 tira o `vol=`.
+- **Linhas novas vão para o fim do arquivo,** para não mudar o número das outras (a força sorteada usa o número da linha).
+- **Numa linha com `lock`,** os controles ficam apagados.
+- **O som é calculado de novo** meio segundo depois do gesto*. Nos controles deslizantes, só ao soltar. Se estava tocando, continua do mesmo ponto.
+
+### 10.5 O editor de notas (0.6.1)
+
+Escolher uma linha de pattern (clicando numa nota dela, ou com o cursor nela no Dividido*) abre o editor, embaixo das faixas:
+
+- **O piano roll**, para os timbres com nota. Uma coluna por passo, com os `|` dos compassos, e uma fileira por nota, com as do tom mais claras.
+  - Clicar numa casa vazia põe uma nota.
+  - Arrastar uma nota para cima ou para baixo muda a nota; arrastar a ponta direita muda a duração (os `-`).
+  - O botão direito, ou o Delete, apaga a nota.
+  - As notas novas são escritas em graus, com `#`, `'` e `,`. Numa linha escrita com nomes (`A4`), elas vêm com nome*.
+  - **+ compasso** põe um compasso de pausas no fim da linha.
+- **A grade da bateria**, para um pattern de bateria: uma fileira por linha do pattern. Clicar numa casa troca `.` → `x` → `X` → `.`.
+- **Um pattern que toca em vários lugares** muda em todos. O editor avisa ("este pattern toca em 3 lugares"), e o **só aqui** faz uma cópia (`tema2`, no fim do arquivo) para a seção escolhida.
+- **Fixar em pattern**, numa linha de gerador: as notas que ele toca na seção viram um pattern escrito nota por nota (`pattern1`, no fim do arquivo), e a linha do gerador vira `play pattern1`, no mesmo lugar. Um acorde vira uma linha por voz.
+
+**Uma opção nova, para o "fixar" soar igual:** `gate=` no pattern. Hoje cada nota de um pattern soa o passo inteiro, e a de um gerador soa `gate=` do passo (o `arp` solta em 0.85). Com `gate=0.85` no pattern, as notas fixadas soam iguais às do gerador. Sem `gate=`, nada muda.
+
+**O que o "fixar" não guarda:** a força sorteada. O gerador sorteia de novo a cada volta da seção; o pattern sorteia uma vez, com outro número de linha. Com uma força fixa (`vel=0.6`, ou nenhuma), o som fica igual, amostra por amostra.
+
+### 10.6 Fora desta etapa
+
+- **A força de cada nota no piano roll.** Hoje a força é da linha inteira (`vel=0.4..0.7`), ou o `X` da bateria; uma força por nota pede uma escrita nova. Fica para quando fizer falta.
+- **Desenhar várias notas de uma vez, copiar e colar.**
+- **Arrastar seções na linha do tempo da música do jogo** (é a etapa 7).
+
+### 10.7 Como conferir
+
+- **As trocas de texto num módulo só** (`js/edit.js`), sem página, com um teste novo (`test/edit.js`) no `npm test`. É o protótipo que o plano pedia (seção 6): o piano roll reescrevendo uma linha de pattern, com os `|`, os espaços e os comentários no lugar.
+- **O "fixar" soa igual:** um caso com força fixa dá "o som: igual, amostra por amostra" no `--diff` (em `test/comandos.txt`).
+- **O `gate=` no pattern** ganha um caso em `test/casos/`, e as referências de hoje não mudam.
+- **No navegador:** cada gesto chega ao código (e ao disco, no modo pasta), o Ctrl+Z desfaz, o `lock` apaga os controles, e os dois temas funcionam.
+
+### 10.8 Como ficou (0.6.0)
+
+- **A área de baixo tem as abas Estúdio e Folha.** A Folha é a de antes. O Estúdio tem a régua, o arranjo, os acordes e uma faixa por instrumento, com o M e o S, e a linha que anda enquanto toca. A aba fica guardada; na primeira vez, abre o Estúdio.
+- **À direita, Propriedades e Mixer,** acima de "A conversa", como no plano. O cursor no código também escolhe (a linha do instrumento mostra o instrumento, e assim por diante).
+- **As trocas de texto ficaram num módulo sem página,** `js/edit.js`, com 57 conferências em `test/edit.js` (no `npm test`). Ele já tem o que a 0.6.1 usa: os passos de uma linha, pôr e apagar nota, a duração, os graus, o **fixar em pattern** e o **só aqui**.
+- **O `gate=` no pattern** entrou (caso `test/casos/gate.ferret`), e as referências de antes não mudaram. O fixar de três geradores da `test/casos/diff/fixar_antes.ferret` dá "o som: igual, amostra por amostra" (`test/comandos.txt`, linha `fixar-igual`).
+- **Conferido no navegador** (modo pasta): a troca de acorde chega ao disco; arrastar uma seção reescreve o `arrange`; o Ctrl+Z desfaz também com o foco fora do código (e o som acompanha); o valor padrão tira a opção (`decay=2` no pluck sumiu da linha); o `lock` apaga os controles e os botões do arranjo; a seção nova vai para o fim; os dois temas.
+- **O que achei no caminho:**
+  - No tema claro, as notas dos geradores ficam bem claras, porque as cores são as da folha (feitas para o fundo escuro). Se incomodar, as cores do estúdio podem escurecer no tema claro.
+  - A seção nova fica vazia: ela toca 4 compassos de silêncio até ganhar uma linha. O `--check` não avisa de seção vazia; talvez devesse.
