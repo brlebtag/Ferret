@@ -194,8 +194,13 @@
 
     // os avisos por extenso
     warnLines.forEach((l, i) => g.text(l.text, left, Y.warn + i * 22, WARN, S));
+    // onde ficou cada coisa, para a página saber o que foi clicado (não muda os pixels)
+    g.layout = {
+      W, H, left, plotW, totalSec, secPerWn, Y: Object.assign({}, Y), lo, hi, rowH, laneH: 22, drumNames,
+      rollBottom: Y.drum + drumNames.length * 22, loudBottom: Y.loud + LH, colors: colorOf,
+    };
     return g;
   }
 
-  F.sheet = { draw, colormap, wrap };
+  F.sheet = { draw, colormap, wrap, COLORS };
 })(globalThis.Ferret = globalThis.Ferret || {});

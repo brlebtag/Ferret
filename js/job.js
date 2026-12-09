@@ -1,30 +1,140 @@
-/* Ferret — um trabalho da página: texto -> som pronto, avisos e o que a página precisa para mostrar onde a música está.
+/* Ferret — o trabalho da página: texto -> som, em partes, para o som chegar primeiro.
    Roda na thread separada (js/worker.js) ou, se o navegador não deixar (página aberta do disco), na própria página.
-   Devolve só dados simples e Float32Array, que passam entre threads. */
+   Cada pedido de cálculo responde em três partes, na ordem:
+     'som'   o som e os avisos da escrita (já dá para tocar);
+     'loop'  a parte que repete, para o jogo (só se o arrange tem loop=);
+     'folha' a folha de conferência e todos os avisos (os do som também).
+   Se outro pedido chega no meio, o que faltava do anterior é descartado. A memória das notas fica aqui:
+   o que não mudou não é calculado de novo. Mudo e solo pedem 'mudo': a mesma música sem os calados, e depois
+   'mudoLoop', o loop sem eles.
+   Só dados simples e Float32Array saem daqui (passam entre threads). */
 (function (F) {
   'use strict';
+  const plain = (w) => ({ message: w.message, line: w.line, col: w.col, bars: w.bars || null });
 
-  function run(text, file) {
-    const t0 = performance.now();
-    let score;
-    try {
-      score = F.lang.parse(text, file);
-    } catch (e) {
-      if (!(e instanceof F.lang.FerretError)) throw e;
-      return { ok: false, error: { message: e.message, line: e.line, col: e.col }, warnings: (e.warnings || []).map(plain) };
-    }
-    const out = F.render.render(score, { loop: true, stems: true });
-    const warnings = score.warnings.concat(F.check.check(score, out)).map(plain);
-    return {
-      ok: true, sr: out.sr, L: out.L, R: out.R, songSec: out.songSec, tailSec: out.tailSec,
-      master: { lufs: out.master.lufs, peak: out.master.peak, limiterDb: out.master.limiterDb },
-      loop: out.loop ? { L: out.loop.L, R: out.loop.R, loopSec: out.loop.loopSec, startSec: out.loop.startSec, seamOk: out.loop.seam.ok } : null,
-      warnings, seconds: (performance.now() - t0) / 1000,
-      tempo: score.song.tempo, barWn: score.barWn, totalWn: score.totalWn, loopStart: score.loopStart,
-      bars: score.bars, sections: score.sections.map((s) => ({ name: s.name, start: s.start, bars: s.bars, line: s.line })),
-    };
+  // quem fica calado: com algum solo, todos menos os solos; senão, os mudos (nomes que não existem mais não contam)
+  function silenced(names, listen) {
+    const solo = ((listen && listen.solo) || []).filter((n) => names.includes(n));
+    if (solo.length) return names.filter((n) => !solo.includes(n));
+    const muted = (listen && listen.muted) || [];
+    return names.filter((n) => muted.includes(n));
   }
-  const plain = (w) => ({ message: w.message, line: w.line, col: w.col });
 
-  F.job = { run };
+  // post(msg, transfer): manda uma parte para a página
+  function engine(post) {
+    const cache = F.render.makeCache();
+    let cur = null, latest = 0;
+    // a próxima parte, depois de a página respirar; um erro ali vira mensagem, sem perder o que já foi
+    const later = (id, stage, fn) => setTimeout(() => {
+      try { fn(); } catch (e) { post({ type: 'erro', id, stage, error: { message: `erro dentro do Ferret (${stage}): ${e.message}`, line: 0, col: 0 }, warnings: [] }); }
+    }, 0);
+
+    function run(id, text, file, listen) {
+      latest = id;
+      const t0 = performance.now();
+      let score;
+      try {
+        score = F.lang.parse(text, file);
+      } catch (e) {
+        if (!(e instanceof F.lang.FerretError)) throw e;
+        post({ type: 'erro', id, error: { message: e.message, line: e.line, col: e.col }, warnings: (e.warnings || []).map(plain) });
+        return;
+      }
+      // 1. o som: as notas (da memória, se não mudaram), a mistura, a sala e o volume final
+      cache.gen++;
+      const R = F.render;
+      const mix = R.renderMix(score, 0, { cache, stems: true });
+      const m = R.master(mix.L, mix.R, score.song.target);
+      const out = { sr: R.SR, L: mix.L, R: mix.R, master: m, songSec: mix.songSec, tailSec: mix.tailSec, stems: mix.stems, loop: null };
+      cur = { id, score, out };
+      const names = Object.keys(score.insts);
+      const mute = silenced(names, listen);
+      const muted = mute.length ? new Set(mute) : null;
+      const heard = muted ? R.remix(score, cache, muted, m.gainDb) : null;
+      const msg = {
+        type: 'som', id, sr: out.sr, L: out.L.slice(), R: out.R.slice(), heard, mute, key: score.song.key,
+        songSec: out.songSec, tailSec: out.tailSec, seconds: (performance.now() - t0) / 1000,
+        master: { lufs: m.lufs, peak: m.peak, limiterDb: m.limiterDb, gainDb: m.gainDb },
+        warnings: score.warnings.map(plain),
+        tempo: score.song.tempo, barWn: score.barWn, totalWn: score.totalWn, loopStart: score.loopStart, hasLoop: score.loopStart !== null,
+        bars: score.bars.map((b) => ({ start: b.start, chord: b.chord, section: b.section })),
+        sections: score.sections.map((s) => ({ name: s.name, start: s.start, bars: s.bars, line: s.line })),
+        insts: names.map((n) => ({ name: n, type: score.insts[n].type, line: score.insts[n].line, drum: !!score.insts[n].drum })),
+        events: score.events.map((e) => ({ inst: e.inst, t: e.t, dur: e.dur, midi: e.midi, vel: e.vel, line: e.line, col: e.col || 0, play: e.play || 0, pattern: e.pattern || '' })),
+      };
+      const tr = [msg.L.buffer, msg.R.buffer];
+      if (heard) tr.push(heard.L.buffer, heard.R.buffer);
+      post(msg, tr);
+      later(id, 'no loop', () => loop(id, muted));
+    }
+
+    // 2. o loop (da memória também: as notas do loop são guardadas à parte)
+    function loop(id, muted) {
+      if (id !== latest || !cur) return;
+      const { score, out } = cur;
+      if (score.loopStart !== null) {
+        const t0 = performance.now();
+        const l = F.render.renderLoop(score, out.master.gainDb, { cache });
+        out.loop = { loopSec: l.loopSec, startSec: l.startSec, seam: l.seam, master: l.master };
+        const heard = muted ? F.render.renderLoop(score, out.master.gainDb, { cache, mute: muted }) : null;
+        const msg = {
+          type: 'loop', id, L: l.L, R: l.R, heard: heard && { L: heard.L, R: heard.R },
+          loopSec: l.loopSec, startSec: l.startSec, seamOk: l.seam.ok, seconds: (performance.now() - t0) / 1000,
+        };
+        const tr = [l.L.buffer, l.R.buffer];
+        if (heard) tr.push(heard.L.buffer, heard.R.buffer);
+        post(msg, tr);
+      }
+      later(id, 'na folha', () => sheet(id));
+    }
+
+    // 3. o volume de cada um, os avisos do som e a folha (a mesma do --contact)
+    function sheet(id) {
+      if (id !== latest || !cur) return;
+      const t0 = performance.now();
+      const { score, out } = cur;
+      out.stemLufs = F.render.stemLoudness(out.stems, out.master.gainDb);
+      const warnings = score.warnings.concat(F.check.check(score, out));
+      const g = F.sheet.draw(score, out, warnings);
+      post({
+        type: 'folha', id, warnings: warnings.map(plain), stemLufs: out.stemLufs,
+        sheet: { w: g.w, h: g.h, data: g.data }, layout: g.layout, seconds: (performance.now() - t0) / 1000,
+      }, [g.data.buffer]);
+      // o resto não precisa mais ficar: a memória das notas guarda o que vale guardar
+      F.render.prune(cache);
+      out.L = out.R = out.stems = null;
+      out.analysis = null;
+    }
+
+    // mudo e solo: a mesma música sem os calados, com o mesmo ganho final (os outros não sobem de volume);
+    // depois, o loop sem eles
+    function mute(id, listen) {
+      if (!cur || cur.id !== id) return;
+      const t0 = performance.now();
+      const { score, out } = cur;
+      const list = silenced(Object.keys(score.insts), listen);
+      const muted = list.length ? new Set(list) : null;
+      const heard = muted ? F.render.remix(score, cache, muted, out.master.gainDb) : null;
+      post({ type: 'mudo', id, mute: list, heard, seconds: (performance.now() - t0) / 1000 }, heard ? [heard.L.buffer, heard.R.buffer] : []);
+      if (muted && score.loopStart !== null) {
+        later(id, 'no loop sem os calados', () => {
+          if (!cur || cur.id !== id) return;
+          const l = F.render.renderLoop(score, out.master.gainDb, { cache, mute: muted });
+          post({ type: 'mudoLoop', id, mute: list, heard: { L: l.L, R: l.R } }, [l.L.buffer, l.R.buffer]);
+        });
+      }
+    }
+
+    function handle(m) {
+      try {
+        if (m.type === 'run') run(m.id, m.text, m.file, m.listen);
+        else if (m.type === 'mudo') mute(m.id, m.listen);
+      } catch (e) {
+        post({ type: 'erro', id: m.id, error: { message: `erro dentro do Ferret: ${e.message}`, line: 0, col: 0 }, warnings: [] });
+      }
+    }
+    return { handle };
+  }
+
+  F.job = { engine, silenced };
 })(globalThis.Ferret = globalThis.Ferret || {});

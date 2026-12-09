@@ -45,6 +45,8 @@ arrange a loop=a
 
 **Na página:** abra [brlebtag.github.io/Ferret](https://brlebtag.github.io/Ferret/), ou o `index.html` direto do disco. Escolha um exemplo, mude o código e aperte **Tocar** (Ctrl+Enter). Os avisos aparecem ao lado; clicar num deles leva à linha. **Baixar WAV** grava a música; **Baixar o loop** grava só a parte que repete.
 
+Embaixo fica a folha de conferência, a mesma do `--contact`. Clicar num compasso toca dali; arrastar por vários repete o trecho; clicar numa nota leva à linha (e à coluna) que a escreveu. Enquanto a música toca, os números das linhas que estão soando acendem no editor. **M** cala um instrumento e **S** deixa só ele: os outros continuam no mesmo volume, como na música de verdade, e o WAV baixado sai sempre inteiro. O que não mudou no código não é calculado de novo, então uma mudança pequena toca em menos de um segundo.
+
 **Na linha de comando** (Node 18 ou mais novo, sem nada para instalar):
 
 ```text
@@ -84,6 +86,7 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho.
 | `js/analyze.js` | os ouvidos: o espectrograma, onde cada instrumento soa, quem cobre quem |
 | `js/font.js`, `js/raster.js`, `js/sheet.js` | a folha de conferência: uma fonte de pixels, um quadro de pixels e o desenho |
 | `js/report.js` | os relatórios em texto: `--info`, `--at` e `--diff` |
+| `js/job.js` | o trabalho da página, em partes (o som, o loop, a folha), com a memória das notas e o mudo e solo |
 | `js/job.js`, `js/worker.js`, `js/app.js` | a página: calcula numa thread separada (ou na própria página, aberta do disco) e toca |
 | `js/examples.js` | os exemplos da página, gerado de `exemplos/` por `npm run exemplos` |
 | `cli/ferret.js` | a linha de comando; `cli/runtime.js` carrega os mesmos arquivos de `js/` no Node |

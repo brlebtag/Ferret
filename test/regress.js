@@ -7,6 +7,8 @@
    Os exemplos e os casos não podem dar aviso, nem os do som (--check).
    Os casos de test/casos/erros/ dizem o que esperam numa linha "# espera: …" (um pedaço da mensagem de
    erro ou de aviso, com arquivo:linha:coluna).
+   A memória das notas (a página): calcular a versão nova aproveitando o que foi guardado da velha dá o mesmo
+   som, byte a byte (test/casos/diff/: antes.ferret e depois.ferret).
    test/comandos.txt roda a linha de comando de verdade (--info, --at, --diff…) e compara a saída com
    test/ref/comandos/<nome>.txt.
 
@@ -161,6 +163,33 @@ function runError(file) {
   pass(name);
 }
 
+// ---------- a memória das notas (a página) ----------
+// O que a página faz a cada Ctrl+Enter: guarda o canal de cada instrumento e usa de novo os que não mudaram.
+// O som tem que sair igual ao calculado do zero; e a mistura sem ninguém calado, igual à música.
+function runCache() {
+  const name = 'memória das notas';
+  const dir = path.join(__dirname, 'casos', 'diff');
+  const read = (f) => F.lang.parse(fs.readFileSync(path.join(dir, f), 'utf8'), f);
+  const wavMd5 = (o) => md5(F.fx.encodeWav(o.L, o.R, F.render.SR));
+  const a = read('antes.ferret'), b = read('depois.ferret');
+  const fresh = F.render.render(b, { loop: true, stems: true });
+  const cache = F.render.makeCache();
+  cache.gen++; F.render.render(a, { loop: true, cache }); F.render.prune(cache);
+  const kept = cache.map.size, keptKeys = new Set(cache.map.keys());
+  cache.gen++; const viaCache = F.render.render(b, { loop: true, stems: true, cache }); F.render.prune(cache);
+  const problems = [];
+  if (wavMd5(viaCache) !== wavMd5(fresh)) problems.push('a música saiu diferente da calculada do zero');
+  if (wavMd5(viaCache.loop) !== wavMd5(fresh.loop)) problems.push('o loop saiu diferente do calculado do zero');
+  for (const n in fresh.stemLufs) if (fresh.stemLufs[n] !== viaCache.stemLufs[n]) problems.push(`o volume de ${n} saiu diferente`);
+  const all = F.render.remix(b, cache, new Set(), viaCache.master.gainDb);
+  if (wavMd5(all) !== wavMd5(fresh)) problems.push('a mistura sem ninguém calado saiu diferente da música');
+  // só a caixinha, que trocou uma nota, é calculada de novo (na música e no loop); a névoa só mudou de volume
+  const reused = [...cache.map.keys()].filter((key) => keptKeys.has(key)).length;
+  if (reused !== kept - 2) problems.push(`dos ${kept} canais guardados, ${reused} foram usados de novo; deviam ser ${kept - 2} (todos menos os dois da caixinha)`);
+  if (problems.length) return fail(name, problems.join('\n'));
+  pass(name);
+}
+
 // ---------- a linha de comando de verdade: test/comandos.txt ----------
 // cada linha: "nome: argumentos" (os caminhos a partir da raiz do projeto). A saída guardada tem o código de saída
 // na primeira linha, depois o que saiu (stdout, depois stderr).
@@ -210,6 +239,7 @@ async function commands() {
   const t0 = Date.now();
   for (const f of normal.filter(pick)) runNormal(f);
   for (const f of errors.filter(pick)) runError(f);
+  if (!only.length || only.some((o) => 'memória das notas cache'.includes(o))) runCache();
   await commands();
   // referências que sobraram (caso apagado ou renomeado)
   if (!only.length && fs.existsSync(REF)) {

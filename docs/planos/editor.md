@@ -27,6 +27,24 @@ A etapa 3 do [plano de viabilidade](viabilidade.md). Você ouve, aponta um compa
 
 A floresta leva 2,0 s na linha de comando: 0,53 s nas notas, 0,41 s na sala, 0,12 s no volume final e 0,88 s no loop. Na página leva de 3 a 10 s, e a página ainda calcula a análise do som para os avisos. Antes de mexer, o protótipo mede cada parte na página e no Node, para saber onde está a diferença. A suspeita da etapa 1 é a memória: uns 300 MB pedidos a cada cálculo (dois canais do tamanho da música para cada instrumento, e de novo para o loop). O resultado diz se guardar as notas basta, ou se também vale gastar menos memória.
 
+## O que o protótipo mediu
+
+O protótipo (`.claude/prototipos/editor/medir.js`) mede cada parte do trabalho da página na floresta, em milissegundos. Ele roda no Node, na página e na thread que calcula. Antes de cada medida, um laço fixo de senos mede a máquina naquele momento.
+
+| | laço fixo | notas | sala | volume final | volume de cada um | loop | análise | folha | total |
+|---|---|---|---|---|---|---|---|---|---|
+| Node | 220 | 490 | 420 | 120 | 380 | 920 | 170 | 220 | 2.600 |
+| página, 1ª vez | 890 | 2.000 | 1.040 | 310 | 1.160 | 3.310 | 600 | 690 | 8.940 |
+| página, depois | 530 a 950 | 670 a 1.080 | 560 | 140 | 430 a 560 | 1.300 a 1.540 | 180 a 220 | 310 | 3.700 a 4.550 |
+| thread da página | 440 a 520 | 640 a 680 | 530 a 600 | 150 | 450 a 500 | 1.290 a 1.420 | 170 a 200 | 220 | 3.500 a 3.780 |
+
+**O que isso diz:**
+
+- **A memória não é a culpada.** As pausas do coletor de lixo são de 1 ms cada. A suspeita da etapa 1 cai.
+- **A diferença é a máquina dando menos tempo de processador à página.** O laço fixo de senos, que não pede memória nenhuma, leva 220 ms no Node e de 440 a 950 ms na página: de 2 a 4 vezes mais. O resto acompanha. No Node, quando a máquina estava ocupada, a floresta também foi de 2,6 a 6,6 s.
+- **A primeira vez é a pior** (8,9 s): o navegador ainda está preparando o código.
+- **Então o caminho é fazer menos, e mostrar antes.** O primeiro som só precisa das notas, da sala e do volume final: uns 1,4 s na thread, em vez de 3,6. Com as notas guardadas, uma mudança pequena fica em uns 0,75 s. O loop (1,3 s), o volume de cada instrumento, a análise e a folha (juntos, uns 0,9 s) vêm depois, sem atrasar o som.
+
 ## Fora desta etapa
 
 - **Arrastar notas na folha.** O código é a fonte da verdade, e uma nota que vem de um `arp` ou de um `chord hold` não tem como virar texto. A folha serve para ver e apontar; a mudança continua sendo no código.
@@ -37,3 +55,34 @@ A floresta leva 2,0 s na linha de comando: 0,53 s nas notas, 0,41 s na sala, 0,1
 
 - **A folha da página é a mesma do `--contact`**, e não um desenho próprio: um desenho só, e os dois olham para a mesma coisa.
 - **Mudo e solo valem só na página.** Servem para ouvir, como o botão de volume, e não mudam a música.
+
+## Como ficou
+
+Tudo o que estava em "O que entra" entrou, na versão 0.3.0.
+
+**A velocidade, na floresta, medida na página:**
+
+| | antes (0.2.0) | agora (0.3.0) |
+|---|---|---|
+| a primeira vez, até o som | 8,9 s (até tudo) | 1,4 a 1,7 s |
+| uma mudança pequena, até o som | 3,5 a 4,5 s (até tudo) | 0,85 a 0,9 s |
+| até a folha (mudança pequena) | não tinha | 2,2 a 2,5 s |
+| calar um instrumento | não tinha | 1 s |
+
+- **A memória das notas** (`js/render.js`) guarda o canal de cada instrumento, sem o volume e o pan. A chave é o que muda o som de uma nota: o timbre e suas opções (menos `vol=`, `pan=` e `reverb=`), o andamento, o `seed=`, o tamanho da música e as notas (posição, duração, altura, força). A linha não entra, então mudar um comentário não recalcula nada. O loop guarda os dele à parte. O que o último cálculo não usou é esquecido, para a memória não crescer.
+- **O som sai igual, byte a byte.** Um teste novo no `npm test` calcula a floresta de `test/casos/diff/`, a versão de antes, e depois a de depois aproveitando a memória. Ele confere que a música, o loop e o volume de cada instrumento saem iguais aos calculados do zero, e que só a caixinha (que trocou uma nota) é calculada de novo: dos 14 canais guardados, 12 são usados de novo.
+- **O trabalho da página em partes** (`js/job.js`): o som e os avisos da escrita; depois o loop; depois o volume de cada um, os avisos do som e a folha. Um erro numa parte de trás vira mensagem, sem perder o som que já tocou. A mesma `js/job.js` roda na thread e, quando a página abre direto do disco, na própria página.
+- **Com algum instrumento calado,** cada cálculo novo faz duas misturas: a inteira, que dá o ganho final, e a sem os calados. Por isso o som demora uns 1,5 s em vez de 0,9 s enquanto houver mudo ou solo.
+
+**O que mais mudou:**
+
+- **A folha devolve onde ficou cada coisa** (`layout`: as margens, as faixas das notas e da bateria). Os pixels não mudam: o md5 de cada folha nos testes continua o mesmo.
+- **Clicar numa nota seleciona só a nota** no código (a palavra na coluna dela). Num aviso, continua selecionando da coluna ao fim da linha.
+- **Na tela estreita,** a coluna da direita passava da largura da tela (a ajuda empurrava). Isso vinha da etapa 1 e foi corrigido.
+- **O `npm test`** foi de 25 para 33 s, por causa do teste da memória das notas.
+
+**O que ficou aberto:**
+
+- **A folha ainda é larga para a tela.** Em 1.000 pixels de largura, a letra da folha fica pequena, mas dá para ler. O zoom continua fora, até fazer falta.
+- **A página ainda é mais lenta que o Node** quando a máquina dá menos tempo a ela. Agora isso pesa menos, porque o som chega antes e quase nada é recalculado.
+- **O Firefox** continua sem conferência do md5.

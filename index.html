@@ -6,7 +6,7 @@
 <title>Ferret — música por código</title>
 <meta name="description" content="Ferret: uma linguagem de música por código. Escreva acordes, ritmo e melodia em texto e ouça na hora; sai em WAV, com o loop sem emenda.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314161d'/%3E%3Cpath d='M5 12V4l7-1.5v8' stroke='%23ffb347' stroke-width='1.6' fill='none'/%3E%3Ccircle cx='4' cy='12' r='2' fill='%23ffb347'/%3E%3Ccircle cx='11' cy='10.5' r='2' fill='%23ffb347'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=0.2.0">
+<link rel="stylesheet" href="css/style.css?v=0.3.0">
 </head>
 <body>
 <header class="top">
@@ -19,6 +19,7 @@
 
 <main>
   <section class="code">
+    <div id="gutter" class="gutter" aria-hidden="true"></div>
     <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código da música"></textarea>
   </section>
 
@@ -29,6 +30,7 @@
       <label class="check" title="Toca só a parte que repete (do loop= do arrange até o fim), em volta, como no jogo"><input type="checkbox" id="loopMode"> Repetir o loop</label>
     </div>
     <div id="pos" class="pos" aria-live="off">—</div>
+    <div id="pick" class="pick" hidden><span id="pickText"></span> <button id="pickClear" type="button" title="Volta a tocar a música do começo">do começo</button></div>
     <div id="status" class="status">Escreva e aperte <kbd>Ctrl</kbd>+<kbd>Enter</kbd> para ouvir.</div>
     <div class="downloads">
       <button id="dl" type="button" disabled>Baixar WAV</button>
@@ -49,20 +51,35 @@
   harpa : arp up 1/8             <i># chord hold, root 1/4…</i>
   <b>play</b> batida tema
 <b>arrange</b> intro a b loop=a</code></pre>
+      <p><b>Na folha</b>, embaixo: clique num compasso para tocar dali, arraste por vários para repetir o trecho, clique numa nota para ir à linha que a escreveu. <b>M</b> cala um instrumento; <b>S</b> deixa só ele (só para ouvir: o WAV sai sempre inteiro).</p>
       <p>Timbres: <code>pluck</code> <code>bell</code> <code>pad</code> <code>bass</code> <code>kick</code> <code>snare</code> <code>clap</code> <code>hat</code>. Tudo é calculado na hora, sem amostras: o mesmo código dá sempre o mesmo som. <kbd>Tab</kbd> recua dois espaços.</p>
     </details>
   </section>
 </main>
 
-<script src="js/theory.js?v=0.2.0"></script>
-<script src="js/lang.js?v=0.2.0"></script>
-<script src="js/synth.js?v=0.2.0"></script>
-<script src="js/fx.js?v=0.2.0"></script>
-<script src="js/render.js?v=0.2.0"></script>
-<script src="js/analyze.js?v=0.2.0"></script>
-<script src="js/check.js?v=0.2.0"></script>
-<script src="js/job.js?v=0.2.0"></script>
-<script src="js/examples.js?v=0.2.0"></script>
-<script src="js/app.js?v=0.2.0"></script>
+<div id="split" class="split" title="Arraste para mudar o tamanho da folha" aria-hidden="true"></div>
+<section id="sheetBox" class="sheetBox" aria-label="A folha de conferência">
+  <div id="mix" class="mix"></div>
+  <div id="sheetEmpty" class="sheetEmpty">A folha de conferência aparece aqui depois de tocar. Clique num compasso para tocar dali, arraste para repetir um trecho, clique numa nota para ir à linha que a escreveu.</div>
+  <div id="sheetWrap" class="sheetWrap" hidden>
+    <canvas id="sheet" aria-label="A folha de conferência: seções, compassos, notas, bateria, espectrograma e volume"></canvas>
+    <div id="sel" class="sel" hidden></div>
+    <div id="head" class="head" hidden></div>
+  </div>
+</section>
+
+<script src="js/theory.js?v=0.3.0"></script>
+<script src="js/lang.js?v=0.3.0"></script>
+<script src="js/synth.js?v=0.3.0"></script>
+<script src="js/fx.js?v=0.3.0"></script>
+<script src="js/render.js?v=0.3.0"></script>
+<script src="js/analyze.js?v=0.3.0"></script>
+<script src="js/check.js?v=0.3.0"></script>
+<script src="js/font.js?v=0.3.0"></script>
+<script src="js/raster.js?v=0.3.0"></script>
+<script src="js/sheet.js?v=0.3.0"></script>
+<script src="js/job.js?v=0.3.0"></script>
+<script src="js/examples.js?v=0.3.0"></script>
+<script src="js/app.js?v=0.3.0"></script>
 </body>
 </html>

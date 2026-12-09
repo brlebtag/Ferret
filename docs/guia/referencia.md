@@ -14,6 +14,7 @@ O mesmo arquivo dá sempre o mesmo som, byte a byte, no navegador e na linha de 
 - [arrange: a ordem e o loop](#arrange-a-ordem-e-o-loop)
 - [Os avisos](#os-avisos)
 - [Conferir sem ouvir](#conferir-sem-ouvir)
+- [Na página](#na-página)
 - [A linha de comando](#a-linha-de-comando)
 
 ## Uma música inteira
@@ -290,6 +291,16 @@ as linhas que tocam aqui:
 ```
 
 **`--diff antes.ferret`: o que mudou** de uma versão para a outra. As notas (a mais, a menos, trocadas, com outra duração), por compasso e instrumento, com a linha; o volume final, o de cada instrumento (sem contar o ganho final, que sobe e desce todo mundo junto) e os compassos que mudaram de volume. Quando nada mudou no som, ele diz "igual, amostra por amostra".
+
+## Na página
+
+A página é o mesmo Ferret: o mesmo código dá o mesmo som, byte a byte. O que ela tem a mais é para ouvir e apontar:
+
+- **A folha de conferência, embaixo**, a mesma do `--contact`. Clicar num compasso toca dali em diante; arrastar por vários repete o trecho em volta, até parar. O Ctrl+Enter toca de novo do mesmo ponto (o botão **do começo** volta ao normal).
+- **Clicar numa nota** põe o cursor na linha e na coluna que a escreveu. Passar o mouse mostra o instrumento, a nota e a linha (e, num pattern, a linha do `play`).
+- **Os números de linha.** As linhas com aviso ficam marcadas; enquanto a música toca, acendem as linhas que estão soando naquele instante.
+- **Mudo e solo**, em cima da folha: **M** cala um instrumento, **S** deixa só ele. Os outros continuam no mesmo volume (o ganho final é o da música inteira). É só para ouvir: o WAV baixado sai sempre inteiro, e nada muda no código.
+- **O som chega primeiro.** A música toca assim que fica pronta; o loop, os avisos do som e a folha vêm logo depois. O que não mudou no código (as notas de cada instrumento) não é calculado de novo.
 
 ## A linha de comando
 
