@@ -6,15 +6,24 @@
 <title>Ferret — música por código</title>
 <meta name="description" content="Ferret: uma linguagem de música por código. Escreva acordes, ritmo e melodia em texto e ouça na hora; sai em WAV, com o loop sem emenda.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314161d'/%3E%3Cpath d='M5 12V4l7-1.5v8' stroke='%23ffb347' stroke-width='1.6' fill='none'/%3E%3Ccircle cx='4' cy='12' r='2' fill='%23ffb347'/%3E%3Ccircle cx='11' cy='10.5' r='2' fill='%23ffb347'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=0.3.0">
+<script>try{var p=localStorage.getItem('ferret.theme'),v=localStorage.getItem('ferret.view'),h=document.documentElement;h.dataset.theme=p==='light'||(p==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';h.dataset.view=v==='code'||v==='studio'?v:'split'}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.view='split'}</script>
+<link rel="stylesheet" href="css/style.css?v=0.4.0">
 </head>
 <body>
 <header class="top">
   <div class="brand">Ferret <span class="tag">música por código</span> <span id="ver" class="ver"></span></div>
-  <label class="ex">Exemplo <select id="exSel" title="Trocar o código por um exemplo"></select></label>
+  <nav id="menubar" class="menubar" aria-label="Menus"></nav>
+  <div class="file">
+    <span id="fileName" class="fileName"></span>
+    <select id="fileSel" title="Os arquivos .ferret da pasta (Ctrl+O)" hidden></select>
+  </div>
   <span class="grow"></span>
-  <a href="https://github.com/brlebtag/Ferret/blob/master/docs/guia/referencia.md" target="_blank" rel="noopener">Referência</a>
-  <a href="https://github.com/brlebtag/Ferret" target="_blank" rel="noopener">GitHub</a>
+  <div id="views" class="views" role="group" aria-label="A vista">
+    <button type="button" data-view="code" title="Só o código, sem a folha">Código</button>
+    <button type="button" data-view="split" title="O código e a folha">Dividido</button>
+    <button type="button" data-view="studio" title="Sem o código: a folha na tela inteira">Estúdio</button>
+  </div>
+  <input type="file" id="openFile" accept=".ferret,.txt,text/plain" hidden>
 </header>
 
 <main>
@@ -38,7 +47,7 @@
     </div>
     <ul id="msgs" class="msgs"></ul>
 
-    <details class="help" open>
+    <details id="help" class="help" open>
       <summary>A linguagem em um minuto</summary>
       <pre><code><b>song</b> tempo=84 key=Dm meter=4/4 seed=7
 <b>inst</b> harpa pluck decay=1.8 reverb=0.3
@@ -52,7 +61,9 @@
   <b>play</b> batida tema
 <b>arrange</b> intro a b loop=a</code></pre>
       <p><b>Na folha</b>, embaixo: clique num compasso para tocar dali, arraste por vários para repetir o trecho, clique numa nota para ir à linha que a escreveu. <b>M</b> cala um instrumento; <b>S</b> deixa só ele (só para ouvir: o WAV sai sempre inteiro).</p>
-      <p>Timbres: <code>pluck</code> <code>bell</code> <code>pad</code> <code>bass</code> <code>kick</code> <code>snare</code> <code>clap</code> <code>hat</code>. Tudo é calculado na hora, sem amostras: o mesmo código dá sempre o mesmo som. <kbd>Tab</kbd> recua dois espaços.</p>
+      <p>Timbres: <code>pluck</code> <code>bell</code> <code>pad</code> <code>bass</code> <code>kick</code> <code>snare</code> <code>clap</code> <code>hat</code>. Tudo é calculado na hora, sem amostras: o mesmo código dá sempre o mesmo som.</p>
+      <p id="helpKeys"><b>Atalhos:</b> <kbd>Ctrl</kbd>+<kbd>Enter</kbd> toca · <kbd>Esc</kbd> para · <kbd>Ctrl</kbd>+<kbd>S</kbd> salva · <kbd>Ctrl</kbd>+<kbd>O</kbd> abre · <kbd>Ctrl</kbd>+<kbd>G</kbd> vai para a linha · <kbd>Tab</kbd> recua dois espaços. Em <b>Exibir</b>: as vistas Código, Dividido e Estúdio, e o tema. No Dividido, o cursor numa linha acende as notas dela na folha.</p>
+      <p><b>Junto com o Claude:</b> <code>npm run web -- --dir pasta</code> abre os <code>.ferret</code> da pasta. O que você muda vai para o disco, e o que o Claude grava lá aparece aqui na hora.</p>
     </details>
   </section>
 </main>
@@ -63,23 +74,35 @@
   <div id="sheetEmpty" class="sheetEmpty">A folha de conferência aparece aqui depois de tocar. Clique num compasso para tocar dali, arraste para repetir um trecho, clique numa nota para ir à linha que a escreveu.</div>
   <div id="sheetWrap" class="sheetWrap" hidden>
     <canvas id="sheet" aria-label="A folha de conferência: seções, compassos, notas, bateria, espectrograma e volume"></canvas>
+    <canvas id="marks" class="marks" aria-hidden="true"></canvas>
     <div id="sel" class="sel" hidden></div>
     <div id="head" class="head" hidden></div>
   </div>
 </section>
 
-<script src="js/theory.js?v=0.3.0"></script>
-<script src="js/lang.js?v=0.3.0"></script>
-<script src="js/synth.js?v=0.3.0"></script>
-<script src="js/fx.js?v=0.3.0"></script>
-<script src="js/render.js?v=0.3.0"></script>
-<script src="js/analyze.js?v=0.3.0"></script>
-<script src="js/check.js?v=0.3.0"></script>
-<script src="js/font.js?v=0.3.0"></script>
-<script src="js/raster.js?v=0.3.0"></script>
-<script src="js/sheet.js?v=0.3.0"></script>
-<script src="js/job.js?v=0.3.0"></script>
-<script src="js/examples.js?v=0.3.0"></script>
-<script src="js/app.js?v=0.3.0"></script>
+<footer class="bar" aria-label="A barra de baixo">
+  <span id="barSave" class="save"></span>
+  <span id="barCursor" class="cursor"></span>
+  <span class="grow"></span>
+  <span id="barLufs" class="lufs"></span>
+  <button id="barWarn" type="button" class="warnBtn" hidden></button>
+</footer>
+
+<script src="js/theory.js?v=0.4.0"></script>
+<script src="js/lang.js?v=0.4.0"></script>
+<script src="js/synth.js?v=0.4.0"></script>
+<script src="js/fx.js?v=0.4.0"></script>
+<script src="js/render.js?v=0.4.0"></script>
+<script src="js/analyze.js?v=0.4.0"></script>
+<script src="js/check.js?v=0.4.0"></script>
+<script src="js/font.js?v=0.4.0"></script>
+<script src="js/raster.js?v=0.4.0"></script>
+<script src="js/sheet.js?v=0.4.0"></script>
+<script src="js/job.js?v=0.4.0"></script>
+<script src="js/examples.js?v=0.4.0"></script>
+<script src="js/theme.js?v=0.4.0"></script>
+<script src="js/menu.js?v=0.4.0"></script>
+<script src="js/pasta.js?v=0.4.0"></script>
+<script src="js/app.js?v=0.4.0"></script>
 </body>
 </html>

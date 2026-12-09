@@ -21,6 +21,14 @@ O Claude não ouve; o Ferret vira o som em texto e imagem. Antes de pedir para o
 
 O que nenhum comando resolve é gosto: se a música combina com a cena. Isso é o usuário quem diz.
 
+## Trabalhar junto com o usuário
+
+O usuário ouve e corrige pela página; o Claude escreve e confere pelo código. Os dois no mesmo arquivo:
+
+- `npm run web -- --dir pasta` abre a página com os `.ferret` da pasta. O que o Claude grava aparece na página na hora (tocando do mesmo compasso); o que o usuário muda lá vai para o disco.
+- Antes de mudar um arquivo que o usuário pode ter mexido, leia de novo do disco: a página grava meio segundo depois de cada mudança dele.
+- Um link direto para um arquivo: `http://localhost:5318/#caminho/da/musica.ferret`.
+
 ## Regras do código
 
 - **O código `.ferret` é a fonte da verdade.** O que a página faz vira texto no código.
@@ -33,7 +41,7 @@ O que nenhum comando resolve é gosto: se a música combina com a cena. Isso é 
 
 ## Testes
 
-- `npm test`: confere a versão, os exemplos da página (`js/examples.js` em dia com `exemplos/`) e o guia, e compara cada exemplo e cada caso de `test/casos/` com `test/ref/`: as notas (`.notas.txt`) e o md5 do WAV e do loop (`.json`). Rode antes de todo commit.
+- `npm test`: confere a versão, os exemplos da página (`js/examples.js` em dia com `exemplos/`) e o guia, e compara cada exemplo e cada caso de `test/casos/` com `test/ref/`: as notas (`.notas.txt`) e o md5 do WAV e do loop (`.json`). O `test/web.js` confere o modo pasta do servidor. Rode antes de todo commit.
 - Os casos de `test/casos/erros/` dizem o que esperam numa linha `# espera: …`; os outros, e os exemplos, não podem dar aviso, nem os do som.
 - Um exemplo do guia (bloco ` ```ferret `) não pode dar aviso, nem os do `--check`; o que mostra um aviso de propósito leva `<!-- aviso: um pedaço do aviso -->` antes do bloco. Um pedaço que não é a música inteira vai em ` ```text `.
 - Uma mudança de propósito no som: `npm run test:update` regrava as referências; ouça antes, e diga no commit o que mudou e por quê. Quando falha, o WAV novo fica em `test/out/` para ouvir.

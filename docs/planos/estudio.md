@@ -1,6 +1,6 @@
 # O estúdio: você na interface, o Claude no código
 
-**Situação:** estudo de 09/12/2026. As 8 decisões foram tomadas no mesmo dia: você aceitou todas as recomendações (seção 7). A etapa 4, a mesa, está detalhada na seção 8 e espera o "pode fazer".
+**Situação:** estudo de 09/12/2026. As 8 decisões foram tomadas no mesmo dia: você aceitou todas as recomendações (seção 7). A etapa 4, a mesa, saiu na 0.4.0 (seção 8, com o "Como ficou" no fim). A etapa 5, a conversa, espera o "pode fazer".
 
 **O pedido.** O Ferret deve funcionar como o Weasel. O Claude trabalha no código; uma pessoa ouve e corrige pela interface, e também pode mexer no código quando quiser. Do Weasel, você quer três coisas:
 
@@ -353,3 +353,54 @@ Claro, Escuro e Do sistema, no menu Exibir › Tema, guardados no navegador.
 - **O som não muda:** todas as referências continuam iguais.
 - **O guia acompanha:** a referência ("Na página"), a ajuda da página e o README contam o modo pasta, as vistas, os temas e os atalhos.
 - Sai na versão **0.4.0**.
+
+### 8.7 Como ficou (0.4.0, 09/12/2026)
+
+Entrou tudo das seções 8.1 a 8.4, com as seis escolhas marcadas com * do jeito que estavam.
+
+**Os arquivos novos:**
+- `js/pasta.js`: o modo pasta na página;
+- `js/menu.js`: os menus, copiados do Weasel quase sem mudança;
+- `js/theme.js`: o tema.
+
+O `cli/web.js` ganhou o `--dir` e passou a exportar `start()`, para o teste ligar o servidor.
+
+**Mais escolhas pequenas, feitas na hora (para você confirmar):**
+- **No Estúdio, clicar numa nota toca do compasso dela.** Ali não há código para onde ir. Um erro ou um aviso clicado abre o Dividido na linha.
+- **No Estúdio, numa tela estreita,** a folha vem antes dos botões e da ajuda.
+- **Ao recarregar tocando,** a versão nova entra no ponto em que fica pronta; a velha continua tocando enquanto isso. Se o tempo mudou, ela entra no mesmo compasso. Na primeira tentativa, ela voltava para o ponto em que a mudança chegou, um pulo para trás do tamanho do cálculo (uns 2,7 s).
+- **No modo pasta,** abrir um arquivo já calcula e mostra a folha, sem tocar. Fora dele, continua como antes: só com Ctrl+Enter.
+- **O endereço leva o arquivo:** `http://localhost:5318/#temas/chefe.ferret` abre aquele arquivo. Assim, o Claude pode mandar um link direto.
+- **Novo, fora da pasta,** põe uma música pequena: harpa e baixo em I V vi IV, sem nenhum aviso.
+- **Um arquivo apagado da pasta enquanto está aberto:** a barra de baixo avisa, e o Ctrl+S grava ele de novo.
+- **O Ctrl+Z:** trocar de exemplo, Abrir e Novo entram nele. Trocar de arquivo na pasta não entra, para um Ctrl+Z não levar o texto de um arquivo para outro.
+
+**Problemas achados no caminho:**
+- **O servidor entregava o `/.git/config`.** A conferência das pastas escondidas só olhava as de dentro, e não a primeira. O problema vinha da 0.1.0. Só o próprio computador alcançava, porque o servidor só atende nele; está corrigido, e o teste novo confere.
+- **Um defeito do Chrome:** escolher o texto todo e trocar fazia o Ctrl+Y perder a primeira linha. A troca agora muda só o pedaço diferente, e o Ctrl+Z e o Ctrl+Y voltam certo.
+
+**Como foi conferido:**
+- **`test/web.js`, no `npm test`:** liga o servidor numa pasta temporária e confere:
+  - a lista sem as pastas escondidas e sem o `node_modules`;
+  - ler e gravar;
+  - recusar outro tipo de arquivo, um caminho fora da pasta e uma pasta escondida;
+  - o aviso de mudança e o de arquivo apagado.
+- **No navegador:**
+  - a edição na página chega ao disco em menos de um segundo;
+  - a mudança no disco recarrega e continua tocando, também com o tempo trocado de 84 para 100;
+  - o Ctrl+Z traz a versão de antes do recarregar;
+  - as duas respostas da pergunta (fica a da pasta, ou fica a sua) gravam o que dizem;
+  - Novo cria o arquivo na pasta;
+  - o seletor troca de arquivo;
+  - um arquivo criado ou apagado por fora aparece ou some da lista;
+  - as três vistas e os dois temas funcionam, também numa tela de celular;
+  - o console fica sem erro.
+- **O som não mudou:** os 42 casos batem, e o `npm test` leva os mesmos 33 s.
+- **A velocidade da página é a da 0.3.0:** o som em 1,5 s e a folha em 3,5 s, a frio. Numa aba de fundo, o navegador deixa a página até 8 vezes mais lenta. Isso é do navegador, e não do Ferret.
+
+**O que mudou em relação ao plano:** o plano dizia que o celular na rede ouve e vê, mas não grava. O servidor do Ferret só atende o próprio computador, desde a 0.1.0, então o celular nem abre a página. A conferência de gravação continua lá, para o caso de isso mudar.
+
+**O que não foi conferido:**
+- **A página aberta direto do disco:** o navegador de teste abre um arquivo só como imagem parada, sem rodar nada. Ali, a página segue o mesmo caminho do GitHub Pages: sem pasta.
+- **O Firefox**, como na etapa 3.
+

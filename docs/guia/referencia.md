@@ -301,6 +301,36 @@ A página é o mesmo Ferret: o mesmo código dá o mesmo som, byte a byte. O que
 - **Os números de linha.** As linhas com aviso ficam marcadas; enquanto a música toca, acendem as linhas que estão soando naquele instante.
 - **Mudo e solo**, em cima da folha: **M** cala um instrumento, **S** deixa só ele. Os outros continuam no mesmo volume (o ganho final é o da música inteira). É só para ouvir: o WAV baixado sai sempre inteiro, e nada muda no código.
 - **O som chega primeiro.** A música toca assim que fica pronta; o loop, os avisos do som e a folha vêm logo depois. O que não mudou no código (as notas de cada instrumento) não é calculado de novo.
+- **O cursor acende as notas.** Com o cursor numa linha, as notas que ela escreve (ou que o `play` dela toca) ganham um contorno branco na folha, e a nota debaixo do cursor fica cheia de branco. Numa linha `section`, os compassos dela ficam marcados. A barra de baixo diz a linha, o instrumento e os compassos.
+
+### As vistas, os menus e o tema
+
+- **Três vistas**, no alto à direita (e no menu Exibir):
+  - **Código:** só o código, sem a folha;
+  - **Dividido:** o código e a folha;
+  - **Estúdio:** a folha na tela inteira, sem o código. Lá, clicar numa nota toca do compasso dela. Um erro aparece na barra de baixo, e clicar nele abre o Dividido na linha.
+- **Os menus:** Arquivo (Novo, Abrir, Salvar, os exemplos, Baixar WAV e Baixar o loop), Editar (Desfazer, Refazer, Ir para a linha), Tocar, Exibir (as vistas e o tema) e Ajuda.
+- **O tema:** Escuro (o padrão), Claro ou Do sistema. A folha e as cores dos instrumentos não mudam com o tema.
+- **A barra de baixo:** se o código está gravado, onde está o cursor, o volume da música e os avisos (clicar leva ao primeiro).
+- **Atalhos:** Ctrl+Enter toca, Esc para, Ctrl+S salva, Ctrl+O abre, Ctrl+G vai para uma linha, Tab recua dois espaços.
+
+A vista e o tema ficam guardados neste navegador; nada disso vai para o código.
+
+### Junto com o Claude: o modo pasta
+
+```text
+npm run web -- --dir musicas/      a página abre os .ferret da pasta musicas/ (e das subpastas)
+npm run web -- --port 8080         outra porta (o padrão é a 5318)
+```
+
+Com `--dir`, o código da página é um arquivo da pasta, e não o guardado no navegador:
+
+- **O que você muda vai para o disco** meio segundo depois que você para de digitar. A barra de baixo diz "gravado". O Ctrl+S grava na hora.
+- **O que outro programa grava aparece na hora.** Quando o Claude muda o arquivo aberto, a página lê de novo e calcula. Se estava tocando, troca para a versão nova sem parar, no mesmo compasso, e um Ctrl+Z traz o texto de antes.
+- **Os dois ao mesmo tempo:** se você mexeu e a sua mudança ainda não estava no disco, a página pergunta qual versão fica.
+- **Os arquivos:** a lista fica no alto (e no menu Arquivo). Arquivo › Novo cria um `.ferret` na pasta. O endereço leva o nome do arquivo (`http://localhost:5318/#temas/chefe.ferret`), então dá para abrir um arquivo direto por um link.
+
+Sem `--dir` (no GitHub Pages, ou com o `index.html` aberto direto do disco), o código fica guardado no navegador: Arquivo › Abrir lê um `.ferret` do computador, e Salvar baixa o `.ferret`.
 
 ## A linha de comando
 

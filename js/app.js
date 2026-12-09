@@ -1,16 +1,22 @@
 /* Ferret — a página: o código (com os números de linha), tocar e parar, os avisos (clicáveis), a folha de
-   conferência (clicar num compasso toca dali; arrastar repete um trecho; clicar numa nota leva à linha) e mudo
-   e solo. O som é calculado pelos mesmos módulos da linha de comando, numa thread separada (js/worker.js, que
-   usa js/job.js), em partes: o som primeiro, depois o loop, depois a folha. O Web Audio só toca o resultado.
-   Aberta direto do disco, o navegador pode não deixar criar a thread: aí o mesmo trabalho roda aqui. */
+   conferência (clicar num compasso toca dali; arrastar repete um trecho; clicar numa nota leva à linha; o cursor
+   numa linha acende as notas dela) e mudo e solo. Em volta: os menus, as três vistas (Código, Dividido e
+   Estúdio), o tema e a barra de baixo. Com npm run web -- --dir pasta, o código é um arquivo da pasta, gravado no
+   disco e recarregado quando outro programa (o Claude) muda (js/pasta.js).
+   O som é calculado pelos mesmos módulos da linha de comando, numa thread separada (js/worker.js, que usa
+   js/job.js), em partes: o som primeiro, depois o loop, depois a folha. O Web Audio só toca o resultado. Aberta
+   direto do disco, o navegador pode não deixar criar a thread: aí o mesmo trabalho roda aqui. */
 (function (F) {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const code = $('code'), gutter = $('gutter'), exSel = $('exSel'), playBtn = $('play'), stopBtn = $('stop'), loopMode = $('loopMode');
+  const code = $('code'), gutter = $('gutter'), playBtn = $('play'), stopBtn = $('stop'), loopMode = $('loopMode');
   const posEl = $('pos'), pickEl = $('pick'), pickText = $('pickText'), statusEl = $('status'), msgs = $('msgs'), dl = $('dl'), dlLoop = $('dlLoop');
-  const sheetBox = $('sheetBox'), sheetWrap = $('sheetWrap'), canvas = $('sheet'), headEl = $('head'), selEl = $('sel');
+  const sheetBox = $('sheetBox'), sheetWrap = $('sheetWrap'), canvas = $('sheet'), marksEl = $('marks'), headEl = $('head'), selEl = $('sel');
   const mixEl = $('mix'), emptyEl = $('sheetEmpty'), splitEl = $('split');
-  const KEY = 'ferret.code', KEY_EX = 'ferret.example', KEY_H = 'ferret.sheetH';
+  const fileName = $('fileName'), fileSel = $('fileSel'), openFile = $('openFile');
+  const barSave = $('barSave'), barCursor = $('barCursor'), barLufs = $('barLufs'), barWarn = $('barWarn');
+  const KEY = 'ferret.code', KEY_EX = 'ferret.example', KEY_H = 'ferret.sheetH', KEY_VIEW = 'ferret.view';
+  const REF_URL = 'https://github.com/brlebtag/Ferret/blob/master/docs/guia/referencia.md';
   const me = document.querySelector('script[src*="app.js"]');
   const VERSION = ((me && me.src.match(/\?v=([\d.]+)/)) || [])[1] || '';
   $('ver').textContent = VERSION;
@@ -21,32 +27,77 @@
   };
   const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',').replace('-', '−');
   const clock = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0').replace('.', ',')}`;
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
-  // ---------- os exemplos e o código guardado ----------
-  for (const ex of F.examples) {
-    const o = document.createElement('option');
-    o.value = ex.name; o.textContent = ex.title;
-    exSel.appendChild(o);
-  }
-  let current = store.get(KEY_EX) || F.examples[0].name;
+  // a música nova do Arquivo › Novo (sem aviso nenhum)
+  const TEMPLATE = `# Uma música nova: mude à vontade e aperte Ctrl+Enter para ouvir
+song tempo=90 key=C seed=1
+
+inst harpa pluck
+inst baixo bass
+
+chords roda : I V vi IV
+
+section a bars=4 chords=roda
+  harpa : arp up 1/8
+  baixo : root 1/4
+
+arrange a loop=a
+`;
+
+  // ---------- o código: guardado no navegador, ou um arquivo da pasta ----------
+  // current: o nome da música (os arquivos baixados levam ele); clean: o texto como foi aberto ou salvo
+  let current = store.get(KEY_EX) || F.examples[0].name, clean = null;
+  let pasta = null, curPath = null; // o modo pasta: a conexão e o arquivo aberto (o caminho dentro da pasta)
   const saved = store.get(KEY);
   if (saved && saved.trim()) code.value = saved;
   else {
     const ex = F.examples.find((e) => e.name === current) || F.examples[0];
     code.value = ex.text; current = ex.name;
   }
-  if (F.examples.some((e) => e.name === current)) exSel.value = current;
+  const fileLabel = () => (pasta ? curPath || '(nenhum arquivo)' : `${current}.ferret`);
+  // o que se perde ao trocar o código: nada, se ele é um exemplo ou está como foi aberto ou salvo
+  const untouched = () => !code.value.trim() || code.value === clean || F.examples.some((e) => e.text === code.value);
 
-  exSel.addEventListener('change', () => {
-    const ex = F.examples.find((e) => e.name === exSel.value);
-    const untouched = F.examples.some((e) => e.text === code.value);
-    if (!untouched && code.value.trim() && !confirm('Trocar o código pelo exemplo? O que você escreveu aqui some.')) {
-      exSel.value = F.examples.some((e) => e.name === current) ? current : F.examples[0].name;
-      return;
+  // troca o texto do código; com undo, a troca entra no Ctrl+Z (um Ctrl+Z traz de volta o que estava). Só o
+  // pedaço que mudou é trocado: escolher tudo e trocar faz o Chrome perder a primeira linha no Ctrl+Y.
+  // keep: o cursor e a rolagem ficam onde estavam (o mesmo arquivo, recarregado); senão, vão para o começo.
+  function setCode(text, { undo = true, keep = false } = {}) {
+    if (code.value === text) return;
+    const active = document.activeElement, c = code.selectionStart, top = code.scrollTop;
+    let done = false;
+    if (undo && document.execCommand) {
+      try {
+        const old = code.value, max = Math.min(old.length, text.length);
+        let a = 0, b = 0;
+        while (a < max && old[a] === text[a]) a++;
+        while (b < max - a && old[old.length - 1 - b] === text[text.length - 1 - b]) b++;
+        code.focus({ preventScroll: true });
+        code.setSelectionRange(a, old.length - b);
+        done = document.execCommand('insertText', false, text.slice(a, text.length - b)) && code.value === text;
+      } catch (e) { done = false; }
     }
+    if (!done) code.value = text;
+    const p = keep ? Math.min(c, text.length) : 0;
+    code.setSelectionRange(p, p);
+    code.scrollTop = keep ? top : 0;
+    if (active !== code) { if (active && active !== document.body && active.focus) active.focus({ preventScroll: true }); else code.blur(); }
+    codeChanged();
+  }
+
+  let saveTimer = 0;
+  function codeChanged() {
+    if (pasta) { if (curPath) pasta.schedule(curPath, code.value); }
+    else { clearTimeout(saveTimer); saveTimer = setTimeout(() => store.set(KEY, code.value), 300); }
+    buildGutter();
+    markStale();
+    cursorMoved();
+  }
+  code.addEventListener('input', codeChanged);
+
+  // uma música nova no lugar desta: zera o que era da outra
+  function resetMusic(msg = 'Aperte Ctrl+Enter para ouvir.') {
     stopAudio();
-    code.value = ex.text; current = ex.name;
-    store.set(KEY, code.value); store.set(KEY_EX, current);
     result = null; resultText = null; pick = null; sheet = null;
     listen.muted.clear(); listen.solo.clear();
     marks.clear();
@@ -55,18 +106,173 @@
     drawChips();
     showPick();
     markStale();
-    msgs.textContent = '';
-    status('Aperte Ctrl+Enter para ouvir.');
+    showMessages([]);
+    showLufs();
+    showName();
+    cursorMoved();
+    status(msg);
+  }
+
+  function openExample(name) {
+    const ex = F.examples.find((e) => e.name === name);
+    if (!ex) return;
+    if (!untouched() && !confirm('Trocar o código pelo exemplo? O que você escreveu aqui some (um Ctrl+Z traz de volta).')) return;
+    setCode(ex.text);
+    current = ex.name; clean = ex.text;
+    store.set(KEY, code.value); store.set(KEY_EX, current);
+    resetMusic();
+  }
+
+  // Arquivo › Novo: no navegador, troca o código; na pasta, cria um arquivo
+  async function newFile() {
+    if (pasta) {
+      let name = prompt(`O nome do arquivo novo, na pasta ${pasta.name}:`, 'musica.ferret');
+      if (name === null) return;
+      name = name.trim().replace(/\\/g, '/');
+      if (!name) return;
+      if (!/\.ferret$/i.test(name)) name += '.ferret';
+      if (/^\/|^[A-Za-z]:|(^|\/)\.\.?(\/|$)|(^|\/)\./.test(name)) { alert(`"${name}": use um nome dentro da pasta, como musica.ferret ou temas/chefe.ferret`); return; }
+      if (pasta.files.has(name)) { openPath(name); return; }
+      const ok = await pasta.create(name, TEMPLATE);
+      if (!ok) { alert(`Não consegui criar "${name}": ${pasta.state(name).text}`); return; }
+      fillFiles();
+      openPath(name);
+      return;
+    }
+    if (!untouched() && !confirm('Começar uma música nova? O que você escreveu aqui some (um Ctrl+Z traz de volta).')) return;
+    setCode(TEMPLATE);
+    current = 'musica'; clean = TEMPLATE;
+    store.set(KEY, code.value); store.set(KEY_EX, current);
+    resetMusic();
+  }
+
+  // Arquivo › Abrir: na pasta, a lista de arquivos; no navegador, um .ferret do computador
+  function openDialog() {
+    if (pasta) {
+      fileSel.focus();
+      try { fileSel.showPicker(); } catch (e) { /* o navegador não abre a lista sozinho: ela fica com o foco */ }
+      return;
+    }
+    openFile.value = '';
+    openFile.click();
+  }
+  openFile.addEventListener('change', () => {
+    const f = openFile.files && openFile.files[0];
+    if (!f) return;
+    f.text().then((text) => {
+      text = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+      if (!untouched() && !confirm(`Abrir "${f.name}" no lugar do código? O que você escreveu aqui some (um Ctrl+Z traz de volta).`)) return;
+      setCode(text);
+      current = f.name.replace(/\.[^.]*$/, '') || 'musica'; clean = text;
+      store.set(KEY, code.value); store.set(KEY_EX, current);
+      resetMusic();
+    });
   });
 
-  let saveTimer = 0;
-  code.addEventListener('input', () => {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => store.set(KEY, code.value), 300);
-    buildGutter();
-    markStale();
-  });
+  // Arquivo › Salvar (Ctrl+S): na pasta, grava agora; no navegador, baixa o .ferret
+  function saveNow() {
+    if (pasta) {
+      if (!curPath) return;
+      pasta.schedule(curPath, code.value);
+      pasta.flush();
+      return;
+    }
+    downloadBlob(new Blob([code.value], { type: 'text/plain;charset=utf-8' }), `${current}.ferret`);
+    clean = code.value;
+  }
 
+  function showName() {
+    fileName.textContent = `${current}.ferret`;
+    fileName.title = 'Guardado neste navegador. Arquivo › Salvar baixa o .ferret.';
+    fileName.hidden = !!pasta;
+    fileSel.hidden = !pasta;
+    if (pasta) fileSel.value = curPath || '';
+    document.title = `${pasta ? curPath || pasta.name : `${current}.ferret`} — Ferret`;
+    if (!pasta) { barSave.textContent = 'guardado neste navegador'; barSave.className = 'save'; }
+  }
+
+  // ---------- o modo pasta ----------
+  function fillFiles() {
+    fileSel.textContent = '';
+    const list = pasta.list();
+    if (!list.length) {
+      const o = document.createElement('option');
+      o.value = ''; o.textContent = `${pasta.name}/ (nenhum .ferret)`;
+      fileSel.appendChild(o);
+    }
+    for (const p of list) {
+      const o = document.createElement('option');
+      o.value = p; o.textContent = p;
+      fileSel.appendChild(o);
+    }
+    fileSel.value = curPath || '';
+  }
+  fileSel.addEventListener('change', () => { if (fileSel.value) openPath(fileSel.value); });
+
+  // abre um arquivo da pasta: o que estava aberto já foi (ou está indo) para o disco
+  function openPath(p) {
+    if (!pasta.files.has(p)) return;
+    if (curPath && curPath !== p) pasta.flush();
+    curPath = p;
+    current = p.replace(/^.*\//, '').replace(/\.ferret$/i, '') || 'musica';
+    store.set(`ferret.dir.${pasta.name}`, p);
+    try { history.replaceState(null, '', '#' + encodeURI(p)); } catch (e) { /* aberta de um jeito sem endereço */ }
+    setCode(pasta.files.get(p), { undo: false }); // trocar de arquivo não entra no Ctrl+Z
+    clean = code.value;
+    resetMusic('Calculando…');
+    showSave(p, pasta.state(p));
+    refresh();
+  }
+
+  function showSave(p, st) {
+    if (!pasta || (p !== null && p !== curPath)) return;
+    barSave.textContent = p === null ? st.text || pasta.state(curPath).text : st.text;
+    barSave.className = 'save ' + st.kind;
+    barSave.title = `A pasta: ${pasta.name}`;
+  }
+
+  // outro programa mudou um arquivo da pasta
+  function onDiskChange(m) {
+    if (m.gone) {
+      fillFiles();
+      if (m.path === curPath) { barSave.textContent = 'apagado na pasta: Ctrl+S grava de novo'; barSave.className = 'save err'; }
+      return;
+    }
+    if (m.isNew) fillFiles();
+    if (m.path !== curPath) return;
+    const mine = code.value;
+    if (mine === m.text) return;
+    // você também mexeu, e a sua mudança ainda não estava no disco: pergunta qual fica
+    if (mine !== m.before && !confirm(`"${m.path}" mudou na pasta (outro programa gravou), e você também mexeu nele.\n\nOK: fica a versão da pasta (a sua volta com Ctrl+Z).\nCancelar: fica a sua, gravada por cima.`)) {
+      pasta.schedule(curPath, mine);
+      pasta.flush();
+      return;
+    }
+    setCode(m.text, { keep: true }); // entra no Ctrl+Z
+    clean = m.text;
+    status(`"${m.path}" mudou na pasta: recarregado.`, 'busy');
+    refresh();
+  }
+
+  if (F.pasta) {
+    F.pasta.connect({ onChange: onDiskChange, onState: showSave }).then((p) => {
+      if (!p) return;
+      pasta = p;
+      document.documentElement.classList.add('folder');
+      fillFiles();
+      const list = pasta.list();
+      let want = '';
+      try { want = decodeURI(location.hash.slice(1)); } catch (e) { want = ''; }
+      const first = [want, store.get(`ferret.dir.${pasta.name}`)].find((x) => x && pasta.files.has(x)) || list[0];
+      if (first) openPath(first);
+      else {
+        setCode('', { undo: false });
+        resetMusic(`A pasta ${pasta.name} não tem nenhum .ferret: Arquivo › Novo cria um.`);
+      }
+    });
+  }
+
+  // ---------- o teclado ----------
   // o recuo conta na linguagem (as linhas de um pattern e de uma section): Tab põe dois espaços
   code.addEventListener('keydown', (e) => {
     if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
@@ -75,9 +281,26 @@
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); play(); }
+    const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+    if (e.key === 'Enter' && ctrl) { e.preventDefault(); play(); }
     else if (e.key === 'Escape') stopAudio();
+    else if (ctrl && !e.shiftKey && !e.altKey && k === 's') { e.preventDefault(); saveNow(); }
+    else if (ctrl && !e.shiftKey && !e.altKey && k === 'o') { e.preventDefault(); openDialog(); }
+    else if (ctrl && !e.shiftKey && !e.altKey && k === 'g') { e.preventDefault(); askLine(); }
   });
+  function askLine() {
+    const n = code.value.split('\n').length;
+    const a = prompt(`Ir para a linha (1 a ${n}):`, String(cursorAt().line));
+    if (a === null) return;
+    const line = Math.round(Number(a.trim()));
+    if (line >= 1 && line <= n) goTo(line, 1);
+  }
+  // Editar › Desfazer e Refazer: os do próprio código
+  function editCmd(cmd) {
+    if (view === 'studio') setView('split');
+    code.focus({ preventScroll: true });
+    try { document.execCommand(cmd); } catch (e) { /* o navegador não deixa: use Ctrl+Z no código */ }
+  }
 
   // ---------- os números de linha: os avisos marcados, e as linhas que soam agora ----------
   let gutterN = 0;
@@ -145,7 +368,7 @@
   }
 
   // ---------- o resultado, em partes ----------
-  let result = null, resultText = null, busy = false, sheet = null, waitLoop = false;
+  let result = null, resultText = null, busy = false, again = false, sheet = null, waitLoop = false;
   function onMsg(m) {
     if (m.id !== reqId) return; // de uma versão velha
     if (m.type === 'erro') onError(m);
@@ -166,6 +389,8 @@
     result = null; resultText = null;
     showMessages(m.warnings.map(warnItem).concat([{ cls: 'err', text: m.error.message, line: m.error.line, col: m.error.col }]));
     markStale();
+    showLufs();
+    drawMarks();
     status('Não deu para tocar: corrija o erro (clique nele para ir à linha).');
     sheetBox.classList.remove('stale');
     if (waiting) { const w = waiting; waiting = null; w(false); }
@@ -179,6 +404,7 @@
     showMessages(m.warnings.map(warnItem).concat([{ cls: 'wait', text: 'Os avisos do som chegam com a folha…' }]));
     drawChips();
     markStale();
+    showLufs();
     status(summary(), 'busy');
     if (pick && pick.from !== undefined && pick.from >= m.bars.length) pick = null;
     if (pick && pick.a !== undefined && pick.b >= m.bars.length) pick = null;
@@ -202,11 +428,14 @@
     sheet = { layout: m.layout, bars: result.bars, barWn: result.barWn };
     canvas.width = m.sheet.w; canvas.height = m.sheet.h;
     canvas.getContext('2d').putImageData(new ImageData(m.sheet.data, m.sheet.w, m.sheet.h), 0, 0);
+    marksEl.width = m.sheet.w; marksEl.height = m.sheet.h;
     showSheet();
     const items = m.warnings.map(warnItem);
     showMessages(items.length ? items : [{ cls: 'ok', text: 'Nenhum aviso.' }]);
     drawChips();
     showPick();
+    drawMarks();
+    cursorMoved();
     status(summary());
   }
 
@@ -220,35 +449,53 @@
   }
 
   function status(text, cls = '') { statusEl.textContent = text; statusEl.className = 'status ' + cls; }
+  const fresh = () => !!result && resultText === code.value;
   function markStale() {
-    const fresh = result && resultText === code.value;
-    dl.disabled = !fresh;
-    dlLoop.disabled = !fresh || !result.loop;
-    if (result && !fresh && !busy) status('O código mudou: Ctrl+Enter toca a versão nova.');
+    const ok = fresh();
+    dl.disabled = !ok;
+    dlLoop.disabled = !ok || !result.loop;
+    barLufs.classList.toggle('stale', !!result && !ok);
+    if (result && !ok && !busy) status('O código mudou: Ctrl+Enter toca a versão nova.');
+    if (result && !ok) drawMarks();
+  }
+  function showLufs() {
+    barLufs.textContent = result ? `${fmt(result.master.lufs)} LUFS · pico ${fmt(result.master.peak)} dBFS` : '';
+    barLufs.title = result ? 'O volume da música inteira (a meta de jogo é −16 LUFS)' : '';
   }
 
   // ---------- tocar ----------
   let ctx = null, src = null, playing = null, raf = 0;
   const buffers = new WeakMap();
 
-  async function play() {
-    const text = code.value;
-    if (!result || resultText !== text) {
-      if (busy) return;
-      busy = true; playBtn.disabled = true;
-      status('Calculando o som…', 'busy');
-      if (result) sheetBox.classList.add('stale');
-      const id = ++nextId;
-      reqId = id;
-      const ok = await new Promise((resolve) => {
-        waiting = resolve;
-        send({ type: 'run', id, text, file: `${current}.ferret`, listen: listenPlain() });
-      });
-      busy = false; playBtn.disabled = false;
-      if (!ok) return;
-      markStale();
-    }
-    startAudio();
+  // calcula o código de agora, se ainda não foi; true quando o resultado é dele
+  async function ensure() {
+    if (fresh()) return true;
+    if (busy) { again = true; return false; }
+    busy = true; playBtn.disabled = true;
+    status('Calculando o som…', 'busy');
+    if (result) sheetBox.classList.add('stale');
+    const id = ++nextId;
+    reqId = id;
+    const ok = await new Promise((resolve) => {
+      waiting = resolve;
+      send({ type: 'run', id, text: code.value, file: fileLabel(), listen: listenPlain() });
+    });
+    busy = false; playBtn.disabled = false;
+    // o código mudou enquanto calculava (o arquivo foi recarregado): calcula de novo
+    if (again) { again = false; if (resultText !== code.value) return ensure(); }
+    if (!ok) return false;
+    markStale();
+    return true;
+  }
+  async function play() { if (await ensure()) startAudio(); }
+  // o código mudou por fora (o arquivo da pasta): calcula e, se estava tocando, troca para a versão nova no ponto
+  // em que ela fica pronta (a velha continua tocando enquanto isso), no mesmo compasso mesmo se o tempo mudou
+  async function refresh() {
+    const oldTempo = result ? result.tempo : null;
+    if (!(await ensure()) || !src || !playing) return;
+    let at = songTime();
+    if (oldTempo && oldTempo !== result.tempo) at = at * oldTempo / result.tempo;
+    startAudio(Math.min(at, result.songSec + result.tailSec - 0.05));
   }
 
   const barSec = (i) => (i >= result.bars.length ? result.totalWn : result.bars[i].start) * 240 / result.tempo;
@@ -280,7 +527,7 @@
       const lp = result.loop;
       s.buffer = audioBuffer(heardOr(lp)); s.loop = true;
       const off = at === null ? 0 : (((at - lp.startSec) % lp.loopSec) + lp.loopSec) % lp.loopSec;
-      p = { kind: 'loop', off };
+      p = { kind: 'loop', off, startSec: lp.startSec, loopSec: lp.loopSec };
       s.start(when, off);
     } else if (pick && pick.a !== undefined) {
       const a = barSec(pick.a), b = barSec(pick.b + 1);
@@ -324,7 +571,7 @@
   // o instante da música que está soando agora
   function songTime() {
     const el = Math.max(0, ctx.currentTime - playing.startedAt);
-    if (playing.kind === 'loop') return result.loop.startSec + ((playing.off + el) % result.loop.loopSec);
+    if (playing.kind === 'loop') return playing.startSec + ((playing.off + el) % playing.loopSec);
     if (playing.kind === 'range') return playing.a + ((playing.off - playing.a + el) % (playing.b - playing.a));
     return playing.off + el;
   }
@@ -358,7 +605,7 @@
   const k = () => canvas.clientWidth / canvas.width; // pixels da tela por pixel da folha
   const xOf = (sec) => sheet.layout.left + sec / sheet.layout.totalSec * sheet.layout.plotW;
   function moveHead(t) {
-    if (!sheet || sheetWrap.hidden) { headEl.hidden = true; return; }
+    if (!sheet || sheetWrap.hidden || !canvas.clientWidth) { headEl.hidden = true; return; }
     const L = sheet.layout, s = k();
     headEl.hidden = false;
     headEl.style.left = `${xOf(Math.min(t, L.totalSec)) * s}px`;
@@ -380,6 +627,13 @@
     const L = sheet.layout;
     const wn = i >= sheet.bars.length ? sheet.bars.length * sheet.barWn : sheet.bars[i].start;
     return xOf(wn * L.secPerWn);
+  }
+  // o compasso (0, 1, …) em que cai o instante wn (em notas inteiras)
+  function barOfWn(wn) {
+    const bars = result.bars;
+    let lo = 0, hi = bars.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (bars[mid].start <= wn + 1e-9) lo = mid; else hi = mid - 1; }
+    return lo;
   }
   // a nota (ou a batida) debaixo do ponteiro, em pixels da folha
   function noteAt(px, py) {
@@ -403,7 +657,8 @@
   function noteLabel(e) {
     const name = e.midi === null ? 'batida' : F.theory.noteName(result.key, e.midi);
     const by = e.play ? ` (pattern ${e.pattern}, tocado pela linha ${e.play})` : '';
-    return `${e.inst} · ${name} · linha ${e.line}${by}. Clique para ir à linha.`;
+    const what = view === 'studio' ? 'Clique para tocar deste compasso.' : 'Clique para ir à linha.';
+    return `${e.inst} · ${name} · linha ${e.line}${by}. ${what}`;
   }
 
   // escolher de onde tocar: clicar num compasso, ou arrastar por vários (repete o trecho)
@@ -414,7 +669,7 @@
     pickText.textContent = pick.a !== undefined
       ? `↻ repetindo os compassos ${pick.a + 1} a ${pick.b + 1}`
       : `▶ tocando a partir do compasso ${pick.from + 1}`;
-    if (!sheet || sheetWrap.hidden) { selEl.hidden = true; return; }
+    if (!sheet || sheetWrap.hidden || !canvas.clientWidth) { selEl.hidden = true; return; }
     const L = sheet.layout, s = k();
     const a = pick.a !== undefined ? pick.a : pick.from;
     const x0 = barX(a) * s;
@@ -429,6 +684,12 @@
     pick = p;
     if (loopMode.checked) loopMode.checked = false;
     showPick();
+    play();
+  }
+  // Tocar › Do começo
+  function fromStart() {
+    pick = null; showPick();
+    if (loopMode.checked) loopMode.checked = false;
     play();
   }
   $('pickClear').addEventListener('click', () => {
@@ -479,7 +740,8 @@
       const a = barAtX(Math.min(d.px, px)), b = barAtX(Math.max(d.px, px));
       return choose({ a, b });
     }
-    const e = noteAt(d.px, d.py);
+    // no Estúdio não há código para ir: a nota toca do compasso dela
+    const e = view !== 'studio' && noteAt(d.px, d.py);
     if (e) return goTo(e.line, e.col, true);
     choose({ from: barAtX(d.px) });
   });
@@ -507,6 +769,100 @@
     splitEl.addEventListener('pointermove', move);
     splitEl.addEventListener('pointerup', up, { once: true });
   });
+
+  // ---------- o cursor no código: a linha, os compassos, e as notas dela acesas na folha ----------
+  function cursorAt() {
+    const pos = code.selectionStart || 0, before = code.value.slice(0, pos);
+    return { line: (before.match(/\n/g) || []).length + 1, col: pos - before.lastIndexOf('\n') };
+  }
+  // as notas da linha do cursor (as que ela escreve, ou as que um play dela toca) e a nota debaixo do cursor
+  function lineNotes() {
+    if (!fresh()) return null;
+    const { line, col } = cursorAt();
+    const evs = result.events.filter((e) => e.line === line || e.play === line);
+    const own = evs.filter((e) => e.line === line && e.col);
+    let at = [];
+    if (own.length) {
+      const c = Math.max(0, ...own.filter((e) => e.col <= col).map((e) => e.col));
+      const word = (code.value.split('\n')[line - 1] || '').slice(c - 1).match(/^\S*/)[0];
+      if (c && col <= c + word.length) at = own.filter((e) => e.col === c);
+    }
+    const secs = result.sections.filter((s) => s.line === line); // uma section toca onde o arrange pôr
+    return { line, col, evs, at, secs };
+  }
+  const ranges = (nums) => {
+    const out = [];
+    for (const n of nums) {
+      const r = out[out.length - 1];
+      if (r && n === r[1] + 1) r[1] = n; else out.push([n, n]);
+    }
+    const txt = out.slice(0, 6).map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(', ');
+    return out.length > 6 ? `${txt}…` : txt;
+  };
+  function cursorMoved() {
+    const { line, col } = cursorAt();
+    let txt = `linha ${line}, coluna ${col}`;
+    const n = lineNotes();
+    if (n) {
+      if (n.secs.length) {
+        const bars = [];
+        for (const s of n.secs) for (let i = 0; i < s.bars; i++) bars.push(barOfWn(s.start) + i + 1);
+        txt += ` · section ${n.secs[0].name} · compassos ${ranges(bars.sort((a, b) => a - b))}`;
+      } else if (n.evs.length) {
+        const list = n.at.length ? n.at : n.evs;
+        const bars = [...new Set(list.map((e) => barOfWn(e.t) + 1))].sort((a, b) => a - b);
+        const insts = [...new Set(list.map((e) => e.inst))].join(', ');
+        const what = n.at.length ? `a nota ${n.at[0].midi === null ? 'da batida' : F.theory.noteName(result.key, n.at[0].midi)}` : plural(n.evs.length, 'nota', 'notas');
+        txt += ` · ${insts} · ${what} · ${bars.length === 1 ? 'compasso' : 'compassos'} ${ranges(bars)}`;
+      }
+    } else if (result && !fresh()) txt += ' · o código mudou: Ctrl+Enter mostra os compassos';
+    barCursor.textContent = txt;
+    drawMarks(n);
+  }
+  let lastMarks = '';
+  function drawMarks(n = undefined) {
+    if (n === undefined) n = lineNotes();
+    const g = marksEl.getContext('2d');
+    const key = n && sheet ? `${n.line}:${n.at.length ? n.at[0].col : 0}:${result.id}:${marksEl.width}` : '';
+    if (key === lastMarks) return;
+    lastMarks = key;
+    g.clearRect(0, 0, marksEl.width, marksEl.height);
+    if (!key) return;
+    const L = sheet.layout, x = (wn) => xOf(wn * L.secPerWn);
+    for (const s of n.secs) {
+      const a = x(s.start), b = x(s.start + s.bars * result.barWn);
+      g.fillStyle = 'rgba(255, 255, 255, 0.07)';
+      g.fillRect(a, L.Y.sec, b - a, L.rollBottom - L.Y.sec);
+      g.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      g.fillRect(a, L.Y.sec, 2, L.rollBottom - L.Y.sec);
+      g.fillRect(b - 2, L.Y.sec, 2, L.rollBottom - L.Y.sec);
+    }
+    const strong = new Set(n.at);
+    const box = (e) => {
+      if (e.midi === null || e.midi === undefined) {
+        const lane = L.drumNames.indexOf(e.inst);
+        if (lane < 0) return null;
+        return [x(e.t) - 2, L.Y.drum + lane * L.laneH - 1, 7, 22];
+      }
+      if (e.midi < L.lo || e.midi > L.hi) return null;
+      const a = x(e.t);
+      return [a - 1, L.Y.roll + (L.hi - e.midi) * L.rowH - 1, Math.max(4, x(e.t + e.dur) - a + 1), Math.max(4, L.rowH + 2)];
+    };
+    // as notas da linha com um contorno branco; a nota do cursor, cheia de branco
+    g.lineWidth = 3;
+    for (const pass of [0, 1]) {
+      for (const e of n.evs) {
+        if (strong.has(e) !== (pass === 1)) continue;
+        const b = box(e);
+        if (!b) continue;
+        if (pass) { g.fillStyle = '#ffffff'; g.fillRect(b[0] - 1, b[1] - 1, b[2] + 2, b[3] + 2); continue; }
+        g.strokeStyle = '#ffffff';
+        g.strokeRect(b[0] - 0.5, b[1] - 0.5, b[2] + 1, b[3] + 1);
+      }
+    }
+  }
+  for (const ev of ['keyup', 'click', 'focus']) code.addEventListener(ev, cursorMoved);
+  document.addEventListener('selectionchange', () => { if (document.activeElement === code) cursorMoved(); });
 
   // ---------- mudo e solo: só para ouvir (o WAV sai sempre inteiro) ----------
   const listen = { muted: new Set(), solo: new Set() };
@@ -572,6 +928,7 @@
 
   // ---------- os avisos e erros: clicar leva à linha ----------
   const warnItem = (w) => ({ cls: 'warn', text: w.message, line: w.line, col: w.col });
+  let firstItem = null;
   function showMessages(items) {
     msgs.textContent = '';
     for (const it of items) {
@@ -581,9 +938,20 @@
       msgs.appendChild(li);
     }
     setMarks(items);
+    // a barra de baixo: o erro, ou quantos avisos
+    const err = items.find((it) => it.cls === 'err'), warns = items.filter((it) => it.cls === 'warn');
+    firstItem = err || warns.find((it) => it.line) || null;
+    barWarn.hidden = !items.length;
+    barWarn.className = 'warnBtn ' + (err ? 'err' : warns.length ? 'warn' : 'ok');
+    barWarn.textContent = err ? (err.line ? `erro na linha ${err.line}` : 'erro') : warns.length ? plural(warns.length, 'aviso', 'avisos') : items.some((it) => it.cls === 'wait') ? 'avisos…' : 'sem avisos';
+    barWarn.title = firstItem ? 'Ir para a linha' : '';
   }
-  // word: selecionar só a palavra da coluna (a nota de um pattern); senão, da coluna ao fim da linha
+  barWarn.addEventListener('click', () => { if (firstItem) goTo(firstItem.line, firstItem.col); });
+
+  // word: selecionar só a palavra da coluna (a nota de um pattern); senão, da coluna ao fim da linha.
+  // No Estúdio, o código aparece (a vista Dividido) para mostrar a linha.
   function goTo(line, col, word = false) {
+    if (view === 'studio') setView('split');
     const lines = code.value.split('\n');
     let pos = 0;
     for (let i = 0; i < line - 1 && i < lines.length; i++) pos += lines[i].length + 1;
@@ -596,18 +964,21 @@
     code.scrollTop = Math.max(0, (line - 5) * lh);
     const d = gLine(line);
     if (d) { d.classList.add('flash'); setTimeout(() => d.classList.remove('flash'), 900); }
+    cursorMoved();
   }
 
   // ---------- baixar: sempre a música inteira ----------
-  function download(x, name) {
-    const blob = new Blob([F.fx.encodeWav(x.L, x.R, result.sr)], { type: 'audio/wav' });
+  function downloadBlob(blob, name) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
-  dl.addEventListener('click', () => { if (result) download(result.full, `${current}.wav`); });
-  dlLoop.addEventListener('click', () => { if (result && result.loop) download(result.loop, `${current}_loop.wav`); });
+  const download = (x, name) => downloadBlob(new Blob([F.fx.encodeWav(x.L, x.R, result.sr)], { type: 'audio/wav' }), name);
+  const dlWav = () => { if (fresh()) download(result.full, `${current}.wav`); };
+  const dlLoopWav = () => { if (fresh() && result.loop) download(result.loop, `${current}_loop.wav`); };
+  dl.addEventListener('click', dlWav);
+  dlLoop.addEventListener('click', dlLoopWav);
 
   playBtn.addEventListener('click', play);
   stopBtn.addEventListener('click', () => stopAudio());
@@ -616,10 +987,90 @@
     if (src) startAudio();
   });
 
+  // ---------- as vistas: Código, Dividido e Estúdio ----------
+  const VIEWS = { code: 'Código', split: 'Dividido', studio: 'Estúdio' };
+  let view = store.get(KEY_VIEW);
+  if (!VIEWS[view]) view = 'split';
+  const viewBtns = [...document.querySelectorAll('#views button')];
+  function setView(v) {
+    if (!VIEWS[v]) return;
+    view = v;
+    document.documentElement.dataset.view = v;
+    store.set(KEY_VIEW, v);
+    for (const b of viewBtns) b.setAttribute('aria-pressed', String(b.dataset.view === v));
+    // a folha mudou de tamanho: o que vai por cima dela anda junto
+    requestAnimationFrame(() => {
+      showPick();
+      if (src && playing) moveHead(songTime());
+      else headEl.hidden = true;
+    });
+  }
+  for (const b of viewBtns) b.addEventListener('click', () => setView(b.dataset.view));
+
+  // a ajuda (Ajuda › A linguagem em um minuto, Atalhos)
+  function showHelp(id) {
+    if (view === 'studio') setView('split');
+    const det = $('help');
+    det.open = true;
+    const el = id ? $(id) : det;
+    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (id) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200); }
+  }
+
+  // ---------- os menus ----------
+  const THEMES = { dark: 'Escuro', light: 'Claro', system: 'Do sistema' };
+  F.menu.menubar($('menubar'), [
+    { label: 'Arquivo', items: () => [
+      { label: pasta ? 'Novo…' : 'Novo', run: newFile },
+      { label: pasta ? 'Abrir da pasta' : 'Abrir…', key: 'Ctrl+O', run: openDialog },
+      { label: pasta ? 'Gravar agora' : 'Salvar (baixa o .ferret)', key: 'Ctrl+S', run: saveNow, enabled: !pasta || !!curPath },
+      '-',
+      { label: 'Exemplos', visible: !pasta, sub: () => F.examples.map((ex) => ({ label: ex.title, radio: true, on: current === ex.name, run: () => openExample(ex.name) })) },
+      { head: pasta ? `Na pasta ${pasta.name}` : '', visible: !!pasta },
+      ...(pasta ? pasta.list().slice(0, 40).map((p) => ({ label: p, radio: true, on: p === curPath, run: () => openPath(p) })) : []),
+      '-',
+      { label: 'Baixar WAV', run: dlWav, enabled: fresh() },
+      { label: 'Baixar o loop', run: dlLoopWav, enabled: fresh() && !!result.loop },
+    ] },
+    { label: 'Editar', items: () => [
+      { label: 'Desfazer', key: 'Ctrl+Z', run: () => editCmd('undo') },
+      { label: 'Refazer', key: 'Ctrl+Y', run: () => editCmd('redo') },
+      '-',
+      { label: 'Ir para a linha…', key: 'Ctrl+G', run: askLine },
+    ] },
+    { label: 'Tocar', items: () => [
+      { label: 'Tocar', key: 'Ctrl+Enter', run: play },
+      { label: 'Parar', key: 'Esc', run: () => stopAudio(), enabled: !!src },
+      { label: 'Do começo', run: fromStart },
+      '-',
+      { label: 'Repetir o loop', on: loopMode.checked, run: () => { loopMode.checked = !loopMode.checked; loopMode.dispatchEvent(new Event('change')); } },
+    ] },
+    { label: 'Exibir', items: () => [
+      ...Object.keys(VIEWS).map((v) => ({ label: VIEWS[v], radio: true, on: view === v, run: () => setView(v) })),
+      '-',
+      { head: 'Tema' },
+      ...Object.keys(THEMES).map((t) => ({ label: THEMES[t], radio: true, on: F.theme.pref() === t, run: () => F.theme.set(t) })),
+    ] },
+    { label: 'Ajuda', items: () => [
+      { label: 'A linguagem em um minuto', run: () => showHelp() },
+      { label: 'Atalhos', run: () => showHelp('helpKeys') },
+      '-',
+      { label: 'A referência (no GitHub)', run: () => window.open(REF_URL, '_blank', 'noopener') },
+      { label: 'O Ferret no GitHub', run: () => window.open('https://github.com/brlebtag/Ferret', '_blank', 'noopener') },
+    ] },
+  ]);
+
+  code.setSelectionRange(0, 0); // o cursor começa no alto, e não no fim do texto
   buildGutter(true);
   showSheet();
+  showName();
+  showMessages([]);
+  setView(view);
+  cursorMoved();
   F.app = {
-    play, stopAudio, goTo, choose, songTime: () => (src && playing ? songTime() : null),
+    play, stopAudio, goTo, choose, setView, openPath, newFile, refresh,
+    songTime: () => (src && playing ? songTime() : null),
     get result() { return result; }, get sheet() { return sheet; }, get pick() { return pick; }, listen,
+    get view() { return view; }, get pasta() { return pasta; }, get file() { return fileLabel(); },
   };
 })(globalThis.Ferret = globalThis.Ferret || {});
