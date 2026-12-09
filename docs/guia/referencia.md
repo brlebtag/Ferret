@@ -393,10 +393,22 @@ A aba **Estúdio** mostra a música alinhada pelos compassos, e cada gesto vira 
 - **a música** (quando nada está escolhido): o andamento, o tom, o compasso, a sala, o volume final e o `seed=`, com o botão **outro**, que sorteia de novo;
 - **um instrumento:** o timbre e cada opção dele, num controle deslizante, e o **▶ nota de teste**, que toca uma nota só dele;
 - **uma seção:** os compassos e a lista de acordes, e as linhas dela;
-- **uma linha de gerador:** o tipo (`chord hold`, `arp up 1/8`, `root 1/4`…), a oitava, a força e o `gate=`;
-- **uma linha de pattern:** o passo, a oitava, a força e o `gate=` do pattern.
+- **uma linha de gerador:** o tipo (`chord hold`, `arp up 1/8`, `root 1/4`…), a oitava, a força, o `gate=` e o botão **fixar em pattern** (mais abaixo);
+- **uma linha de pattern:** o passo, a oitava, a força e o `gate=` do pattern (ou os da própria linha, quando ela escreve os seus).
 
 E o quadro **Mixer**: o volume, o pan e a sala de cada instrumento, e a sala da música.
+
+**O editor de notas.** Com uma linha de pattern escolhida (clicando numa nota dela, ou com o cursor nela), o editor aparece embaixo das faixas:
+
+- **O piano roll**, para os timbres com nota: uma coluna por passo e uma fileira por nota, com as do tom mais claras.
+  - Clicar numa casa vazia põe uma nota (e toca ela). No meio de uma nota, a de antes acaba ali.
+  - Arrastar a nota para cima ou para baixo muda a nota; arrastar a ponta direita muda a duração (os `-`).
+  - O botão direito apaga. Com a nota escolhida, o Delete apaga e as setas sobem ou descem meio tom (com Shift, uma oitava).
+  - As notas novas são escritas em graus (`5`, `7#`, `1'`); numa linha escrita com nomes (`A4`), com nome.
+- **A grade da bateria**, quando a linha é de bateria: uma fileira por linha de bateria do pattern. Clicar numa casa troca `.` → `x` → `X` → `.`.
+- **+ compasso** põe um compasso de pausas no fim da linha.
+- **Um pattern que toca em vários lugares** muda em todos, e o editor avisa. O **só aqui…** faz uma cópia dele no fim do arquivo (`batida2`) e troca o `play` do lugar escolhido para tocar a cópia.
+- **Fixar em pattern**, numa linha de gerador: as notas que ele toca na seção viram um pattern escrito nota por nota (`pattern1`, no fim do arquivo), e a linha vira `play pattern1`. Um acorde vira uma linha por voz, e o `gate=` do gerador vai junto, então o som fica igual, amostra por amostra. Só a força sorteada (`vel=0.3..0.45`) não fica igual: o pattern sorteia de novo, e igual em toda volta da seção.
 
 **Como o código muda:**
 - Só o pedaço que mudou é trocado: os comentários, os espaços e as outras linhas ficam como estão. Tudo entra no Ctrl+Z, também com o foco fora do código.

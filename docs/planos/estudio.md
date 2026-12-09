@@ -622,3 +622,14 @@ Escolher uma linha de pattern (clicando numa nota dela, ou com o cursor nela no 
 - **O que achei no caminho:**
   - No tema claro, as notas dos geradores ficam bem claras, porque as cores são as da folha (feitas para o fundo escuro). Se incomodar, as cores do estúdio podem escurecer no tema claro.
   - A seção nova fica vazia: ela toca 4 compassos de silêncio até ganhar uma linha. O `--check` não avisa de seção vazia; talvez devesse.
+
+### 10.9 Como ficou (0.6.1)
+
+- **O editor de notas** aparece embaixo das faixas quando uma linha de pattern está escolhida (pela nota, pelo cursor no código ou pelos botões das linhas do pattern, no alto do editor).
+  - **O piano roll:** pôr (e ouvir) a nota, arrastar para mudar a nota, arrastar a ponta para mudar a duração, botão direito para apagar. A mais do plano: com a nota escolhida, o Delete apaga e as setas sobem e descem meio tom (Shift: uma oitava).
+  - **A grade da bateria:** todas as linhas de bateria do pattern, uma fileira cada; o clique troca `.` → `x` → `X`.
+  - **+ compasso** nas linhas mostradas.
+- **Só aqui…** abre a lista dos lugares onde o pattern toca; a cópia (`batida2`) vai para o fim e só o `play` escolhido muda.
+- **Fixar em pattern** fica nas propriedades da linha de gerador, com a explicação do que fica igual (tudo, menos a força sorteada) e já escolhe a linha nova, com o editor aberto.
+- **As propriedades de uma linha de pattern** agora mostram a opção da própria linha quando ela escreve a sua (`vel=`, `gate=` no fim da linha), e mudam ali.
+- **Conferido no navegador:** pôr, mover, alongar e apagar uma nota reescrevem só os passos certos; o Ctrl+Z desfaz os quatro; a grade da bateria troca o passo; o só aqui e o fixar dão o texto esperado.

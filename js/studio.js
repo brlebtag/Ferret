@@ -177,8 +177,8 @@
   function drawStudio() {
     const box = els.studio;
     if (!box || tab !== 'studio' || !box.clientWidth) return;
-    const old = box.querySelector('.stScroll');
-    const left = old ? old.scrollLeft : 0;
+    const old = box.querySelector('.stScroll'), oldEd = box.querySelector('.stEdScroll');
+    const left = old ? old.scrollLeft : 0, edLeft = oldEd ? oldEd.scrollLeft : 0;
     box.textContent = '';
     if (bad) {
       const b = el('div', 'stBad');
@@ -202,6 +202,8 @@
     scroll.appendChild(grid);
     box.appendChild(scroll);
     scroll.scrollLeft = left;
+    const ed = editorBox();
+    if (ed) { box.appendChild(ed); const es = ed.querySelector('.stEdScroll'); if (es) es.scrollLeft = edLeft; }
   }
   function row(cls, label, title) {
     const r = el('div', 'stRow ' + cls);
@@ -450,6 +452,264 @@
     headEl.style.left = `${LAB + wn / geo.barWn * geo.bp}px`;
   }
 
+  // ---------- o editor de notas (0.6.1): o piano roll e a grade da bateria ----------
+  // Aparece embaixo das faixas quando uma linha de pattern está escolhida. Cada gesto reescreve os passos da
+  // linha (E.setSteps): os |, os espaços, as opções e o comentário ficam no lugar.
+  let edSel = null; // a nota escolhida no piano roll: { line, i } (o passo em que ela começa)
+  const RH = 11, ED_LAB = 46; // a altura de uma fileira; a coluna dos nomes das notas
+  function editorTarget() {
+    if (!score || sel.type !== 'line') return null;
+    const k = lineKind(sel.line);
+    if (!k || (k.kind !== 'track' && k.kind !== 'pattern')) return null;
+    const p = k.pattern;
+    if (!p.tracks.length) return null;
+    const tr = k.kind === 'track' ? k.track : p.tracks[0];
+    const inst = score.insts[tr.inst];
+    if (!inst) return null;
+    return { p, tr, inst, drum: inst.drum };
+  }
+  function trackGeo(p, tr) {
+    const o = Object.assign({}, p.opts, tr.opts);
+    const step = o.step !== undefined ? F.lang.fraction(o.step) : 1 / 16;
+    const spb = Math.max(1, Math.round(score.barWn / step));
+    return { step, spb, oct: o.oct !== undefined ? Number(o.oct) : 4 };
+  }
+  const stepsOf = (n) => { const s = E.steps(lineText(n)); return s ? s.steps.map((x) => x.w) : []; };
+  const setStepsAt = (n, toks) => edit(n, (l) => E.setSteps(l, toks));
+
+  function editorBox() {
+    const tg = editorTarget();
+    if (!tg) return null;
+    const { p, tr, inst } = tg;
+    const box = el('div', 'stEd');
+    const head = el('div', 'stEdHead');
+    head.appendChild(el('b', '', `pattern ${p.name}`));
+    // as linhas do pattern: escolher outra
+    for (const t of p.tracks) {
+      const on = tg.drum ? score.insts[t.inst] && score.insts[t.inst].drum : t.line === tr.line;
+      head.appendChild(button(t.inst, `linha ${t.line}: ${lineText(t.line).trim()}`, () => select({ type: 'line', line: t.line }), 'edTrack' + (on ? ' on' : '')));
+    }
+    const g = trackGeo(p, tr);
+    const lines = tg.drum ? p.tracks.filter((t) => score.insts[t.inst] && score.insts[t.inst].drum) : [tr];
+    const anyLock = lines.some((t) => isLocked(t.line));
+    const add = button('+ compasso', 'Põe um compasso de pausas no fim da linha', () => {
+      const ls = api.text().split('\n');
+      for (const t of lines) if (!E.locked(ls[t.line - 1])) ls[t.line - 1] = E.addBar(ls[t.line - 1], trackGeo(p, t).spb);
+      commit(ls.join('\n'));
+    });
+    add.disabled = anyLock;
+    head.appendChild(add);
+    if (isLocked(p.line) || anyLock) head.appendChild(el('span', 'pLock', 'travada (lock)'));
+    // um pattern que toca em vários lugares: a mudança vale em todos; o só aqui faz uma cópia para um deles
+    const places = E.playsOf(score, p.name).filter((x) => x.played);
+    if (places.length > 1) {
+      head.appendChild(el('span', 'edWarn', `toca em ${places.length} lugares: mudar aqui muda em todos`));
+      head.appendChild(button('só aqui…', 'Faz uma cópia do pattern (no fim do arquivo) para tocar só num lugar', (ev) => {
+        const items = places.map((pl) => ({
+          label: `seção ${pl.section} (linha ${pl.line})`,
+          enabled: !isLocked(pl.line),
+          run: () => onlyHere(p, tr, pl.line),
+        }));
+        const b = ev.currentTarget.getBoundingClientRect();
+        api.popup([{ head: 'A cópia toca só em:' }, ...items], b.left, b.bottom + 2);
+      }));
+    }
+    box.appendChild(head);
+    box.appendChild(tg.drum ? drumGrid(p, lines) : pianoRoll(p, tr, inst, g));
+    return box;
+  }
+  function onlyHere(p, tr, playLine) {
+    const idx = p.tracks.indexOf(tr);
+    const r = E.onlyHere(api.text(), p.name, playLine);
+    if (!r || r.error) return;
+    commit(r.text);
+    const cp = score && score.defs.patterns[r.name];
+    if (cp && cp.tracks[idx]) select({ type: 'line', line: cp.tracks[idx].line });
+  }
+
+  // o piano roll: uma coluna por passo, uma fileira por nota (as do tom mais claras)
+  function pianoRoll(p, tr, inst, g) {
+    const n = tr.line, lk = isLocked(n);
+    const key = score.song.key;
+    let toks = stepsOf(n);
+    const names = E.usesNames(toks);
+    const tokFor = (midi) => (names ? E.nameToken(key, midi) : E.degreeToken(key, midi, g.oct));
+    const notes = () => E.spans(toks).map((s) => Object.assign(s, { midi: E.tokenMidi(key, s.tok, g.oct) })).filter((s) => s.midi !== null);
+    const ms = notes().map((s) => s.midi);
+    const base = T.degreeToMidi(key, 1, 0, 0, g.oct);
+    let lo = Math.min(base, ...ms) - 2, hi = Math.max(base + 7, ...ms) + 2;
+    while (hi - lo < 17) { lo--; hi++; }
+    lo = Math.max(12, lo); hi = Math.min(120, hi);
+    const rows = hi - lo + 1;
+    const nSteps = Math.max(toks.length, g.spb);
+    const avail = Math.max(200, els.studio.clientWidth - ED_LAB - 30);
+    const cw = Math.max(14, Math.min(30, avail / nSteps));
+    const W = Math.round(cw * nSteps), TOP = 14, H = TOP + rows * RH;
+    const wrap = el('div', 'edWrap');
+    const labs = el('canvas', 'edLabs'), grid = el('canvas', 'edGrid');
+    const sc = el('div', 'stEdScroll');
+    const dpr = window.devicePixelRatio || 1;
+    const size = (c, w, h) => { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = `${w}px`; c.style.height = `${h}px`; const x = c.getContext('2d'); x.scale(dpr, dpr); return x; };
+    const scale = new Set(key.scale.map((i) => (key.tonic + i) % 12));
+    const color = colorOf(tr.inst);
+    // os nomes das notas
+    const lx = size(labs, ED_LAB, H);
+    lx.font = '10px ui-monospace, Consolas, monospace';
+    lx.textBaseline = 'middle';
+    for (let m = hi; m >= lo; m--) {
+      const y = TOP + (hi - m) * RH;
+      lx.fillStyle = scale.has(m % 12) ? css('--raise') : css('--bg');
+      lx.fillRect(0, y, ED_LAB, RH);
+      lx.fillStyle = m % 12 === key.tonic ? css('--accent-text') : css('--faint');
+      lx.fillText(T.noteName(key, m), 4, y + RH / 2 + 0.5);
+    }
+    const gx = size(grid, W, H);
+    let drag = null; // { mode: 'move' | 'len', s, midi, len }
+    function draw() {
+      gx.clearRect(0, 0, W, H);
+      for (let m = hi; m >= lo; m--) {
+        const y = TOP + (hi - m) * RH;
+        gx.fillStyle = scale.has(m % 12) ? css('--raise') : css('--bg');
+        gx.fillRect(0, y, W, RH);
+        if (m % 12 === key.tonic) { gx.fillStyle = css('--line'); gx.fillRect(0, y + RH - 1, W, 1); }
+      }
+      gx.font = '10px ui-monospace, Consolas, monospace';
+      gx.textBaseline = 'top';
+      for (let i = 0; i <= nSteps; i++) {
+        const bar = i % g.spb === 0;
+        gx.fillStyle = css('--line');
+        gx.globalAlpha = bar ? 1 : 0.35;
+        gx.fillRect(Math.round(i * cw), bar ? 0 : TOP, 1, H);
+        gx.globalAlpha = 1;
+        if (bar && i < nSteps) { gx.fillStyle = css('--faint'); gx.fillText(String(i / g.spb + 1), i * cw + 3, 2); }
+      }
+      if (toks.length < nSteps) { gx.fillStyle = css('--bg'); gx.globalAlpha = 0.6; gx.fillRect(toks.length * cw, TOP, W, H); gx.globalAlpha = 1; }
+      for (const s of notes()) {
+        let midi = s.midi, len = s.len;
+        if (drag && drag.s.i === s.i) { midi = drag.midi; len = drag.len; }
+        const x = s.i * cw + 1, y = TOP + (hi - midi) * RH + 1, w = len * cw - 2;
+        gx.fillStyle = color;
+        gx.globalAlpha = lk ? 0.45 : 0.9;
+        gx.fillRect(x, y, w, RH - 2);
+        gx.globalAlpha = 1;
+        gx.fillStyle = 'rgba(0,0,0,.35)';
+        gx.fillRect(x + w - 3, y, 3, RH - 2); // a ponta que muda a duração
+        if (edSel && edSel.line === n && edSel.i === s.i) { gx.strokeStyle = css('--text'); gx.lineWidth = 1.5; gx.strokeRect(x - 0.5, y - 0.5, w + 1, RH - 1); }
+      }
+    }
+    draw();
+    const at = (ev) => {
+      const r = grid.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+      return { x, y, i: Math.floor(x / cw), midi: Math.max(lo, Math.min(hi, hi - Math.floor((y - TOP) / RH))) };
+    };
+    const hit = (pt) => notes().find((s) => pt.i >= s.i && pt.i < s.i + s.len && s.midi === pt.midi) || null;
+    grid.tabIndex = 0;
+    grid.title = lk ? LOCKED : 'Clique numa casa vazia para pôr uma nota; arraste a nota para cima ou para baixo para mudar; arraste a ponta direita para mudar a duração; botão direito ou Delete apaga';
+    grid.addEventListener('contextmenu', (ev) => {
+      ev.preventDefault();
+      if (lk) return;
+      const pt = at(ev), s = E.noteAt(toks, pt.i);
+      if (s) { edSel = null; setStepsAt(n, E.deleteNote(toks, pt.i)); }
+    });
+    grid.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 || lk) return;
+      grid.focus({ preventScroll: true });
+      const pt = at(ev);
+      if (pt.i >= toks.length || pt.y < TOP) return;
+      const s = hit(pt);
+      if (s) {
+        edSel = { line: n, i: s.i };
+        drag = { mode: pt.x > (s.i + s.len) * cw - 6 ? 'len' : 'move', s, midi: s.midi, len: s.len };
+        grid.setPointerCapture(ev.pointerId);
+        draw();
+        return;
+      }
+      const tok = tokFor(pt.midi);
+      edSel = { line: n, i: pt.i };
+      testNote(tr.inst, pt.midi);
+      setStepsAt(n, E.placeNote(toks, pt.i, tok));
+    });
+    grid.addEventListener('pointermove', (ev) => {
+      if (!drag) return;
+      const pt = at(ev);
+      if (drag.mode === 'move') drag.midi = pt.midi;
+      else drag.len = Math.max(1, Math.min(toks.length - drag.s.i, Math.round((pt.x - drag.s.i * cw) / cw)));
+      draw();
+    });
+    grid.addEventListener('pointerup', () => {
+      if (!drag) return;
+      const d = drag;
+      drag = null;
+      if (d.mode === 'move' && d.midi !== d.s.midi) {
+        const t = toks.slice();
+        t[d.s.i] = tokFor(d.midi);
+        testNote(tr.inst, d.midi);
+        setStepsAt(n, t);
+      } else if (d.mode === 'len' && d.len !== d.s.len) setStepsAt(n, E.setLength(toks, d.s.i, d.len));
+      else draw();
+    });
+    grid.addEventListener('keydown', (ev) => {
+      if (lk || !edSel || edSel.line !== n) return;
+      const s = E.noteAt(toks, edSel.i);
+      if (!s) return;
+      if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); edSel = null; setStepsAt(n, E.deleteNote(toks, s.i)); }
+      else if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        const m = E.tokenMidi(key, s.tok, g.oct) + (ev.key === 'ArrowUp' ? 1 : -1) * (ev.shiftKey ? 12 : 1);
+        const t = toks.slice();
+        t[s.i] = tokFor(m);
+        testNote(tr.inst, m);
+        setStepsAt(n, t);
+      }
+    });
+    sc.appendChild(grid);
+    wrap.append(labs, sc);
+    return wrap;
+  }
+
+  // a grade da bateria: uma fileira por linha de bateria do pattern; clicar troca . → x → X → .
+  function drumGrid(p, lines) {
+    const wrap = el('div', 'edWrap');
+    const sc = el('div', 'stEdScroll');
+    const rowsBox = el('div', 'edDrums');
+    let nSteps = 0;
+    for (const t of lines) nSteps = Math.max(nSteps, stepsOf(t.line).length, trackGeo(p, t).spb);
+    const avail = Math.max(200, els.studio.clientWidth - 120);
+    const cw = Math.max(16, Math.min(30, avail / nSteps));
+    for (const t of lines) {
+      const n = t.line, lk = isLocked(n), g = trackGeo(p, t);
+      const r = el('div', 'edDrumRow');
+      const lab = el('span', 'edDrumLab');
+      const sw = el('i', 'sw'); sw.style.background = colorOf(t.inst);
+      lab.append(sw, t.inst);
+      lab.title = `linha ${n}`;
+      r.appendChild(lab);
+      const toks = stepsOf(n);
+      const cells = el('div', 'edCells');
+      for (let i = 0; i < nSteps; i++) {
+        const w = toks[i] || '';
+        const c = el('button', 'edCell' + (w === 'x' ? ' x' : w === 'X' ? ' X' : '') + (i % g.spb === 0 ? ' bar' : '') + (i >= toks.length ? ' out' : ''));
+        c.type = 'button';
+        c.style.width = `${cw}px`;
+        c.style.setProperty('--c', colorOf(t.inst));
+        c.title = lk ? LOCKED : `${t.inst}, passo ${i + 1}: ${w || '(fora da linha)'} — clique para trocar (. x X)`;
+        c.disabled = lk || i >= toks.length;
+        c.addEventListener('click', () => {
+          const tk = stepsOf(n);
+          tk[i] = E.cycleDrum(tk[i]);
+          if (tk[i] !== '.') testNote(t.inst, null, tk[i] === 'X');
+          setStepsAt(n, tk);
+        });
+        cells.appendChild(c);
+      }
+      r.appendChild(cells);
+      rowsBox.appendChild(r);
+    }
+    sc.appendChild(rowsBox);
+    wrap.appendChild(sc);
+    return wrap;
+  }
+
   // ---------- as propriedades ----------
   // um controle deslizante: muda o texto ao arrastar, e o código ao soltar
   function slider(label, s, value, onSet, { disabled = false, tip = '' } = {}) {
@@ -565,10 +825,11 @@
     });
   }
   // uma nota só, calculada aqui (é curta), com o timbre e as opções de agora
-  function testNote(name) {
+  function testNote(name, midi = null, loud = false) {
     const inst = score.insts[name];
     const opts = Object.keys(inst.opts).filter((k) => !['vol', 'pan'].includes(k)).map((k) => `${k}=${num(inst.opts[k])}`).join(' ');
-    const tok = inst.drum ? 'x . . .' : `${{ bass: 'C2', bell: 'C5' }[inst.type] || 'C4'} - - -`;
+    const C = T.parseKey('C');
+    const tok = inst.drum ? `${loud ? 'X' : 'x'} . . .` : midi !== null ? `${T.noteName(C, midi)} . . .` : `${{ bass: 'C2', bell: 'C5' }[inst.type] || 'C4'} - - -`;
     const text = `song tempo=120 key=C room=${num(score.song.room)}\ninst t ${inst.type} ${opts}\npattern p step=1/4\n  t : ${tok}\nsection a bars=1\n  play p\narrange a\n`;
     try {
       const sc = F.lang.parse(text, 'nota.ferret');
@@ -609,6 +870,22 @@
       box.appendChild(field('força', it.opts.vel || '0.8', (v) => setOpt(n, 'vel', v === '0.8' ? null : v), { disabled: lk, check: (v) => /^(0?\.\d+|1(\.0+)?)(\.\.(0?\.\d+|1(\.0+)?))?$/.test(v), tip: 'um número (0.6) ou uma faixa sorteada (0.4..0.7)' }));
       const gateDef = kind === 'chord' ? (words[1] === 'hold' || !words[1] ? 1 : 0.8) : 0.85;
       box.appendChild(slider('gate', [0.1, 1, 0.05, gateDef, ''], it.opts.gate !== undefined ? Number(it.opts.gate) : gateDef, (v) => setOpt(n, 'gate', num(v), gateDef), { disabled: lk, tip: 'quanto de cada passo a nota soa' }));
+      // fixar em pattern: as notas que o gerador toca viram um pattern escrito nota por nota, para mexer uma a uma
+      const fix = button('fixar em pattern', 'As notas que este gerador toca na seção viram um pattern escrito nota por nota (no fim do arquivo), e esta linha vira play', () => {
+        const r = E.fixGenerator(api.text(), n, k.section);
+        if (!r || r.error) { els.what.textContent = r ? r.error : ''; return; }
+        commit(r.text);
+        const p = score && score.defs.patterns[r.name];
+        if (p && p.tracks.length) select({ type: 'line', line: p.tracks[0].line });
+      });
+      fix.disabled = lk;
+      const fr = el('div', 'pRow pAct');
+      fr.append(el('span', 'pLab', ''), fix);
+      box.appendChild(fr);
+      const vel = String(it.opts.vel || '');
+      box.appendChild(el('p', 'pNote', vel.includes('..')
+        ? `O fixar soa igual, menos a força: o vel=${vel} vira um sorteio novo no pattern (e igual em toda volta da seção).`
+        : 'O fixar soa igual, amostra por amostra; depois, as notas mudam uma a uma no editor, embaixo do estúdio.'));
       return;
     }
     if (k.kind === 'play') {
@@ -625,16 +902,22 @@
       box.appendChild(ul);
       return;
     }
-    // um pattern, ou uma linha dele: as opções ficam na linha do pattern
-    const p = k.pattern, pn = p.line, plk = isLocked(pn);
+    // um pattern, ou uma linha dele: as opções ficam na linha do pattern, menos a que a própria linha escreve
+    const p = k.pattern, pn = p.line;
     const places = E.playsOf(score, p.name).filter((x) => x.played);
     head(box, k.kind === 'track' ? `${k.track.inst} no pattern ${p.name}` : `o pattern ${p.name}`, n);
-    if (k.kind === 'track' && pn !== n) box.appendChild(el('p', 'pNote', `As opções abaixo são da linha ${pn} (pattern ${p.name}) e valem para todas as linhas dele.`));
-    box.appendChild(choice('passo', STEPS, p.opts.step || '1/16', (v) => setOpt(pn, 'step', v === '1/16' ? null : v), { disabled: plk, tip: 'a duração de cada passo: 1/16 é uma semicolcheia' }));
-    box.appendChild(field('oitava', String(p.opts.oct !== undefined ? p.opts.oct : 4), (v) => setOpt(pn, 'oct', Number(v), 4), { disabled: plk, check: (v) => /^-?\d$/.test(v), width: 3, tip: 'a oitava do 1: 4 é a do meio' }));
-    box.appendChild(field('força', p.opts.vel || '0.8', (v) => setOpt(pn, 'vel', v === '0.8' ? null : v), { disabled: plk, check: (v) => /^(0?\.\d+|1(\.0+)?)(\.\.(0?\.\d+|1(\.0+)?))?$/.test(v), tip: 'um número (0.6) ou uma faixa sorteada (0.4..0.7)' }));
-    box.appendChild(slider('gate', [0.1, 1, 0.05, 1, ''], p.opts.gate !== undefined ? Number(p.opts.gate) : 1, (v) => setOpt(pn, 'gate', num(v), 1), { disabled: plk, tip: 'quanto da duração escrita a nota soa' }));
+    const own = (key) => k.kind === 'track' && k.track.opts[key] !== undefined;
+    const val = (key) => (own(key) ? k.track.opts[key] : p.opts[key]);
+    const at = (key) => (own(key) ? n : pn);
+    const dis = (key) => ({ disabled: isLocked(at(key)) });
+    const mine = ['step', 'oct', 'vel', 'gate'].filter(own);
+    if (k.kind === 'track' && pn !== n) box.appendChild(el('p', 'pNote', `As opções abaixo são da linha ${pn} (pattern ${p.name}) e valem para todas as linhas dele${mine.length ? `, menos ${mine.join(', ').replace(/, ([^,]*)$/, ' e $1')}, que esta linha escreve` : ''}.`));
+    box.appendChild(choice('passo', STEPS, val('step') || '1/16', (v) => setOpt(at('step'), 'step', v === '1/16' && !own('step') ? null : v), Object.assign({ tip: 'a duração de cada passo: 1/16 é uma semicolcheia' }, dis('step'))));
+    box.appendChild(field('oitava', String(val('oct') !== undefined ? val('oct') : 4), (v) => setOpt(at('oct'), 'oct', Number(v), own('oct') ? undefined : 4), Object.assign({ check: (v) => /^-?d$/.test(v), width: 3, tip: 'a oitava do 1: 4 é a do meio' }, dis('oct'))));
+    box.appendChild(field('força', val('vel') || '0.8', (v) => setOpt(at('vel'), 'vel', v === '0.8' && !own('vel') ? null : v), Object.assign({ check: (v) => /^(0?.d+|1(.0+)?)(..(0?.d+|1(.0+)?))?$/.test(v), tip: 'um número (0.6) ou uma faixa sorteada (0.4..0.7)' }, dis('vel'))));
+    box.appendChild(slider('gate', [0.1, 1, 0.05, 1, ''], val('gate') !== undefined ? Number(val('gate')) : 1, (v) => setOpt(at('gate'), 'gate', num(v), own('gate') ? undefined : 1), Object.assign({ tip: 'quanto da duração escrita a nota soa' }, dis('gate'))));
     if (places.length > 1) box.appendChild(el('p', 'pNote', `Este pattern toca em ${places.length} lugares (seções ${[...new Set(places.map((x) => x.section))].join(', ')}): mudar aqui muda em todos.`));
+    box.appendChild(el('p', 'pNote', 'As notas mudam no editor, embaixo das faixas do estúdio.'));
   }
 
   // ---------- o mixer ----------
