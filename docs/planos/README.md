@@ -6,3 +6,4 @@ Toda ideia nova vira um plano aqui: o que muda no Ferret, o que muda no jogo, as
 
 - [Viabilidade e etapas](viabilidade.md): por que uma linguagem de música por código, o rascunho dela, os "ouvidos" para o Claude e as cinco etapas. A etapa 0 (o protótipo), a etapa 1 (o núcleo, a linha de comando e uma página simples, 0.1.0) e a etapa 2 (os ouvidos, 0.2.0) estão feitas; faltam as etapas 3 a 5. Ficou aberto: a página é 2 a 3 vezes mais lenta que o Node.
 - [Os ouvidos (etapa 2)](ouvidos.md): a folha de conferência sem dependência, `--info`, `--at`, `--diff`, e os avisos de instrumentos que brigam e de nota fora do tom e do acorde. Feito na 0.2.0; ficou aberto: o aviso de briga não sabe qual instrumento é a melodia.
+- [O editor (etapa 3)](editor.md): a folha de conferência na página, tocar a partir de um compasso e repetir um trecho, a nota que leva à linha, números de linha, mudo e solo, e a página mais rápida (cada instrumento guarda as notas já calculadas).
