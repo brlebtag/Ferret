@@ -155,3 +155,14 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Configuração local do Claude Code e protótipos; as skills do projeto vão no git
+.claude/*
+!.claude/skills/
+
+# testes de regressão: saídas que diferem das referências
+test/out/
+
+# o que a linha de comando gera ao lado dos exemplos
+saida/
+*.wav
