@@ -20,6 +20,9 @@
   };
   // a faixa em que cada timbre soa bem (MIDI); fora dela o --check avisa
   const RANGE = { bass: [24, 60], pad: [36, 96], pluck: [36, 96], bell: [55, 108] };
+  // os efeitos (sfx): as ondas e as opções
+  const SFX_WAVES = ['square', 'saw', 'sine', 'triangle', 'noise'];
+  const SFX_OPTS = ['pitch', 'time', 'attack', 'cut', 'res', 'duty', 'vol', 'variations', 'vary'];
 
   class FerretError extends Error {
     constructor(file, line, col, msg) {
@@ -231,7 +234,7 @@
       return null;
     }
 
-    const chooses = {}, notes = [], layers = [];
+    const chooses = {}, notes = [], layers = [], sfx = {}, stingers = {};
     const lines = text.replace(/^﻿/, '').split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
       const ln = i + 1;
@@ -249,9 +252,9 @@
 
       if (indented) {
         if (!block) fail(ln, ws[0].col, 'linha recuada fora de um pattern ou section. Tire o recuo ou ponha um pattern/section antes.');
-        if (block.kind === 'pattern') {
+        if (block.kind === 'pattern' || block.kind === 'stinger') {
           const cs = colonSplit(ws);
-          if (!cs) fail(ln, ws[0].col, `no pattern ${block.name}, cada linha é "instrumento : passos". Ex.: bumbo : x . . . x . . .`);
+          if (!cs) fail(ln, ws[0].col, `no ${block.kind} ${block.name}, cada linha é "instrumento : passos". Ex.: bumbo : x . . . x . . .`);
           const nm = cs.name.w.replace(/:$/, '');
           const { rest, opts } = splitOpts(cs.after, ln, ['step', 'oct', 'vel', 'gate']);
           block.tracks.push({ inst: nm, instCol: cs.name.col, steps: rest, opts, line: ln });
@@ -340,6 +343,66 @@
       } else if (cmd === 'arrange') {
         const { rest, opts } = splitOpts(ws.slice(1), ln, ['loop']);
         arrange = { list: rest, opts, line: ln };
+      } else if (cmd === 'stinger') {
+        // um toque curto por cima da música: stinger achou : caixinha 1 3 5 8 step=1/16 (ou um bloco, como o pattern)
+        if (ws.length < 2) fail(ln, ws[0].col, 'stinger precisa de nome. Ex.: stinger achou : caixinha 1 3 5 8 step=1/16');
+        const cs = colonSplit(ws.slice(1));
+        const nameW = cs ? cs.name : ws[1], name = nameW.w.replace(/:$/, '');
+        if (stingers[name]) fail(ln, nameW.col, `o stinger ${name} já existe (linha ${stingers[name].line})`);
+        if (cs) {
+          if (!cs.after.length || cs.after[0].w.includes('=')) fail(ln, nameW.col, `stinger ${name}: depois dos dois-pontos vêm o instrumento e os passos. Ex.: stinger ${name} : caixinha 1 3 5 8 step=1/16`);
+          const { rest, opts } = splitOpts(cs.after.slice(1), ln, ['step', 'oct', 'vel', 'gate']);
+          if (!rest.length) fail(ln, cs.after[0].col, `stinger ${name}: faltam os passos. Ex.: stinger ${name} : ${cs.after[0].w} 1 3 5 8`);
+          stingers[name] = { kind: 'stinger', name, opts: {}, tracks: [{ inst: cs.after[0].w, instCol: cs.after[0].col, steps: rest, opts, line: ln }], line: ln, col: nameW.col };
+        } else {
+          const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate']);
+          block = { kind: 'stinger', name, opts, tracks: [], line: ln, col: nameW.col };
+          stingers[name] = block;
+        }
+      } else if (cmd === 'sfx') {
+        // um efeito curto: sfx coleta square pitch=880>1320 time=0.12 variations=5
+        if (ws.length < 3) fail(ln, ws[0].col, 'sfx precisa de nome e onda. Ex.: sfx coleta square pitch=880>1320 time=0.12');
+        const name = ws[1].w;
+        if (sfx[name]) fail(ln, ws[1].col, `o efeito ${name} já existe (linha ${sfx[name].line})`);
+        if (ws[2].w.includes('=')) fail(ln, ws[2].col, `sfx ${name}: depois do nome vem a onda (${SFX_WAVES.join(', ')}). Ex.: sfx ${name} square ${ws[2].w}`);
+        const waves = ws[2].w.split('+');
+        for (const w of waves) if (!SFX_WAVES.includes(w)) fail(ln, ws[2].col, `a onda "${w}" não existe. Use: ${SFX_WAVES.join(', ')}, ou some duas com + (noise+saw)`);
+        const { rest, opts } = splitOpts(ws.slice(3), ln, SFX_OPTS);
+        for (const r of rest) warn(ln, r.col, `"${r.w}" sobrando no sfx ${name}; ele é ignorado. As opções são nome=valor`);
+        // um valor ou dois (de um a outro: 880>1320); hz: aceita uma nota (A5)
+        const range = (k, def, lo, hi, what, hz) => {
+          if (opts[k] === undefined) return def;
+          const parts = String(opts[k]).split('>');
+          if (parts.length > 2) fail(ln, opts['@' + k], `${k}=${opts[k]}: use um valor (${k}=880) ou dois, de um ao outro (${k}=880>1320)`);
+          const vals = parts.map((p) => {
+            const m = hz ? T.parseNoteName(p) : null;
+            const v = m !== null && m !== undefined ? 440 * Math.pow(2, (m - 69) / 12) : Number(p);
+            if (!Number.isFinite(v) || v < lo || v > hi) fail(ln, opts['@' + k], `${k}=${opts[k]}: ${what} vai de ${lo} a ${hi}${hz ? ' Hz (ou uma nota, como A5)' : ''}`);
+            return v;
+          });
+          return [vals[0], vals[vals.length - 1]];
+        };
+        const one = (k, def, lo, hi, what) => {
+          if (opts[k] === undefined) return def;
+          const raw = String(opts[k]), ms = /ms$/i.test(raw);
+          const v = Number(raw.replace(/m?s$/i, '')) / (ms ? 1000 : 1);
+          if (!Number.isFinite(v) || v < lo || v > hi) fail(ln, opts['@' + k], `${k}=${opts[k]}: ${what} vai de ${lo} a ${hi}`);
+          return v;
+        };
+        const time = one('time', 0.3, 0.01, 10, 'a duração (em segundos: 0.12, ou 120ms)');
+        const e = {
+          kind: 'sfx', name, waves, line: ln, col: ws[1].col, time,
+          pitch: range('pitch', [440, 440], 20, 20000, 'a altura', true),
+          attack: one('attack', 0.005, 0, time, `a entrada (em segundos, até o time=${time})`),
+          cut: range('cut', null, 20, 20000, 'o filtro', true),
+          res: one('res', 0, 0, 0.95, 'a ressonância'),
+          duty: one('duty', 0.5, 0.05, 0.95, 'a largura do square'),
+          vol: one('vol', 0, -60, 3, 'o volume (em dB, a partir do pico em −3 dBFS)'),
+          variations: one('variations', 1, 1, 16, 'o número de versões'),
+          vary: one('vary', 0.1, 0, 0.5, 'o quanto cada versão muda'),
+        };
+        if (!Number.isInteger(e.variations)) fail(ln, opts['@variations'], `variations=${opts.variations}: use um número inteiro de versões, de 1 a 16`);
+        sfx[name] = e;
       } else if (cmd === 'layer') {
         // as camadas da música do jogo: layer perigo : bumbo palma off. O som do WAV não muda
         const cs = colonSplit(ws.slice(1));
@@ -362,7 +425,7 @@
         if (chooses[c.name]) fail(ln, c.col, `a escolha de ${c.name} já existe (linha ${chooses[c.name].line})`);
         chooses[c.name] = c;
       } else {
-        fail(ln, ws[0].col, `não conheço "${cmd}". Os comandos são: song, inst, chords, pattern, section, arrange, layer, e a conversa: note, ask, choose`);
+        fail(ln, ws[0].col, `não conheço "${cmd}". Os comandos são: song, inst, chords, pattern, section, arrange, layer, stinger, sfx, e a conversa: note, ask, choose`);
       }
     }
 
@@ -389,8 +452,19 @@
     // o arrange que falta iria logo depois da última linha escrita
     let lastLine = lines.length;
     while (lastLine > 0 && !stripComment(lines[lastLine - 1]).trim() && !lines[lastLine - 1].trim()) lastLine--;
-    if (!arrange) fail(lastLine + 1, 1, 'falta o arrange (a ordem das seções). Ex.: arrange intro a b a');
-    if (!arrange.list.length) fail(arrange.line, 1, 'o arrange está vazio. Ex.: arrange intro a b a');
+    // os efeitos dão nome a arquivos (sons_coleta.wav): o nome não pode ser o de uma seção, o de outro efeito nem "loop"
+    for (const [kind, list] of [['sfx', sfx], ['stinger', stingers]]) {
+      for (const n in list) {
+        const x = list[n];
+        if (sections[n]) fail(x.line, x.col, `o ${kind} ${n} tem o nome da seção ${n} (linha ${sections[n].line}), e os arquivos dos dois teriam o mesmo nome. Mude um deles`);
+        if (n === 'loop') fail(x.line, x.col, `loop é o nome do arquivo do loop (musica_loop.wav): dê outro nome ao ${kind}`);
+      }
+    }
+    for (const n in stingers) if (sfx[n]) fail(stingers[n].line, stingers[n].col, `o stinger ${n} tem o nome do sfx ${n} (linha ${sfx[n].line}), e os arquivos dos dois teriam o mesmo nome. Mude um deles`);
+    // um arquivo só de efeitos (sfx, stinger) não precisa de música
+    const music = !!arrange || !(Object.keys(sfx).length || Object.keys(stingers).length);
+    if (!arrange && music) fail(lastLine + 1, 1, 'falta o arrange (a ordem das seções). Ex.: arrange intro a b a');
+    if (arrange && !arrange.list.length) fail(arrange.line, 1, 'o arrange está vazio. Ex.: arrange intro a b a');
 
     // ---------- da escrita para as notas ----------
     const [mNum, mDen] = song.meter;
@@ -402,7 +476,8 @@
     // um pattern vira notas: devolve { length (semibreves), notes:[{inst,t,dur,midi,vel,line}] }
     const patCache = {};
     function patternNotes(p) {
-      if (patCache[p.name]) return patCache[p.name];
+      const ck = `${p.kind}:${p.name}`, free = p.kind === 'stinger';
+      if (patCache[ck]) return patCache[ck];
       const notes = [];
       let length = 0;
       for (const tr of p.tracks) {
@@ -426,7 +501,7 @@
         let group = [], barNo = 1, idx = 0, sawBar = false;
         const checkGroup = (g, isEnd) => {
           if (!g.length) return;
-          if (g.length !== Math.round(spb) && (sawBar || !isEnd)) {
+          if (!free && g.length !== Math.round(spb) && (sawBar || !isEnd)) {
             warn(tr.line, g[0].col, `o compasso ${barNo} de ${p.name}/${tr.inst} tem ${g.length} passos de ${fmtFrac(step)}, e o ${mNum}/${mDen} pede ${Math.round(spb)}. Tire ou junte notas.`);
           }
         };
@@ -461,19 +536,19 @@
         }
         checkGroup(group, true);
         if (gate !== 1) for (let k = first; k < notes.length; k++) notes[k].dur *= gate;
-        if (!sawBar && idx % Math.round(spb) !== 0) {
+        if (!free && !sawBar && idx % Math.round(spb) !== 0) {
           warn(tr.line, tr.instCol, `${p.name}/${tr.inst} tem ${idx} passos de ${fmtFrac(step)}: não fecha o compasso (${Math.round(spb)} por compasso)`);
         }
         length = Math.max(length, idx * step);
       }
-      const res = { length: Math.max(barWn, Math.ceil(length / barWn - 1e-9) * barWn), notes };
-      patCache[p.name] = res;
+      const res = { length: Math.max(barWn, Math.ceil(length / barWn - 1e-9) * barWn), raw: length, notes };
+      patCache[ck] = res;
       return res;
     }
 
     let t0 = 0, loopStart = null;
     const occ = {};
-    for (const sx of arrange.list) {
+    for (const sx of arrange ? arrange.list : []) {
       const sec = sections[sx.w];
       if (!sec) fail(arrange.line, sx.col, `a seção ${sx.w} não existe. Crie com: section ${sx.w} bars=4`);
       used.sections.add(sx.w);
@@ -572,10 +647,17 @@
       }
       t0 += len;
     }
-    if (arrange.opts.loop !== undefined && loopStart === null) fail(arrange.line, arrange.opts['@loop'], `loop=${arrange.opts.loop}: essa seção não está no arrange`);
+    if (arrange && arrange.opts.loop !== undefined && loopStart === null) fail(arrange.line, arrange.opts['@loop'], `loop=${arrange.opts.loop}: essa seção não está no arrange`);
+
+    // os stingers: as notas de cada um, a partir do 0
+    const stingerList = Object.values(stingers).map((st) => {
+      if (!st.tracks.length) fail(st.line, st.col, `o stinger ${st.name} não tem passos. Ex.: stinger ${st.name} : caixinha 1 3 5 8 step=1/16`);
+      const r = patternNotes(st);
+      return { name: st.name, line: st.line, length: r.raw, events: r.notes.map((n) => Object.assign({}, n, { stinger: st.name })) };
+    });
 
     // ---------- o que foi escrito e não toca ----------
-    const playing = new Set(events.map((e) => e.inst));
+    const playing = new Set(events.map((e) => e.inst).concat(stingerList.flatMap((s) => s.events.map((e) => e.inst))));
     for (const n in insts) if (!playing.has(n)) warn(insts[n].line, 1, `o instrumento ${n} não toca em nenhuma seção`);
     // as versões de uma escolha não tocam todas: quem avisa é a escolha que não toca
     const inChoose = new Set();
@@ -631,10 +713,11 @@
     warnings.sort((a, b) => a.line - b.line || a.col - b.col);
     const conversa = { notes, choices: Object.values(chooses), locks: talk(text).locks };
     // o que foi escrito, para o estúdio da página (js/edit.js): as linhas de cada coisa, com as palavras e as colunas
-    const defs = { insts, chords, patterns, sections, arrange, chooses, versionOf };
-    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: t0, loopStart, loopLine: arrange.line, warnings, talk: conversa, defs,
+    const defs = { insts, chords, patterns, sections, arrange, chooses, versionOf, sfx, stingers };
+    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: t0, loopStart, loopLine: arrange ? arrange.line : null, warnings, talk: conversa, defs,
+      music, sfx: Object.values(sfx), stingers: stingerList,
       layers: layers.map((l) => ({ name: l.name, insts: l.insts.map((x) => x.w), off: l.off, line: l.line })) };
   }
 
-  F.lang = { parse, talk, setOption, quote, unquote, stripComment, words, fraction, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS };
+  F.lang = { parse, talk, setOption, quote, unquote, stripComment, words, fraction, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, SFX_WAVES, SFX_OPTS };
 })(globalThis.Ferret = globalThis.Ferret || {});

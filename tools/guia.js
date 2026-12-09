@@ -80,7 +80,9 @@ const ref = fs.readFileSync(refFile, 'utf8');
 const prose = ref.replace(/^```[^\n]*\n[\s\S]*?^```$/gm, ''); // sem os blocos de código, que desalinham as crases
 const words = new Set([...prose.matchAll(/`([^`\n]+)`/g)].flatMap((m) => m[1].split(/\s+/)));
 const need = [];
-for (const c of ['song', 'inst', 'chords', 'pattern', 'section', 'arrange', 'play', 'note', 'ask', 'choose', 'lock']) need.push([c, 'o comando']);
+for (const c of ['song', 'inst', 'chords', 'pattern', 'section', 'arrange', 'play', 'note', 'ask', 'choose', 'lock', 'layer', 'sfx', 'stinger']) need.push([c, 'o comando']);
+for (const w of F.lang.SFX_WAVES) need.push([w, 'a onda do sfx']);
+for (const o of F.lang.SFX_OPTS) need.push([`${o}=`, 'a opção do sfx']);
 for (const t of F.lang.INST_TYPES) need.push([t, 'o tipo de instrumento']);
 for (const k in F.lang.INST_OPTS) for (const o of F.lang.INST_OPTS[k]) need.push([`${o}=`, `a opção de ${k === 'common' ? 'todos os instrumentos' : k}`]);
 for (const o of ['tempo', 'key', 'meter', 'seed', 'target', 'room', 'step', 'oct', 'vel', 'bars', 'gate', 'loop', 'done', 'answer', 'use']) need.push([`${o}=`, 'a opção']);

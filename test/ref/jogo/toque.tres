@@ -1,0 +1,79 @@
+[gd_resource type="AudioStreamInteractive" format=3]
+
+[ext_resource type="AudioStream" path="toque_a.ogg" id="1"]
+[ext_resource type="AudioStream" path="toque_achou.ogg" id="2"]
+
+[resource]
+clip_count = 3
+clip_0/name = &"a"
+clip_0/stream = ExtResource("1")
+clip_0/auto_advance = 1
+clip_0/next_clip = 1
+clip_1/name = &"a (2)"
+clip_1/stream = ExtResource("1")
+clip_1/auto_advance = 1
+clip_1/next_clip = 2
+clip_2/name = &"a (3)"
+clip_2/stream = ExtResource("1")
+clip_2/auto_advance = 1
+clip_2/next_clip = 0
+_transitions = {
+Vector2i(-1, -1): {
+"fade_beats": 1.0,
+"fade_mode": 4,
+"from_time": 2,
+"to_time": 1
+},
+Vector2i(0, 1): {
+"fade_beats": 0.0,
+"fade_mode": 0,
+"from_time": 2,
+"to_time": 1
+},
+Vector2i(1, 2): {
+"fade_beats": 0.0,
+"fade_mode": 0,
+"from_time": 2,
+"to_time": 1
+},
+Vector2i(2, 0): {
+"fade_beats": 0.0,
+"fade_mode": 0,
+"from_time": 2,
+"to_time": 1
+}
+}
+metadata/toques = {
+"achou": ExtResource("2")
+}
+
+# toque_a.ogg.import
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=110.0
+beat_count=8
+bar_beats=4
+
+# toque_moeda.tres
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="toque_moeda_1.ogg" id="1"]
+[ext_resource type="AudioStream" path="toque_moeda_2.ogg" id="2"]
+[ext_resource type="AudioStream" path="toque_moeda_3.ogg" id="3"]
+[ext_resource type="AudioStream" path="toque_moeda_4.ogg" id="4"]
+[ext_resource type="AudioStream" path="toque_moeda_5.ogg" id="5"]
+
+[resource]
+streams_count = 5
+stream_0/stream = ExtResource("1")
+stream_1/stream = ExtResource("2")
+stream_2/stream = ExtResource("3")
+stream_3/stream = ExtResource("4")
+stream_4/stream = ExtResource("5")

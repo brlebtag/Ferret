@@ -1,0 +1,2 @@
+# saída: 2
+ferret: --diff: efeitos.ferret só tem efeitos (sfx, stinger), sem música para comparar

@@ -106,7 +106,8 @@
   // o .tres da música interativa. entries: a fila (chain); files[i]: o arquivo do trecho i (sem camadas) ou a lista
   // dos arquivos das camadas dele (com camadas, na ordem de layers). As cópias usam o mesmo som. Os caminhos são
   // relativos ao .tres.
-  function tresText(entries, files, layers) {
+  // toques: [{ name, file }], os stingers que o ferret_musica.gd toca por cima (toque("achou"))
+  function tresText(entries, files, layers, toques = []) {
     const ext = [], subs = [], head = '[gd_resource type="AudioStreamInteractive" format=3]';
     let id = 0;
     const extId = (file) => { id++; ext.push(`[ext_resource type="AudioStream" path="${file}" id="${id}"]`); return id; };
@@ -135,13 +136,14 @@
     const all = [tr(-1, -1, 4, '1.0'), ...pairs.map(([x, y]) => tr(x, y, 0, '0.0'))];
     res.push('_transitions = {', all.map((t) => t.join('\n')).join(',\n'), '}');
     if (layers) res.push(`metadata/camadas = PackedStringArray(${layers.map((l) => `"${l.name}"`).join(', ')})`);
+    if (toques.length) res.push('metadata/toques = {', toques.map((t) => `"${t.name}": ExtResource("${extId(t.file)}")`).join(',\n'), '}');
     return [head, ext.join('\n'), ...subs, res.join('\n')].join('\n\n') + '\n';
   }
 
   // Tudo da música do jogo, menos o OGG: os trechos, o som de cada um (ou de cada camada), a fila e o texto do .tres e
   // dos .import. base: o começo do nome dos arquivos (floresta: floresta_intro.ogg). onPart({ file, L, R, import })
   // recebe o som de cada arquivo assim que ele fica pronto (para não guardar todos de uma vez).
-  function build(score, gainDb, base, onPart) {
+  function build(score, gainDb, base, onPart, toques = []) {
     const cl = clips(score);
     if (cl.length > MAX_CLIPS) throw new Error(`a música tem ${cl.length} trechos, e o Godot aceita até ${MAX_CLIPS}. Junte seções no arrange`);
     const layers = layersOf(score);
@@ -160,7 +162,7 @@
       files.push(layers ? want.map((p) => p.file) : want[0].file);
     }
     const ch = chain(cl, barN, tailN);
-    return { clips: cl, entries: ch.entries, copies: ch.copies, chainOk: ch.ok, layers, bpm, barBeats, files: parts, tres: tresText(ch.entries, files, layers) };
+    return { clips: cl, entries: ch.entries, copies: ch.copies, chainOk: ch.ok, layers, bpm, barBeats, files: parts, tres: tresText(ch.entries, files, layers, toques) };
   }
 
   // o ajudante do jogo: um AudioStreamPlayer com trecho() e camada()
@@ -168,6 +170,7 @@
 ## Ferret: a música do jogo. Ponha este script num AudioStreamPlayer e, no stream, o .tres que o ferret gravou.
 ##   trecho("b")                   vai para o trecho b no próximo compasso (o nome é o da seção); parado, começa nele
 ##   camada("perigo", true, 1.0)   liga uma camada aos poucos, em 1 segundo (false desliga)
+##   toque("achou")                toca um stinger por cima da música
 ## Os trechos seguem sozinhos, na ordem do arrange, e voltam para o loop=. As cópias, como "a (2)", têm o som do
 ## trecho a: com elas, o Godot não corta a cauda de um trecho quando a fila volta para ele.
 
@@ -214,7 +217,30 @@ func camada(nome: String, ligada: bool, segundos := 1.0) -> void:
 		var de := db_to_linear(s.get_sync_stream_volume(k)) if s.get_sync_stream_volume(k) > -59.0 else 0.0
 		var tw := create_tween()
 		tw.tween_method(func(v: float) -> void: s.set_sync_stream_volume(k, linear_to_db(v) if v > 0.001 else -60.0), de, 1.0 if ligada else 0.0, max(segundos, 0.01))
+
+var _toques := {}
+
+func toque(nome: String) -> void:
+	var it := _musica()
+	if it == null:
+		return
+	var t: Dictionary = it.get_meta("toques", {})
+	if not t.has(nome):
+		push_error("Ferret: o toque %s não existe. Os toques: %s" % [nome, ", ".join(PackedStringArray(t.keys()))])
+		return
+	var p: AudioStreamPlayer = _toques.get(nome)
+	if p == null:
+		p = AudioStreamPlayer.new()
+		p.stream = t[nome]
+		add_child(p)
+		_toques[nome] = p
+	p.bus = bus
+	p.volume_db = volume_db
+	p.play()
 `;
 
-  F.jogo = { MAX_CLIPS, beat, clips, chain, layersOf, renderClip, importText, tresText, build, HELPER };
+  // os stingers que a música do jogo toca por cima: { name, file } (o OGG que a exportação grava)
+  const toquesOf = (score, base) => score.stingers.map((st) => ({ name: st.name, file: `${base}_${st.name}.ogg` }));
+
+  F.jogo = { MAX_CLIPS, beat, clips, chain, layersOf, renderClip, importText, tresText, build, HELPER, toquesOf };
 })(globalThis.Ferret = globalThis.Ferret || {});

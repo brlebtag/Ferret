@@ -25,6 +25,7 @@ node cli/ferret.js musica.ferret --info --json    # os mesmos números, em JSON
 node cli/ferret.js musica.ferret                  # grava musica.wav (e musica_loop.wav, com loop=)
 node cli/ferret.js musica.ferret -o musica.ogg     # o mesmo em OGG (ou .mp3), pelo ffmpeg
 node cli/ferret.js musica.ferret -o godot/musica.tres --godot-check --ouvir   # a música do jogo (Godot 4), tocada e comparada
+node cli/ferret.js sons.ferret                    # os efeitos (sfx, stinger): sons_moeda_1.wav…, sons_achou.wav
 ```
 
 1. **`--check` sem aviso**, ou cada aviso entendido. Os avisos dizem a linha e o conserto.
@@ -123,7 +124,7 @@ Com `--json`, o `--check`, o `--info`, o `--at`, o `--diff` e o `--notes` saem n
 
 - **`#` grudado é sustenido;** o comentário precisa de um espaço antes.
 - **Texto vai entre aspas,** e aspas dentro do texto não valem: use `'`.
-- **O `-o` é só do WAV** e termina em `.wav`. O nome da folha vem logo depois do `--contact` (`--contact olhar.png`). Um `-o` numa conferência fica de fora, com um aviso: leia a saída de erro.
+- **O `-o` grava o som** e termina em `.wav`, `.ogg`, `.mp3` ou `.tres` (a música do jogo). O nome da folha vem logo depois do `--contact` (`--contact olhar.png`). Um `-o` numa conferência fica de fora, com um aviso: leia a saída de erro.
 - **Uma nota fora da faixa do timbre** dá aviso. Mude o `oct=` da linha (ou do pattern).
 - **Um pattern mais longo que a seção** perde o fim. O aviso diz quantos compassos cada um tem.
 - **O loop volta para a primeira vez** que a seção do `loop=` aparece. A emenda é conferida no `--check`.

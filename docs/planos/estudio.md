@@ -697,3 +697,53 @@ Fica para a segunda parte, com a sua escuta: `sfx coleta square pitch=880>1320 t
 - **Na página,** o Mixer ganhou a linha "camadas do jogo": um clique cala ou solta a camada inteira (só para ouvir).
 - **Testes:** `test/jogo.js` (a soma, a fila, o texto do `.tres` e dos `.import`, o md5 de cada trecho, e as duas gravações com o ffmpeg), os casos `camadas.ferret` e `erros/e_layer.ferret`, e cinco comandos novos em `test/comandos.txt` (sem ffmpeg, sem Godot, `--ouvir` sozinho, `--godot-check` fora do lugar).
 - **Para ouvir:** nada mudou no som das músicas de antes. Vale ouvir no Godot a floresta trocando de trecho pelo `trecho()` (o velho some em uma batida), e o `camada()` subindo.
+
+## 12. A etapa 7, segunda parte: os efeitos (0.7.1)
+
+Os sons curtos do jogo, escritos no mesmo `.ferret`. As escolhas que fiz sozinho estão marcadas com *.
+
+- **`sfx coleta square pitch=880>1320 time=0.12 variations=5`:** um efeito, como no sfxr.
+  - **As ondas:** `square`, `saw`, `sine`, `triangle` e `noise`, que se somam com `+` (`noise+saw`).
+  - **As opções:**
+    - `pitch=` diz a altura em Hz ou numa nota (`A5`); com `>`, ela vai de um valor ao outro;
+    - `time=` é a duração, e `attack=` a entrada;
+    - `cut=` é o filtro, que também aceita `>`, e `res=` a ressonância dele;
+    - `duty=` é a largura do `square`, e `vol=` o volume.
+  - **As variações:** com `variations=5`, saem cinco versões, e `vary=0.1` diz o quanto cada uma muda (10% na altura, no filtro e metade disso na duração)*. A primeira é a escrita, sem sorteio*. O sorteio sai do `seed=`, como tudo.
+  - **O volume:** o pico da versão mais alta fica em −3 dBFS*, e o `vol=` muda a partir daí.
+- **`stinger achou : caixinha 1 3 5 8 step=1/16`:** um toque curto, no tom e no andamento da música, com os instrumentos dela.
+  - Ele se escreve como uma linha de pattern. Com vários instrumentos, vira um bloco, como o `pattern`.
+  - Ele sai no volume da música (o mesmo ganho)*, com a sala dela.
+- **Só efeitos:** um arquivo pode ter só `sfx` e `stinger`, sem `arrange`.
+  - A linha de comando grava só os efeitos.
+  - A página mostra os efeitos no estúdio, e não tem música para tocar.
+  - As conferências da música (`--contact`, `--at`, `--diff`, `--notes`) dizem que o arquivo só tem efeitos.
+- **Os arquivos:**
+  - `ferret sons.ferret` grava `sons_coleta_1.wav` … `sons_coleta_5.wav` (sem variações, só `sons_coleta.wav`) e `sons_achou.wav`, ao lado da música. Com `-o sons.ogg` ou `.mp3`, no mesmo formato.
+  - Com `-o godot/sons.tres`, cada efeito com variações vira um `AudioStreamRandomizer` (`sons_coleta.tres`), que sorteia uma versão a cada vez, sem repetir a última. O efeito de uma versão só e o toque ficam num OGG.
+  - O `.tres` da música guarda os toques, e o `ferret_musica.gd` ganha `toque("achou")`: o toque soa por cima da música.
+- **Na página:** o estúdio ganha a linha "efeitos". Cada efeito é um bloco com ▶ e um botão para cada versão, e um clique no nome leva à linha.
+- **Conferir:**
+  - o md5 do som de cada efeito entra na referência do caso (`test/ref/*.json`), só nos casos com efeitos;
+  - o `.tres` do randomizador fica junto dos testes do jogo.
+- **Para ouvir:** é som novo, então depende do seu ouvido. Os exemplos são uma moeda, um pulo, uma queda, uma explosão e o toque de achar um item.
+
+### 12.1 Como ficou (0.7.1)
+
+- **O leitor** (`js/lang.js`) aceita `sfx` e `stinger`.
+  - O stinger usa as mesmas notas do pattern, mas não precisa encher o compasso (sem os avisos de compasso).
+  - Um arquivo só de efeitos não precisa de `arrange`.
+  - Um efeito não pode ter o nome de uma seção, de outro efeito nem `loop`, porque os arquivos teriam o mesmo nome.
+- **O som:** `F.synth.sfxSound` faz as ondas e o filtro, e o `js/efeitos.js` faz as versões, o volume e o toque.
+  - O `square` e o `saw` usam o PolyBLEP, como os outros timbres, para não chiar.
+  - O ruído troca de valor 16 vezes por volta da altura.
+- **A linha de comando** grava os efeitos ao lado da música, no formato do `-o`.
+  - Com `.tres`: um OGG por versão e o `AudioStreamRandomizer`. Na música, os toques entram em `metadata/toques`, e o `ferret_musica.gd` ganhou o `toque()`.
+  - Conferido no Godot 4.7.2: o randomizador tem as 5 versões, o `toque("achou")` soa por cima, e um nome errado diz os toques que existem. O `--godot-check` lista os toques.
+- **Na página:** a linha "efeitos" fica embaixo das faixas do estúdio.
+  - O ▶ de um efeito com versões toca a versão seguinte a cada clique*. Não usei sorteio, porque o Ferret não tem `Math.random`; no jogo, quem sorteia é o Godot.
+  - Num arquivo só de efeitos, a página diz "Só efeitos" e o estúdio mostra só essa linha.
+- **O exemplo** `exemplos/efeitos.ferret` traz sete efeitos e um toque em bloco. O caso `test/casos/toque.ferret` junta música, toque e efeitos.
+  - O md5 de cada efeito entra no `.json` da referência, e o texto do sorteio e dos toques entra no `test/ref/jogo/toque.tres`.
+  - Há três casos de erro novos.
+- **Para ouvir:** abra o exemplo dos efeitos na página e toque cada um no estúdio. Confira se a moeda, o pulo, o dano, a queda, o laser, a explosão e o passo soam como o nome, e se o toque `achou` cabe por cima da música.

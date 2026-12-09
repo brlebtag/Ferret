@@ -1,0 +1,19 @@
+# Efeitos: uma música curta com um toque por cima e dois efeitos (um com versões)
+song tempo=110 key=G seed=9 room=1.2
+inst sino  bell decay=1.2
+inst baixo bass cut=400
+
+chords c : I V
+
+section a bars=2 chords=c
+  sino  : arp up 1/8 oct=5
+  baixo : root 1/4
+
+arrange a loop=a
+
+# um toque por cima: o jogo toca quando acha um item
+stinger achou : sino 1 3 5 8 step=1/16 oct=5
+
+# os efeitos: a moeda com cinco versões, e a queda
+sfx moeda square pitch=B5>E6 time=0.12 duty=0.25 variations=5
+sfx queda noise+saw pitch=600>80 time=0.6 cut=2000>200

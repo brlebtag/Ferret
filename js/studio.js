@@ -187,6 +187,8 @@
       box.appendChild(b);
     }
     if (!score) { box.appendChild(el('div', 'stEmpty', 'Escreva uma música no código: o estúdio aparece aqui.')); return; }
+    const fx = effectsBox();
+    if (!score.music) { if (fx) box.appendChild(fx); return; }
     const nb = score.bars.length, barWn = score.barWn;
     const avail = box.clientWidth - LAB - 14;
     const bp = Math.max(34, Math.min(170, avail / nb));
@@ -202,6 +204,7 @@
     scroll.appendChild(grid);
     box.appendChild(scroll);
     scroll.scrollLeft = left;
+    if (fx) box.appendChild(fx);
     const ed = editorBox();
     if (ed) { box.appendChild(ed); const es = ed.querySelector('.stEdScroll'); if (es) es.scrollLeft = edLeft; }
   }
@@ -824,6 +827,43 @@
       return out;
     });
   }
+  // os efeitos (sfx e stinger): o nome leva à linha, o ▶ toca (o sfx, uma versão por vez; os números, cada versão)
+  function effectsBox() {
+    if (!score.sfx.length && !score.stingers.length) return null;
+    const b = el('div', 'stFx');
+    b.appendChild(el('span', 'stFxHead', 'efeitos'));
+    for (const e of score.sfx) {
+      const g = el('span', 'stFxItem');
+      g.append(button(e.name, `sfx ${e.name} (linha ${e.line}): clique para ir à linha`, () => api.goTo(e.line, 1), 'link'));
+      g.append(button('▶', e.variations > 1 ? `Toca a próxima das ${e.variations} versões (no jogo, o Godot sorteia)` : 'Toca o efeito', () => playSfx(e, null)));
+      if (e.variations > 1) for (let k = 0; k < e.variations; k++) g.append(button(String(k + 1), `Toca a versão ${k + 1}${k ? '' : ' (a escrita)'}`, () => playSfx(e, k), 'stFxVar'));
+      b.appendChild(g);
+    }
+    for (const st of score.stingers) {
+      const g = el('span', 'stFxItem');
+      g.append(button(st.name, `stinger ${st.name} (linha ${st.line}): clique para ir à linha`, () => api.goTo(st.line, 1), 'link'));
+      g.append(button('▶', 'Toca o toque, no volume da música', () => {
+        const r = api.result && api.result(), gain = r && r.master ? r.master.gainDb : null;
+        try { const s = F.efeitos.stingerSound(score, st, gain); api.preview(s.L, s.R, F.render.SR); } catch (err) { /* sem som */ }
+      }));
+      b.appendChild(g);
+    }
+    return b;
+  }
+  // as versões calculadas guardam até a linha mudar; o ▶ sem número toca a versão seguinte (como o jogo, sem repetir)
+  const fxMemo = new Map();
+  let fxLast = -1;
+  function playSfx(e, k) {
+    const key = `${score.song.seed}|${lineText(e.line)}`;
+    let snd = fxMemo.get(key);
+    if (!snd) { snd = F.efeitos.sfxSounds(score, e); fxMemo.clear(); fxMemo.set(key, snd); }
+    if (k === null) {
+      k = (fxLast + 1) % snd.length;
+    }
+    fxLast = k;
+    api.preview(snd[k].L, snd[k].R, F.render.SR);
+  }
+
   // uma nota só, calculada aqui (é curta), com o timbre e as opções de agora
   function testNote(name, midi = null, loud = false) {
     const inst = score.insts[name];

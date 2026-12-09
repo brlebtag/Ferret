@@ -1,0 +1,2 @@
+# saída: 2
+ferret: efeitos.ferret só tem efeitos (sfx, stinger), sem arrange: --notes confere a música. Para os efeitos, use --check, ou grave com ferret efeitos.ferret

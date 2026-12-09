@@ -15,11 +15,13 @@ const VERSION = require(path.join(__dirname, '..', 'package.json')).version;
 const HELP = `Ferret ${VERSION} — música por código
 
 uso:
-  ferret musica.ferret                 grava musica.wav (e musica_loop.wav, se o arrange tem loop=)
+  ferret musica.ferret                 grava musica.wav (e musica_loop.wav, se o arrange tem loop=), e os
+                                       efeitos (sfx, stinger) ao lado: musica_moeda.wav, musica_achou.wav
   ferret musica.ferret -o trilha.wav   grava trilha.wav (e trilha_loop.wav)
   ferret musica.ferret -o trilha.ogg   o mesmo em OGG (ou .mp3), pelo ffmpeg
   ferret musica.ferret -o godot/trilha.tres   a música do jogo, para o Godot 4: um OGG por trecho (um por camada,
-                                       com layer), em fila, que o jogo troca no compasso
+                                       com layer), em fila, que o jogo troca no compasso; e os efeitos, com o
+                                       sorteio das versões (AudioStreamRandomizer)
   ferret godot/trilha.tres --godot-check   o Godot abre a música e diz como entendeu; com --ouvir, toca e compara
   ferret musica.ferret --check         só confere: lê, calcula o som e mostra os avisos (não grava nada)
   ferret musica.ferret --contact       a folha de conferência, musica.png (e os avisos)
@@ -72,7 +74,8 @@ function load(text, label, opts) {
     if (e instanceof F.lang.FerretError) return { error: e };
     throw e;
   }
-  return { score, res: F.render.render(score, opts) };
+  // um arquivo só de efeitos (sfx, stinger) não tem música para calcular
+  return { score, res: score.music ? F.render.render(score, opts) : null };
 }
 
 // a versão de um arquivo no git: "HEAD", "HEAD~1", um commit. Devolve { text } ou { error }
@@ -96,11 +99,46 @@ const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join('
 
 const OUT_KINDS = /\.(wav|ogg|mp3|tres)$/i;
 
+// "4 efeitos (11 versões) e 1 toque"
+function effectsLine(score) {
+  const v = score.sfx.reduce((a, e) => a + e.variations, 0), parts = [];
+  if (score.sfx.length) parts.push(`${score.sfx.length} efeito${score.sfx.length > 1 ? 's' : ''}${v > score.sfx.length ? ` (${v} versões)` : ''}`);
+  if (score.stingers.length) parts.push(`${score.stingers.length} toque${score.stingers.length > 1 ? 's' : ''}`);
+  return andList(parts);
+}
+
+// os efeitos (sfx e stinger), ao lado da música: base_nome.ext. write(arquivo, L, R) grava no formato do -o;
+// gainDb: o ganho final da música (o stinger sai no volume dela), ou null sem música. Devolve false se não gravou
+function writeEffects(score, gainDb, base, ext, write, o) {
+  const list = [];
+  for (const e of score.sfx) {
+    const files = F.efeitos.sfxFiles(base, e, ext), snd = F.efeitos.sfxSounds(score, e);
+    for (let k = 0; k < files.length; k++) if (!write(files[k], snd[k].L, snd[k].R)) return false;
+    const secs = snd.map((x) => x.L.length / 48000);
+    list.push({ kind: 'sfx', name: e.name, files, secs });
+    if (!o.quiet) o.say(`${files[0]}${files.length > 1 ? ` … ${path.basename(files[files.length - 1])}` : ''}: o efeito ${e.name}, ${files.length > 1 ? `${files.length} versões, ` : ''}${fmt(Math.min(...secs), 2)}${files.length > 1 ? ` a ${fmt(Math.max(...secs), 2)}` : ''} s`);
+  }
+  for (const st of score.stingers) {
+    const file = `${base}_${st.name}.${ext}`, snd = F.efeitos.stingerSound(score, st, gainDb);
+    if (!write(file, snd.L, snd.R)) return false;
+    list.push({ kind: 'stinger', name: st.name, files: [file], secs: [snd.L.length / 48000] });
+    if (!o.quiet) o.say(`${file}: o toque ${st.name}, ${fmt(snd.L.length / 48000, 2)} s`);
+  }
+  if (list.length) o.doc.efeitos = list;
+  return true;
+}
+
 // a música do jogo: o .tres, os OGGs e os .import; com o --godot-check, a conferência no Godot logo depois
 function writeGame(score, m, tres, ffmpeg, o) {
   let r;
-  try { r = G.exportGame(score, m.gainDb, tres, ffmpeg); } catch (e) { console.error(`ferret: -o ${tres}: ${e.message}`); return 1; }
+  try { r = G.exportGame(score, m ? m.gainDb : null, tres, ffmpeg); } catch (e) { console.error(`ferret: -o ${tres}: ${e.message}`); return 1; }
   const secs = (performance.now() - o.t0) / 1000;
+  if (r.efeitos.length) o.doc.efeitos = r.efeitos;
+  if (!r.music) {
+    if (!o.quiet) for (const e of r.efeitos) o.say(`${e.godot}: ${e.kind === 'sfx' ? `o efeito ${e.name}${e.files.length > 1 ? `, que sorteia uma de ${e.files.length} versões` : ''}` : `o toque ${e.name}`}`);
+    if (o.godotCheck) { console.error('ferret: o --godot-check confere a música do jogo, e este arquivo só tem efeitos'); return 2; }
+    return o.finish(0);
+  }
   o.doc.godot = { tres, clips: r.clips.map((c) => ({ name: c.name, section: c.section, bars: c.bars })), queue: r.entries.map((e) => ({ name: e.name, clip: e.clip, next: e.next })), layers: r.layers, bpm: r.bpm, barBeats: r.barBeats, files: r.files };
   if (!o.quiet) {
     const q = r.entries.map((e) => e.name), back = r.entries[r.entries.length - 1].next;
@@ -110,6 +148,7 @@ function writeGame(score, m, tres, ffmpeg, o) {
     if (!r.chainOk) o.say(`  AVISO: a cauda de algum trecho do loop é mais longa que a volta, e o Godot vai cortá-la. Aumente as seções do loop`);
     if (r.layers) o.say(`  camadas: ${r.layers.map((l) => `${l.name} (${l.insts.join(', ')})${l.off ? ', começa calada' : ''}`).join('; ')}`);
     o.say(`  ${r.files.length} OGG${r.files.length > 1 ? 's' : ''} com o .import ao lado (${r.files[0].file}…), e o ferret_musica.gd, para usar no jogo`);
+    for (const e of r.efeitos) o.say(`  ${e.godot}: ${e.kind === 'sfx' ? `o efeito ${e.name}${e.files.length > 1 ? `, que sorteia uma de ${e.files.length} versões` : ''}` : `o toque ${e.name} (no jogo: toque("${e.name}"))`}`);
   }
   if (!o.godotCheck) return o.finish(0);
   return checkInGodot(tres, { ffmpegAt: null, ffmpeg, godotAt: o.godotAt, ouvir: o.ouvir, quiet: o.quiet, asJson: o.asJson, doc: o.doc, finish: o.finish });
@@ -270,12 +309,18 @@ function main(argv) {
   const { score, res } = cur;
   for (const w of score.warnings) sayErr(w.message);
   doc.warnings = score.warnings.map(F.report.plainWarning);
-  const m = res.master;
+  const m = res && res.master;
+
+  // só efeitos: as conferências da música não valem
+  if (!score.music) {
+    const which = ['--contact', '--info', '--at', '--diff', '--notes'].filter((k, i) => [want.contact, want.info, want.at, want.diff, want.notes][i]);
+    if (which.length) { console.error(`ferret: ${label} só tem efeitos (sfx, stinger), sem arrange: ${andList(which)} confere${which.length > 1 ? 'm' : ''} a música. Para os efeitos, use --check, ou grave com ferret ${label}`); return 2; }
+  }
 
   if (inspect) {
     // os avisos do som: no --check e na folha
     let more = [];
-    if (want.check || want.contact) {
+    if ((want.check || want.contact) && res) {
       more = F.check.check(score, res);
       for (const w of more) sayErr(w.message);
       doc.warnings = doc.warnings.concat(more.map(F.report.plainWarning));
@@ -293,6 +338,7 @@ function main(argv) {
     if (want.diff) {
       const old = load(oldText, oldLabel, { loop: false, stems: true });
       if (old.error) return failed(old.error, 'diff');
+      if (!old.res) { console.error(`ferret: --diff: ${oldLabel} só tem efeitos (sfx, stinger), sem música para comparar`); return 2; }
       const opts = { oldText, newText: text };
       if (asJson) doc.diff = F.report.diffData(score, res, old.score, old.res, opts);
       else blocks.push(F.report.diff(score, res, old.score, old.res, opts));
@@ -311,10 +357,11 @@ function main(argv) {
       if (!quiet) say(`${png}: a folha de conferência (${img.w}×${img.h})`);
     }
     if (want.check || want.contact) {
-      if (asJson) doc.check = F.report.checkData(score, res);
+      if (asJson && res) doc.check = F.report.checkData(score, res);
       const n = score.warnings.length + more.length;
       const secs = (performance.now() - t0) / 1000;
-      if (!quiet || n) say(`${label}: ${n ? `${n} aviso${n > 1 ? 's' : ''}` : 'nenhum aviso'}. ${fmt(res.songSec)} s, ${fmt(m.lufs)} LUFS, pico ${fmt(m.peak)} dBFS (conferido em ${fmt(secs)} s)`);
+      const fx = effectsLine(score);
+      if (!quiet || n) say(`${label}: ${n ? `${n} aviso${n > 1 ? 's' : ''}` : 'nenhum aviso'}. ${res ? `${fmt(res.songSec)} s, ${fmt(m.lufs)} LUFS, pico ${fmt(m.peak)} dBFS` : 'Só efeitos'}${fx ? `${res ? ';' : ':'} ${fx}` : ''} (conferido em ${fmt(secs)} s)`);
     }
     return finish(0);
   }
@@ -324,8 +371,10 @@ function main(argv) {
   const wavPath = out || `${name}.wav`;
   fs.mkdirSync(path.dirname(path.resolve(wavPath)), { recursive: true });
   const write = (file, L, R) => {
-    try { if (kind === 'wav') fs.writeFileSync(file, F.fx.encodeWav(L, R, res.sr)); else G.encode(ffmpeg, L, R, file, kind); return true; } catch (e) { console.error(`ferret: ${e.message}`); return false; }
+    try { if (kind === 'wav') fs.writeFileSync(file, F.fx.encodeWav(L, R, 48000)); else G.encode(ffmpeg, L, R, file, kind); return true; } catch (e) { console.error(`ferret: ${e.message}`); return false; }
   };
+  const fxBase = wavPath.replace(/\.(wav|ogg|mp3)$/i, '');
+  if (!res) return writeEffects(score, null, fxBase, kind, write, { quiet, say, doc }) ? finish(0) : 1;
   if (!write(wavPath, res.L, res.R)) return 1;
   doc.wav = { path: wavPath, songSec: res.songSec, tailSec: res.tailSec, lufs: m.lufs, peak: m.peak };
   if (!quiet) say(`${wavPath}: ${fmt(res.songSec + res.tailSec)} s (${fmt(res.songSec)} s de música + ${fmt(res.tailSec)} s de cauda), ${fmt(m.lufs)} LUFS, pico ${fmt(m.peak)} dBFS — calculado em ${fmt(secs)} s`);
@@ -336,6 +385,7 @@ function main(argv) {
     doc.loop = { path: lp, sec: res.loop.loopSec, fromBar: bar, seamOk: res.loop.seam.ok };
     if (!quiet) say(`${lp}: ${fmt(res.loop.loopSec)} s (do compasso ${bar} ao fim), ${res.loop.seam.ok ? 'sem estalo na emenda' : 'PODE ESTALAR NA EMENDA (veja --check)'}`);
   }
+  if (!writeEffects(score, m.gainDb, fxBase, kind, write, { quiet, say, doc })) return 1;
   return finish(0);
 }
 

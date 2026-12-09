@@ -12,6 +12,10 @@ O mesmo arquivo dá sempre o mesmo som, byte a byte, no navegador e na linha de 
 - [pattern: o que está escrito nota por nota](#pattern-o-que-está-escrito-nota-por-nota)
 - [section: um trecho da música](#section-um-trecho-da-música)
 - [arrange: a ordem e o loop](#arrange-a-ordem-e-o-loop)
+- [layer: as camadas do jogo](#layer-as-camadas-do-jogo)
+- [sfx: os efeitos](#sfx-os-efeitos)
+- [stinger: os toques](#stinger-os-toques)
+- [A música do jogo (Godot)](#a-música-do-jogo-godot)
 - [A conversa: note, ask, choose e lock](#a-conversa-note-ask-choose-e-lock)
 - [Os avisos](#os-avisos)
 - [Conferir sem ouvir](#conferir-sem-ouvir)
@@ -278,6 +282,64 @@ section a bars=2 chords=c
 arrange intro a loop=a
 ```
 
+## sfx: os efeitos
+
+`sfx moeda square pitch=B5>E6 time=0.14` é um efeito curto de jogo: a moeda, o pulo, o dano, a explosão. Ele não é uma nota da música: é um som à parte, que vira um arquivo só dele (`musica_moeda.wav`, ao lado da música).
+
+Depois do nome vem a **onda**, o jeito do som:
+
+| onda | soa como |
+|---|---|
+| `square` | o bip dos jogos antigos; com `duty=` mais fino, fica mais anasalado |
+| `saw` | o serrote: cheio e áspero |
+| `sine` | o assobio limpo |
+| `triangle` | entre os dois: macio, com um pouco de brilho |
+| `noise` | o chiado: explosão, passo, vento |
+
+Duas ondas somadas vão juntas com `+`: `noise+saw`.
+
+| opção | o que faz | padrão |
+|---|---|---|
+| `pitch=` | a altura, em Hz (`880`) ou uma nota (`A5`); `pitch=880>1320` vai de uma à outra (sobe ou desce). No `noise`, ela muda a cor do chiado: mais alto, mais fino | `440` |
+| `time=` | a duração, em segundos (`0.12`) ou em milissegundos (`120ms`) | `0.3` |
+| `attack=` | quanto tempo o som leva para entrar; depois ele desce até o silêncio no fim do `time=` | `0.005` |
+| `cut=` | o filtro, que tira os agudos acima dele, em Hz ou nota; `cut=3000>200` vai fechando (a explosão que abafa) | sem filtro |
+| `res=` | o filtro mais "falante", perto do corte (de 0 a 0.95) | `0` |
+| `duty=` | só no `square`: a largura da onda (0.5 é a cheia; 0.12, a fina) | `0.5` |
+| `vol=` | o volume, em dB: 0 deixa o pico em −3 dBFS; `vol=-6` é mais baixo | `0` |
+| `variations=` | quantas versões (de 1 a 16): cada uma vira um arquivo, e o jogo sorteia uma a cada vez, para o ouvido não cansar | `1` |
+| `vary=` | o quanto cada versão muda a altura e o filtro (a duração muda metade disso): 0.1 é um décimo | `0.1` |
+
+A versão 1 é a escrita; as outras saem do `seed=` da música, então o mesmo arquivo dá os mesmos sons. Todas as versões têm o mesmo ganho: uma mais fraca continua mais fraca.
+
+```ferret
+# Três efeitos, sem música: a moeda com quatro versões
+song key=C seed=3
+sfx moeda square pitch=B5>E6 time=0.14 variations=4
+sfx dano saw pitch=420>110 time=0.28 cut=3200>400 res=0.3
+sfx explosao noise pitch=220>30 time=1.1 cut=5000>120
+```
+
+## stinger: os toques
+
+`stinger achou : sino 1 3 5 8 step=1/16` é um toque curto da música: o arpejo de quando o jogador acha um item. Ele usa os instrumentos e o tom da música, e sai no mesmo volume dela, com a mesma sala; no jogo, toca por cima da música.
+
+Os passos são os de um `pattern` (graus do tom, `-` segura, `.` é silêncio), numa linha só, com `step=`, `oct=`, `vel=` e `gate=`. Para mais de um instrumento, escreva em bloco, como o `pattern`:
+
+```text
+stinger achou step=1/16
+  sino  : 1 3 5 8 - - - -
+  harpa : 8 . . . 5 . 8 .
+```
+
+O toque não precisa encher o compasso: ele acaba quando a cauda some.
+
+**Um arquivo só de efeitos** (sem `section` nem `arrange`) também vale: a linha de comando grava só os efeitos, e a página mostra cada um no estúdio. O [exemplo dos efeitos](../../exemplos/efeitos.ferret) é assim. Os nomes dos efeitos não podem repetir os de uma seção (os arquivos teriam o mesmo nome).
+
+**Os arquivos:** cada efeito vai ao lado da música, com o nome dela na frente: `ferret jogo.ferret` grava `jogo.wav`, `jogo_moeda_1.wav` … `jogo_moeda_4.wav` (um por versão; com uma só, `jogo_moeda.wav`) e `jogo_achou.wav`. Com `-o sons.ogg` ou `-o sons.mp3`, todos saem no mesmo formato.
+
+**No Godot** (`-o godot/jogo.tres`): cada efeito vira um OGG com o `.import` ao lado. O efeito com versões ganha também um `jogo_moeda.tres` (um `AudioStreamRandomizer`), que sorteia uma versão a cada vez, sem repetir a última: use ele no `stream` do `AudioStreamPlayer`. Os toques ficam guardados na música, e o `ferret_musica.gd` toca: `$Musica.toque("achou")`.
+
 ## A música do jogo (Godot)
 
 `ferret musica.ferret -o godot/musica.tres` grava a música pronta para o Godot 4 (um `AudioStreamInteractive`):
@@ -292,6 +354,7 @@ arrange intro a loop=a
 ```text
 $Musica.trecho("b")                  # vai para o trecho b no próximo compasso (parado, começa nele)
 $Musica.camada("perigo", true, 1.0)  # liga a camada perigo aos poucos, em 1 segundo (false desliga)
+$Musica.toque("achou")               # toca o stinger achou por cima da música
 ```
 
 O OGG sai pelo [ffmpeg](https://ffmpeg.org): instale e deixe no PATH, ou diga onde ele está com `--ffmpeg caminho` (ou a variável `FERRET_FFMPEG`). Com o mesmo ffmpeg, a mesma música dá os mesmos arquivos, byte a byte. O mesmo ffmpeg grava a música inteira em OGG ou MP3: `-o musica.ogg`, `-o musica.mp3` (e o `_loop` junto). Para o loop num jogo, prefira o OGG ou o WAV: alguns tocadores deixam um silêncio curto no começo do MP3.
@@ -454,6 +517,7 @@ A aba **Estúdio** mostra a música alinhada pelos compassos, e cada gesto vira 
 - **Os acordes:** um por compasso, como estão escritos. Clicar abre os acordes do tom e os emprestados mais usados; escolher troca aquele acorde na linha `chords`. Quando a lista toca em mais de um lugar, o quadro diz em que compassos a troca vale.
 - **Uma faixa por instrumento,** com a cor da folha, o **M** e o **S**. As notas de um pattern são cheias; as de um gerador (`chord`, `arp`, `root`), só o contorno. Clicar numa nota mostra a linha que a escreveu; clicar no nome mostra o instrumento.
 - **Enquanto toca,** uma linha anda pelo estúdio.
+- **Os efeitos** (`sfx` e `stinger`), numa linha embaixo das faixas: o nome leva à linha no código, e o ▶ toca. Num efeito com versões, cada ▶ toca a versão seguinte, e os números tocam cada uma. Num arquivo só de efeitos, o estúdio mostra só essa linha.
 
 À direita, o quadro **Propriedades** mostra o que está escolhido:
 
@@ -532,7 +596,7 @@ Sem `--dir` (no GitHub Pages, ou com o `index.html` aberto direto do disco), o c
 ## A linha de comando
 
 ```text
-ferret musica.ferret                 grava musica.wav (e musica_loop.wav, se o arrange tem loop=)
+ferret musica.ferret                 grava musica.wav (e musica_loop.wav, se o arrange tem loop=; e os efeitos)
 ferret musica.ferret -o trilha.wav   grava trilha.wav (e trilha_loop.wav)
 ferret musica.ferret -o trilha.ogg   o mesmo em OGG (ou .mp3), pelo ffmpeg
 ferret musica.ferret -o godot/trilha.tres   a música do jogo, para o Godot 4
@@ -573,6 +637,7 @@ O WAV sai em 48 kHz, 16 bits, estéreo (o OGG e o MP3 saem dele, em qualidade al
 O Ferret não ignora nada calado:
 
 - **Um arquivo por vez.** Dois arquivos no mesmo comando dão erro.
+- **Um arquivo só de efeitos** grava os efeitos (e o `--check` confere); as conferências da música (`--contact`, `--info`, `--at`, `--diff`, `--notes`) dão erro, dizendo que ele não tem música.
 - **O `-o` vale só para gravar o som.** Numa conferência, que não grava som, ele fica de fora, com um aviso. Um `-o` que não termina em `.wav`, `.ogg`, `.mp3` ou `.tres` dá erro, com o nome certo na mensagem (`-o olhar.png` lembra que a folha é `--contact olhar.png`).
 - **O `--ouvir` vai com o `--godot-check`,** e o `--godot-check` confere só o `.tres`: sozinhos ou fora do lugar, eles dão erro, com o comando certo. O `--ffmpeg` e o `--godot` que não servem ao comando ficam de fora, com um aviso.
 - **Uma opção repetida** (`--at 2 --at 3`) vale a última, com um aviso.

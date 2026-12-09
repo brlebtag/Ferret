@@ -40,6 +40,12 @@
         post({ type: 'erro', id, error: { message: e.message, line: e.line, col: e.col }, warnings: (e.warnings || []).map(plain) });
         return;
       }
+      // um arquivo só de efeitos (sfx, stinger): não tem música; os efeitos tocam no estúdio, um por um
+      if (!score.music) {
+        cur = null;
+        post({ type: 'efeitos', id, warnings: score.warnings.map(plain), sfx: score.sfx.map((e) => ({ name: e.name, variations: e.variations, line: e.line })), stingers: score.stingers.map((s) => ({ name: s.name, line: s.line })) });
+        return;
+      }
       // 1. o som: as notas (da memória, se não mudaram), a mistura, a sala e o volume final
       cache.gen++;
       const R = F.render;

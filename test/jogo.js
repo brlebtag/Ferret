@@ -2,7 +2,7 @@
 /* Ferret — a música do jogo (js/jogo.js e cli/godot.js), sem o Godot:
    - os trechos somam a música inteira, cada um no seu lugar (antes do limitador, que mexe pouco);
    - a fila, com as cópias do loop: nenhuma cauda é cortada quando a fila volta a um trecho;
-   - o texto do .tres e dos .import, contra test/ref/jogo/<nome>.tres;
+   - o texto do .tres e dos .import, contra test/ref/jogo/<nome>.tres (com os toques e o sorteio dos efeitos);
    - o som de cada trecho (e de cada camada): o md5 do WAV, contra test/ref/jogo/<nome>.json;
    - com o ffmpeg no PATH (ou em FERRET_FFMPEG): a música do jogo sai igual, byte a byte, em duas gravações.
      node test/jogo.js            confere
@@ -19,7 +19,7 @@ const G = require('../cli/godot');
 const ROOT = path.join(__dirname, '..');
 const REF = path.join(__dirname, 'ref', 'jogo');
 const UPDATE = process.argv.includes('--update');
-const CASES = ['test/casos/camadas.ferret', 'exemplos/floresta.ferret'];
+const CASES = ['test/casos/camadas.ferret', 'exemplos/floresta.ferret', 'test/casos/toque.ferret'];
 const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
 let fails = 0, checks = 0;
 const check = (ok, what) => { checks++; if (!ok) { fails++; console.log(`FALHOU jogo: ${what}`); } };
@@ -45,7 +45,7 @@ ${p.import}`);
     const c = built0(p.file);
     const at = Math.round(c.start * 240 / score.song.tempo * 48000);
     for (let i = 0; i < p.L.length; i++) sum[at + i] += p.L[i];
-  });
+  }, F.jogo.toquesOf(score, name));
   function built0(f) { return F.jogo.clips(score).find((c) => f.startsWith(`${name}_${c.name}_`) || f === `${name}_${c.name}.ogg`); }
   let worst = 0;
   if (res.master.limiterDb < 0.5) for (let i = 0; i < res.L.length; i++) worst = Math.max(worst, Math.abs(sum[i] - res.L[i]));
@@ -58,7 +58,9 @@ ${p.import}`);
   if (score.loopStart !== null) check(e[e.length - 1].next >= 0 && e[e[e.length - 1].next].copy === 1, `${name}: o último trecho não volta para o loop`);
 
   // o texto e o som, contra a referência
-  const txt = `${built.tres}\n${imports.join('\n')}`;
+  // os efeitos com versões: o AudioStreamRandomizer de cada um
+  const sorteio = score.sfx.filter((x) => x.variations > 1).map((x) => `# ${name}_${x.name}.tres\n${F.efeitos.randomizerText(F.efeitos.sfxFiles(name, x, 'ogg'))}`);
+  const txt = `${built.tres}\n${imports.concat(sorteio).join('\n')}`;
   const refTres = path.join(REF, `${name}.tres`), refJson = path.join(REF, `${name}.json`);
   const json = JSON.stringify({ queue: e.map((x) => x.name), sound }, null, 1) + '\n';
   if (UPDATE || !fs.existsSync(refTres)) {
@@ -88,14 +90,27 @@ ${p.import}`);
 const ff = G.findFfmpeg();
 if (ff.error) console.log('jogo: sem o ffmpeg, a gravação do OGG não foi conferida');
 else {
-  const { score, res } = load(CASES[0]);
-  const dirs = [1, 2].map((k) => fs.mkdtempSync(path.join(os.tmpdir(), `ferret-jogo${k}-`)));
-  for (const d of dirs) G.exportGame(score, res.master.gainDb, path.join(d, 'camadas.tres'), ff.exe);
-  const files = fs.readdirSync(dirs[0]).sort();
-  check(files.join(' ') === fs.readdirSync(dirs[1]).sort().join(' '), 'as duas gravações têm arquivos diferentes');
-  for (const f of files) check(fs.readFileSync(path.join(dirs[0], f)).equals(fs.readFileSync(path.join(dirs[1], f))), `${f} saiu diferente na segunda gravação`);
-  check(files.filter((f) => f.endsWith('.ogg')).length === 4 && files.includes('ferret_musica.gd'), `a gravação: ${files.join(', ')}`);
-  for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });
+  // camadas.ferret (as camadas) e toque.ferret (os efeitos e o toque)
+  for (const [file, oggs] of [[CASES[0], 4], [CASES[2], 1 + 5 + 1 + 1]]) {
+    const { score, res } = load(file), name = path.basename(file, '.ferret');
+    const dirs = [1, 2].map((k) => fs.mkdtempSync(path.join(os.tmpdir(), `ferret-jogo${k}-`)));
+    for (const d of dirs) G.exportGame(score, res.master.gainDb, path.join(d, `${name}.tres`), ff.exe);
+    const files = fs.readdirSync(dirs[0]).sort();
+    check(files.join(' ') === fs.readdirSync(dirs[1]).sort().join(' '), `${name}: as duas gravações têm arquivos diferentes`);
+    for (const f of files) check(fs.readFileSync(path.join(dirs[0], f)).equals(fs.readFileSync(path.join(dirs[1], f))), `${name}: ${f} saiu diferente na segunda gravação`);
+    check(files.filter((f) => f.endsWith('.ogg')).length === oggs && files.includes('ferret_musica.gd'), `${name}: a gravação: ${files.join(', ')}`);
+    for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });
+  }
+  // um arquivo só de efeitos: os OGGs e o sorteio, sem a música
+  {
+    const score = F.lang.parse(fs.readFileSync(path.join(ROOT, 'exemplos/efeitos.ferret'), 'utf8'), 'efeitos.ferret');
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ferret-sons-'));
+    const r = G.exportGame(score, null, path.join(d, 'sons.tres'), ff.exe);
+    const files = fs.readdirSync(d).sort();
+    check(!r.music && !files.includes('sons.tres') && !files.includes('ferret_musica.gd'), `efeitos: só efeitos, e gravou ${files.join(', ')}`);
+    check(files.filter((f) => f.endsWith('.ogg')).length === 22 && files.includes('sons_moeda.tres') && !files.includes('sons_queda.tres'), `efeitos: a gravação: ${files.join(', ')}`);
+    fs.rmSync(d, { recursive: true, force: true });
+  }
 }
 
 if (fails) { console.log(`jogo: ${fails} de ${checks} conferências falharam`); process.exit(1); }

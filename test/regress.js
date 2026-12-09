@@ -55,14 +55,24 @@ function firstDiff(want, got) {
 // as notas, legíveis: "c3 +0.250  caixinha  A5   dur 0.375  vel 0.80  (linha 30)"
 function notesText(score) {
   const k = score.song.key;
-  const head = `# ${score.file}: ${score.song.tempo} bpm, ${k.name}, ${score.song.meter.join('/')}, ${score.totalWn / score.barWn} compassos${score.loopStart !== null ? `, loop no compasso ${Math.round(score.loopStart / score.barWn) + 1}` : ''}`;
+  const head = score.music ? `# ${score.file}: ${score.song.tempo} bpm, ${k.name}, ${score.song.meter.join('/')}, ${score.totalWn / score.barWn} compassos${score.loopStart !== null ? `, loop no compasso ${Math.round(score.loopStart / score.barWn) + 1}` : ''}` : `# ${score.file}: só efeitos`;
+  // as notas de cada stinger vêm depois, com o nome dele
+  const stingers = score.stingers.flatMap((st) => [`# stinger ${st.name}`].concat(st.events.map((e) => `+${e.t.toFixed(3)}  ${e.inst.padEnd(10)} ${(e.midi === null ? 'x' : F.theory.noteName(k, e.midi)).padEnd(4)} dur ${e.dur.toFixed(3)}  vel ${e.vel.toFixed(2)}  (linha ${e.line})`)));
   const lines = score.events.map((e) => {
     const bar = Math.floor(e.t / score.barWn + 1e-9);
     const pos = e.t - bar * score.barWn;
     const note = e.midi === null ? 'x' : F.theory.noteName(k, e.midi);
     return `c${bar + 1} +${pos.toFixed(3)}  ${e.inst.padEnd(10)} ${note.padEnd(4)} dur ${e.dur.toFixed(3)}  vel ${e.vel.toFixed(2)}  (linha ${e.line})`;
   });
-  return [head].concat(lines).join('\n') + '\n';
+  return [head].concat(lines, stingers).join('\n') + '\n';
+}
+
+// os efeitos (sfx e stinger): o WAV de cada um, como a linha de comando grava
+function effectsWavs(score, gainDb) {
+  const out = {};
+  for (const e of score.sfx) F.efeitos.sfxSounds(score, e).forEach((x, k) => { out[e.variations > 1 ? `${e.name}_${k + 1}` : e.name] = F.fx.encodeWav(x.L, x.R, 48000); });
+  for (const st of score.stingers) { const x = F.efeitos.stingerSound(score, st, gainDb); out[st.name] = F.fx.encodeWav(x.L, x.R, 48000); }
+  return out;
 }
 
 // o volume (RMS) a cada 100 ms, arredondado: serve para dizer onde o som mudou
@@ -92,21 +102,24 @@ function runNormal(file) {
   const text = fs.readFileSync(file, 'utf8');
   let score;
   try { score = F.lang.parse(text, path.basename(file)); } catch (e) { return fail(name, e.message); }
-  const out = F.render.render(score, { loop: true, stems: true });
-  const warns = score.warnings.concat(F.check.check(score, out));
+  // um arquivo só de efeitos não tem música: só os efeitos são conferidos
+  const out = score.music ? F.render.render(score, { loop: true, stems: true }) : null;
+  const warns = score.warnings.concat(out ? F.check.check(score, out) : []);
   if (warns.length) return fail(name, 'deu aviso (exemplos e casos não podem ter aviso, nem os do som):\n' + warns.map((w) => w.message).join('\n'));
-  const wav = F.fx.encodeWav(out.L, out.R, out.sr);
-  const sheet = F.sheet.draw(score, out, []);
-  const cur = {
+  const wav = out ? F.fx.encodeWav(out.L, out.R, out.sr) : null;
+  const sheet = out ? F.sheet.draw(score, out, []) : null;
+  const cur = out ? {
     wav: md5(wav), lufs: Number(out.master.lufs.toFixed(2)), peak: Number(out.master.peak.toFixed(2)),
     seconds: Number((out.L.length / out.sr).toFixed(3)), rms: rmsTrack(out.L, out.R, out.sr),
-  };
+  } : {};
+  const fxWavs = effectsWavs(score, out ? out.master.gainDb : null);
+  if (Object.keys(fxWavs).length) { cur.efeitos = {}; for (const k in fxWavs) cur.efeitos[k] = md5(fxWavs[k]); }
   let loopWav = null;
-  if (out.loop) {
+  if (out && out.loop) {
     loopWav = F.fx.encodeWav(out.loop.L, out.loop.R, out.sr);
     cur.loop = md5(loopWav); cur.loopSeamOk = out.loop.seam.ok; cur.loopRms = rmsTrack(out.loop.L, out.loop.R, out.sr);
   }
-  cur.sheet = md5(Buffer.from(sheet.data.buffer));
+  if (sheet) cur.sheet = md5(Buffer.from(sheet.data.buffer));
   const notes = notesText(score);
   const refNotes = path.join(REF, `${name}.notas.txt`), refJson = path.join(REF, `${name}.json`);
   const had = fs.existsSync(refNotes) && fs.existsSync(refJson);
@@ -125,6 +138,12 @@ function runNormal(file) {
     problems.push(`as notas mudaram (linha ${d.line} de ${name}.notas.txt):\n  antes:  ${d.before}\n  agora:  ${d.now}`);
     writeOut(name, 'notas.txt', notes);
   }
+  for (const k of new Set(Object.keys(want.efeitos || {}).concat(Object.keys(cur.efeitos || {})))) {
+    const a = (want.efeitos || {})[k], b = (cur.efeitos || {})[k];
+    if (a === b) continue;
+    problems.push(!a ? `o efeito ${k} é novo` : !b ? `o efeito ${k} sumiu` : `o som do efeito ${k} mudou`);
+    if (b) writeOut(name, `${k}.wav`, fxWavs[k]);
+  }
   if (want.wav !== cur.wav) {
     problems.push(`o som mudou ${whereChanged(want.rms, cur.rms)} (volume ${want.lufs} → ${cur.lufs} LUFS, pico ${want.peak} → ${cur.peak} dBFS)`);
     writeOut(name, 'wav', wav);
@@ -133,13 +152,14 @@ function runNormal(file) {
     problems.push(`o loop mudou ${cur.loopRms && want.loopRms ? whereChanged(want.loopRms, cur.loopRms) : '(apareceu ou sumiu)'}`);
     if (loopWav) writeOut(name, 'loop.wav', loopWav);
   }
-  if (want.sheet !== cur.sheet) {
+  if (sheet && want.sheet !== cur.sheet) {
     problems.push('a folha de conferência mudou');
     writeOut(name, 'png', encodePng(sheet));
   }
   if (cur.loop && !cur.loopSeamOk) problems.push('o loop estala na emenda');
   if (problems.length) return fail(name, problems.join('\n') + '\nsaídas em test/out/; se a mudança é de propósito: npm run test:update');
-  pass(name, paint(90, `  ${cur.seconds} s, ${cur.lufs} LUFS`));
+  const nfx = Object.keys(cur.efeitos || {}).length;
+  pass(name, paint(90, `  ${out ? `${cur.seconds} s, ${cur.lufs} LUFS` : 'só efeitos'}${nfx ? `${out ? ', ' : ': '}${nfx} efeito${nfx > 1 ? 's' : ''}` : ''}`));
 }
 
 function runError(file) {
@@ -152,8 +172,10 @@ function runError(file) {
     const score = F.lang.parse(text, path.basename(file));
     msgs.push(...score.warnings.map((w) => w.message));
     // os avisos que dependem do som
-    const out = F.render.render(score, { loop: true, stems: true });
-    msgs.push(...F.check.check(score, out).map((w) => w.message));
+    if (score.music) {
+      const out = F.render.render(score, { loop: true, stems: true });
+      msgs.push(...F.check.check(score, out).map((w) => w.message));
+    }
   } catch (e) {
     if (!(e instanceof F.lang.FerretError)) return fail(name, 'quebrou: ' + e.stack);
     msgs.push(...(e.warnings || []).map((w) => w.message), e.message);

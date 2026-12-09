@@ -81,13 +81,31 @@ function decode(ffmpeg, file) {
 function exportGame(score, gainDb, tres, ffmpeg) {
   const dir = path.dirname(path.resolve(tres)), base = path.basename(tres).replace(/.tres$/i, '');
   fs.mkdirSync(dir, { recursive: true });
-  const r = F.jogo.build(score, gainDb, base, (p) => {
-    encode(ffmpeg, p.L, p.R, path.join(dir, p.file), 'ogg');
-    fs.writeFileSync(path.join(dir, p.file + '.import'), p.import);
+  const shown = (f) => path.join(path.dirname(tres), f);
+  const ogg = (file, L, R, imp) => {
+    encode(ffmpeg, L, R, path.join(dir, file), 'ogg');
+    fs.writeFileSync(path.join(dir, file + '.import'), imp || F.jogo.importText('ogg', {}));
+  };
+  // os efeitos: um OGG por versão e, com várias, o AudioStreamRandomizer que sorteia; os toques num OGG cada
+  const efeitos = [];
+  for (const e of score.sfx) {
+    const files = F.efeitos.sfxFiles(base, e, 'ogg'), snd = F.efeitos.sfxSounds(score, e);
+    files.forEach((f, k) => ogg(f, snd[k].L, snd[k].R));
+    let godot = files[0];
+    if (files.length > 1) { godot = `${base}_${e.name}.tres`; fs.writeFileSync(path.join(dir, godot), F.efeitos.randomizerText(files)); }
+    efeitos.push({ kind: 'sfx', name: e.name, files: files.map(shown), godot: shown(godot) });
+  }
+  const toques = F.jogo.toquesOf(score, base);
+  score.stingers.forEach((st, k) => {
+    const file = toques[k].file, snd = F.efeitos.stingerSound(score, st, gainDb);
+    ogg(file, snd.L, snd.R);
+    efeitos.push({ kind: 'stinger', name: st.name, files: [shown(file)], godot: shown(file) });
   });
+  if (!score.music) return { tres, music: false, efeitos, files: [] };
+  const r = F.jogo.build(score, gainDb, base, (p) => ogg(p.file, p.L, p.R, p.import), toques);
   fs.writeFileSync(tres, r.tres);
   fs.writeFileSync(path.join(dir, 'ferret_musica.gd'), F.jogo.HELPER);
-  return Object.assign({ tres }, r);
+  return Object.assign({ tres, music: true, efeitos }, r);
 }
 
 // ---------- a conferência no Godot ----------
@@ -168,7 +186,12 @@ func _init() -> void:
 	if FileAccess.file_exists("res://ferret_musica.gd"):
 		var h = load("res://ferret_musica.gd")
 		helper = "ok" if h and h.can_instantiate() else "erro"
-	print("FERRET ", JSON.stringify({"version": Engine.get_version_info().string, "initial": it.initial_clip, "clips": clips, "transition": tr, "camadas": it.get_meta("camadas", PackedStringArray()), "helper": helper}))
+	var toques := {}
+	var tq: Dictionary = it.get_meta("toques", {})
+	for k in tq:
+		var ts: AudioStream = tq[k]
+		toques[k] = ts.get_length() if ts else -1.0
+	print("FERRET ", JSON.stringify({"version": Engine.get_version_info().string, "initial": it.initial_clip, "clips": clips, "transition": tr, "camadas": it.get_meta("camadas", PackedStringArray()), "helper": helper, "toques": toques}))
 	if not OUVIR:
 		quit(0)
 		return
@@ -256,6 +279,9 @@ function godotCheck(tres, { godot, ffmpeg, ouvir, say }) {
     const FROM = ['na hora', 'na próxima batida', 'no próximo compasso', 'no fim do trecho'], TO = ['na mesma posição', 'do começo do trecho', 'de onde parou'];
     put(`  quando o jogo pede outro trecho: ${FROM[t.from] || t.from}, ${TO[t.to] || t.to}${t.fade ? `, o velho some em ${fmt(t.beats, t.beats % 1 ? 1 : 0)} batida${t.beats === 1 ? '' : 's'}` : ''}`);
   }
+  const tq = first.toques || {};
+  if (Object.keys(tq).length) put(`  toques: ${Object.entries(tq).map(([k, v]) => (v >= 0 ? `${k} (${fmt(v, 2)} s)` : `${k} (SEM SOM)`)).join(', ')}`);
+  for (const [k, v] of Object.entries(tq)) if (v < 0) problems.push(`o toque ${k} está sem som`);
   if (first.helper) put(`  ferret_musica.gd: ${first.helper === 'ok' ? 'o Godot leu sem erro' : 'O GODOT ACHOU ERRO NELE'}`);
   if (first.helper === 'erro') problems.push('o Godot achou erro no ferret_musica.gd');
   const doc = { tres, godot: first.version, clips, queue: q, transition: t, camadas, helper: first.helper };

@@ -260,9 +260,48 @@
 
   const VOICES = { pluck, bell, pad, bass, kick, snare, clap, hat };
 
+  // ---------- os efeitos (sfx): ondas simples, a altura e o filtro indo de um valor a outro ----------
+  // e: { waves, pitch:[de, para] (Hz), time, attack, cut:[de, para] ou null, res, duty }. rng: o sorteio do ruído.
+  // Devolve o som (mono), de amplitude perto de 1, que js/efeitos.js leva ao volume certo.
+  function sfxSound(e, sr, rng) {
+    const n = Math.max(2, Math.round(e.time * sr));
+    const out = new Float32Array(n);
+    const atk = Math.max(1, Math.round(e.attack * sr));
+    const [p0, p1] = e.pitch, cut = e.cut;
+    const svf = cut ? new SVF(sr) : null;
+    let ph = 0, nPh = 0, nV = rng() * 2 - 1;
+    for (let i = 0; i < n; i++) {
+      const x = i / n;
+      const f = p0 * Math.pow(p1 / p0, x); // a altura vai de p0 a p1 por igual, nota a nota
+      const dt = Math.min(0.45, f / sr);
+      let v = 0;
+      for (const w of e.waves) {
+        if (w === 'square') {
+          const d = e.duty;
+          v += (ph < d ? 1 : -1) + blep(ph, dt) - blep((ph - d + 1) % 1, dt);
+        } else if (w === 'saw') v += 2 * ph - 1 - blep(ph, dt);
+        else if (w === 'sine') v += Math.sin(TAU * ph);
+        else if (w === 'triangle') v += 4 * Math.abs(ph - 0.5) - 1;
+        else v += nV; // noise: um valor sorteado, trocado 16 vezes por volta (a altura muda a cor do ruído)
+      }
+      v /= e.waves.length;
+      ph += dt; if (ph >= 1) ph -= 1;
+      nPh += Math.min(1, f * 16 / sr);
+      if (nPh >= 1) { nPh -= 1; nV = rng() * 2 - 1; }
+      if (svf) {
+        if ((i & 15) === 0) svf.set(cut[0] * Math.pow(cut[1] / cut[0], x), e.res);
+        v = svf.run(v);
+      }
+      // a entrada e o fim: sobe em attack= e desce até o silêncio no fim do time=
+      const env = i < atk ? i / atk : Math.pow(1 - (i - atk) / Math.max(1, n - atk), 2);
+      out[i] = v * env;
+    }
+    return out;
+  }
+
   function playNote(inst, ev, sr, rng, L, R, at) {
     VOICES[inst.type](inst.opts, ev, sr, rng, L, R, at);
   }
 
-  F.synth = { playNote, SVF, GAIN };
+  F.synth = { playNote, SVF, GAIN, sfxSound };
 })(globalThis.Ferret = globalThis.Ferret || {});

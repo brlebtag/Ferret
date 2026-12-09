@@ -36,3 +36,7 @@ jogo-sem-godot: test/ref/jogo/camadas.tres --godot-check --godot nao/existe/godo
 jogo-ouvir-sozinho: test/casos/camadas.ferret --ouvir
 jogo-check-ferret: test/casos/camadas.ferret --godot-check
 jogo-check-o: test/casos/camadas.ferret -o trilha.wav --godot-check
+# os efeitos (0.7.1)
+efeitos-info: exemplos/efeitos.ferret --info --at 2
+efeitos-diff-velho: exemplos/floresta.ferret --diff exemplos/efeitos.ferret
+efeitos-notas: exemplos/efeitos.ferret --notes --json

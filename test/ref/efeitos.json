@@ -1,0 +1,26 @@
+{
+ "efeitos": {
+  "moeda_1": "8616bd85dd446edfded27325d88adffd",
+  "moeda_2": "36dc67aedf55c7bbd8e2873332596d44",
+  "moeda_3": "b7beb697937da373a69d863cdecad948",
+  "moeda_4": "67d694eba85933aba14a3650c6c59265",
+  "pulo_1": "1fa3902908b80b35142e170319d9637f",
+  "pulo_2": "0641d98aae59093455e49875feb1a62c",
+  "pulo_3": "f041b9877ed344f3a3ce9d8720034d32",
+  "dano_1": "02d9e5010d2a51a052e027587b97fa1c",
+  "dano_2": "16fd51aec43e1cd4235070a13d92f97d",
+  "dano_3": "8e858a3b58e3cddfbbb5d4b60a163896",
+  "queda": "1503e47eda5d121c51d3c8ed9ab3749b",
+  "laser_1": "a6936194635c2c9c7d357cb0ac076fa2",
+  "laser_2": "2c016ee1f6c66c785713653b7b9ccc47",
+  "laser_3": "bab21238ed1b77d2430c63a95cb109e2",
+  "explosao_1": "2c179c1ba9e8dca3a12202d8e23f4fed",
+  "explosao_2": "ea2a260da4cbbeb1150c2f310223bb5e",
+  "explosao_3": "a0dcde256ced9627e151703aaf36e52e",
+  "passo_1": "dc34b624bd3861bf42d0aa0fb4be22a6",
+  "passo_2": "adce2428148da5d4872caa89d6c99287",
+  "passo_3": "0a9adc6fa4513f2644cfaef44ea96efa",
+  "passo_4": "e4729fd1e77bcfac1daec0d7f7fc3f1e",
+  "achou": "544ab6b09e2802a60d4e8dc349cd4069"
+ }
+}

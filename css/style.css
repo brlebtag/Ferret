@@ -237,6 +237,11 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
 .mxName { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .mxName button.link { padding: 1px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mixBox .pRow { margin-top: 4px; }
+.stFx { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 12.5px; }
+.stFxHead { color: var(--dim); }
+.stFxItem { display: inline-flex; align-items: center; gap: 3px; }
+.stFxItem button { padding: 1px 7px; font-size: 12px; }
+.stFxItem button.stFxVar { padding: 1px 5px; color: var(--dim); }
 .mxLayers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; }
 .mxLayers .mxHead { margin-right: 2px; }
 .mxLayers button.lay.quiet { font-style: italic; }

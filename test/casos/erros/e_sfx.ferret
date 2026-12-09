@@ -1,0 +1,6 @@
+# Efeitos: uma opção que não existe (aviso) e uma onda que não existe (erro)
+# espera: e_sfx.ferret:6:10 erro: a onda "squar" não existe
+# espera: e_sfx.ferret:5:28 aviso: a opção tempo= não existe aqui
+song key=C
+sfx moeda square pitch=880 tempo=1
+sfx pulo squar pitch=220>660

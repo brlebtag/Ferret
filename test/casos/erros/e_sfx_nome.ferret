@@ -1,0 +1,8 @@
+# Um efeito com o nome de uma seção: os arquivos teriam o mesmo nome
+# espera: e_sfx_nome.ferret:8:5 erro: o sfx a tem o nome da seção a (linha 5)
+song key=C
+inst sino bell
+section a bars=1
+  sino : arp up 1/8
+arrange a
+sfx a square pitch=880

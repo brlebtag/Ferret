@@ -39,6 +39,7 @@ arrange a loop=a
 - **Sempre o mesmo som:** o mesmo arquivo dá o mesmo WAV, byte a byte, na página e na linha de comando.
 - **Pronto para o jogo:** o volume final é medido (−16 LUFS por padrão), os picos ficam abaixo de −1 dBFS e o `loop=` gera o `_loop.wav`, que emenda em si mesmo sem estalo. Com o ffmpeg, sai também em OGG e MP3.
 - **Música que muda com o jogo:** `-o musica.tres` grava a música para o Godot 4, um trecho por seção, em fila, que o jogo troca no compasso; `layer` faz camadas que o jogo liga e desliga aos poucos. O `--godot-check --ouvir` toca no Godot e compara com o que o Ferret calculou.
+- **Efeitos de jogo:** `sfx moeda square pitch=B5>E6 time=0.14 variations=4` faz a moeda, o pulo, a explosão (ondas simples, a altura e o filtro indo de um valor a outro), com versões que o jogo sorteia; `stinger achou : sino 1 3 5 8` é um toque curto da música, que o jogo toca por cima dela. O [exemplo dos efeitos](exemplos/efeitos.ferret) é um arquivo só de efeitos.
 - **Avisos que ajudam:** compasso com passos de menos, nota fora da faixa do instrumento, nota fora do tom e do acorde num tempo forte, um instrumento que mal se ouve, instrumentos que brigam na mesma faixa, o limitador apertando demais. Todos com linha e coluna e o que fazer.
 - **Conferir sem ouvir:** a folha de conferência (`--contact`) mostra a música inteira numa imagem; `--at 9` diz que linhas tocam no compasso 9; `--diff` diz o que mudou de uma versão para outra. Assim o Claude confere uma música antes de você ouvir, e você aponta um problema pelo número do compasso.
 
@@ -106,6 +107,7 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho.
 | `js/pasta.js` | o modo pasta da página: lê e grava os `.ferret` no disco, e ouve o que outro programa muda |
 | `js/menu.js`, `js/theme.js` | os menus (copiados do Weasel) e o tema da página |
 | `js/studio.js` | o estúdio da página: o arranjo, os acordes, as faixas, as Propriedades e o Mixer |
+| `js/efeitos.js` | os efeitos: o som de cada `sfx` (todas as versões) e de cada `stinger`, e o sorteio do Godot (`AudioStreamRandomizer`) |
 | `js/jogo.js` | a música do jogo: os trechos, as camadas, a fila e o texto do `.tres` e dos `.import` do Godot |
 | `js/edit.js` | as trocas pequenas de texto que o estúdio faz (um acorde, uma opção, o arrange, o fixar em pattern) |
 | `js/examples.js` | os exemplos da página, gerado de `exemplos/` por `npm run exemplos` |
@@ -126,7 +128,7 @@ Os arquivos de `js/` são os mesmos na página e no Node, então o som sai igual
 npm test
 ```
 
-Confere a versão, os exemplos da página e o guia, e compara a música de cada exemplo e de cada caso de `test/casos/` com `test/ref/`: as notas, uma por linha, o md5 do WAV, que precisa bater byte a byte, e o md5 dos pixels da folha de conferência. Os exemplos e os casos não podem dar aviso, nem os do som. Os casos de `test/casos/erros/` dizem na linha `# espera:` o erro ou o aviso que devem dar, e `test/comandos.txt` roda a linha de comando de verdade (`--info`, `--at`, `--diff`). O `test/edit.js` confere as trocas de texto do estúdio, sem página. O `test/jogo.js` confere a música do jogo sem o Godot: os trechos somados dão a música, a fila não corta cauda nenhuma, e o texto do `.tres` e o som de cada trecho batem com `test/ref/jogo/`; com o ffmpeg, a gravação sai igual duas vezes. O `test/web.js` liga o servidor numa pasta temporária e confere o modo pasta: ler, gravar, recusar o que não pode e avisar as mudanças. Uma mudança de propósito: `npm run test:update`.
+Confere a versão, os exemplos da página e o guia, e compara a música de cada exemplo e de cada caso de `test/casos/` com `test/ref/`: as notas, uma por linha, o md5 do WAV, que precisa bater byte a byte, e o md5 dos pixels da folha de conferência. Os exemplos e os casos não podem dar aviso, nem os do som. Os casos de `test/casos/erros/` dizem na linha `# espera:` o erro ou o aviso que devem dar, e `test/comandos.txt` roda a linha de comando de verdade (`--info`, `--at`, `--diff`). O `test/edit.js` confere as trocas de texto do estúdio, sem página. O `test/jogo.js` confere a música do jogo sem o Godot: os trechos somados dão a música, a fila não corta cauda nenhuma, e o texto do `.tres` (com os toques e o sorteio dos efeitos) e o som de cada trecho batem com `test/ref/jogo/`; com o ffmpeg, a gravação sai igual duas vezes. Os efeitos de cada exemplo e caso têm o md5 deles no `.json` da referência. O `test/web.js` liga o servidor numa pasta temporária e confere o modo pasta: ler, gravar, recusar o que não pode e avisar as mudanças. Uma mudança de propósito: `npm run test:update`.
 
 ## Os planos
 

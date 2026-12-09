@@ -1,0 +1,5 @@
+# Um stinger sem os passos
+# espera: e_stinger.ferret:5:17 erro: stinger achou: faltam os passos
+song key=C
+inst sino bell
+stinger achou : sino step=1/16

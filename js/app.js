@@ -389,6 +389,22 @@ arrange a loop=a
     else if (m.type === 'folha') onSheet(m);
     else if (m.type === 'mudo') onMute(m);
     else if (m.type === 'mudoLoop') onMuteLoop(m);
+    else if (m.type === 'efeitos') onEffects(m);
+  }
+
+  // um arquivo só de efeitos: nada para tocar com o ▶; cada efeito toca no estúdio
+  function onEffects(m) {
+    stopAudio();
+    result = null; resultText = null;
+    const n = m.sfx.length + m.stingers.length;
+    const v = m.sfx.reduce((a, e) => a + e.variations, 0);
+    showMessages(m.warnings.map(warnItem));
+    markStale();
+    showLufs();
+    drawMarks();
+    sheetBox.classList.remove('stale');
+    status(`Só efeitos: ${n} (${m.sfx.length} sfx${v > m.sfx.length ? `, ${v} versões` : ''}${m.stingers.length ? `, ${m.stingers.length} stinger${m.stingers.length > 1 ? 's' : ''}` : ''}), sem música. Toque cada um no estúdio.`);
+    if (waiting) { const w = waiting; waiting = null; w(false); }
   }
 
   function onError(m) {

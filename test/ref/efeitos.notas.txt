@@ -1,0 +1,9 @@
+# efeitos.ferret: só efeitos
+# stinger achou
++0.000  sino       C4   dur 0.063  vel 0.80  (linha 25)
++0.063  sino       E4   dur 0.063  vel 0.80  (linha 25)
++0.125  sino       G4   dur 0.063  vel 0.80  (linha 25)
++0.188  sino       C5   dur 0.313  vel 0.80  (linha 25)
++0.000  harpa      C5   dur 0.063  vel 0.80  (linha 26)
++0.250  harpa      G4   dur 0.063  vel 0.80  (linha 26)
++0.375  harpa      C5   dur 0.063  vel 0.80  (linha 26)
