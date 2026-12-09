@@ -1,0 +1,12 @@
+# A linha de comando de verdade: "nome: argumentos". A saída fica em test/ref/comandos/<nome>.txt.
+# (O --check e o --contact não entram aqui porque dizem quanto tempo levaram; os avisos deles têm os casos de test/casos/erros/.)
+floresta-info: exemplos/floresta.ferret --info
+timbres-info: exemplos/timbres.ferret --info
+floresta-at9: exemplos/floresta.ferret --at 9
+floresta-at024: exemplos/floresta.ferret --at 0:24
+floresta-cauda: exemplos/floresta.ferret --at 0:31
+floresta-at99: exemplos/floresta.ferret --at 99
+compasso-at2: test/casos/compasso.ferret --at bar=2
+diff: test/casos/diff/depois.ferret --diff test/casos/diff/antes.ferret
+diff-igual: test/casos/diff/antes.ferret --diff test/casos/diff/antes.ferret
+uso-at: exemplos/floresta.ferret --at amanhã

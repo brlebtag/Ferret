@@ -1,0 +1,20 @@
+# saída: 0
+compasso 9 de 10 · seção b · acorde A · de 0:22,9 a 0:25,7
+volume ali: -16,0 LUFS; cada um sozinho: harpa -20, bumbo -23, baixo -24, nevoa -24, caixinha -24, palma -29, chiado -31
+em 0:24,0 (tempo 2 do compasso) soam: nevoa A3+C#4+E4, chiado x, baixo A1, harpa G4, caixinha E6
+
+as linhas que tocam aqui:
+  linha 20: bumbo  : x . . . . . . . x . x . . . . .   (pattern batida, tocado pela linha 46)
+    3 batidas
+  linha 21: palma  : . . . . x . . . . . . . x . . .   (pattern batida, tocado pela linha 46)
+    2 batidas
+  linha 22: chiado : . . x . . . x . . . x . . . x .  vel=0.3..0.6   (pattern batida, tocado pela linha 46)
+    4 batidas
+  linha 30: harpa : 8 - 7 6 4 - - - | 5 - 6 5 3 - - - | 5 - - 4 2 - 7#, - | 1 - - - 7#, - - -   (pattern resposta, tocado pela linha 46)
+    4 notas: A4 G4 E4 C#4
+  linha 43: nevoa    : chord hold
+    3 notas: A3+C#4+E4
+  linha 44: caixinha : arp up 1/16 oct=5 vel=0.2..0.35
+    16 notas: A5 C#6 E6 A6 A5 C#6 E6 A6 A5 C#6 E6 A6 A5 C#6 E6 A6
+  linha 45: baixo    : root 1/8 vel=0.55..0.75
+    8 notas: A1 A1 A1 A1 A1 A1 A1 A1

@@ -13,6 +13,7 @@ O mesmo arquivo dá sempre o mesmo som, byte a byte, no navegador e na linha de 
 - [section: um trecho da música](#section-um-trecho-da-música)
 - [arrange: a ordem e o loop](#arrange-a-ordem-e-o-loop)
 - [Os avisos](#os-avisos)
+- [Conferir sem ouvir](#conferir-sem-ouvir)
 - [A linha de comando](#a-linha-de-comando)
 
 ## Uma música inteira
@@ -253,13 +254,42 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 - uma opção que não existe ali (`brilho=` no lugar de `bright=`);
 - um instrumento, pattern, lista de acordes ou seção que foi escrito e não toca;
 - um pattern mais comprido que a seção (o fim dele não toca);
-- uma nota fora da faixa boa do timbre (um baixo no ré 5, um sino no dó 3).
+- uma nota fora da faixa boa do timbre (um baixo no ré 5, um sino no dó 3);
+- uma nota fora do tom e do acorde, longa (uma semínima ou mais), num tempo forte (o começo do compasso, ou o meio dele em 4/4). Quase sempre é um `#` ou um `b` que escapou. Nota de passagem curta, ou fora do tempo forte, não conta.
 
-**Avisos do som** (só com `--check`, ou na página, porque precisam calcular o som):
+**Avisos do som** (só com `--check` e `--contact`, ou na página, porque precisam calcular o som):
 
 - um instrumento que mal se ouve: sozinho, ele fica mais de 25 LU abaixo da música (o aviso sugere um `vol=`);
+- instrumentos que brigam: na faixa de frequência em que um instrumento soa mais, os outros somados ficam mais de 15 dB acima dele, por dois compassos seguidos ou mais. Ele some. O aviso diz os compassos, a faixa e quem cobre; a saída é mudar a oitava de um deles ou baixar o outro;
 - o limitador apertando mais de 3 dB: alguma batida passa muito do resto, e o aviso diz em que compasso e qual instrumento pesa mais ali;
 - um estalo na emenda do loop.
+
+## Conferir sem ouvir
+
+Cinco comandos viram o som em texto e imagem. Servem para achar um problema antes de ouvir, e para ir de "o compasso 9 está estranho" à linha do código. Nenhum deles grava o WAV, e podem ir juntos (`--check --contact`).
+
+**`--contact`: a folha de conferência**, um PNG com a música inteira:
+
+![A folha de conferência da floresta](../folha.png)
+
+De cima para baixo: as seções; os compassos com o acorde de cada um (um traço vermelho embaixo dos compassos que têm aviso); as notas de cada instrumento, na cor dele (piano roll; quanto mais forte a nota, mais viva a cor); a bateria (a altura do traço é a força); o espectrograma (o grave embaixo, o agudo em cima, o forte em amarelo); a curva de volume com a meta tracejada; a legenda com o volume de cada instrumento sozinho e a faixa em que ele soa; e os avisos por extenso. O tracejado verde marca o começo do loop, e o branco, o fim da música (depois é a cauda).
+
+**`--info`: a música em números.** Duração, volume, o loop; cada seção com os compassos, os acordes e o volume; cada instrumento com a linha, quantas notas, da mais grave à mais aguda, o volume sozinho e onde ele soa (em Hz).
+
+**`--at`: um compasso ou um instante.** `--at 9` (ou `--at bar=9`) mostra o compasso 9: a seção, o acorde, o volume ali e de cada instrumento, e **as linhas do arquivo que tocam nele**, com as notas. `--at 0:42` (ou `--at 42s`) faz o mesmo para o compasso desse instante e diz o que soa naquele momento.
+
+```text
+compasso 9 de 10 · seção b · acorde A · de 0:22,9 a 0:25,7
+volume ali: -16,0 LUFS; cada um sozinho: harpa -20, bumbo -23, baixo -24, nevoa -24, caixinha -24, palma -29, chiado -31
+
+as linhas que tocam aqui:
+  linha 30: harpa : 8 - 7 6 4 - - - | 5 - 6 5 3 - - - | …   (pattern resposta, tocado pela linha 46)
+    4 notas: A4 G4 E4 C#4
+  linha 44: caixinha : arp up 1/16 oct=5 vel=0.2..0.35
+    16 notas: A5 C#6 E6 A6 A5 C#6 E6 A6 …
+```
+
+**`--diff antes.ferret`: o que mudou** de uma versão para a outra. As notas (a mais, a menos, trocadas, com outra duração), por compasso e instrumento, com a linha; o volume final, o de cada instrumento (sem contar o ganho final, que sobe e desce todo mundo junto) e os compassos que mudaram de volume. Quando nada mudou no som, ele diz "igual, amostra por amostra".
 
 ## A linha de comando
 
@@ -267,6 +297,10 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 ferret musica.ferret                 grava musica.wav (e musica_loop.wav, se o arrange tem loop=)
 ferret musica.ferret -o trilha.wav   grava trilha.wav (e trilha_loop.wav)
 ferret musica.ferret --check         só confere: lê, calcula o som e mostra os avisos (não grava nada)
+ferret musica.ferret --contact       a folha de conferência, musica.png (e os avisos)
+ferret musica.ferret --info          a música em números
+ferret musica.ferret --at 9          o compasso 9: as linhas que tocam ali
+ferret musica.ferret --diff antes.ferret   o que mudou
 ferret -e "song tempo=90;inst s bell;…"   o código direto, com ; no lugar de cada quebra de linha
 ferret - < musica.ferret             lê da entrada padrão
 ```
@@ -275,6 +309,10 @@ ferret - < musica.ferret             lê da entrada padrão
 |---|---|
 | `-o arquivo.wav` | onde gravar (padrão: o nome do `.ferret`, na pasta atual) |
 | `--check` | conferir sem gravar: os avisos da escrita e os do som |
+| `--contact` | a folha de conferência em PNG; `--contact folha.png` escolhe o nome |
+| `--info` | seções, volume e cada instrumento |
+| `--at 9`, `--at 0:42` | um compasso ou um instante: as linhas que tocam ali |
+| `--diff antes.ferret` | o que mudou nas notas e no som |
 | `--no-loop` | não grava o `_loop.wav` |
 | `-q` | quieto: só erros e avisos |
 | `--version` | a versão |

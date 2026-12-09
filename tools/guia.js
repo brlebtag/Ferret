@@ -89,6 +89,12 @@ for (const [w, what] of need) {
   if (![...words].some((x) => x === w || x.startsWith(w))) problems.push(`${rel(refFile)}: falta ${what} \`${w}\``);
 }
 
+// e cada opção da ajuda da linha de comando
+const help = (/const HELP = `([\s\S]*?)`;/.exec(fs.readFileSync(path.join(ROOT, 'cli', 'ferret.js'), 'utf8')) || [])[1] || '';
+for (const o of new Set(help.match(/--[a-z][a-z-]*/g) || [])) {
+  if (!prose.includes('`' + o)) problems.push(`${rel(refFile)}: falta a opção da linha de comando \`${o}\``);
+}
+
 if (problems.length) {
   console.error(`o guia tem ${problems.length} problema${problems.length > 1 ? 's' : ''}:\n` + problems.join('\n'));
   process.exitCode = 1;

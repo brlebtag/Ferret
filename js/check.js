@@ -1,11 +1,13 @@
 /* Ferret — a conferência depois do som (--check): o que só dá para saber calculando.
    O leitor já avisa o que está escrito errado (compasso que não fecha, nota fora da faixa, o que não toca);
-   aqui entram o volume de cada instrumento, o limitador e a emenda do loop. */
+   aqui entram o volume de cada instrumento, os instrumentos que brigam, o limitador e a emenda do loop. */
 (function (F) {
   'use strict';
 
   const QUIET_LU = 25;   // um instrumento mais de 25 LU abaixo da música mal se ouve
   const LIMIT_DB = 3;    // o limitador apertando mais que 3 dB já muda o som (achata as batidas)
+  const MASK_DB = 15;    // na oitava em que um instrumento soa mais, os outros 15 dB acima: ele some
+  const MASK_BARS = 2;   // … por dois compassos seguidos ou mais (a floresta chega a 13 num compasso só)
 
   const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
 
@@ -13,7 +15,7 @@
   function check(score, out) {
     const warnings = [];
     const { file, insts, song } = score;
-    const warn = (line, col, text) => warnings.push({ file, line, col, text, message: `${file}:${line}:${col} aviso: ${text}` });
+    const warn = (line, col, text, extra) => warnings.push(Object.assign({ file, line, col, text, message: `${file}:${line}:${col} aviso: ${text}` }, extra));
     const secPerWn = 240 / song.tempo;
     const barAt = (sec) => Math.floor(sec / secPerWn / score.barWn + 1e-9) + 1;
 
@@ -29,6 +31,19 @@
       }
     }
 
+    // instrumentos que brigam: na oitava em que um instrumento soa mais, os outros somados passam dele
+    if (out.stems) {
+      const A = F.analyze;
+      for (const r of A.masking(score, out, { db: MASK_DB, minBars: MASK_BARS })) {
+        const total = Object.values(r.by).reduce((a, b) => a + b, 0);
+        const who = Object.entries(r.by).filter(([, p]) => p >= total * 0.2).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([n]) => n);
+        const a = r.bars[0] + 1, b = r.bars[r.bars.length - 1] + 1;
+        const where = b === a + 1 ? `nos compassos ${a} e ${b}` : `nos compassos ${a} a ${b}`;
+        const over = Math.round(r.over.reduce((x, y) => x + y, 0) / r.over.length);
+        warn(insts[r.inst].line, 1, `${where}, o instrumento ${r.inst} some: entre ${A.bandName(r.lo, r.hi)}, onde ele soa mais, ${who.join(' e ')} ${who.length > 1 ? 'ficam' : 'fica'} ${over} dB acima dele. Mude a oitava de um deles (oct=) ou baixe o vol= de ${who[0]}.`, { bars: [a, b] });
+      }
+    }
+
     // o limitador apertando demais: quem estava mais forte naquele instante?
     if (out.master.limiterDb > LIMIT_DB && out.stems) {
       const i = out.master.limiterAt;
@@ -40,7 +55,7 @@
       const sec = i / out.sr;
       const where = sec < out.songSec ? `no compasso ${barAt(sec)} (${fmt(sec)} s)` : `na cauda (${fmt(sec)} s)`;
       const line = who ? insts[who].line : song.line;
-      warn(line, 1, `o limitador apertou ${fmt(out.master.limiterDb)} dB ${where}${who ? `, e quem mais pesa ali é o instrumento ${who}` : ''}. Baixe o vol= ${who ? 'dele' : 'do mais forte'} para as batidas não ficarem achatadas.`);
+      warn(line, 1, `o limitador apertou ${fmt(out.master.limiterDb)} dB ${where}${who ? `, e quem mais pesa ali é o instrumento ${who}` : ''}. Baixe o vol= ${who ? 'dele' : 'do mais forte'} para as batidas não ficarem achatadas.`, sec < out.songSec ? { bars: [barAt(sec), barAt(sec)] } : undefined);
     }
 
     // a emenda do loop
@@ -50,5 +65,5 @@
     return warnings;
   }
 
-  F.check = { check, QUIET_LU, LIMIT_DB };
+  F.check = { check, QUIET_LU, LIMIT_DB, MASK_DB, MASK_BARS };
 })(globalThis.Ferret = globalThis.Ferret || {});

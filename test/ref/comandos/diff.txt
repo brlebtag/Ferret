@@ -1,0 +1,13 @@
+# saída: 0
+depois.ferret comparado com antes.ferret
+
+as notas: 1 trocada
+  compasso 3, caixinha (linha 26): 1 trocada (D5 → E5)
+
+o som: volume -16,0 → -16,0 LUFS, pico -1,0 → -2,0 dBFS, limitador 0,2 → 0,0 dB, 28,6 → 28,6 s
+o ganho final mudou -1,7 dB (a música é levada à meta: quando um instrumento sobe, os outros descem junto)
+os instrumentos, sem contar o ganho final:
+  nevoa: +6,0 dB nele (sozinho, -24,5 → -20,1 LUFS)
+os compassos que mudaram de volume (1 LU ou mais):
+  compasso 1: -19,7 → -18,3 LUFS (+1,4)
+  compasso 2: -19,9 → -18,2 LUFS (+1,7)

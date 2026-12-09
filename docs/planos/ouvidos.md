@@ -31,3 +31,25 @@ A etapa 2 do [plano de viabilidade](viabilidade.md): ferramentas que viram o som
 ## O que falta decidir
 
 Nada que impeça começar. Os números do aviso de briga serão escolhidos medindo, e o "como ficou" vai contar quais ficaram.
+
+## Como ficou
+
+Tudo o que estava em "O que entra" entrou, na versão 0.2.0.
+
+- **A folha sem dependência.** `js/font.js` tem a fonte de pixels (letras de 5×7 desenhadas à mão, com os acentos montados), `js/raster.js` o quadro de pixels (retângulos, linhas, texto), `js/sheet.js` o desenho, e `cli/png.js` grava o PNG com o `zlib` do Node. A folha da floresta sai em 0,5 s, igual à do protótipo, e com duas coisas novas: um traço vermelho embaixo dos compassos com aviso e os avisos por extenso no pé. A legenda ganhou a faixa em que cada instrumento soa.
+- **`--info`, `--at` e `--diff`** em `js/report.js`. O `--at` mostra o texto de cada linha que toca no compasso (e, num pattern, a linha do `play`), as notas e o volume de cada instrumento ali. O `--diff` compara cada instrumento **sem o ganho final**: como a música é levada à meta, subir a névoa 6 dB fazia todos os outros "caírem" 1,7 dB; agora ele diz "nevoa: +6,0 dB nele", que é o que mudou no código.
+- **Os dois avisos novos.** A nota fora do tom e do acorde fica no leitor (não precisa do som). A briga fica no `--check`: a análise mede cada instrumento em quadros de 4096 amostras (com 2048, o pico do baixo caía em 23 Hz por falta de resolução no grave), e custa 0,1 a 0,2 s na floresta.
+
+**Os números do aviso de briga.** Medindo os 9 casos, o pior foi a harpa da floresta, 13 dB abaixo dos outros num compasso (ela é o acompanhamento, baixinha de propósito), e o caso `opcoes`, 15 dB num compasso. O corte ficou em **mais de 15 dB, por dois compassos seguidos**. O caso feito para brigar (um sino a −14 sob um pad a +4 na mesma oitava) dá 17 a 21 dB nos quatro compassos. O trecho segue mesmo quando a oitava mais forte do instrumento muda de um compasso para o outro, e o aviso diz a faixa inteira ("entre 350 e 1.400 Hz").
+
+**O que mais mudou:**
+
+- **A sensível no tom menor leva sustenido:** em ré menor, o dó sustenido agora se chama C#, e não Db (no `--at`, nos avisos e nos `.notas.txt` dos testes). O som não muda.
+- **Os testes ficaram mais rígidos,** e isso já achou um problema: o caso `bateria` fazia o limitador apertar 3,6 dB por causa da palma, e ninguém via, porque os testes só conferiam os avisos da escrita. Agora os exemplos e os casos não podem dar nem os avisos do som; a palma desceu 6 dB. Os testes conferem também o md5 dos pixels de cada folha e rodam 10 comandos reais da linha de comando (`test/comandos.txt`). O `npm test` foi de 14 para 25 s.
+- **A referência** ganhou a seção "Conferir sem ouvir", com a folha da floresta (`npm run docs` gera de novo), e o `npm test` confere que toda opção da ajuda da linha de comando está nela. O `CLAUDE.md` diz como conferir uma música antes de pedir para ouvir.
+- **A página** mostra os avisos novos (os mesmos do `--check`), sem mudar mais nada.
+
+**O que ficou aberto:**
+
+- O aviso de briga olha só a energia por oitava. Ele não sabe qual instrumento é a melodia, então um acompanhamento baixo de propósito pode, um dia, dar aviso. Se acontecer, a saída é marcar o papel do instrumento (uma opção como `role=lead`), que fica para quando fizer falta.
+- A nota fora do tom e do acorde não tem como ser calada quando é de propósito. Com as regras estreitas (longa, tempo forte, fora dos dois), não apareceu em nenhum caso; se aparecer, o mesmo caminho.

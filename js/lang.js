@@ -73,7 +73,7 @@
 
   function parse(text, file = 'arquivo.ferret') {
     const warnings = [];
-    const warn = (line, col, msg) => warnings.push({ file, line, col, text: msg, message: `${file}:${line}:${col} aviso: ${msg}` });
+    const warn = (line, col, msg, extra) => warnings.push(Object.assign({ file, line, col, text: msg, message: `${file}:${line}:${col} aviso: ${msg}` }, extra));
     const fail = (line, col, msg) => { const e = new FerretError(file, line, col, msg); e.warnings = warnings; throw e; };
 
     const song = { tempo: 100, key: T.parseKey('C'), meter: [4, 4], seed: 1, target: -16, room: 2.2, line: 0 };
@@ -272,7 +272,7 @@
           }
           if (inst.drum) {
             if (s.w !== 'x' && s.w !== 'X') fail(tr.line, s.col, `${tr.inst} é bateria: use x (toca), X (forte), . (espera)`);
-            cur = { inst: tr.inst, t, dur: step, midi: null, vel: s.w === 'X' ? 1 : pick(), line: tr.line };
+            cur = { inst: tr.inst, t, dur: step, midi: null, vel: s.w === 'X' ? 1 : pick(), line: tr.line, col: s.col, kind: 'pat' };
             notes.push(cur);
             continue;
           }
@@ -284,7 +284,7 @@
             midi = T.degreeToMidi(key, Number(m[1]), m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0, shift, oct);
           } else midi = T.parseNoteName(s.w);
           if (midi === null) fail(tr.line, s.col, `"${s.w}" não é um passo. Use um grau (5, 7#, 3', 7,), uma nota (A4), - (segura) ou . (pausa)`);
-          cur = { inst: tr.inst, t, dur: step, midi, vel: pick(), line: tr.line };
+          cur = { inst: tr.inst, t, dur: step, midi, vel: pick(), line: tr.line, col: s.col, kind: 'pat' };
           notes.push(cur);
         }
         checkGroup(group, true);
@@ -317,7 +317,10 @@
       }
       const chordAt = (b) => (prog ? prog.list[b % prog.list.length] : null);
       secList.push({ name: sec.name, start: t0, bars: nBars, line: sec.line });
-      for (let b = 0; b < nBars; b++) bars.push({ start: t0 + b * barWn, section: sec.name, chord: chordAt(b) ? chordAt(b).name : '' });
+      for (let b = 0; b < nBars; b++) {
+        const ch = chordAt(b);
+        bars.push({ start: t0 + b * barWn, section: sec.name, chord: ch ? ch.name : '', pcs: ch ? [...new Set(ch.ints.map((i) => (ch.root + i) % 12))] : null });
+      }
 
       for (const it of sec.items) {
         const rng = mulberry32(hash(`${song.seed}|${sec.name}|${occ[sx.w]}|${it.line}`));
@@ -334,7 +337,7 @@
             for (let off = 0; off < len - 1e-9; off += pn.length) {
               for (const n of pn.notes) {
                 if (off + n.t >= len - 1e-9) continue;
-                events.push(Object.assign({}, n, { t: t0 + off + n.t, dur: Math.min(n.dur, len - off - n.t), vel: n.vel * velMul }));
+                events.push(Object.assign({}, n, { t: t0 + off + n.t, dur: Math.min(n.dur, len - off - n.t), vel: n.vel * velMul, play: it.line, pattern: p.name }));
               }
             }
           }
@@ -360,7 +363,7 @@
             prev = v;
             for (let s = 0; s < barWn - 1e-9; s += rate) {
               const vv = pick();
-              for (const midi of v) events.push({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi, vel: vv, line: it.line });
+              for (const midi of v) events.push({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi, vel: vv, line: it.line, kind: 'gen' });
             }
           }
         } else {
@@ -386,7 +389,7 @@
             }
             let k = 0;
             for (let s = 0; s < barWn - 1e-9; s += rate, k++) {
-              events.push({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi: seq[k % seq.length], vel: pick(), line: it.line });
+              events.push({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi: seq[k % seq.length], vel: pick(), line: it.line, kind: 'gen' });
             }
           }
         }
@@ -412,7 +415,25 @@
       if (seen.has(k)) continue;
       seen.add(k);
       const fix = e.midi < r[0] ? 'Suba com oct= maior.' : 'Desça com oct= menor.';
-      warn(e.line, 1, `o instrumento ${e.inst} (${type}) toca ${T.noteName(key, e.midi)} no compasso ${Math.floor(e.t / barWn + 1e-9) + 1}, fora da faixa boa dele (${T.noteName(null, r[0])} a ${T.noteName(null, r[1])}). ${fix}`);
+      const bar = Math.floor(e.t / barWn + 1e-9) + 1;
+      warn(e.line, 1, `o instrumento ${e.inst} (${type}) toca ${T.noteName(key, e.midi)} no compasso ${bar}, fora da faixa boa dele (${T.noteName(null, r[0])} a ${T.noteName(null, r[1])}). ${fix}`, { bars: [bar, bar] });
+    }
+
+    // ---------- nota fora do tom e do acorde, longa, num tempo forte (um aviso por passo escrito) ----------
+    const scalePcs = new Set(key.scale.map((d) => (key.tonic + d) % 12));
+    const half = mNum % 2 === 0 && mNum >= 4 ? barWn / 2 : null;
+    const seenOut = new Set();
+    for (const e of events) {
+      if (e.kind !== 'pat' || e.midi === null || e.dur < 0.25 - 1e-9) continue;
+      const bi = Math.floor(e.t / barWn + 1e-9), pos = e.t - bi * barWn;
+      const strong = Math.abs(pos) < 1e-9 || (half !== null && Math.abs(pos - half) < 1e-9);
+      const pcs = bars[bi] && bars[bi].pcs;
+      const pc = ((e.midi % 12) + 12) % 12;
+      if (!strong || !pcs || scalePcs.has(pc) || pcs.includes(pc)) continue;
+      const k = `${e.line}|${e.col}`;
+      if (seenOut.has(k)) continue;
+      seenOut.add(k);
+      warn(e.line, e.col, `o instrumento ${e.inst} toca ${T.noteName(key, e.midi)} no compasso ${bi + 1}, num tempo forte, e ela não é do tom (${key.name}) nem do acorde (${bars[bi].chord}). Se foi sem querer, confira o grau: o # e o b sobem e descem meio tom.`, { bars: [bi + 1, bi + 1] });
     }
 
     events.sort((a, b) => a.t - b.t || (a.midi || 0) - (b.midi || 0) || (a.inst < b.inst ? -1 : a.inst > b.inst ? 1 : 0));

@@ -1,0 +1,13 @@
+# espera: a_brigam.ferret:5:1 aviso: nos compassos 1 a 4, o instrumento sino some: entre 350 e 1.400 Hz
+# espera: nevoa fica
+# o sino toca a melodia baixinho, e um pad forte e aberto segura acordes na mesma oitava: a melodia some
+song key=Dm tempo=90 room=1
+inst sino  bell vol=-14
+inst nevoa pad  vol=+4 cut=5000 voices=7
+chords c : i VI III VII
+pattern tema step=1/8 oct=5
+  sino : 5 - 4 3 2 - - . | 3 4 5 - 3 - - . | 6 - 5 4 3 - 2 - | 1 - - - - - - .
+section a bars=4 chords=c
+  nevoa : chord hold oct=4
+  play tema
+arrange a

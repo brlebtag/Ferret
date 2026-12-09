@@ -36,7 +36,10 @@ arrange a loop=a
 - **Acordes que se escrevem sozinhos:** `chord hold` segura a harmonia com as vozes ligadas, `arp up 1/8` faz o arpejo e `root 1/4` a linha de baixo.
 - **Sempre o mesmo som:** o mesmo arquivo dá o mesmo WAV, byte a byte, na página e na linha de comando.
 - **Pronto para o jogo:** o volume final é medido (−16 LUFS por padrão), os picos ficam abaixo de −1 dBFS e o `loop=` gera o `_loop.wav`, que emenda em si mesmo sem estalo.
-- **Avisos que ajudam:** compasso com passos de menos, nota fora da faixa do instrumento, um instrumento que mal se ouve, o limitador apertando demais. Todos com linha e coluna e o que fazer.
+- **Avisos que ajudam:** compasso com passos de menos, nota fora da faixa do instrumento, nota fora do tom e do acorde num tempo forte, um instrumento que mal se ouve, instrumentos que brigam na mesma faixa, o limitador apertando demais. Todos com linha e coluna e o que fazer.
+- **Conferir sem ouvir:** a folha de conferência (`--contact`) mostra a música inteira numa imagem; `--at 9` diz que linhas tocam no compasso 9; `--diff` diz o que mudou de uma versão para outra. Assim o Claude confere uma música antes de você ouvir, e você aponta um problema pelo número do compasso.
+
+![A folha de conferência da floresta: seções, acordes, notas, bateria, espectrograma e volume](docs/folha.png)
 
 ## Como usar
 
@@ -47,6 +50,8 @@ arrange a loop=a
 ```text
 node cli/ferret.js exemplos/floresta.ferret            grava floresta.wav e floresta_loop.wav
 node cli/ferret.js exemplos/floresta.ferret --check    só confere e mostra os avisos
+node cli/ferret.js exemplos/floresta.ferret --contact  a folha de conferência, floresta.png
+node cli/ferret.js exemplos/floresta.ferret --at 9     as linhas que tocam no compasso 9
 npm run web                                            a página em http://localhost:5318
 ```
 
@@ -76,10 +81,13 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho.
 | `js/fx.js` | a sala (reverb), a medida de volume (LUFS), o limitador e o WAV |
 | `js/render.js` | da partitura ao som: mistura, sala, volume final e o loop sem emenda |
 | `js/check.js` | os avisos que dependem do som |
+| `js/analyze.js` | os ouvidos: o espectrograma, onde cada instrumento soa, quem cobre quem |
+| `js/font.js`, `js/raster.js`, `js/sheet.js` | a folha de conferência: uma fonte de pixels, um quadro de pixels e o desenho |
+| `js/report.js` | os relatórios em texto: `--info`, `--at` e `--diff` |
 | `js/job.js`, `js/worker.js`, `js/app.js` | a página: calcula numa thread separada (ou na própria página, aberta do disco) e toca |
 | `js/examples.js` | os exemplos da página, gerado de `exemplos/` por `npm run exemplos` |
 | `cli/ferret.js` | a linha de comando; `cli/runtime.js` carrega os mesmos arquivos de `js/` no Node |
-| `cli/web.js` | o servidor local da página |
+| `cli/web.js` | o servidor local da página; `cli/png.js` grava a folha em PNG |
 | `test/regress.js` | os testes: `npm test` |
 | `docs/guia/` | a referência da linguagem |
 | `docs/planos/` | os planos: o que já foi feito e o que vem |
@@ -92,7 +100,7 @@ Os arquivos de `js/` são os mesmos na página e no Node, então o som sai igual
 npm test
 ```
 
-Confere a versão, os exemplos da página e o guia, e compara a música de cada exemplo e de cada caso de `test/casos/` com `test/ref/`: as notas, uma por linha, e o md5 do WAV, que precisa bater byte a byte. Os casos de `test/casos/erros/` dizem na linha `# espera:` o erro ou o aviso que devem dar. Uma mudança de propósito no som: `npm run test:update`.
+Confere a versão, os exemplos da página e o guia, e compara a música de cada exemplo e de cada caso de `test/casos/` com `test/ref/`: as notas, uma por linha, o md5 do WAV, que precisa bater byte a byte, e o md5 dos pixels da folha de conferência. Os exemplos e os casos não podem dar aviso, nem os do som. Os casos de `test/casos/erros/` dizem na linha `# espera:` o erro ou o aviso que devem dar, e `test/comandos.txt` roda a linha de comando de verdade (`--info`, `--at`, `--diff`). Uma mudança de propósito: `npm run test:update`.
 
 ## Os planos
 

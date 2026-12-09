@@ -2,19 +2,25 @@
 /* Ferret — testes de regressão. Para cada exemplo (exemplos/) e cada caso (test/casos/), compara com test/ref/:
    - as notas (<nome>.notas.txt): o que o leitor entendeu, uma nota por linha; muda quando a linguagem muda;
    - o som (<nome>.json): o md5 do WAV e do loop, o volume, o pico e o volume a cada 100 ms (para dizer
-     onde o som mudou). Mesmo arquivo, mesmo som: o md5 tem que bater byte a byte.
+     onde o som mudou). Mesmo arquivo, mesmo som: o md5 tem que bater byte a byte;
+   - a folha de conferência: o md5 dos pixels (no .json). Quando muda, a folha nova vai para test/out/.
+   Os exemplos e os casos não podem dar aviso, nem os do som (--check).
    Os casos de test/casos/erros/ dizem o que esperam numa linha "# espera: …" (um pedaço da mensagem de
-   erro ou de aviso, com arquivo:linha:coluna); os outros não podem dar aviso nenhum.
+   erro ou de aviso, com arquivo:linha:coluna).
+   test/comandos.txt roda a linha de comando de verdade (--info, --at, --diff…) e compara a saída com
+   test/ref/comandos/<nome>.txt.
 
      npm test                       compara tudo
      npm run test:update            regrava as referências (só depois de ouvir/conferir que a mudança é desejada)
-     node test/regress.js floresta  só os casos cujo nome contém "floresta"
+     node test/regress.js floresta  só os casos (e comandos) cujo nome contém "floresta"
 */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { execFile } = require('child_process');
 const { F } = require('../cli/runtime');
+const { encodePng } = require('../cli/png');
 
 const ROOT = path.join(__dirname, '..');
 const REF = path.join(__dirname, 'ref');
@@ -37,6 +43,12 @@ const pick = (f) => !only.length || only.some((o) => path.basename(f).includes(o
 
 function pass(name, extra = '') { res.ok++; console.log(`${paint(32, 'ok')}    ${name}${extra}`); }
 function fail(name, why) { res.fail++; console.log(`${paint(31, 'FALHOU')} ${name}\n       ${why.split('\n').join('\n       ')}`); }
+function firstDiff(want, got) {
+  const a = want.split('\n'), b = got.split('\n');
+  let i = 0;
+  while (i < Math.max(a.length, b.length) && a[i] === b[i]) i++;
+  return { line: i + 1, before: a[i] ?? '(nada)', now: b[i] ?? '(nada)' };
+}
 
 // as notas, legíveis: "c3 +0.250  caixinha  A5   dur 0.375  vel 0.80  (linha 30)"
 function notesText(score) {
@@ -78,9 +90,11 @@ function runNormal(file) {
   const text = fs.readFileSync(file, 'utf8');
   let score;
   try { score = F.lang.parse(text, path.basename(file)); } catch (e) { return fail(name, e.message); }
-  if (score.warnings.length) return fail(name, 'deu aviso (exemplos e casos não podem ter aviso):\n' + score.warnings.map((w) => w.message).join('\n'));
-  const out = F.render.render(score, { loop: true });
+  const out = F.render.render(score, { loop: true, stems: true });
+  const warns = score.warnings.concat(F.check.check(score, out));
+  if (warns.length) return fail(name, 'deu aviso (exemplos e casos não podem ter aviso, nem os do som):\n' + warns.map((w) => w.message).join('\n'));
   const wav = F.fx.encodeWav(out.L, out.R, out.sr);
+  const sheet = F.sheet.draw(score, out, []);
   const cur = {
     wav: md5(wav), lufs: Number(out.master.lufs.toFixed(2)), peak: Number(out.master.peak.toFixed(2)),
     seconds: Number((out.L.length / out.sr).toFixed(3)), rms: rmsTrack(out.L, out.R, out.sr),
@@ -90,6 +104,7 @@ function runNormal(file) {
     loopWav = F.fx.encodeWav(out.loop.L, out.loop.R, out.sr);
     cur.loop = md5(loopWav); cur.loopSeamOk = out.loop.seam.ok; cur.loopRms = rmsTrack(out.loop.L, out.loop.R, out.sr);
   }
+  cur.sheet = md5(Buffer.from(sheet.data.buffer));
   const notes = notesText(score);
   const refNotes = path.join(REF, `${name}.notas.txt`), refJson = path.join(REF, `${name}.json`);
   const had = fs.existsSync(refNotes) && fs.existsSync(refJson);
@@ -104,10 +119,8 @@ function runNormal(file) {
   const problems = [];
   const wantNotes = fs.readFileSync(refNotes, 'utf8');
   if (wantNotes !== notes) {
-    const a = wantNotes.split('\n'), b = notes.split('\n');
-    let i = 0;
-    while (i < Math.max(a.length, b.length) && a[i] === b[i]) i++;
-    problems.push(`as notas mudaram (linha ${i + 1} de ${name}.notas.txt):\n  antes:  ${a[i] ?? '(nada)'}\n  agora:  ${b[i] ?? '(nada)'}`);
+    const d = firstDiff(wantNotes, notes);
+    problems.push(`as notas mudaram (linha ${d.line} de ${name}.notas.txt):\n  antes:  ${d.before}\n  agora:  ${d.now}`);
     writeOut(name, 'notas.txt', notes);
   }
   if (want.wav !== cur.wav) {
@@ -118,8 +131,12 @@ function runNormal(file) {
     problems.push(`o loop mudou ${cur.loopRms && want.loopRms ? whereChanged(want.loopRms, cur.loopRms) : '(apareceu ou sumiu)'}`);
     if (loopWav) writeOut(name, 'loop.wav', loopWav);
   }
+  if (want.sheet !== cur.sheet) {
+    problems.push('a folha de conferência mudou');
+    writeOut(name, 'png', encodePng(sheet));
+  }
   if (cur.loop && !cur.loopSeamOk) problems.push('o loop estala na emenda');
-  if (problems.length) return fail(name, problems.join('\n') + `\nsaídas em test/out/; se a mudança é de propósito: npm run test:update`);
+  if (problems.length) return fail(name, problems.join('\n') + '\nsaídas em test/out/; se a mudança é de propósito: npm run test:update');
   pass(name, paint(90, `  ${cur.seconds} s, ${cur.lufs} LUFS`));
 }
 
@@ -144,17 +161,66 @@ function runError(file) {
   pass(name);
 }
 
-const t0 = Date.now();
-for (const f of normal.filter(pick)) runNormal(f);
-for (const f of errors.filter(pick)) runError(f);
-// referências que sobraram (caso apagado ou renomeado)
-if (!only.length && fs.existsSync(REF)) {
-  const names = new Set(normal.map((f) => path.basename(f, '.ferret')));
-  for (const f of fs.readdirSync(REF)) {
-    const n = f.replace(/\.(notas\.txt|json)$/, '');
-    if (!names.has(n)) fail(n, `test/ref/${f} não tem mais caso; apague o arquivo`);
+// ---------- a linha de comando de verdade: test/comandos.txt ----------
+// cada linha: "nome: argumentos" (os caminhos a partir da raiz do projeto). A saída guardada tem o código de saída
+// na primeira linha, depois o que saiu (stdout, depois stderr).
+function runCommand(name, cmdArgs) {
+  return new Promise((resolve) => {
+    execFile(process.execPath, [path.join(ROOT, 'cli', 'ferret.js'), ...cmdArgs], { cwd: ROOT, maxBuffer: 1 << 24 }, (err, stdout, stderr) => {
+      const code = err && typeof err.code === 'number' ? err.code : 0;
+      const got = `# saída: ${code}\n${stdout}${stderr}`.replace(/\r\n/g, '\n');
+      const ref = path.join(REF, 'comandos', `${name}.txt`);
+      const label = `comando ${name}`;
+      const had = fs.existsSync(ref);
+      if (UPDATE || !had) {
+        fs.mkdirSync(path.dirname(ref), { recursive: true });
+        fs.writeFileSync(ref, got);
+        if (had) res.updated++; else res.new++;
+        console.log(`${paint(33, had ? 'regravado' : 'novo')}  ${label}`);
+      } else {
+        const want = fs.readFileSync(ref, 'utf8');
+        if (want === got) pass(label);
+        else {
+          const d = firstDiff(want, got);
+          writeOut(`comando-${name}`, 'txt', got);
+          fail(label, `a saída mudou (linha ${d.line}):\n  antes:  ${d.before}\n  agora:  ${d.now}\nsaída em test/out/; se a mudança é de propósito: npm run test:update`);
+        }
+      }
+      resolve();
+    });
+  });
+}
+
+async function commands() {
+  const file = path.join(__dirname, 'comandos.txt');
+  if (!fs.existsSync(file)) return;
+  const all = fs.readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'))
+    .map((l) => { const i = l.indexOf(':'); return { name: l.slice(0, i).trim(), args: l.slice(i + 1).trim().split(/\s+/) }; });
+  const todo = all.filter((c) => !only.length || only.some((o) => c.name.includes(o)));
+  // de 4 em 4, para não esperar um por um
+  for (let i = 0; i < todo.length; i += 4) await Promise.all(todo.slice(i, i + 4).map((c) => runCommand(c.name, c.args)));
+  const dir = path.join(REF, 'comandos');
+  if (!only.length && fs.existsSync(dir)) {
+    const names = new Set(all.map((c) => c.name));
+    for (const f of fs.readdirSync(dir)) if (!names.has(f.replace(/\.txt$/, ''))) fail(f, `test/ref/comandos/${f} não tem mais comando em test/comandos.txt; apague o arquivo`);
   }
 }
-const secs = ((Date.now() - t0) / 1000).toFixed(1);
-console.log(`\n${res.ok} ok, ${res.fail} falharam${res.new ? `, ${res.new} novos` : ''}${res.updated ? `, ${res.updated} regravados` : ''} (${secs} s)`);
-process.exitCode = res.fail ? 1 : 0;
+
+(async () => {
+  const t0 = Date.now();
+  for (const f of normal.filter(pick)) runNormal(f);
+  for (const f of errors.filter(pick)) runError(f);
+  await commands();
+  // referências que sobraram (caso apagado ou renomeado)
+  if (!only.length && fs.existsSync(REF)) {
+    const names = new Set(normal.map((f) => path.basename(f, '.ferret')));
+    for (const f of fs.readdirSync(REF)) {
+      if (fs.statSync(path.join(REF, f)).isDirectory()) continue;
+      const n = f.replace(/\.(notas\.txt|json)$/, '');
+      if (!names.has(n)) fail(n, `test/ref/${f} não tem mais caso; apague o arquivo`);
+    }
+  }
+  const secs = ((Date.now() - t0) / 1000).toFixed(1);
+  console.log(`\n${res.ok} ok, ${res.fail} falharam${res.new ? `, ${res.new} novos` : ''}${res.updated ? `, ${res.updated} regravados` : ''} (${secs} s)`);
+  process.exitCode = res.fail ? 1 : 0;
+})();

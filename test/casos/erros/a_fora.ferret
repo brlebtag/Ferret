@@ -1,0 +1,10 @@
+# espera: a_fora.ferret:7:29 aviso: o instrumento sino toca F#5 no compasso 2, num tempo forte, e ela não é do tom (C) nem do acorde (F)
+# o 4# (fá sustenido) cai no começo do compasso 2, longo, sobre o acorde F; o 4# curto do compasso 1 é só passagem
+song key=C tempo=100
+inst sino bell
+chords c : I IV
+pattern p step=1/8 oct=5
+  sino : 1 - 3 4# 5 - 3 - | 4# - 6 - 1' - 6 -
+section a bars=2 chords=c
+  play p
+arrange a

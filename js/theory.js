@@ -25,7 +25,14 @@
   }
 
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  const noteName = (key, midi) => (key ? key.names : SHARP_NAMES)[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+  // o nome da nota no tom: Bb em fá maior, F# em sol maior; no tom menor, a sétima elevada (a sensível) leva
+  // sustenido, como na escrita: C# em ré menor, e não Db
+  function noteName(key, midi) {
+    const pc = ((midi % 12) + 12) % 12;
+    let names = key ? key.names : SHARP_NAMES;
+    if (key && key.mode === 'minor' && pc === (key.tonic + 11) % 12) names = SHARP_NAMES;
+    return names[pc] + (Math.floor(midi / 12) - 1);
+  }
 
   // Um grau da escala vira nota MIDI. deg 1..7 (8 = 1 uma oitava acima), acc +1/-1, shift em oitavas.
   // oct é a oitava do 1: com key=Dm e oct=4, o 1 é o ré 4 (MIDI 62).

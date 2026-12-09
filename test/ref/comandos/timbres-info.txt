@@ -1,0 +1,26 @@
+# saída: 0
+timbres.ferret: 96 bpm, Dm, 4/4, seed 3, 12 compassos
+duração: 30,0 s de música + 4,7 s de cauda
+volume: -16,0 LUFS (meta -16), pico -1,5 dBFS, o limitador apertou 0,0 dB
+loop: não tem (o arrange não tem loop=)
+
+seções, na ordem do arrange
+  compassos   seção      acordes   volume
+  1 a 2       caixinha   Dm Bb     -15,1 LUFS
+  3 a 4       harpa      Dm Bb     -15,6 LUFS
+  5 a 6       pizz       Dm Bb     -20,5 LUFS
+  7 a 8       nevoa      Dm Bb     -15,4 LUFS
+  9 a 10      baixo      Dm Bb     -16,4 LUFS
+  11 a 12     bateria    — —       -15,0 LUFS
+
+instrumentos
+  nome       tipo    linha   notas        do grave ao agudo   sozinho    onde soa
+  caixinha   bell    4       16           D5 a Bb6            -16 LUFS   590 a 1.400 Hz (mais forte perto de 590)
+  harpa      pluck   5       16           D3 a Bb4            -16 LUFS   340 a 2.100 Hz (mais forte perto de 560)
+  pizz       pluck   6       16           D3 a Bb4            -21 LUFS   290 a 1.400 Hz (mais forte perto de 460)
+  nevoa      pad     7       6            D4 a Bb4            -16 LUFS   290 a 1.000 Hz (mais forte perto de 320)
+  baixo      bass    8       16           Bb1 a D2            -17 LUFS   35 a 210 Hz (mais forte perto de 70)
+  bumbo      kick    9       6 batidas    —                   -16 LUFS   47 a 140 Hz (mais forte perto de 59)
+  caixa      snare   10      2 batidas    —                   -17 LUFS   340 a 9.700 Hz (mais forte perto de 190)
+  palma      clap    11      2 batidas    —                   -17 LUFS   930 a 5.100 Hz (mais forte perto de 1.100)
+  chiado     hat     12      17 batidas   —                   -23 LUFS   8.100 a 15.900 Hz (mais forte perto de 10.500)

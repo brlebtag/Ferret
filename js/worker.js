@@ -2,7 +2,7 @@
    com o mesmo ?v= da página (vem no endereço deste arquivo). */
 'use strict';
 const V = self.location.search || '';
-importScripts(...['theory', 'lang', 'synth', 'fx', 'render', 'check', 'job'].map((m) => `${m}.js${V}`));
+importScripts(...['theory', 'lang', 'synth', 'fx', 'render', 'analyze', 'check', 'job'].map((m) => `${m}.js${V}`));
 
 self.onmessage = (ev) => {
   const { id, text, file } = ev.data;

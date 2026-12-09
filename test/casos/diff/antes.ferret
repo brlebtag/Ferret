@@ -1,0 +1,48 @@
+# Floresta, a versão de antes (para o teste do --diff)
+# Ré menor, calmo e um pouco escuro: caixinha de música, harpa, névoa, baixo e uma batida leve.
+song tempo=84 key=Dm meter=4/4 seed=7 target=-16lufs room=2.4
+
+# os timbres: tudo sintetizado, nada de amostra
+inst caixinha bell  decay=2.2 bright=0.5 reverb=0.4 pan=0.15 vol=0
+inst harpa    pluck decay=1.8 bright=0.45 reverb=0.3 pan=-0.25 vol=-1
+inst baixo    bass  cut=380 env=2 release=0.12 vol=-4
+inst nevoa    pad   voices=5 detune=14 attack=0.9 release=1.6 cut=1500 reverb=0.5 vol=-8
+inst bumbo    kick  tune=46 vol=-6
+inst palma    clap  reverb=0.25 vol=-12 pan=0.1
+inst chiado   hat   decay=0.035 vol=-4 pan=0.3
+
+# a harmonia em graus da escala, um acorde por compasso
+chords verso : i VI III VII
+chords ponte : iv i V V
+
+# ritmo em grade: x toca, . espera; 16 passos = 1 compasso
+pattern batida
+  bumbo  : x . . . . . . . x . x . . . . .
+  palma  : . . . . x . . . . . . . x . . .
+  chiado : . . x . . . x . . . x . . . x .  vel=0.3..0.6
+
+# melodia em graus (1 = ré); - segura, . pausa, | fecha o compasso
+pattern tema step=1/8 oct=5
+  caixinha : 5 - - 4 3 - 1 - | 6 - - 5 4 - 3 - | 7 - - 6 5 - 3 - | 8 - 7 - 4 - 2 -
+
+# na ponte a harpa responde; 7#, é o dó sustenido uma oitava abaixo (o V pede dó#)
+pattern resposta step=1/8 oct=4
+  harpa : 8 - 7 6 4 - - - | 5 - 6 5 3 - - - | 5 - - 4 2 - 7#, - | 1 - - - 7#, - - -
+
+section intro bars=2 chords=verso
+  nevoa    : chord hold
+  caixinha : arp up 1/8 oct=5 vel=0.35..0.5
+
+section a bars=4 chords=verso
+  nevoa : chord hold
+  harpa : arp updown 1/8 oct=3 vel=0.3..0.45
+  baixo : root 1/4 vel=0.6..0.75
+  play batida tema
+
+section b bars=4 chords=ponte
+  nevoa    : chord hold
+  caixinha : arp up 1/16 oct=5 vel=0.2..0.35
+  baixo    : root 1/8 vel=0.55..0.75
+  play batida resposta
+
+arrange intro a b loop=a

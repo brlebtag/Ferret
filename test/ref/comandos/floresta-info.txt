@@ -1,0 +1,21 @@
+# saída: 0
+floresta.ferret: 84 bpm, Dm, 4/4, seed 7, 10 compassos
+duração: 28,6 s de música + 4,9 s de cauda
+volume: -16,0 LUFS (meta -16), pico -1,0 dBFS, o limitador apertou 0,2 dB
+loop: do compasso 3 (seção a) ao fim, 22,9 s, sem estalo na emenda
+
+seções, na ordem do arrange
+  compassos   seção   acordes     volume
+  1 a 2       intro   Dm Bb       -19,9 LUFS
+  3 a 6       a       Dm Bb F C   -15,0 LUFS
+  7 a 10      b       Gm Dm A A   -15,8 LUFS
+
+instrumentos
+  nome       tipo    linha   notas        do grave ao agudo   sozinho    onde soa
+  caixinha   bell    6       96           D5 a Bb6            -21 LUFS   670 a 1.200 Hz (mais forte perto de 740)
+  harpa      pluck   7       46           C3 a D5             -22 LUFS   350 a 1.600 Hz (mais forte perto de 830)
+  baixo      bass    8       48           A1 a G2             -23 LUFS   35 a 200 Hz (mais forte perto de 59)
+  nevoa      pad     9       30           A3 a Bb4            -24 LUFS   260 a 930 Hz (mais forte perto de 320)
+  bumbo      kick    10      24 batidas   —                   -22 LUFS   47 a 140 Hz (mais forte perto de 59)
+  palma      clap    11      16 batidas   —                   -29 LUFS   960 a 5.000 Hz (mais forte perto de 1.500)
+  chiado     hat     12      32 batidas   —                   -31 LUFS   8.100 a 15.800 Hz (mais forte perto de 10.500)

@@ -8,8 +8,18 @@ Linguagem de música por código: uma página web (HTML, CSS e JavaScript puro, 
 - **Nada começa sem o "pode fazer" do usuário.** A proposta é explicada de novo antes, e cada etapa de um plano espera o seu próprio "pode fazer".
 - **Primeiro um protótipo, com medidas**, quando a ideia é incerta (em `.claude/prototipos/`, que o git ignora). O resultado volta para o plano. Som se confere de ouvido: o usuário ouve e decide; as medidas (LUFS, pico, espectro, a emenda do loop) só apontam onde ouvir.
 - **Cada etapa é uma versão:** `package.json` e os `?v=` do `index.html` mudam juntos: `npm run versao 0.x.y` troca os dois, e o `npm test` confere que eles batem. O commit é `Ferret 0.x.y: o que mudou`, com o detalhe no corpo; um plano novo é `Planos: nome do plano`. No fim de cada etapa, o plano ganha a seção "Como ficou".
-- **O guia acompanha cada mudança:** a referência (`docs/guia/referencia.md`), a ajuda da linha de comando, a ajuda da página ("A linguagem em um minuto") e o README.
+- **O guia acompanha cada mudança:** a referência (`docs/guia/referencia.md`), a ajuda da linha de comando, a ajuda da página ("A linguagem em um minuto") e o README. O `npm test` confere que a referência fala de toda opção do leitor e da linha de comando.
 - **O Claude sugere o que o ajudaria.** Uma conferência feita no ouvido que uma medida faria, uma ferramenta improvisada por fora, um limite contornado: ele conta ao usuário o que aconteceu e onde, e a sugestão vira um plano.
+
+## Conferir uma música sem ouvir
+
+O Claude não ouve; o Ferret vira o som em texto e imagem. Antes de pedir para o usuário ouvir:
+
+1. `ferret musica.ferret --check`: nenhum aviso, ou cada aviso entendido.
+2. `ferret musica.ferret --contact` e **ler o PNG**: as notas onde deviam estar, o grave sem bloco amarelo no espectrograma, o volume sem buracos, a melodia por cima.
+3. Quando o usuário aponta um compasso ("o 9 está confuso"): `--at 9` dá as linhas; depois da mudança, `--diff antes.ferret` mostra o que de fato mudou.
+
+O que nenhum comando resolve é gosto: se a música combina com a cena. Isso é o usuário quem diz.
 
 ## Regras do código
 
@@ -29,6 +39,8 @@ Linguagem de música por código: uma página web (HTML, CSS e JavaScript puro, 
 - Uma mudança de propósito no som: `npm run test:update` regrava as referências; ouça antes, e diga no commit o que mudou e por quê. Quando falha, o WAV novo fica em `test/out/` para ouvir.
 - Uma função nova ganha um caso em `test/casos/`. `node test/regress.js nome` roda só os casos com esse nome.
 - Um exemplo novo em `exemplos/` pede `npm run exemplos`, para a página ganhar ele também.
+- `test/comandos.txt` roda a linha de comando de verdade; um comando novo (ou uma saída nova) ganha uma linha lá.
+- `npm run docs` gera de novo a folha do guia (`docs/folha.png`), quando o desenho da folha ou a floresta mudam.
 
 ## Escrita
 

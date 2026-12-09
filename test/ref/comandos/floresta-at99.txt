@@ -1,0 +1,2 @@
+# saída: 2
+ferret: --at: a música tem 10 compassos; não tem o compasso 99

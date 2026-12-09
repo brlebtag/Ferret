@@ -1,0 +1,2 @@
+# saída: 0
+0:31,0 já é a cauda: a música acaba em 0:28,6 (o fim do compasso 10), e a cauda vai até 0:33,5.

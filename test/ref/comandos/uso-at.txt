@@ -1,0 +1,2 @@
+# saída: 2
+ferret: --at amanhã: use o número do compasso (--at 9) ou um instante (--at 0:42, --at 42s)
