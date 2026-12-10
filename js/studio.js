@@ -31,6 +31,15 @@
     shaker: { decay: [0.02, 0.4, 0.01, 0.08, 's'], tone: [0, 1, 0.05, 0.5, ''] },
     perc: { tune: [100, 1200, 5, 400, 'Hz'], decay: [0.03, 0.8, 0.01, 0.15, 's'], tone: [0, 1, 0.05, 0.3, ''] },
     riser: { tone: [0, 1, 0.05, 0.6, ''] },
+    // a percussão da orquestra e a harpa (o decay= de partida é o de cada um)
+    timpani: { decay: [0.2, 8, 0.1, 2.8, 's'], bright: [0, 1, 0.05, 0.5, ''] },
+    harp: { decay: [0.2, 8, 0.1, 3.2, 's'], bright: [0, 1, 0.05, 0.3, ''] },
+    celesta: { decay: [0.2, 8, 0.1, 1.4, 's'], bright: [0, 1, 0.05, 0.5, ''] },
+    glockenspiel: { decay: [0.2, 8, 0.1, 2.6, 's'], bright: [0, 1, 0.05, 0.5, ''] },
+    chimes: { decay: [0.5, 10, 0.1, 5, 's'], bright: [0, 1, 0.05, 0.5, ''] },
+    bassdrum: { tune: [30, 120, 1, 50, 'Hz'], decay: [0.2, 4, 0.05, 1.6, 's'] },
+    cymbals: { decay: [0.3, 6, 0.1, 2.8, 's'], tone: [0, 1, 0.05, 0.65, ''] },
+    triangle: { decay: [0.3, 8, 0.1, 3.5, 's'], tone: [0, 1, 0.05, 0.5, ''] },
   };
   // as duas máquinas e os nomes prontos: o padrão de cada opção é o do nome pronto (js/synth.js, PRESETS).
   // O wave= é uma escolha, e não um controle de arrastar (o mínimo e o máximo dele ficam null)
@@ -51,7 +60,7 @@
     SPEC[t] = { players: [1, 16, 1, d.players, ''], vibrato: [0, 1, 0.01, d.vibrato, ''], attack: [0.005, 1, 0.005, d.attack, 's'], release: [0.02, 3, 0.01, d.release, 's'], bright: [0, 1, 0.05, 0.5, ''] };
   }
   // o pan= e o reverb= que valem sem escrever: os da orquestra têm o lugar no palco
-  const commonOf = (type) => (F.lang.ORCH[type] ? Object.assign({}, COMMON, { pan: COMMON.pan.slice(0, 3).concat(F.lang.ORCH[type].pan, ''), reverb: COMMON.reverb.slice(0, 3).concat(F.lang.ORCH[type].reverb, '') }) : COMMON);
+  const commonOf = (type) => (F.lang.STAGE[type] ? Object.assign({}, COMMON, { pan: COMMON.pan.slice(0, 3).concat(F.lang.STAGE[type].pan, ''), reverb: COMMON.reverb.slice(0, 3).concat(F.lang.STAGE[type].reverb, '') }) : COMMON);
   const WAVE_CHOICES = ['saw', 'square', 'triangle', 'sine', 'noise', 'saw+square', 'square+triangle', 'saw+sine'];
   // a mesa de efeitos: vale em todo timbre. O crush= começa em 2 bits (0 é sem crush); o drive= do bass é o dele
   const FX_SPEC = { 'echo.mix': [0, 1, 0.05, 0.3, ''], 'echo.feedback': [0, 0.9, 0.05, 0.35, ''], 'duck.amount': [0, 1, 0.05, 0.6, ''],
@@ -76,7 +85,10 @@
   };
   // a dica que muda com o timbre
   const TIP_OF = { perc: { tone: 'de 0 (a pele: conga, bloco de madeira) a 1 (o metal: cowbell)' }, riser: { tone: 'até onde o filtro sobe: 0 para no médio, 1 chega no agudo' },
-    cymbal: { decay: 'quanto tempo leva para sumir: 0.3 é curto, 2 é o prato de ataque' }, fm: {}, keys: {}, organ: {} };
+    cymbal: { decay: 'quanto tempo leva para sumir: 0.3 é curto, 2 é o prato de ataque' }, fm: {}, keys: {}, organ: {},
+    timpani: { bright: 'a baqueta: de 0 (de feltro macio) a 1 (dura); a força (dyn=) também acorda os agudos da pele', decay: 'quanto tempo a pele soa (no grave, mais)' },
+    harp: { bright: 'o dedo: de 0 (macio, escuro) a 1 (a unha, brilhante)', decay: 'quanto tempo a corda soa (no grave, mais)' },
+    triangle: { tone: 'o brilho: de 0 (mais redondo) a 1 (mais agudo)' } };
   for (const t in F.lang.ORCH) {
     const what = { bowed: 'do arco', brass: 'do metal', wood: 'do sopro' }[F.lang.ORCH[t].family];
     TIP_OF[t] = { bright: `o brilho ${what}: de 0 (escuro) a 1 (brilhante); a força (dyn=) também abre o brilho`, vibrato: 'o quanto a nota balança, em semitons: entra devagar, cada músico no seu' };
@@ -88,7 +100,9 @@
     tom: 'tom', cymbal: 'prato', shaker: 'chocalho', perc: 'percussão de mão', riser: 'ruído que sobe',
     violin: 'violino', viola: 'viola', cello: 'violoncelo', contrabass: 'contrabaixo', violins: 'o naipe de violinos', violas: 'o naipe de violas', cellos: 'o naipe de violoncelos', basses: 'o naipe de contrabaixos',
     piccolo: 'flautim', flute: 'flauta', oboe: 'oboé', clarinet: 'clarinete', bassoon: 'fagote', horn: 'trompa', horns: 'o naipe de trompas',
-    trumpet: 'trompete', trumpets: 'o naipe de trompetes', trombone: 'trombone', trombones: 'o naipe de trombones', tuba: 'tuba' };
+    trumpet: 'trompete', trumpets: 'o naipe de trompetes', trombone: 'trombone', trombones: 'o naipe de trombones', tuba: 'tuba',
+    timpani: 'tímpano', harp: 'harpa', celesta: 'celesta', glockenspiel: 'glockenspiel', chimes: 'sinos (o sino tubular)',
+    bassdrum: 'bumbo da orquestra', cymbals: 'pratos a dois', triangle: 'triângulo' };
   const KEYS = 'C C# D Eb E F F# G Ab A Bb B Cm C#m Dm Ebm Em Fm F#m Gm G#m Am Bbm Bm'.split(' ');
   // os modos (mode=): a escala do tom
   const MODE_CHOICES = ['dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian', 'harmonic', 'melodic'];
@@ -907,8 +921,8 @@
     fxBox(box, inst, n, lk);
   }
   // a força, o jeito de tocar e o instrumento do MIDI: o caminho para a orquestra
-  const DYN_TIP = 'a força do músico, de ppp a fff: nos instrumentos da orquestra (violins, horns, flute…), o som fica mais alto e mais brilhante (nos metais, ele rasga); nos outros timbres, muda o volume (cada degrau, uns 4 dB; o mf é o volume de sempre); no MIDI, vai na força de cada nota';
-  const ART_TIP = 'o jeito de tocar: legato (as notas ligadas), staccato (curta), marcato (o ataque forte); nas cordas da orquestra, também o tremolo (o arco indo e voltando), o pizz (a corda beliscada) e o mute (a surdina, mais escura); nos sopros, o tremolo é o frulato (a língua que rola) e, nos metais, o mute é a surdina fanhosa; nos outros timbres, esses três só valem no MIDI';
+  const DYN_TIP = 'a força do músico, de ppp a fff: nas cordas, nos sopros e no tímpano da orquestra (violins, horns, flute, timpani…), o som fica mais alto e mais brilhante (nos metais, ele rasga); nos outros timbres, muda o volume (cada degrau, uns 4 dB; o mf é o volume de sempre); no MIDI, vai na força de cada nota';
+  const ART_TIP = 'o jeito de tocar: legato (as notas ligadas), staccato (curta), marcato (o ataque forte); nas cordas da orquestra, também o tremolo (o arco indo e voltando), o pizz (a corda beliscada) e o mute (a surdina, mais escura); nos sopros, o tremolo é o frulato (a língua que rola) e, nos metais, o mute é a surdina fanhosa; no tímpano, o tremolo é o rufo, e o staccato abafa a pele; nos outros timbres, esses três só valem no MIDI';
   const MIDI_TIP = 'o instrumento desta trilha no MIDI (o som do Ferret não muda); com ele, o --check confere a faixa do instrumento de verdade';
   function playBox(box, inst, n, lk) {
     const o = inst.opts;
@@ -993,7 +1007,7 @@
     // (o wave= é uma palavra, e vai como está)
     const opts = Object.keys(inst.opts).filter((k) => !['vol', 'pan', 'duck', 'duck.amount'].includes(k)).map((k) => `${k}=${typeof inst.opts[k] === 'number' ? num(inst.opts[k]) : inst.opts[k]}`).join(' ');
     const C = T.parseKey('C');
-    const mid = F.lang.ORCH[inst.type] ? T.noteName(C, Math.round((F.lang.RANGE[inst.type][0] * 3 + F.lang.RANGE[inst.type][1] * 2) / 5)) : null;
+    const mid = F.lang.STAGE[inst.type] && F.lang.RANGE[inst.type] ? T.noteName(C, Math.round((F.lang.RANGE[inst.type][0] * 3 + F.lang.RANGE[inst.type][1] * 2) / 5)) : null;
     const tok = inst.drum ? `${loud ? 'X' : 'x'} . . .` : midi !== null ? `${T.noteName(C, midi)} . . .` : `${mid || { bass: 'C2', bell: 'C5' }[inst.type] || 'C4'} - - -`;
     const text = `song tempo=120 key=C room=${num(score.song.room)}\ninst t ${inst.type} ${opts}\npattern p step=1/4\n  t : ${tok}\nsection a bars=1\n  play p\narrange a\n`;
     try {

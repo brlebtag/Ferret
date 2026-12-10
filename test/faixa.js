@@ -1,5 +1,6 @@
 // Os timbres da orquestra, a faixa inteira, nota por nota (de 2 em 2 semitons): as cordas com o arco e com o pizz, os
-// metais abertos e com a surdina, as madeiras. Mede a afinação,
+// metais abertos e com a surdina, as madeiras, e a percussão com nota (o tímpano, a harpa, a celesta, o glockenspiel e
+// os sinos). Mede a afinação,
 // a clareza da nota (1 é a nota limpa; perto de 0, ruído) e o volume, com o peso do ouvido (o do LUFS). Uma nota
 // desafinada, que não pega (o silêncio, o chiado) ou que pula de volume perto das vizinhas aparece aqui. No naipe, os
 // músicos, desafinados de leve, batem entre si, e o volume de uma nota muda um pouco com o sorteio (o seed=): ali,
@@ -30,27 +31,41 @@ function kDb(x, a, b) {
   for (let i = a; i < b; i++) s += k[i] * k[i];
   return 10 * Math.log10(s / (b - a) + 1e-20);
 }
+// a altura pelo pico do espectro, perto da nota esperada: na pele do tímpano, que não é harmônica (o YIN se confunde
+// com os modos de cima), a nota é a do modo principal; no glockenspiel, a do parcial 1 (o 2,76 puxa o YIN para baixo)
+function peak(x, f) {
+  const N = Math.min(x.length, 16384), win = new Float64Array(N);
+  for (let i = 0; i < N; i++) win[i] = x[i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N));
+  const mag = (hz) => { let re = 0, im = 0; const w = (2 * Math.PI * hz) / SR; for (let i = 0; i < N; i++) { re += win[i] * Math.cos(w * i); im -= win[i] * Math.sin(w * i); } return re * re + im * im; };
+  let best = 0, bm = -1;
+  for (let c = -60; c <= 60; c++) { const m = mag(f * Math.pow(2, c / 1200)); if (m > bm) { bm = m; best = c; } }
+  return { f: f * Math.pow(2, best / 1200) };
+}
+const PEAK = new Set(['timpani', 'glockenspiel']);
 const median = (xs) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const name = (m) => F.theory.noteName(F.theory.parseKey('C'), m);
 
 const only = process.argv[2];
 const problems = [];
-for (const type of Object.keys(F.lang.ORCH)) {
+for (const type of [...Object.keys(F.lang.ORCH), ...Object.keys(F.lang.PERC).filter((t) => F.lang.RANGE[t])]) {
   if (only && type !== only) continue;
   const [lo, hi] = F.lang.RANGE[type];
-  const fam = F.lang.ORCH[type].family;
+  const fam = F.lang.ORCH[type] ? F.lang.ORCH[type].family : 'perc';
   for (const art of fam === 'bowed' ? [undefined, 'pizz'] : fam === 'brass' ? [undefined, 'mute'] : [undefined]) {
     const rows = [];
     for (let m = lo; m <= hi; m += 2) {
-      const runs = art !== 'pizz' && F.lang.ORCH[type].players > 1 ? 3 : 1;
+      // a nota batida ou beliscada (o pizz, a percussão): a altura e o volume do começo dela
+      const hit = art === 'pizz' || fam === 'perc';
+      const runs = !hit && F.lang.ORCH[type].players > 1 ? 3 : 1;
       let p = null, pw = 0;
       for (let k = 0; k < runs; k++) {
         const n = Math.ceil(2.4 * SR), L = new Float32Array(n), R = new Float32Array(n);
         F.synth.playNote({ type, opts: {} }, { midi: m, vel: 0.8, durSec: 1.5, art }, SR, mulberry32(hash(`faixa|${type}|${m}|${k}`)), L, R, 0);
         const x = new Float32Array(n);
         for (let i = 0; i < n; i++) x[i] = (L[i] + R[i]) / 2;
-        if (!p) p = yin(x.subarray(Math.floor((art === 'pizz' ? 0.04 : 0.7) * SR)), F.theory.mtof(m));
-        pw += Math.pow(10, (art === 'pizz' ? kDb(x, 0, SR / 4) : kDb(x, Math.floor(0.4 * SR), Math.floor(1.4 * SR))) / 10) / runs;
+        if (!p) p = yin(x.subarray(Math.floor((hit ? 0.04 : 0.7) * SR)), F.theory.mtof(m));
+        if (k === 0 && PEAK.has(type)) p.f = peak(x.subarray(Math.floor(0.02 * SR)), F.theory.mtof(m)).f;
+        pw += Math.pow(10, (hit ? kDb(x, 0, SR / 4) : kDb(x, Math.floor(0.4 * SR), Math.floor(1.4 * SR))) / 10) / runs;
       }
       rows.push({ m, cents: 1200 * Math.log2(p.f / F.theory.mtof(m)), clarity: p.clarity, db: 10 * Math.log10(pw) });
     }

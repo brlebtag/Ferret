@@ -1,0 +1,41 @@
+# A percussão da orquestra e a harpa (0.19.0): o tímpano (o rufo que cresce, a pele abafada, a força na baqueta), a
+# harpa (o glissando é um strum rápido), a celesta, o glockenspiel, os sinos, e o bumbo, os pratos e o triângulo
+song tempo=80 key=Dm seed=13 room=3
+inst timpano  timpani
+inst harpa    harp
+inst celesta  celesta  dyn=mp
+inst glock    glockenspiel bright=0.6
+inst sinos    chimes   decay=4
+inst bumbo    bassdrum
+inst pratos   cymbals
+inst tri      triangle tone=0.4
+inst cordas   violins
+
+chords c : i VI III VII
+
+pattern batida step=1/4
+  bumbo  : x . . . | x . . . | x . . . | X . . .
+  tri    : . x . x | . x . x | . x . x | . x . x
+pattern fim step=1/4
+  pratos : X . . . | . . . . | . . . . | . . . .
+  bumbo  : X . . . | . . . . | . . . . | . . . .
+pattern sino step=1/4
+  sinos  : 1 . 5 . | 1 . . .
+
+section a bars=4 chords=c
+  timpano : root hold oct=3 art=tremolo dyn=pp>ff
+  cordas  : chord hold oct=4 dyn=p>f
+section b bars=4 chords=c
+  timpano : root 1/4 oct=3 art=staccato dyn=f
+  harpa   : strum 1/2 oct=3
+  celesta : arp up 1/8 oct=5
+  play batida
+section c bars=4 chords=c
+  harpa   : arp updown 1/16 oct=4
+  glock   : arp up 1/4 oct=6
+  play sino
+section d bars=4 chords=c
+  timpano : root 1/2 oct=3 dyn=mf bright=0.8
+  cordas  : chord hold oct=4 dyn=mf
+  play fim
+arrange a b c d

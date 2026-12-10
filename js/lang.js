@@ -8,8 +8,9 @@
   const INST_TYPES = ['pluck', 'bell', 'pad', 'bass', 'synth', 'fm', 'lead', 'keys', 'organ', 'strings', 'chip',
     'violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses',
     'piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba',
-    'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser'];
-  const DRUMS = new Set(['kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser']);
+    'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes',
+    'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle'];
+  const DRUMS = new Set(['kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle']);
   // as duas máquinas (synth e fm) e os nomes prontos feitos com elas: lead é um synth com as opções já escolhidas
   const BASE = { lead: 'synth', strings: 'synth', chip: 'synth', keys: 'fm', organ: 'fm' };
   const SYNTH_OPTS = ['wave', 'voices', 'detune', 'width', 'duty', 'attack', 'decay', 'sustain', 'release', 'cut', 'res', 'env', 'glide', 'vibrato'];
@@ -50,15 +51,31 @@
     trombone: W('brass', 1, 0.4, 0.45, 0, 0.05, 0.12, 10), trombones: W('brass', 3, 0.4, 0.45, 0, 0.05, 0.12, 10),
     tuba: W('brass', 1, 0.5, 0.45, 0, 0.07, 0.12, 8),
   };
-  // o jeito de tocar que o instrumento não tem (o pizz na flauta, a surdina no clarinete): não muda o som
+  // a percussão da orquestra e a harpa: o lugar no palco. As de nota (o tímpano, a harpa, a celesta, o glockenspiel e
+  // os sinos) tocam em qualquer linha; o bumbo, os pratos e o triângulo são da bateria (só no pattern)
+  const PERC = {
+    timpani: { pan: 0.2, reverb: 0.5 }, harp: { pan: -0.55, reverb: 0.4 }, celesta: { pan: 0.35, reverb: 0.45 },
+    glockenspiel: { pan: 0.3, reverb: 0.45 }, chimes: { pan: 0.25, reverb: 0.5 },
+    bassdrum: { pan: 0.1, reverb: 0.5 }, cymbals: { pan: 0.15, reverb: 0.5 }, triangle: { pan: 0.3, reverb: 0.5 },
+  };
+  // o lugar no palco de cada nome da orquestra: o pan= e o reverb= que valem sem escrever
+  const STAGE = Object.assign({}, ORCH, PERC);
+  // os timbres em que a força (dyn=) é do músico, dentro da voz: o brilho e o volume (a mistura não aplica de novo)
+  const VOICE_DYN = new Set([...Object.keys(ORCH), 'timpani']);
+  // o jeito de tocar que muda o som de cada um (o tremolo, o pizz, o mute); nos outros nomes da orquestra, ele não muda
+  // nada, e o Ferret avisa. Nos timbres de sempre (o pad, o pluck), ele vale no MIDI
+  const ART_SOUND = { bowed: ['tremolo', 'pizz', 'mute'], brass: ['tremolo', 'mute'], wood: ['tremolo'], timpani: ['tremolo'], harp: [], celesta: [], glockenspiel: [], chimes: [] };
+  const ART_WHAT = { tremolo: 'o tremolo (o arco que treme, o frulato, o rufo do tímpano)', pizz: 'o pizz (a corda beliscada)', mute: 'a surdina (mute)' };
   function artMiss(type, art, name) {
-    const o = ORCH[type];
-    if (!o || o.family === 'bowed') return null;
+    const fam = ORCH[type] ? ORCH[type].family : PERC[type] ? type : null, ok = ART_SOUND[fam];
+    if (!ok || !ART_WHAT[art] || ok.includes(art)) return null;
     if (art === 'pizz') return `o pizz é das cordas: ${name} (${type}) não belisca, e o art=pizz não muda nada nele`;
-    if (art === 'mute' && o.family === 'wood') return `a surdina (mute) é das cordas e dos metais: ${name} (${type}) não tem, e o art=mute não muda nada nele`;
-    return null;
+    if (art === 'mute' && fam === 'wood') return `a surdina (mute) é das cordas e dos metais: ${name} (${type}) não tem, e o art=mute não muda nada nele`;
+    return `${ART_WHAT[art]} não muda o som de ${name} (${type}): ele vale nas cordas, nos sopros${art === 'tremolo' ? ' e no tímpano' : ''}`;
   }
   for (const t in ORCH) INST_OPTS[t] = ['players', 'vibrato', 'attack', 'release', 'bright'];
+  for (const t of ['timpani', 'harp', 'celesta', 'glockenspiel', 'chimes']) INST_OPTS[t] = ['decay', 'bright'];
+  Object.assign(INST_OPTS, { bassdrum: ['tune', 'decay'], cymbals: ['decay', 'tone'], triangle: ['decay', 'tone'] });
   // a faixa em que cada timbre soa bem (MIDI); fora dela o --check avisa
   const RANGE = { bass: [24, 60], pad: [36, 96], pluck: [36, 96], bell: [55, 108],
     synth: [24, 108], fm: [24, 108], lead: [48, 96], keys: [36, 96], organ: [36, 96], strings: [36, 96], chip: [36, 108] };
@@ -117,6 +134,7 @@
     return mi ? [mi[1], mi[2]] : RANGE[inst.type];
   }
   for (const t in ORCH) RANGE[t] = MIDI_INST[t].slice(1, 3);
+  for (const t of ['timpani', 'harp', 'celesta', 'glockenspiel', 'chimes']) RANGE[t] = MIDI_INST[t].slice(1, 3);
   const MIDI_DRUM = { bassdrum: [35, 'o bumbo da orquestra'], cymbals: [49, 'os pratos'], triangle: [81, 'o triângulo'] };
   // as opções do timbre numa seção: as da mistura mudam como um botão girando; as do filtro andam dentro da nota.
   // A força (dyn=) também é da mistura, nos timbres de hoje: ela muda o volume
@@ -560,7 +578,7 @@
           o[k] = String(opts[k]);
         }
         const cols = Object.fromEntries(Object.keys(o).map((k) => [k, opts['@' + k]]));
-        if (ORCH[type]) for (const k of ['pan', 'reverb']) if (o[k] === undefined) o[k] = ORCH[type][k];
+        if (STAGE[type]) for (const k of ['pan', 'reverb']) if (o[k] === undefined) o[k] = STAGE[type][k];
         insts[name] = { name, type, opts: o, line: ln, drum: DRUMS.has(type), index: Object.keys(insts).length, cols };
       } else if (cmd === 'chords') {
         const cs = colonSplit(ws.slice(1));
@@ -1317,7 +1335,7 @@
         if (a.key === 'dyn') {
           e.dyn = autoValue(a, (e.t - a.t0) / (a.t1 - a.t0));
           // nas cordas da orquestra, a força é da voz (o brilho e o volume, dentro da nota); nos outros, um volume
-          if (ORCH[insts[e.inst].type]) { (e.o || (e.o = {})).dyn = e.dyn; if (a.a !== a.b) (e.ramp || (e.ramp = {})).dyn = [a.a, a.b, a.t0, a.t1]; }
+          if (VOICE_DYN.has(insts[e.inst].type)) { (e.o || (e.o = {})).dyn = e.dyn; if (a.a !== a.b) (e.ramp || (e.ramp = {})).dyn = [a.a, a.b, a.t0, a.t1]; }
           continue;
         }
         if (MIX_KEYS.includes(a.key)) continue;
@@ -1519,5 +1537,5 @@
   // onde acaba uma seção
   const secEnd = (score, s) => (score.tempoMap ? s.end : s.start + s.bars * score.barWn);
 
-  F.lang = { parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS };
+  F.lang = { parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS };
 })(globalThis.Ferret = globalThis.Ferret || {});

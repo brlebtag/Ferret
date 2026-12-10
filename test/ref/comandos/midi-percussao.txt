@@ -1,0 +1,6 @@
+# saída: 0
+test/out/comando-percussao.mid: as notas em MIDI, 9 trilhas e 208 notas, a 80 batidas por minuto, em 4/4, no tom de Dm
+  as notas: timpano (canal 1, timpani), harpa (canal 2, harp), celesta (canal 3, celesta), glock (canal 4, glockenspiel), sinos (canal 5, chimes) e cordas (canal 6, violins)
+  a bateria, no canal 10: bumbo (bassdrum), pratos (cymbals) e tri (triangle)
+  a força (dyn=) vai na força de cada nota e no CC1: timpano, celesta e cordas
+  só as notas: o timbre, a sala e os efeitos ficam no Ferret.

@@ -43,7 +43,8 @@
     tom: 0.47, cymbal: 0.39, shaker: 0.34, perc: 0.47, riser: 0.42,
     violin: 1.55, viola: 1.55, cello: 1.55, contrabass: 1.55, violins: 0.78, violas: 0.8, cellos: 0.72, basses: 0.72,
     piccolo: 1.48, flute: 1.47, oboe: 1.51, clarinet: 1.43, bassoon: 1.43, horn: 1.35, horns: 0.65, trumpet: 1.38, trumpets: 0.72,
-    trombone: 1.37, trombones: 0.82, tuba: 0.95 };
+    trombone: 1.37, trombones: 0.82, tuba: 0.95,
+    timpani: 1.58, harp: 1.26, celesta: 1.41, glockenspiel: 1.41, chimes: 1.26, bassdrum: 0.5, cymbals: 0.35, triangle: 0.1 };
 
   // shape: o drive= e o crush= da nota que está tocando (null: o som passa como está)
   let shape = null;
@@ -62,7 +63,7 @@
   }
 
   // ---------- dedilhado: corda de Karplus-Strong ----------
-  function pluck(o, ev, sr, rng, L, R, at) {
+  function pluck(o, ev, sr, rng, L, R, at, gain = GAIN.pluck) {
     const f = mtof(ev.midi);
     const period = sr / f;
     const N = Math.floor(period - 0.6);
@@ -88,7 +89,7 @@
     for (let i = 0; i < len; i++) mean += exc[i];
     mean /= len;
     for (let i = 0; i < len; i++) { exc[i] -= mean; peak = Math.max(peak, Math.abs(exc[i])); }
-    const amp = GAIN.pluck * Math.pow(ev.vel, 1.3) / (peak || 1);
+    const amp = gain * Math.pow(ev.vel, 1.3) / (peak || 1);
     const total = Math.min(Math.ceil((t60 + 0.05) * sr), 10 * sr);
     const M = N + 2, line = new Float64Array(M);
     let w = 0, apX = 0, apY = 0, dc = 0, dcY = 0;
@@ -418,9 +419,9 @@
     }
   }
   // o prato: o metal do chimbal, mais grave e mais longo (decay= é o tempo de sumir: 0.3 é curto, 2 é o prato de ataque)
-  function cymbal(o, ev, sr, rng, L, R, at) {
+  function cymbal(o, ev, sr, rng, L, R, at, gain = GAIN.cymbal) {
     const decay = Math.max(0.05, o.decay ?? 1.4), tone = o.tone ?? 0.5;
-    const total = Math.ceil(decay * sr), amp = GAIN.cymbal * Math.pow(ev.vel, 1.2);
+    const total = Math.ceil(decay * sr), amp = gain * Math.pow(ev.vel, 1.2);
     const fr = [205.3, 304.4, 369.6, 522.7, 540, 800, 1126, 1457].map((x) => x * 1.12);
     const ph = fr.map(() => rng());
     const hp = new SVF(sr), bp = new SVF(sr);
@@ -784,11 +785,186 @@
     };
   }
 
-  const VOICES = { pluck, bell, pad, bass, kick, snare, clap, hat, tom, cymbal, shaker, perc, riser,
+  // ---------- a percussão da orquestra e a harpa ----------
+  // Cada uma faz a nota em mono, num buffer (core), sem a força da nota (vel); a casca mede cada altura uma vez (o
+  // começo da nota, 250 ms, com o peso do ouvido do LUFS) e põe todas no mesmo volume, como nas cordas e nos sopros.
+  // (a conta custa de 2 a 7 ms por segundo de som; a primeira nota de cada altura, mais uns 10 ms da medida)
+  const HIT_LEVEL = new Map();
+  function hitVoice(type, core, each = false) {
+    const level = (midi, sr) => {
+      const key = `${type}|${midi.toFixed(2)}|${sr}`;
+      if (HIT_LEVEL.has(key)) return HIT_LEVEL.get(key);
+      const x = core({}, { midi, vel: 0.8, durSec: 0.5 }, sr, F.lang.mulberry32(1), () => F.lang.DYN_MF);
+      const g = Math.pow(10, (BODY_REF - kRms(x, 0, Math.min(x.length, Math.floor(0.25 * sr)))) / 20);
+      HIT_LEVEL.set(key, g);
+      return g;
+    };
+    return (o, ev, sr, rng, L, R, at) => {
+      const dynF = param(o, ev, 'dyn', F.lang.DYN_MF);
+      const x = core(o, ev, sr, rng, dynF);
+      // (a corda beliscada sai diferente a cada nota, pelo sorteio do dedo: ela é medida depois de pronta)
+      const lv = each ? Math.pow(10, (BODY_REF - kRms(x, 0, Math.min(x.length, Math.floor(0.25 * sr)))) / 20) : level(ev.midi, sr);
+      const g = (GAIN[type] || 0.2) * Math.pow(ev.vel, 1.2) * lv;
+      for (let i = 0; i < x.length; i++) { const v = x[i] * g; add(L, at + i, v); add(R, at + i, v); }
+    };
+  }
+  // os modos de uma pele presa e tocada, um tanto [razão, volume, fração do tempo de queda]
+  function modes(list, f, sr, t60) {
+    return list.filter(([r]) => f * r < sr * 0.45).map(([r, g, dk]) => {
+      const w = TAU * f * r / sr;
+      return { c: Math.cos(w), s: Math.sin(w), x: 0, y: 0, g, k: Math.pow(10, -3 / (Math.max(0.02, t60 * dk) * sr)) };
+    });
+  }
+  // O tímpano: os modos de uma pele não são harmônicos, mas o ar da caldeira puxa os principais para perto da série
+  // harmônica (1, 1,5, 2, 2,5…), e o tímpano tem nota. A baqueta mais dura (bright=) e a força mais forte acordam os
+  // modos de cima. O art=tremolo é o rufo: 12 a 16 toques por segundo, as duas mãos, nunca certinho, cada toque na
+  // força daquele instante (o rufo que cresce); o art=staccato abafa a pele no fim da nota
+  const TIMPANI = [[1, 1, 1], [1.504, 0.55, 0.7], [1.742, 0.25, 0.4], [2.0, 0.35, 0.55], [2.245, 0.15, 0.3], [2.494, 0.2, 0.35], [2.8, 0.1, 0.25], [2.95, 0.08, 0.2]];
+  function timpaniCore(o, ev, sr, rng, dynF) {
+    const f = mtof(ev.midi), bright = o.bright ?? 0.5, DB = F.lang.dynDb;
+    const t60 = Math.max(0.2, o.decay ?? 2.8) * Math.pow(110 / f, 0.4);
+    const roll = ev.art === 'tremolo', damp = ev.art === 'staccato', dur = Math.max(0.02, ev.durSec);
+    const strokes = [[0, roll ? 0.8 : 1]];
+    if (roll) {
+      const rate = 12 + 4 * rng();
+      for (let t = 1 / rate; t < dur - 0.02; t += (0.9 + 0.2 * rng()) / rate) strokes.push([Math.floor(t * sr), 0.55 * (0.85 + 0.3 * rng())]);
+    }
+    const endN = damp ? Math.floor(dur * sr) : Infinity;
+    const total = Math.min(Math.ceil(((roll ? dur : 0) + (damp ? Math.min(dur, t60) + 0.15 : t60 + 0.1)) * sr), 14 * sr);
+    const osc = modes(TIMPANI, f, sr, t60), kDamp = Math.pow(10, -3 / (0.12 * sr));
+    const lp = new SVF(sr), out = new Float32Array(total);
+    let si = 0, hit = -1, hitA = 0;
+    for (let n = 0; n < total; n++) {
+      while (si < strokes.length && strokes[si][0] <= n) {
+        // o toque: cada modo ganha um empurrão, mais forte nos de cima com a baqueta dura e a força forte
+        const d = dynF(n / sr), a = strokes[si][1] * Math.pow(10, DB(d) / 20), h = 0.5 + bright * d;
+        for (let i = 0; i < osc.length; i++) osc[i].x += a * osc[i].g * Math.pow(h, i * 0.35);
+        lp.set(600 + 3500 * bright * d, 0);
+        hit = n; hitA = a; si++;
+      }
+      let s = 0;
+      for (const p of osc) {
+        const k = n >= endN ? kDamp : p.k, x = (p.x * p.c - p.y * p.s) * k, y = (p.x * p.s + p.y * p.c) * k;
+        p.x = x; p.y = y; s += y;
+      }
+      // a baqueta: um estalo curto e abafado em cada toque
+      if (hit >= 0 && n - hit < 0.008 * sr) s += lp.run(rng() * 2 - 1) * 0.5 * hitA * Math.exp(-(n - hit) / (0.0015 * sr));
+      out[n] = s;
+    }
+    return out;
+  }
+  // A celesta, o glockenspiel e os sinos: uma barra (ou um tubo) de metal batida, com os parciais dela
+  // [razão, volume, fração do tempo de queda]. A celesta tem martelo de feltro e caixa (quase uma onda pura); o
+  // glockenspiel, barras de aço e baqueta dura (os parciais 2,76 e 5,40 da barra solta, brilhantes); os sinos, o
+  // tubo: a nota que se ouve é a dos parciais 2, 3 e 4,17, com o 1,21 (a terça menor que dá o som de sino de igreja);
+  // o 4,17 puxa a nota que se ouve uns 23 cents para cima, e o tubo inteiro desce esses 23 cents (× 0,9868).
+  // O art=staccato abafa no fim da nota
+  const MALLET = {
+    celesta: { ref: 440, decay: 1.4, parts: [[1, 1, 1], [2, 0.08, 0.5], [3.98, 0.12, 0.25], [10.2, 0.03, 0.08]], click: [2500, 0.003, 0.12] },
+    glockenspiel: { ref: 880, decay: 2.6, parts: [[1, 1, 1], [2.76, 0.22, 0.45], [5.4, 0.12, 0.25], [8.93, 0.05, 0.12]], click: [9000, 0.002, 0.35] },
+    chimes: { ref: 440, decay: 5, parts: [[0.617, 0.12, 1], [1, 0.2, 0.9], [1.21, 0.25, 0.85], [2, 0.7, 0.7], [2.99, 0.5, 0.6], [4.17, 0.35, 0.45], [5.55, 0.18, 0.3]].map(([r, v, d]) => [r * 0.9868, v, d]), click: [5000, 0.003, 0.3] },
+  };
+  const malletCore = (kind) => (o, ev, sr, rng) => {
+    const M = MALLET[kind], f = mtof(ev.midi), b = 0.4 + (o.bright ?? 0.5);
+    const t60 = Math.max(0.1, o.decay ?? M.decay) * Math.pow(M.ref / f, 0.4);
+    const endN = ev.art === 'staccato' ? Math.floor(Math.max(0.02, ev.durSec) * sr) : Infinity;
+    const total = Math.min(Math.ceil((Math.min(t60, endN / sr) + (endN < Infinity ? 0.15 : 0.05)) * sr), 14 * sr);
+    const base = kind === 'chimes' ? 1 : 0; // o parcial da nota: o bright= não mexe nele
+    const osc = modes(M.parts.map(([r, v, d], i) => [r, i === base ? v : v * b, d]), f, sr, t60), kDamp = Math.pow(10, -3 / (0.1 * sr));
+    for (const p of osc) p.x = p.g;
+    const lp = new SVF(sr), out = new Float32Array(total), [cHz, cT, cA] = M.click;
+    lp.set(Math.min(sr * 0.45, cHz), 0);
+    const fade = Math.floor(0.02 * sr);
+    for (let n = 0; n < total; n++) {
+      let s = 0;
+      for (const p of osc) {
+        const k = n >= endN ? kDamp : p.k, x = (p.x * p.c - p.y * p.s) * k, y = (p.x * p.s + p.y * p.c) * k;
+        p.x = x; p.y = y; s += y;
+      }
+      if (n < 6 * cT * sr) s += lp.run(rng() * 2 - 1) * cA * b * Math.exp(-n / (cT * sr));
+      if (n > total - fade) s *= (total - n) / fade;
+      out[n] = s;
+    }
+    return out;
+  };
+  // a harpa: a corda beliscada (o pluck), com a corda que soa mais (no grave, uns 5 s) e o dedo macio
+  const harpCore = (o, ev, sr, rng) => {
+    const t60 = Math.max(0.1, o.decay ?? 3.2) * Math.pow(220 / mtof(ev.midi), 0.35);
+    const n = Math.min(Math.ceil((t60 + 0.05) * sr), 10 * sr), L = new Float32Array(n), R = new Float32Array(n);
+    // (a força da nota muda o brilho do dedo no pluck; o volume dela, quem põe é a casca)
+    const vel = Math.max(0.01, ev.vel);
+    pluck(Object.assign({ decay: 3.2, bright: 0.3 }, o), { midi: ev.midi, vel, durSec: ev.durSec }, sr, rng, L, R, 0, Math.pow(vel, -1.3));
+    return L;
+  };
+  // O bumbo da orquestra: a pele grande e frouxa (os modos de uma pele, a partir do tune=, uns 50 Hz), a baqueta de
+  // feltro, e a nota que cai um pouco no começo; soa longe (o decay= de 1,6 s). Os modos começam desencontrados e a
+  // pele satura de leve: o pico passava 16 dB do volume (o kick passa 9), e o limitador apertava em cada batida
+  const BASSDRUM = [[1, 1, 1], [1.59, 0.5, 0.6], [2.14, 0.35, 0.45], [2.3, 0.3, 0.4], [2.65, 0.2, 0.3], [2.92, 0.15, 0.25], [3.16, 0.1, 0.2]];
+  // (a pele é a mesma em toda batida: ela é feita uma vez e guardada; o feltro, sorteado, é feito em cada uma)
+  const BASSDRUM_BODY = new Map();
+  function bassdrumBody(f, decay, sr) {
+    const key = `${f}|${decay}|${sr}`;
+    if (BASSDRUM_BODY.has(key)) return BASSDRUM_BODY.get(key);
+    const total = Math.ceil((decay + 0.05) * sr), body = new Float32Array(total);
+    const ph = BASSDRUM.map((_, i) => (i * 0.37) % 1);
+    const env = BASSDRUM.map(([, g]) => g), k = BASSDRUM.map(([, , dk]) => Math.exp(-6.9 / (decay * dk * sr)));
+    for (let n = 0; n < total; n++) {
+      const bend = 1 + 0.06 * Math.exp(-n / sr / 0.05);
+      let s = 0;
+      for (let i = 0; i < BASSDRUM.length; i++) {
+        ph[i] += f * BASSDRUM[i][0] * bend / sr; if (ph[i] >= 1) ph[i] -= 1;
+        s += Math.sin(TAU * ph[i]) * env[i]; env[i] *= k[i];
+      }
+      body[n] = s;
+    }
+    BASSDRUM_BODY.set(key, body);
+    return body;
+  }
+  function bassdrum(o, ev, sr, rng, L, R, at) {
+    const f = o.tune ?? 50, decay = Math.max(0.2, o.decay ?? 1.6), body = bassdrumBody(f, decay, sr), total = body.length;
+    const amp = GAIN.bassdrum * Math.pow(ev.vel, 1.2), lp = new SVF(sr);
+    lp.set(400, 0);
+    const fade = Math.floor(0.03 * sr), felt = Math.min(total, Math.floor(0.1 * sr));
+    for (let n = 0; n < total; n++) {
+      const s = n < felt ? body[n] + lp.run(rng() * 2 - 1) * 0.6 * Math.exp(-n / sr / 0.012) : body[n];
+      let v = Math.tanh(1.2 * s) * amp;
+      if (n < 48) v *= n / 48;
+      if (n > total - fade) v *= (total - n) / fade;
+      add(L, at + n, v); add(R, at + n, v);
+    }
+  }
+  // os pratos a dois: o prato que soa longo e aberto
+  const cymbals = (o, ev, sr, rng, L, R, at) => cymbal(Object.assign({ decay: 2.8, tone: 0.65 }, o), ev, sr, rng, L, R, at, GAIN.cymbals);
+  // o triângulo: uma barra de aço dobrada, os parciais altos que não são harmônicos, cada um em dois (a barra dobrada
+  // separa os modos), o que faz o brilho ondular; soa muito tempo (decay=, 3,5 s). O tone= é o brilho
+  const TRIANGLE = [[1, 1, 1], [2.76, 0.7, 0.8], [5.4, 0.5, 0.6], [8.93, 0.35, 0.5], [13.34, 0.25, 0.4], [18.64, 0.15, 0.3]];
+  function triangle(o, ev, sr, rng, L, R, at) {
+    const decay = Math.max(0.1, o.decay ?? 3.5), tone = o.tone ?? 0.5, f = 1150, total = Math.ceil((decay + 0.05) * sr);
+    const amp = GAIN.triangle * Math.pow(ev.vel, 1.2), lp = new SVF(sr);
+    lp.set(Math.min(sr * 0.45, 12000), 0);
+    const osc = [];
+    for (const [r, g, dk] of TRIANGLE) for (const sp of [0.997, 1.003]) if (f * r * sp < sr * 0.45) osc.push(...modes([[r * sp, g * Math.pow(0.4 + tone, r > 1 ? 1 : 0) / 2, dk]], f, sr, decay));
+    for (const p of osc) p.x = p.g;
+    const fade = Math.floor(0.03 * sr);
+    for (let n = 0; n < total; n++) {
+      let s = 0;
+      for (const p of osc) { const x = (p.x * p.c - p.y * p.s) * p.k, y = (p.x * p.s + p.y * p.c) * p.k; p.x = x; p.y = y; s += y; }
+      if (n < 0.01 * sr) s += lp.run(rng() * 2 - 1) * 0.3 * Math.exp(-n / (0.0015 * sr));
+      let v = s * amp;
+      if (n < 12) v *= n / 12;
+      if (n > total - fade) v *= (total - n) / fade;
+      add(L, at + n, v); add(R, at + n, v);
+    }
+  }
+
+  const VOICES = { pluck, bell, pad, bass, kick, snare, clap, hat, tom, cymbal, shaker, perc, riser, bassdrum, cymbals, triangle,
     synth: synthVoice('synth'), lead: synthVoice('lead'), strings: synthVoice('strings'), chip: synthVoice('chip'),
     fm: fmVoice('fm'), keys: fmVoice('keys'), organ: fmVoice('organ') };
   for (const t of ['violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses']) VOICES[t] = bowed(t);
   for (const t of ['piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba']) VOICES[t] = windVoice(t);
+  VOICES.timpani = hitVoice('timpani', timpaniCore);
+  VOICES.harp = hitVoice('harp', harpCore, true);
+  for (const t of ['celesta', 'glockenspiel', 'chimes']) VOICES[t] = hitVoice(t, malletCore(t));
 
   // ---------- os efeitos (sfx): ondas simples, a altura e o filtro indo de um valor a outro ----------
   // e: { waves, pitch:[de, para] (Hz), time, attack, cut:[de, para] ou null, res, duty }. rng: o sorteio do ruído.

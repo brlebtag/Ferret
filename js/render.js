@@ -21,7 +21,7 @@
   function instKey(score, name, from, N, evs) {
     const inst = score.insts[name];
     // (nas cordas da orquestra, a força é da voz: ela muda as notas)
-    const opts = Object.keys(inst.opts).filter((k) => !MIX_OPTS.has(k) || (k === 'dyn' && F.lang.ORCH[inst.type])).sort().map((k) => [k, inst.opts[k]]);
+    const opts = Object.keys(inst.opts).filter((k) => !MIX_OPTS.has(k) || (k === 'dyn' && F.lang.VOICE_DYN.has(inst.type))).sort().map((k) => [k, inst.opts[k]]);
     return JSON.stringify([name, inst.type, opts, score.song.tempo, score.song.seed, from, N, evs.map((e) => (e.o || e.prev !== undefined || e.art ? [e.t, e.dur, e.midi, e.vel, e.o || 0, e.ramp || 0, e.prev ?? null, e.art || 0, e.tie ? 1 : 0, e.slur ? 1 : 0] : [e.t, e.dur, e.midi, e.vel]))]);
   }
 
@@ -158,7 +158,7 @@
       const s = fx ? channelFx(score, name, raw[name], F0, secPerWn) : raw[name];
       // o volume: o vol= e a força (dyn=, o mf é 0 dB)
       // (nas cordas da orquestra, a força já está nas notas: ela é da voz)
-      const inVoice = !!F.lang.ORCH[insts[name].type];
+      const inVoice = F.lang.VOICE_DYN.has(insts[name].type);
       const DB = F.lang.dynDb, gVol = Math.pow(10, (o.vol ?? 0) / 20), gDyn = o.dyn !== undefined && !inVoice ? Math.pow(10, DB(o.dyn) / 20) : 1;
       const g = gVol * gDyn;
       const p = Math.max(-1, Math.min(1, o.pan ?? 0));

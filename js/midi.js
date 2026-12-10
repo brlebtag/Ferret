@@ -33,6 +33,8 @@
   function drumNote(inst) {
     const o = inst.opts;
     if (o.midi !== undefined && F.lang.MIDI_DRUM[o.midi]) return F.lang.MIDI_DRUM[o.midi][0];
+    // o bumbo, os pratos e o triângulo da orquestra são a peça deles
+    if (F.lang.MIDI_DRUM[inst.type]) return F.lang.MIDI_DRUM[inst.type][0];
     switch (inst.type) {
       case 'kick': return 36;
       case 'snare': return 38;
@@ -198,7 +200,7 @@
       }
       tracks.push(track(evs));
       // o instrumento de verdade: o do midi=, ou o do timbre da orquestra (violins)
-      const real = o.midi !== undefined ? o.midi : F.lang.ORCH[score.insts[name].type] ? score.insts[name].type : undefined;
+      const real = o.midi !== undefined ? o.midi : F.lang.STAGE[score.insts[name].type] ? score.insts[name].type : undefined;
       info.push(Object.assign({ name, notes: notes.length, channel: ch + 1 }, drum ? { drum: true } : { program }, real !== undefined ? { midi: real } : {}, dynOn ? { dyn: true } : {}));
     }
     const headChunk = [...text('MThd'), ...u32(6), 0, 1, (tracks.length >> 8) & 255, tracks.length & 255, (PPQ >> 8) & 255, PPQ & 255];

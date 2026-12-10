@@ -3,9 +3,9 @@
 O Ferret faz sempre música procedural: nada de gravações de instrumentos. Para a orquestra, ele tem dois caminhos:
 
 - **Por fora:** o Ferret compõe, e o MIDI leva a música a um programa de orquestra, como o MuseScore Studio, com cada instrumento no lugar e cada crescendo escrito.
-- **Por dentro:** os timbres de cada família calculados no próprio Ferret. As cordas com arco e os sopros já estão aqui; a percussão chega na próxima versão.
+- **Por dentro:** os timbres de cada família calculados no próprio Ferret: as cordas com arco, os sopros, a percussão e a harpa.
 
-Este capítulo mostra o que já está pronto: as cordas, os sopros, o instrumento de verdade de cada trilha, a força do músico, os jeitos de tocar e a orquestração por regra (o acorde repartido entre os instrumentos e a melodia dobrada).
+Este capítulo mostra o que já está pronto: as cordas, os sopros, a percussão e a harpa, o instrumento de verdade de cada trilha, a força do músico, os jeitos de tocar e a orquestração por regra (o acorde repartido entre os instrumentos e a melodia dobrada).
 
 ## As cordas
 
@@ -62,9 +62,41 @@ arrange a b
 - **O músico respira.** Um solista que toca sem parar mais do que o fôlego dele (a tuba, uns 8 s; a flauta, 10) ganha um aviso no `--check`. O `gate=0.9` da seção `a` solta cada acorde um pouco antes do seguinte: é o respiro dos metais (sem ele, a tuba seguraria 11 segundos). Uma pausa escrita também serve, ou mais gente no naipe (`players=2`), que respira em revezamento.
 - **Os jeitos de tocar:** o `staccato`, o `marcato` e o `legato`, como nas cordas; o `tremolo` vira o frulato (a língua que rola); o `mute`, nos metais, é a surdina: sem o grave, fanhosa.
 
+## A percussão e a harpa
+
+```ferret
+# A entrada do rei: o tímpano rufa e cresce, os pratos batem, e a harpa e a celesta brilham
+song tempo=72 key=Dm seed=6 room=3.2
+inst timpano  timpani
+inst trompas  horns
+inst harpa    harp
+inst celesta  celesta
+inst bumbo    bassdrum
+inst pratos   cymbals
+chords c : i VI III VII
+pattern golpe step=1/4
+  bumbo  : X . . . | . . . . | . . . . | . . . .
+  pratos : X . . . | . . . . | . . . . | . . . .
+section rufo bars=2 chords=c
+  timpano : root hold oct=3 art=tremolo dyn=pp>ff
+section entrada bars=4 chords=c
+  trompas : chord hold oct=3 dyn=f
+  timpano : root 1/4 oct=3 dyn=f
+  harpa   : strum 1/2 oct=3
+  celesta : arp up 1/8 oct=5
+  play golpe
+arrange rufo entrada
+```
+
+- **Com nota:** `timpani` (o tímpano), `harp` (a harpa), `celesta`, `glockenspiel` e `chimes` (os sinos de orquestra, o sino tubular). Tocam em qualquer linha, como o `pluck` e o `bell`, e soam até sumir.
+- **Na bateria:** `bassdrum` (o bumbo da orquestra, grande e longe), `cymbals` (os pratos a dois) e `triangle` (o triângulo). Tocam só no `pattern`, com `x` e `X`, como o `kick`.
+- **O rufo do tímpano** é o `art=tremolo`: os toques rápidos, nunca certinhos. Com `dyn=pp>ff`, cada toque sai mais forte que o anterior, e o rufo cresce (a seção `rufo`). Com `art=staccato`, o músico abafa a pele no fim da nota.
+- **A força no tímpano muda o som:** a baqueta forte acorda os agudos da pele. O `bright=` é a baqueta: de feltro macio (0) a dura (1).
+- **O glissando da harpa** é o `strum`, o acorde dedilhado, ou um `arp` bem rápido (`arp updown 1/16`).
+
 ## O instrumento de verdade: `midi=`
 
-Os nomes das cordas e dos sopros já trazem o instrumento do MIDI. O **`midi=`** serve para o instrumento que ainda não tem timbre no Ferret: `inst harpa pluck midi=harp` toca com o `pluck`, e no MIDI essa trilha é a harpa; o `--check` passa a conferir a faixa da harpa. O som do Ferret não muda. Ele também troca o instrumento de um timbre da orquestra no MIDI (`inst solo flute midi=oboe`).
+Os nomes da orquestra já trazem o instrumento do MIDI. O **`midi=`** troca o instrumento de uma trilha no MIDI sem mudar o som do Ferret: `inst solo flute midi=oboe` toca a flauta, e no MIDI é o oboé; `inst caixinha bell midi=celesta` toca o sino de sempre, e no MIDI é a celesta. O `--check` passa a conferir a faixa do instrumento do `midi=`.
 
 Os nomes são os da orquestra, em inglês, como as outras palavras do Ferret: as cordas (`violin`, `viola`, `cello`, `contrabass`), a harpa (`harp`), as madeiras (`piccolo`, `flute`, `oboe`, `clarinet`, `bassoon`), os metais (`horn`, `trumpet`, `trombone`, `tuba`) e a percussão (`timpani`, `celesta`, `glockenspiel`, `chimes`; e, num instrumento de bateria, `bassdrum`, `cymbals` e `triangle`). A [referência](referencia.md#a-orquestra-a-força-os-jeitos-de-tocar-e-o-midi) tem a faixa de cada um.
 
@@ -74,7 +106,7 @@ No primeiro exemplo, os celos crescem do pianíssimo ao forte (`dyn=pp>f`) e os 
 
 - **Os nomes são os da partitura:** `ppp`, `pp`, `p`, `mp`, `mf`, `f`, `ff`, `fff`. Um número de 0 a 1 também vale (`dyn=0.4`).
 - **No `inst`, vale a música inteira; numa linha da seção, só ali.** Com `>`, ela anda ao longo da seção, como o `cut=400>4000` do capítulo 7.
-- **O `vol=` é o botão da mistura; o `dyn=` é o músico.** Nas cordas e nos sopros, a força muda o som: o `pp` é escuro, com o chiado do arco que mal encosta; o `ff` brilha. O volume sobe junto, uns 4 dB por degrau. Nos outros timbres, a força muda só o volume (o `mf` é o volume de sempre).
+- **O `vol=` é o botão da mistura; o `dyn=` é o músico.** Nas cordas, nos sopros e no tímpano, a força muda o som: o `pp` é escuro, com o chiado do arco que mal encosta; o `ff` brilha. O volume sobe junto, uns 4 dB por degrau. Nos outros timbres, a força muda só o volume (o `mf` é o volume de sempre).
 - **O `vel=` continua sendo o acento de cada nota.** A nota soa com os dois juntos.
 
 ## Os jeitos de tocar: `art=`
@@ -159,15 +191,15 @@ Abra o `castelo.mid` no MuseScore Studio (Arquivo › Abrir). Cada trilha vira u
 
 - **O MuseScore lê só a força de cada nota.** A nota longa que cresce (`root hold dyn=pp>f`) chega lá no tamanho do começo dela. O MIDI leva o crescendo também no CC1, que os programas com bibliotecas de orquestra leem.
 - **O MuseScore grava o som pela linha de comando:** `MuseScore4 -o castelo.mp3 castelo.mid`.
-- **O que fica no Ferret:** o timbre, a sala e os efeitos. O MIDI leva as notas, a força, os jeitos de tocar e o instrumento de cada trilha. No Ferret, as cordas e os sopros já soam como eles; no MuseScore, soam as gravações dele.
+- **O que fica no Ferret:** o timbre, a sala e os efeitos. O MIDI leva as notas, a força, os jeitos de tocar e o instrumento de cada trilha. No Ferret, a orquestra soa pela conta dele; no MuseScore, soam as gravações dele.
 
 ## Conferir sem ouvir
 
-- **`ferret castelo.ferret --check`** confere a faixa de cada instrumento de verdade e o fôlego de cada sopro solista.
+- **`ferret castelo.ferret --check`** confere a faixa de cada instrumento de verdade, o fôlego de cada sopro solista e o jeito de tocar que o instrumento não tem (o `tremolo` na celesta).
 - **A folha** (`--contact`) ganha a curva da força de cada instrumento que muda de força, com os nomes (`celos pp>f`): dá para ver o crescendo antes de ouvir.
 - **`ferret castelo.ferret --at 3`** diz a força de cada um naquele compasso: "celos dyn=pp>f, neste compasso de mp a mf". Numa linha de grupo, ele mostra a nota de cada instrumento, um embaixo do outro.
 - **Os instrumentos que brigam:** quando um instrumento some debaixo de outro na mesma altura, o `--check` avisa com a força de cada um: "o instrumento flauta (pp) some: … trompas (ff) fica 20 dB acima dele … baixe a força (dyn=) de trompas".
 
-O exemplo inteiro, uma abertura de castelo com as cordas da orquestra, as trompas, a flauta e a celesta, está na página: **Arquivo › Exemplos › orquestra** (`exemplos/orquestra.ferret`).
+O exemplo inteiro, uma abertura de castelo com as cordas, as trompas, a flauta e a celesta da orquestra, está na página: **Arquivo › Exemplos › orquestra** (`exemplos/orquestra.ferret`).
 
 **Próximo:** a referência tem cada nome e a faixa de cada instrumento, em [A orquestra](referencia.md#a-orquestra-a-força-os-jeitos-de-tocar-e-o-midi), e o que vai no [MIDI](referencia.md#para-fora-os-canais-e-o-midi).

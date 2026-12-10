@@ -1,0 +1,14 @@
+{
+ "queue": [
+  "a",
+  "b",
+  "c",
+  "d"
+ ],
+ "sound": {
+  "percussao_a.ogg": "164ed6468b05233b46ac68a96f143820",
+  "percussao_b.ogg": "d30aefdd7cad0cf37156129d993927ee",
+  "percussao_c.ogg": "32abd95fd780eca3a894804d098743ef",
+  "percussao_d.ogg": "79673db08ccd1537ec03828246eaddc1"
+ }
+}

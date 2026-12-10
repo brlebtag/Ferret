@@ -1,0 +1,7 @@
+# espera: a_perc_art.ferret:3:16 aviso: o tremolo (o arco que treme, o frulato, o rufo do tímpano) não muda o som de c (celesta): ele vale nas cordas, nos sopros e no tímpano
+song key=Dm
+inst c celesta art=tremolo
+chords k : i
+section s bars=1 chords=k
+  c : arp up 1/8
+arrange s

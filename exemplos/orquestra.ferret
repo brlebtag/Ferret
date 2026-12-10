@@ -1,7 +1,7 @@
 # Orquestra — a abertura de um castelo
-# Ré menor, devagar e grande. As cordas e os sopros são os da orquestra (o arco e o corpo de madeira; o lábio no
-# bocal da trompa, o sopro da flauta); a celesta ainda toca com um timbre de sintetizador, e o midi= dá a ela o
-# instrumento de verdade. O MIDI (-o castelo.mid) leva a força e os jeitos de tocar para o MuseScore Studio.
+# Ré menor, devagar e grande. Todos são os instrumentos da orquestra: as cordas (o arco e o corpo de madeira), os
+# sopros (o lábio no bocal da trompa, o sopro da flauta) e a celesta (a barra de metal com martelo de feltro). O MIDI
+# (-o castelo.mid) leva a força e os jeitos de tocar para o MuseScore Studio.
 song tempo=76 key=Dm meter=4/4 seed=4 target=-16lufs room=3.2
 
 # as cordas da orquestra: o naipe (6 violinos, 4 violas, 4 celos, 3 contrabaixos), cada um no seu lugar do palco
@@ -14,8 +14,8 @@ inst baixos   basses
 inst trompas  horns   art=legato
 inst flauta   flute   art=legato
 
-# a celesta (o midi= não muda o som do Ferret: muda o instrumento do MIDI)
-inst celesta  bell    midi=celesta dyn=p decay=1.6 bright=0.6 reverb=0.5 pan=0.35 vol=-6
+# a celesta, uma caixinha de música da orquestra
+inst celesta  celesta dyn=p vol=-5
 
 chords escuro : i VI III VII
 chords luz    : iv i V V
