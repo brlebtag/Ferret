@@ -671,12 +671,13 @@ ferret musica.ferret -o musica.mid      as notas em MIDI (não calcula o som)
 **O MIDI (`-o musica.mid`)** leva as notas para um programa com instrumentos de verdade (piano, orquestra):
 
 - Uma trilha por instrumento, com o nome dele, e uma trilha com o andamento, o compasso, o tom (a armadura) e o nome de cada seção (a do loop leva "(loop)").
-- **O andamento de cada seção** vai junto: `tempo=100` muda no compasso da seção, e `tempo=96>70` muda a cada semicolcheia, no mesmo relógio do Ferret. O tom de cada seção (`key=E`) também.
+- **O andamento de cada seção** vai junto: `tempo=100` muda no compasso da seção, e `tempo=96>70` muda a cada semicolcheia, no mesmo relógio do Ferret. O tom de cada seção (`key=E`) também. A armadura vai também em cada trilha de notas: o MuseScore lê a de cada trilha e, sem ela, adivinha o tom.
 - Cada nota no instante em que o Ferret toca, com o balanço (`swing=`), o tempo solto (`loose=`) e a força (`vel=`). O `x?` já vem sorteado.
 - A bateria vai no canal 10, cada peça numa nota do General MIDI: `kick` 36, `snare` 38, `clap` 39, `hat` 42 (46 com `decay=` longo), `cymbal` 49, `shaker` 70, `tom` de 41 a 50 (pelo `tune=`), `perc` 56 (o cowbell, `tone=` alto) ou 63 e 64 (a conga). O `riser` não tem nota, e fica de fora.
 - Os outros instrumentos ganham um canal cada e o instrumento do General MIDI mais perto: `pluck` o violão de náilon, `bell` a caixinha de música, `pad` o pad quente, `bass` o baixo de sintetizador, `keys` o piano elétrico, `organ` o órgão, `strings` as cordas, `chip` a onda quadrada. O `vol=` e o `pan=` do `inst` viram o volume e o pan da trilha.
 - **Só as notas:** o timbre, a sala, a mesa de efeitos, o `cut=900>5000` e o `glide=` ficam no Ferret. No outro programa, escolha o instrumento de cada trilha.
 - Na página: **Arquivo › Baixar MIDI**, o mesmo arquivo.
+- **No MuseScore** (Arquivo › Abrir, ou `MuseScore4 -o musica.pdf musica.mid` na linha de comando): as trilhas, os nomes, o andamento e o tom vêm certos. O nome das seções não aparece na partitura, porque o MuseScore não lê as marcas do MIDI. O dedilhado (`strum`) vira notas muito curtas, separadas por pausas pequenas: é o instante exato de cada corda.
 
 ## Na página
 
@@ -740,10 +741,11 @@ O cursor numa linha do código escolhe o que ela escreve (o instrumento, a seç�
   - **Dividido:** o código e a folha;
   - **Estúdio:** o estúdio e a folha na tela inteira, sem o código. Na folha, clicar numa nota toca do compasso dela. Um erro aparece na barra de baixo, e clicar nele abre o Dividido na linha.
 - **As divisórias** entre as partes se arrastam: a do código e da coluna da direita (no Código e no Dividido), a do estúdio e da coluna da direita (no Estúdio) e a da altura do estúdio e da folha (no Dividido). Dois cliques numa divisória voltam ao tamanho padrão. Numa tela estreita, como a do celular, as partes ficam uma embaixo da outra, sem divisórias.
-- **Os menus:** Arquivo (Novo, Abrir, Salvar, os exemplos, Baixar WAV, Baixar o loop e [Baixar MIDI](#para-fora-os-canais-e-o-midi)), Editar (Desfazer, Refazer, Ir para a linha), Tocar, Exibir (as vistas e o tema) e Ajuda.
+- **Os menus:** Arquivo (Novo, Abrir, Salvar, os exemplos, Baixar WAV, Baixar o loop e [Baixar MIDI](#para-fora-os-canais-e-o-midi)), Editar (Desfazer, Refazer, Ir para a linha), Tocar, Exibir (as vistas e o tema) e Ajuda (a linguagem em um minuto, os atalhos do teclado, o guia e a referência).
 - **O tema:** Escuro (o padrão), Claro ou Do sistema. A folha e as cores dos instrumentos não mudam com o tema.
 - **A barra de baixo:** se o código está gravado, onde está o cursor, o volume da música e os avisos (clicar leva ao primeiro).
-- **Atalhos:** Ctrl+Enter toca, Esc para, Ctrl+S salva, Ctrl+O abre, Ctrl+G vai para uma linha, Tab recua dois espaços.
+- **A ajuda:** F1 abre, num painel à direita por cima da página, **a linguagem em um minuto**: um exemplo curto e o resumo de cada parte (os timbres, os estilos, a mesa de efeitos, a harmonia, o som que muda, o MIDI, a conversa com o Claude). Shift+F1 (ou Ctrl+?) abre, no mesmo lugar, **os atalhos do teclado**, com os gestos do mouse e uma busca em cima ("nota" acha tudo o que mexe numa nota). Abrir um fecha o outro, e Esc fecha. O painel não trava a página: a música continua tocando, e dá para escrever no código com ele aberto.
+- **Atalhos:** Ctrl+Enter toca, Esc fecha o painel aberto (sem painel, para o som), Ctrl+S salva, Ctrl+O abre, Ctrl+G vai para uma linha, Tab recua dois espaços, F1 abre a ajuda, Shift+F1 os atalhos. A lista inteira fica em Ajuda › Atalhos do teclado.
 
 A vista, a aba de baixo, o tema e o tamanho das partes ficam guardados neste navegador; nada disso vai para o código.
 

@@ -12,6 +12,8 @@ A página do Ferret é o `index.html` da pasta do projeto. Abra no navegador (do
 
 As divisórias entre as partes se arrastam, para dar mais espaço a uma delas; dois cliques numa divisória voltam ao tamanho padrão.
 
+A tecla <kbd>F1</kbd> abre a ajuda num painel à direita: a linguagem em um minuto, com um exemplo. <kbd>Shift</kbd>+<kbd>F1</kbd> abre os atalhos do teclado. <kbd>Esc</kbd> fecha o painel.
+
 Apague o que estiver no código e escreva a música abaixo.
 
 ## Cinco linhas

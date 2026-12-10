@@ -88,7 +88,8 @@
     const [num, den] = song.meter;
     head.push([0, 1, meta(0x58, [num, Math.round(Math.log2(den)), 24, 8])]);
     const sig = (key) => { const k = keySig(key); return meta(0x59, [k.sf & 255, k.mi]); };
-    head.push([0, 2, sig(song.key)]);
+    // a armadura vai também em cada trilha de notas: o MuseScore lê a de cada trilha e, sem ela, adivinha o tom
+    const keys = [[0, 2, sig(song.key)]];
     const us = (bpm) => Math.round(60e6 / bpm);
     const tempo = (n) => meta(0x51, [(n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
     if (!score.tempoMap) head.push([0, 3, tempo(us(song.tempo))]);
@@ -110,10 +111,11 @@
     for (const s of score.sections) {
       const at = tick(s.start);
       const k = s.key || song.key;
-      if (k.name !== lastKey) { head.push([at, 2, sig(k)]); lastKey = k.name; }
+      if (k.name !== lastKey) { keys.push([at, 2, sig(k)]); lastKey = k.name; }
       const loop = score.loopStart !== null && Math.abs(s.start - score.loopStart) < 1e-9;
       head.push([at, 4, meta(0x06, text(loop ? `${s.name} (loop)` : s.name))]);
     }
+    head.push(...keys);
     const tracks = [track(head)], info = [], skipped = [];
     // os canais: a bateria no 10 (o 9, contado do 0); os outros instrumentos, um canal cada, na ordem do arquivo
     const free = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15];
@@ -133,6 +135,7 @@
       const cc7 = Math.max(0, Math.min(127, Math.round(100 * Math.pow(10, (o.vol ?? 0) / 40))));
       const cc10 = Math.max(0, Math.min(127, Math.round(64 + 63 * Math.max(-1, Math.min(1, o.pan ?? 0)))));
       evs.push([0, 2, [0xb0 | ch, 7, cc7]], [0, 3, [0xb0 | ch, 10, cc10]]);
+      if (!drum) for (const [t, , b] of keys) evs.push([t, 4, b]);
       // a mesma nota não pode soar duas vezes no mesmo canal: a de antes solta quando a nova começa, e duas que
       // começam juntas viram uma (a mais forte, a mais longa)
       const all = mine.map((e) => {

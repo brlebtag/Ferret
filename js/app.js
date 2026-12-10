@@ -286,7 +286,11 @@ arrange a loop=a
   document.addEventListener('keydown', (e) => {
     const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (e.key === 'Enter' && ctrl) { e.preventDefault(); play(); }
-    else if (e.key === 'Escape') stopAudio();
+    // a ajuda e os atalhos: F1, e Shift+F1 ou Ctrl+? (Ctrl+Shift+/; no teclado brasileiro, a tecla /? ao lado do Shift direito)
+    else if (e.key === 'F1' && !e.shiftKey && !ctrl && !e.altKey) { e.preventDefault(); togglePanel('help'); }
+    else if ((e.key === 'F1' && e.shiftKey && !ctrl) || (ctrl && !e.altKey && (e.key === '?' || (e.shiftKey && e.code === 'IntlRo')))) { e.preventDefault(); togglePanel('keys'); }
+    // Esc fecha o painel aberto; sem painel, para o som
+    else if (e.key === 'Escape') { if (panelOpen()) togglePanel(panelOpen(), false); else stopAudio(); }
     else if (ctrl && !e.shiftKey && !e.altKey && k === 's') { e.preventDefault(); saveNow(); }
     else if (ctrl && !e.shiftKey && !e.altKey && k === 'o') { e.preventDefault(); openDialog(); }
     else if (ctrl && !e.shiftKey && !e.altKey && k === 'g') { e.preventDefault(); askLine(); }
@@ -1252,15 +1256,36 @@ arrange a loop=a
   }
   for (const b of viewBtns) b.addEventListener('click', () => setView(b.dataset.view));
 
-  // a ajuda (Ajuda › A linguagem em um minuto, Atalhos)
-  function showHelp(id) {
-    if (view === 'studio') setView('split');
-    const det = $('help');
-    det.open = true;
-    const el = id ? $(id) : det;
-    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    if (id) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200); }
+  // a ajuda (F1) e os atalhos (Shift+F1 ou Ctrl+?): dois painéis à direita, por cima da página, no mesmo lugar.
+  // Abrir um fecha o outro; Esc fecha. O painel não trava a página: dá para ler e tocar ao mesmo tempo.
+  const panels = { help: $('help'), keys: $('keys') };
+  let keysBuilt = false, panelBack = null;
+  $('helpVer').textContent = VERSION;
+  const panelOpen = () => Object.keys(panels).find((k) => !panels[k].hidden) || null;
+  // on: true abre, false fecha, sem nada troca. Ao abrir os atalhos, o cursor vai para a busca; ao fechar, volta para onde estava.
+  function togglePanel(name, on) {
+    const el = panels[name], open = on === undefined ? el.hidden : !!on;
+    if (open === !el.hidden) return;
+    if (open) {
+      for (const k in panels) if (k !== name) panels[k].hidden = true;
+      document.documentElement.style.setProperty('--topH', `${Math.round(document.querySelector('.top').getBoundingClientRect().bottom)}px`);
+      if (name === 'keys' && !keysBuilt) { F.atalhos.build($('keysBody')); keysBuilt = true; }
+      if (!panelBack) panelBack = document.activeElement;
+      el.hidden = false;
+      if (name === 'keys') { $('keysFind').focus(); $('keysFind').select(); }
+    } else {
+      el.hidden = true;
+      const a = document.activeElement;
+      if (!panelOpen() && (!a || a === document.body || el.contains(a))) {
+        if (panelBack && panelBack !== document.body && panelBack.isConnected && panelBack.focus) panelBack.focus({ preventScroll: true });
+        else if (a && el.contains(a)) a.blur();
+      }
+      if (!panelOpen()) panelBack = null;
+    }
   }
+  $('helpClose').addEventListener('click', () => togglePanel('help', false));
+  $('keysClose').addEventListener('click', () => togglePanel('keys', false));
+  $('keysFind').addEventListener('input', () => F.atalhos.filter($('keysBody'), $('keysFind').value));
 
   // ---------- os menus ----------
   const THEMES = { dark: 'Escuro', light: 'Claro', system: 'Do sistema' };
@@ -1298,8 +1323,8 @@ arrange a loop=a
       ...Object.keys(THEMES).map((t) => ({ label: THEMES[t], radio: true, on: F.theme.pref() === t, run: () => F.theme.set(t) })),
     ] },
     { label: 'Ajuda', items: () => [
-      { label: 'A linguagem em um minuto', run: () => showHelp() },
-      { label: 'Atalhos', run: () => showHelp('helpKeys') },
+      { label: 'A linguagem em um minuto', key: 'F1', on: !panels.help.hidden, run: () => togglePanel('help') },
+      { label: 'Atalhos do teclado', key: 'Shift+F1', on: !panels.keys.hidden, run: () => togglePanel('keys') },
       '-',
       { label: 'O guia, passo a passo (no GitHub)', run: () => window.open(REF_URL.replace('referencia.md', 'README.md'), '_blank', 'noopener') },
       { label: 'A referência (no GitHub)', run: () => window.open(REF_URL, '_blank', 'noopener') },

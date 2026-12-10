@@ -3,8 +3,8 @@
    - os canais: um por instrumento (e o _vinil), do tamanho da música; somados, dão a música (com a fita, o vinil,
      o duck e o eco); o md5 de cada um, contra test/ref/saidas/saidas.json;
    - o MIDI, lido de volta: cada nota no instante e na altura em que o Ferret toca (também com o andamento de cada
-     seção, o balanço e o tempo solto), a bateria no canal 10, o compasso, a armadura de cada seção e o nome das
-     seções; o md5 de cada arquivo, contra test/ref/saidas/saidas.json.
+     seção, o balanço e o tempo solto), a bateria no canal 10, o compasso, a armadura de cada seção (também em cada
+     trilha de notas) e o nome das seções; o md5 de cada arquivo, contra test/ref/saidas/saidas.json.
      node test/saidas.js            confere
      node test/saidas.js --update   regrava as referências (junto com o npm run test:update)
 */
@@ -121,6 +121,9 @@ for (const file of MIDI) {
     const tn = evs.find((e) => e.meta === 0x03);
     check(tn && new TextDecoder().decode(tn.data) === info.name, `${name}.mid: a trilha ${k + 1} chama ${info.name}`);
     const ons = evs.filter((e) => e.kind === 'on'), offs = evs.filter((e) => e.kind === 'off');
+    // a armadura vai também em cada trilha de notas (o MuseScore lê a de cada trilha; sem ela, adivinha o tom)
+    const tk = evs.filter((e) => e.meta === 0x59).map((e) => `${e.t}:${e.data[0]}:${e.data[1]}`).join(' ');
+    check(info.drum ? tk === '' : tk === keys.map((e) => `${e.t}:${e.data[0]}:${e.data[1]}`).join(' '), `${name}.mid: as armaduras da trilha ${info.name} (${tk || 'nenhuma'})`);
     check(ons.length === offs.length && ons.length === info.notes, `${name}.mid: ${info.name} tem ${ons.length} notas e ${offs.length} solturas, e devia ter ${info.notes}`);
     check(ons.every((e) => e.ch === (info.drum ? 9 : info.channel - 1)), `${name}.mid: ${info.name} fora do canal ${info.channel}`);
     const inst = score.insts[info.name];

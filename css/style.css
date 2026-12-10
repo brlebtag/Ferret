@@ -133,15 +133,33 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
 .gutter .lock { background: var(--lockBg); }
 .msgs li:hover:not(.ok):not(.wait) { background: var(--hover); }
 
-.help { background: var(--panel); border-radius: 8px; padding: 8px 12px; color: var(--dim); }
-.help summary { cursor: pointer; color: var(--text); }
-.help pre { margin: 8px 0; font: 12px/1.5 var(--mono); color: var(--text); overflow-x: auto; }
-.help pre b { color: var(--accent-text); font-weight: 600; }
-.help pre i { color: var(--faint); font-style: normal; }
-.help code { font-family: var(--mono); color: var(--text); }
-.help p { margin: 6px 0; font-size: 13px; border-radius: 4px; transition: background .4s; }
-.help p b { color: var(--text); }
-.help .flash { background: var(--flash); }
+/* a ajuda (F1) e os atalhos (Shift+F1): um painel à direita, por cima da página, embaixo da barra de cima */
+.helpPanel { position: fixed; top: var(--topH, 45px); right: 0; bottom: 0; width: min(540px, 100vw); z-index: 40; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--panel); border-left: 1px solid var(--line); box-shadow: -18px 0 40px var(--shadow); color: var(--dim); }
+.keysPanel { grid-template-rows: auto auto minmax(0, 1fr); }
+.helpHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.helpHead h2 { margin: 0; font-size: 15px; color: var(--text); }
+.helpHead .ver { font-weight: 400; color: var(--faint); font-size: 12px; margin-left: 4px; }
+.helpHead .x { border: 0; background: transparent; font-size: 15px; padding: 4px 8px; color: var(--dim); }
+.helpHead .x:hover { color: var(--text); background: var(--raise); }
+.helpBody { overflow: auto; padding: 4px 18px 30px; }
+.helpBody h3 { margin: 20px 0 6px; font-size: 12px; color: var(--accent-text); text-transform: uppercase; letter-spacing: .6px; }
+.helpBody p, .helpBody td { font-size: 13px; line-height: 1.5; }
+.helpBody p { margin: 6px 0; border-radius: 4px; transition: background .4s; }
+.helpBody p b { color: var(--text); }
+.helpBody pre { margin: 10px 0; padding: 10px 12px; font: 12px/1.5 var(--mono); color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; }
+.helpBody pre b { color: var(--accent-text); font-weight: 600; }
+.helpBody pre i { color: var(--faint); font-style: normal; }
+.helpBody code { font: 12.5px var(--mono); color: var(--text); }
+.helpBody .flash { background: var(--flash); }
+.keysTip, .keysIntro, .keysNote, .keysNone { color: var(--faint) !important; font-size: 12px !important; }
+.keysFind { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.keysFind input { width: 100%; font: inherit; color: var(--text); background: var(--raise); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.keysBody table { border-collapse: collapse; width: 100%; }
+.keysBody td { border-top: 1px solid var(--line); padding: 7px 6px; vertical-align: top; }
+.keysBody td:first-child { width: 40%; color: var(--text); }
+.keysBody kbd { display: inline-block; margin: 1px 0; white-space: nowrap; }
+.keysBody .gesture { font-size: 12.5px; }
+.keysBody small { color: var(--faint); }
 
 /* a folha de conferência: a mesma do --contact */
 .split { flex: none; height: 7px; cursor: row-resize; background: var(--line); border-top: 1px solid var(--split-line); }

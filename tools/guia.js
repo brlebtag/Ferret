@@ -4,7 +4,8 @@
      um erro de propósito leva antes <!-- aviso: um pedaço do aviso --> ou <!-- erro: um pedaço do erro -->;
      um pedaço de código que não é a música inteira vai num bloco ```text;
    - a referência fala de todos os comandos, tipos de instrumento e opções que o leitor aceita;
-   - os links para arquivos do projeto e para títulos (#âncora) existem.
+   - os links para arquivos do projeto e para títulos (#âncora) existem;
+   - a folha de atalhos da página (js/atalhos.js) tem toda tecla dos menus.
      node tools/guia.js */
 'use strict';
 const fs = require('fs');
@@ -96,6 +97,14 @@ for (const [w, what] of need) {
 const help = (/const HELP = `([\s\S]*?)`;/.exec(fs.readFileSync(path.join(ROOT, 'cli', 'ferret.js'), 'utf8')) || [])[1] || '';
 for (const o of new Set(help.match(/--[a-z][a-z-]*/g) || [])) {
   if (!prose.includes('`' + o)) problems.push(`${rel(refFile)}: falta a opção da linha de comando \`${o}\``);
+}
+
+// a folha de atalhos da página (js/atalhos.js) tem toda tecla dos menus (js/app.js)
+require('../js/atalhos.js');
+const keyList = new Set(globalThis.Ferret.atalhos.groups.flatMap((g) => g.items.flatMap((it) => globalThis.Ferret.atalhos.list(it.k))));
+const appText = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
+for (const m of appText.matchAll(/\bkey: '([^']+)'/g)) {
+  if (!keyList.has(m[1])) problems.push(`js/atalhos.js: falta o atalho ${m[1]}, que está num menu de js/app.js`);
 }
 
 if (problems.length) {

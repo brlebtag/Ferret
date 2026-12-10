@@ -61,7 +61,7 @@ arrange a loop=a
 
 Embaixo há duas abas. O **Estúdio** mostra as seções, os acordes e uma faixa por instrumento: arrastar uma seção muda a ordem, clicar num acorde troca ele, e à direita as **Propriedades** e o **Mixer** mudam o timbre, o volume e as opções com o mouse. Uma linha de pattern abre o editor de notas (o piano roll, ou a grade da bateria), e um gerador (`arp`, `chord`) pode virar um pattern escrito nota por nota, para mexer uma a uma. Cada gesto é uma troca pequena no código, com o Ctrl+Z. A **Folha** é a folha de conferência, a mesma do `--contact`. Clicar num compasso toca dali; arrastar por vários repete o trecho; clicar numa nota leva à linha (e à coluna) que a escreveu, e o cursor numa linha acende as notas dela na folha. Enquanto a música toca, os números das linhas que estão soando acendem no editor. **M** cala um instrumento e **S** deixa só ele: os outros continuam no mesmo volume, como na música de verdade, e o WAV baixado sai sempre inteiro. O que não mudou no código não é calculado de novo, então uma mudança pequena toca em menos de um segundo. A [referência](docs/guia/referencia.md#o-estúdio) explica cada gesto do estúdio.
 
-A página tem menus (Arquivo, Editar, Tocar, Exibir, Ajuda), três vistas (**Código**, **Dividido** e **Estúdio**, sem o código) com divisórias que se arrastam, os temas Escuro, Claro e Do sistema, e uma barra embaixo com o cursor, o volume e os avisos ([referência](docs/guia/referencia.md#as-vistas-os-menus-e-o-tema)).
+A página tem menus (Arquivo, Editar, Tocar, Exibir, Ajuda), a ajuda num painel por cima da página (<kbd>F1</kbd>: a linguagem em um minuto; <kbd>Shift</kbd>+<kbd>F1</kbd>: os atalhos do teclado, com uma busca), três vistas (**Código**, **Dividido** e **Estúdio**, sem o código) com divisórias que se arrastam, os temas Escuro, Claro e Do sistema, e uma barra embaixo com o cursor, o volume e os avisos ([referência](docs/guia/referencia.md#as-vistas-os-menus-e-o-tema)).
 
 **Junto com o Claude:** `npm run web -- --dir musicas/` abre a página com os `.ferret` da pasta. O que você muda na página vai para o disco, e o que o Claude grava lá aparece na página na hora, tocando do mesmo compasso. O Claude escreve e confere pelo código; você ouve e corrige pela página.
 
@@ -119,6 +119,7 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho. O [capítulo 
 | `js/job.js`, `js/worker.js`, `js/app.js` | a página: calcula numa thread separada (ou na própria página, aberta do disco) e toca |
 | `js/pasta.js` | o modo pasta da página: lê e grava os `.ferret` no disco, e ouve o que outro programa muda |
 | `js/menu.js`, `js/theme.js` | os menus (copiados do Weasel) e o tema da página |
+| `js/atalhos.js` | os atalhos da página: a lista e o painel Ajuda › Atalhos do teclado (o `npm test` confere que toda tecla dos menus está nela) |
 | `js/studio.js` | o estúdio da página: o arranjo, os acordes, as faixas, as Propriedades e o Mixer |
 | `js/efeitos.js` | os efeitos: o som de cada `sfx` (todas as versões) e de cada `stinger`, e o sorteio do Godot (`AudioStreamRandomizer`) |
 | `js/jogo.js` | a música do jogo: os trechos, as camadas, a fila e o texto do `.tres` e dos `.import` do Godot |
