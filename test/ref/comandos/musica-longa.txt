@@ -1,0 +1,5 @@
+# saída: 0
+test/out/comando-musica-longa.mid: as notas em MIDI, 1 trilha e 7216 notas, a 120 batidas por minuto (e o andamento de cada seção), em 4/4, no tom de Am
+  as notas: sino (canal 1)
+  só as notas: o timbre, a sala e os efeitos ficam no Ferret. No outro programa, escolha o instrumento de cada trilha
+a_musica_longa.ferret:14:1 aviso: a música tem 1 h 23 min (1.804 compassos). Confira o bars= da seção a e o arrange

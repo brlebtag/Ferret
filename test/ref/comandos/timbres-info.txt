@@ -3,6 +3,7 @@ timbres.ferret: 96 bpm, Dm, 4/4, seed 3, 28 compassos
 duração: 70,0 s de música + 4,7 s de cauda
 volume: -16,0 LUFS (meta -16), pico -1,0 dBFS, o limitador apertou 1,5 dB
 loop: não tem (o arrange não tem loop=)
+a conta: … s, pico de memória …
 
 seções, na ordem do arrange
   compassos   seção      acordes   volume

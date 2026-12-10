@@ -117,17 +117,16 @@
     const N = Math.ceil((songSec + tailSec) * SR);
     const timing = {};
 
-    // as notas, no canal de cada instrumento (cada canal só recebe as dele, na ordem da partitura)
-    let t = now();
+    // as notas, no canal de cada instrumento (cada canal só recebe as dele, na ordem da partitura). Elas são
+    // calculadas logo antes de o instrumento entrar na mistura: sem a memória das notas, só um canal existe de cada
+    // vez, e a memória não cresce com o número de instrumentos (docs/planos/memoria.md)
     const byInst = {};
     for (const name in insts) byInst[name] = [];
     for (const ev of score.events) if (!(ev.t < from - 1e-9)) byInst[ev.inst].push(ev);
-    const raw = {};
-    for (const name in insts) {
-      if (mute && mute.has(name)) continue;
+    function notesOf(name) {
       const key = cache ? instKey(score, name, from, N, byInst[name]) : null;
       const hit = cache && cache.map.get(key);
-      if (hit) { hit.gen = cache.gen; raw[name] = hit.raw; continue; }
+      if (hit) { hit.gen = cache.gen; return hit.raw; }
       const st = { L: new Float32Array(N), R: new Float32Array(N) };
       for (const ev of byInst[name]) {
         const inst = insts[ev.inst];
@@ -138,24 +137,30 @@
         const rng = mulberry32(hash(`${song.seed}|${ev.inst}|${ev.t.toFixed(6)}|${ev.midi}`));
         playNote(inst, e, SR, rng, st.L, st.R, origin === null ? Math.round(tSec * SR) : Math.round(ev.t * secPerWn * SR) - origin);
       }
-      raw[name] = st;
       if (cache) cache.map.set(key, { raw: st, gen: cache.gen });
+      return st;
     }
-    timing.notes = now() - t;
 
     // a mistura: o volume e o pan de cada um, e o quanto vai para a sala. Sem memória, o canal vira o canal com
-    // volume ali mesmo; com memória, o guardado fica intacto e o canal com volume é outro (só se pedido).
-    t = now();
+    // volume ali mesmo; com memória, o guardado fica intacto e o canal com volume é outro. O canal com volume só
+    // fica guardado se alguém pediu os canais (stems)
+    timing.notes = 0; timing.mix = 0;
+    let t = now();
     let dryL = new Float32Array(N), dryR = new Float32Array(N);
     const sendL = new Float32Array(N), sendR = new Float32Array(N);
     const stems = {};
     // a amostra da música em que este pedaço começa (os botões e a mesa de efeitos seguem esse relógio)
     const F0 = origin === null ? from * secPerWn * SR : origin;
+    timing.mix += now() - t;
     for (const name in insts) {
-      if (!raw[name]) continue;
+      if (mute && mute.has(name)) continue;
+      t = now();
+      const raw = notesOf(name);
+      timing.notes += now() - t;
+      t = now();
       const o = insts[name].opts;
       const fx = o.chorus > 0 || !!o.echo;
-      const s = fx ? channelFx(score, name, raw[name], F0, secPerWn) : raw[name];
+      const s = fx ? channelFx(score, name, raw, F0, secPerWn) : raw;
       // o volume: o vol= e a força (dyn=, o mf é 0 dB)
       // (nas cordas da orquestra, a força já está nas notas: ela é da voz)
       const inVoice = F.lang.VOICE_DYN.has(insts[name].type);
@@ -165,7 +170,7 @@
       // pan de potência constante (o centro não fica mais alto que os lados)
       const gl = g * Math.cos((p + 1) * Math.PI / 4) * Math.SQRT2, gr = g * Math.sin((p + 1) * Math.PI / 4) * Math.SQRT2;
       const send = o.reverb ?? 0.2;
-      const d = !cache || fx ? s : wantStems ? { L: new Float32Array(N), R: new Float32Array(N) } : null;
+      const d = !wantStems ? null : !cache || fx ? s : { L: new Float32Array(N), R: new Float32Array(N) };
       // o vol=, o pan= ou o reverb= escritos numa seção: o botão gira ao longo da música. A conta é feita a cada 16
       // amostras da música inteira (e não do pedaço): um trecho do jogo dá as mesmas amostras que a música
       const cd = inVoice ? null : mixCurve(score, name, 'dyn', o.dyn ?? F.lang.DYN_MF, secPerWn);
@@ -189,6 +194,7 @@
           sendL[i] += l * s1; sendR[i] += r * s1;
         }
         if (d) stems[name] = d;
+        timing.mix += now() - t;
         continue;
       }
       if (d) {
@@ -206,8 +212,8 @@
           sendL[i] += l * send; sendR[i] += r * send;
         }
       }
+      timing.mix += now() - t;
     }
-    timing.mix = now() - t;
 
     t = now();
     const wet = FX.reverb(sendL, sendR, SR, { t60: song.room, at: origin || 0 });
@@ -313,5 +319,19 @@
     }
   }
 
-  F.render = { SR, render, renderMix, master, renderLoop, renderStems, stemLoudness, remix, makeCache, prune, mixCurve, duckGain };
+  // A memória que acaba no meio da conta (o Float32Array que não coube) vira uma mensagem que diz o tamanho da música
+  // e o que fazer; e.memoria: a linha de comando e a página mostram só a mensagem. Outro erro passa como veio
+  function noRoom(score, e) {
+    if (!(e instanceof RangeError) || !/allocation|typed array length|array buffer/i.test(e.message)) return e;
+    const n = Object.keys(score.insts).length;
+    const err = new Error(`a música não coube na memória: são ${F.lang.longDur(score.totalWn * 240 / score.song.tempo)} de som com ${n} instrumento${n > 1 ? 's' : ''}, e a conta precisou de mais do que a máquina tem. Confira o bars= e o arrange, ou grave a música em trechos`);
+    err.memoria = true;
+    return err;
+  }
+  const guard = (fn) => function (score, ...rest) { try { return fn(score, ...rest); } catch (e) { throw noRoom(score, e); } };
+
+  F.render = {
+    SR, render: guard(render), renderMix: guard(renderMix), master, renderLoop: guard(renderLoop), renderStems: guard(renderStems),
+    stemLoudness, remix: guard(remix), makeCache, prune, mixCurve, duckGain, noRoom,
+  };
 })(globalThis.Ferret = globalThis.Ferret || {});

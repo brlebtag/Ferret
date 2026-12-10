@@ -16,7 +16,7 @@ Da raiz do repositório:
 ```bash
 node cli/ferret.js musica.ferret --check          # os avisos da escrita e do som (nada é gravado)
 node cli/ferret.js musica.ferret --contact        # a folha de conferência, musica.png: LEIA a imagem
-node cli/ferret.js musica.ferret --info           # duração, volume, cada seção e cada instrumento
+node cli/ferret.js musica.ferret --info           # duração, volume, cada seção e cada instrumento, e a memória da conta
 node cli/ferret.js musica.ferret --at 9           # o compasso 9: as linhas que tocam ali e quem soa mais
 node cli/ferret.js musica.ferret --diff antes.ferret   # o que mudou, em notas e em som
 node cli/ferret.js musica.ferret --diff HEAD      # o que mudou desde o último commit (o que o usuário fez)

@@ -1,6 +1,6 @@
 # Músicas longas, com menos memória
 
-**Situação:** ideia de 10/12/2026, de uma pergunta do usuário: "o Ferret não tem limite de tamanho da música?". Nada mudou no Ferret ainda. Um protótipo, feito fora do projeto, já mostrou a primeira etapa: o som sai igual, byte a byte, com um terço da memória. O plano espera o "pode fazer", e cada etapa espera o seu.
+**Situação:** ideia de 10/12/2026, de uma pergunta do usuário: "o Ferret não tem limite de tamanho da música?". O usuário deu o "pode fazer" em 10/12/2026, com as recomendações ("é preciso corrigir isso porque está consumindo uma memória absurda"). A etapa 1 (a mistura e o volume sem cópias, o aviso e o erro da música longa, a memória no `--info`) saiu na 0.21.0: gravar caiu de 252 para 77 MB por minuto, com o som igual, byte a byte. Veja "Como ficou", no fim.
 
 A linguagem não tem limite de tamanho. Uma seção aceita qualquer número de compassos, e o `arrange` repete as seções quantas vezes você quiser. O limite é a memória do computador, e hoje o Ferret gasta bem mais do que precisa.
 
@@ -154,3 +154,26 @@ Cada etapa é uma versão. O número sai quando a etapa começar, porque a orque
 2. **O aviso da música longa:** acima de 30 minutos?
 3. **A página com música longa:** acima de um tamanho, calcular sem a memória das notas? Assim, cada mudança calcula tudo de novo, mais devagar. A outra saída é só avisar. Decido com você depois da medida no navegador.
 4. **A memória no `--info`,** só na linha de comando: pode ser?
+
+**Decidido em 10/12/2026:** as recomendações. Duas passadas só nas músicas longas, o aviso acima de 30 minutos e a memória só na linha de comando. A página (3) se decide depois da medida no navegador.
+
+## 9. Como ficou
+
+### 0.21.0: a mistura e o volume sem cópias
+
+- **A mistura (3.1):** as notas de cada instrumento são calculadas logo antes de ele entrar na mistura. Sem a memória das notas (a linha de comando), só um canal existe de cada vez. O canal com volume só fica guardado quando alguém pede os canais.
+- **O volume final (3.2):** a medida do volume passa o filtro do ouvido amostra por amostra e guarda a soma só a cada 100 ms. O limitador anda com janelas de umas 600 amostras, no lugar de 4 listas do tamanho da música. A conta é a mesma, na mesma ordem.
+- **O som não mudou:** o `npm test` passou sem o `test:update`. Antes e depois, o md5 de tudo (a música, o loop, os canais, o limitador e as medidas) saiu igual nos 30 exemplos e casos, também pelo caminho da página (a memória das notas e o mudo).
+- **A memória,** na floresta de 5 minutos (7 instrumentos):
+
+  | | antes | agora |
+  |---|---|---|
+  | gravar | 1.294 MB (252 por minuto) | 394 MB (77 por minuto) |
+  | conferir | 1.530 MB (298) | 1.239 MB (242) |
+  | a página | 2.320 MB (452) | 2.018 MB (393) |
+
+  A floresta de 10 minutos grava com 728 MB (72 por minuto). O tempo não mudou: 12,2 s para gravar os 5 minutos. Conferir e a página ainda guardam o som de cada instrumento: são as etapas 2 e 3.
+- **A música longa (3.5):** acima de 30 minutos, um aviso na linha do `arrange`, com a duração, os compassos e a seção que tem mais compassos. Acima de 6 h 12 min, é erro, antes de calcular as notas: o `bars=200000` dá o erro em 0,08 s. A conta sai do `arrange` e leva o andamento de cada seção (`tempo=120>60`). A memória que acaba no meio da conta vira a mensagem do plano, na linha de comando e na página.
+- **O `--info`** diz `a conta: 14,5 s, pico de memória 1,2 GB` (no JSON, `calc`). O teste dos comandos esconde esses dois números, que mudam de máquina para máquina.
+- **Os testes:** os casos `e_musica_longa` (o erro) e `a_musica_longa` (o aviso). Com a linha nova `# só a escrita`, o teste não calcula o som de 1 h 23 min. E dois comandos, `musica-longa-demais` e `musica-longa`.
+- **O guia:** a parte "Quanto cabe" na referência (e "A partitura", que faltava no índice dela), o aviso na lista dos avisos, o `--info`, a ajuda, o README e a skill.

@@ -64,7 +64,8 @@ opções:
   --check          conferir sem gravar: os avisos do código e os do som (instrumento que mal se ouve,
                    instrumentos que brigam, limitador apertando, estalo na emenda do loop)
   --contact [x.png]  a folha de conferência: notas, bateria, espectrograma, volume, legenda e avisos
-  --info           seções, volume e cada instrumento (notas, volume sozinho, faixa de frequência)
+  --info           seções, volume e cada instrumento (notas, volume sozinho, faixa de frequência),
+                   e a conta: quanto tempo levou e o pico de memória
   --at N | M:SS    um compasso (9) ou um instante (0:42, 42s): as linhas que tocam ali (e o timbre que a seção muda)
   --diff antes.ferret  o que mudou: notas por compasso e instrumento, volume, onde cada um soa;
                    no lugar do arquivo, HEAD (ou HEAD~1, um commit) compara com a versão do git.
@@ -341,6 +342,8 @@ function main(argv) {
   const cur = load(text, label, { loop, stems: !!inspect, limiter: wantStems && !inspect });
   if (cur.error) return failed(cur.error);
   const { score, res } = cur;
+  // a conta, para o --info: o tempo e o pico de memória do processo (maxRSS, em KB)
+  if (res) res.calc = { sec: (performance.now() - t0) / 1000, peakMB: () => process.resourceUsage().maxRSS / 1024 };
   for (const w of score.warnings) sayErr(w.message);
   doc.warnings = score.warnings.map(F.report.plainWarning);
   const m = res && res.master;
@@ -551,4 +554,11 @@ function writeScore(text, label, out, { quiet, asJson, doc, finish, failed, say,
   return finish(0);
 }
 
-process.exitCode = main(process.argv.slice(2));
+// a memória que acabou no meio da conta: a mensagem diz o tamanho da música e o que fazer
+try {
+  process.exitCode = main(process.argv.slice(2));
+} catch (e) {
+  if (!e.memoria) throw e;
+  console.error(`ferret: ${e.message}`);
+  process.exitCode = 1;
+}

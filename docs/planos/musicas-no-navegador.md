@@ -77,4 +77,4 @@ A página do Ferret passa a guardar várias músicas, como o Weasel guarda vári
 2. **Os exemplos abrem ao lado das suas músicas,** com o nome deles, e a pergunta "o que você escreveu some" sai? Recomendo que sim, como no Weasel.
 3. **O `zip.js` copiado do Weasel** para o "Baixar todas"? Recomendo que sim: é pequeno, e o Weasel não muda.
 4. **Excluir com a pergunta, e a última música não sai,** como no Weasel? Recomendo que sim.
-5. **É uma etapa só, a 0.21.0** (a próxima versão livre)? Recomendo que sim.
+5. **É uma etapa só,** na próxima versão livre? Recomendo que sim.

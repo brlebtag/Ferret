@@ -22,7 +22,7 @@ Na página, a aba **Folha** mostra a mesma imagem. Clique num compasso para toca
 | comando | o que diz |
 |---|---|
 | `--check` | os avisos: a escrita e o som (um instrumento que some, o limitador apertando, o estalo na emenda do loop) |
-| `--info` | a música em números: as seções, o volume e onde cada instrumento soa |
+| `--info` | a música em números: as seções, o volume, onde cada instrumento soa e quanto a conta gastou |
 | `--at 9` | o compasso 9: as linhas do código que tocam ali |
 | `--diff antes.ferret` | o que mudou, nas notas e no som |
 | `--diff HEAD` | o que mudou desde a última versão gravada no git |

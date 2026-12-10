@@ -3,6 +3,7 @@ floresta.ferret: 84 bpm, Dm, 4/4, seed 7, 10 compassos
 duração: 28,6 s de música + 4,9 s de cauda
 volume: -16,0 LUFS (meta -16), pico -1,0 dBFS, o limitador apertou 0,2 dB
 loop: do compasso 3 (seção a) ao fim, 22,9 s, sem estalo na emenda
+a conta: … s, pico de memória …
 
 seções, na ordem do arrange
   compassos   seção   acordes     volume

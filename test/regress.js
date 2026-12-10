@@ -6,7 +6,8 @@
    - a folha de conferência: o md5 dos pixels (no .json). Quando muda, a folha nova vai para test/out/.
    Os exemplos e os casos não podem dar aviso, nem os do som (--check).
    Os casos de test/casos/erros/ dizem o que esperam numa linha "# espera: …" (um pedaço da mensagem de
-   erro ou de aviso, com arquivo:linha:coluna).
+   erro ou de aviso, com arquivo:linha:coluna). Com uma linha "# só a escrita", o som não é calculado (a música
+   longa demais, que levaria minutos).
    A memória das notas (a página): calcular a versão nova aproveitando o que foi guardado da velha dá o mesmo
    som, byte a byte (test/casos/diff/: antes.ferret e depois.ferret).
    test/comandos.txt roda a linha de comando de verdade (--info, --at, --diff…) e compara a saída com
@@ -172,7 +173,7 @@ function runError(file) {
     const score = F.lang.parse(text, path.basename(file));
     msgs.push(...score.warnings.map((w) => w.message));
     // os avisos que dependem do som
-    if (score.music) {
+    if (score.music && !/^# só a escrita\s*$/m.test(text)) {
       const out = F.render.render(score, { loop: true, stems: true });
       msgs.push(...F.check.check(score, out).map((w) => w.message));
     }
@@ -253,7 +254,10 @@ function runCommand(name, cmdArgs) {
   return new Promise((resolve) => {
     execFile(process.execPath, [path.join(ROOT, 'cli', 'ferret.js'), ...cmdArgs], { cwd: ROOT, maxBuffer: 1 << 24 }, (err, stdout, stderr) => {
       const code = err && typeof err.code === 'number' ? err.code : 0;
-      const got = `# saída: ${code}\n${stdout}${stderr}`.replace(/\r\n/g, '\n');
+      // o tempo e a memória da conta (no --info) mudam de máquina para máquina: ficam de fora da comparação
+      const got = `# saída: ${code}\n${stdout}${stderr}`.replace(/\r\n/g, '\n')
+        .replace(/a conta: [\d,]+ s, pico de memória [\d,]+ [MG]B/g, 'a conta: … s, pico de memória …')
+        .replace(/"calc": \{\s*"sec": [\d.]+,\s*"peakMemoryMB": \d+\s*\}/g, '"calc": "…"');
       const ref = path.join(REF, 'comandos', `${name}.txt`);
       const label = `comando ${name}`;
       const had = fs.existsSync(ref);

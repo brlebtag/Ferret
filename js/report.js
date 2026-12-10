@@ -79,6 +79,9 @@
         lufs: out.stemLufs ? finite(out.stemLufs[n]) : null, hz: r ? { lo: r.lo, hi: r.hi, peak: r.peak } : null,
       });
     }
+    // a conta (só na linha de comando, out.calc): quanto tempo levou e o pico de memória, lido no fim (as medidas
+    // acima também gastam)
+    if (out.calc) d.calc = { sec: Math.round(out.calc.sec * 10) / 10, peakMemoryMB: Math.round(out.calc.peakMB()) };
     return d;
   }
   function info(score, out) {
@@ -89,6 +92,7 @@
     L.push(`volume: ${fmt(d.lufs)} LUFS (meta ${d.target}), pico ${fmt(d.peak)} dBFS, o limitador apertou ${fmt(d.limiterDb)} dB`);
     if (d.loop) L.push(`loop: do compasso ${d.loop.bar} (seção ${d.loop.section}) ao fim, ${fmt(d.loop.sec)} s, ${d.loop.seamOk ? 'sem estalo na emenda' : 'PODE ESTALAR NA EMENDA'}`);
     else L.push('loop: não tem (o arrange não tem loop=)');
+    if (d.calc) L.push(`a conta: ${fmt(d.calc.sec)} s, pico de memória ${d.calc.peakMemoryMB < 1000 ? `${d.calc.peakMemoryMB} MB` : `${fmt(d.calc.peakMemoryMB / 1024)} GB`}`);
 
     L.push('', 'seções, na ordem do arrange');
     const sr = [['compassos', 'seção', 'acordes', 'volume']];

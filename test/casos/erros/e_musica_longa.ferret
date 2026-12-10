@@ -1,0 +1,12 @@
+# espera: e_musica_longa.ferret:12:1 erro: a música tem 111 horas (200.004 compassos), e o WAV só guarda até 6 h 12 min de som. Confira o bars= da seção a e o arrange
+# Um bars= com zeros a mais: o erro sai antes das notas (senão seriam 800 mil notas e horas de conta)
+song tempo=120 key=Am
+inst sino bell
+chords giro : i iv
+
+section intro bars=4 chords=giro
+  sino : arp up 1/4 oct=5
+section a bars=200000 chords=giro
+  sino : arp up 1/4 oct=5
+
+arrange intro a

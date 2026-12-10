@@ -13,6 +13,14 @@
   const DRUMS = new Set(['kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle']);
   // as duas máquinas (synth e fm) e os nomes prontos feitos com elas: lead é um synth com as opções já escolhidas
   const BASE = { lead: 'synth', strings: 'synth', chip: 'synth', keys: 'fm', organ: 'fm' };
+  // a música longa: o aviso (acima de 30 min) e o limite do WAV (o tamanho é um número de 32 bits: até 6 h 12 min e
+  // uns segundos de som em 48 kHz, 16 bits, estéreo; a sobra fica para a cauda)
+  const LONG_SEC = 30 * 60, WAV_SEC = 6 * 3600 + 12 * 60;
+  // a duração de uma música longa, em palavras: 45 s, 31 min, 1 h 23 min, 111 horas
+  function longDur(sec) {
+    const m = Math.round(sec / 60), h = Math.floor(m / 60);
+    return sec < 90 ? `${Math.round(sec)} s` : m < 60 ? `${m} min` : h >= 10 ? `${Math.round(sec / 3600)} horas` : m % 60 ? `${h} h ${m % 60} min` : `${h} h`;
+  }
   const SYNTH_OPTS = ['wave', 'voices', 'detune', 'width', 'duty', 'attack', 'decay', 'sustain', 'release', 'cut', 'res', 'env', 'glide', 'vibrato'];
   const FM_OPTS = ['ratio', 'index', 'attack', 'decay', 'sustain', 'release', 'vibrato'];
   const INST_OPTS = {
@@ -1001,6 +1009,28 @@
     };
     const barKeys = []; // o tom de cada compasso (só quando a seção tem key= ou mode=)
 
+    // ---------- a música muito longa: um aviso acima de 30 min, e um erro acima do que o WAV guarda ----------
+    // A conta sai do arrange, antes das notas: um bars= errado (bars=200000) daria milhões de notas antes do erro.
+    // O andamento de cada seção entra (tempo=96>70 anda em linha reta, como no relógio da música)
+    if (arrange) {
+      let sec = 0, nb = 0;
+      const per = {};
+      for (const sx of arrange.list) {
+        const s = sections[sx.w], n = s ? Number(s.opts.bars || 4) : NaN;
+        if (!(n >= 1) || !Number.isInteger(n)) continue;
+        const L = n * barWn, [a, b] = s.tempo || [song.tempo, song.tempo];
+        sec += Math.abs(b - a) < 1e-9 ? L * 240 / a : 240 * L / (b - a) * Math.log(b / a);
+        nb += n; per[sx.w] = (per[sx.w] || 0) + n;
+      }
+      if (sec > LONG_SEC) {
+        const big = Object.keys(per).reduce((x, k) => (per[k] > per[x] ? k : x));
+        const what = `a música tem ${longDur(sec)} (${String(nb).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} compasso${nb > 1 ? 's' : ''})`;
+        const fix = `Confira o bars= da seção ${big} e o arrange`;
+        if (sec > WAV_SEC) fail(arrange.line, 1, `${what}, e o WAV só guarda até 6 h 12 min de som. ${fix}`);
+        warn(arrange.line, 1, `${what}. ${fix}`);
+      }
+    }
+
     let t0 = 0, loopStart = null;
     const occ = {};
     for (const sx of arrange ? arrange.list : []) {
@@ -1539,5 +1569,5 @@
   // onde acaba uma seção
   const secEnd = (score, s) => (score.tempoMap ? s.end : s.start + s.bars * score.barWn);
 
-  F.lang = { parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS };
+  F.lang = { parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
 })(globalThis.Ferret = globalThis.Ferret || {});

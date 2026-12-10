@@ -26,7 +26,7 @@
     let cur = null, latest = 0;
     // a próxima parte, depois de a página respirar; um erro ali vira mensagem, sem perder o que já foi
     const later = (id, stage, fn) => setTimeout(() => {
-      try { fn(); } catch (e) { post({ type: 'erro', id, stage, error: { message: `erro dentro do Ferret (${stage}): ${e.message}`, line: 0, col: 0 }, warnings: [] }); }
+      try { fn(); } catch (e) { post({ type: 'erro', id, stage, error: { message: e.memoria ? e.message : `erro dentro do Ferret (${stage}): ${e.message}`, line: 0, col: 0 }, warnings: [] }); }
     }, 0);
 
     function run(id, text, file, listen) {
@@ -138,7 +138,8 @@
         if (m.type === 'run') run(m.id, m.text, m.file, m.listen);
         else if (m.type === 'mudo') mute(m.id, m.listen);
       } catch (e) {
-        post({ type: 'erro', id: m.id, error: { message: `erro dentro do Ferret: ${e.message}`, line: 0, col: 0 }, warnings: [] });
+        // (a memória que acabou já vem com a mensagem do que fazer)
+        post({ type: 'erro', id: m.id, error: { message: e.memoria ? e.message : `erro dentro do Ferret: ${e.message}`, line: 0, col: 0 }, warnings: [] });
       }
     }
     return { handle };

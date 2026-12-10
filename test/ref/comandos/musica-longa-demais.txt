@@ -1,0 +1,2 @@
+# saída: 1
+e_musica_longa.ferret:12:1 erro: a música tem 111 horas (200.004 compassos), e o WAV só guarda até 6 h 12 min de som. Confira o bars= da seção a e o arrange

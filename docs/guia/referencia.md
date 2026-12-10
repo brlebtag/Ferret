@@ -22,7 +22,9 @@ O mesmo arquivo dá sempre o mesmo som, byte a byte, no navegador e na linha de 
 - [Os avisos](#os-avisos)
 - [Conferir sem ouvir](#conferir-sem-ouvir)
 - [Para fora: os canais e o MIDI](#para-fora-os-canais-e-o-midi)
+- [A partitura (MusicXML)](#a-partitura-musicxml)
 - [Na página](#na-página)
+- [Quanto cabe](#quanto-cabe)
 - [A linha de comando](#a-linha-de-comando)
 
 ## Uma música inteira
@@ -798,7 +800,8 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 - na música com loop, um instrumento que soa no fim e no começo do loop com outro timbre (`cut=`, `vol=`… escritos numa seção): a volta dá um salto;
 - o eco que embola: cada nota volta tantas vezes que passa por cima de umas seis notas diferentes ou mais (o aviso sugere um `echo.feedback=` menor, um `echo.mix=` menor ou um eco mais curto);
 - um `duck=` de um instrumento que não toca nenhuma nota, um `echo.mix=` sem `echo=` e um `duck.amount=` sem `duck=`;
-- uma nota fora do tom e do acorde, longa (uma semínima ou mais), num tempo forte (o começo do compasso, ou o meio dele em 4/4). Quase sempre é um `#` ou um `b` que escapou. Nota de passagem curta, ou fora do tempo forte, não conta.
+- uma nota fora do tom e do acorde, longa (uma semínima ou mais), num tempo forte (o começo do compasso, ou o meio dele em 4/4). Quase sempre é um `#` ou um `b` que escapou. Nota de passagem curta, ou fora do tempo forte, não conta;
+- uma música com mais de 30 minutos: quase sempre é um `bars=` com zeros a mais ([Quanto cabe](#quanto-cabe)).
 
 **Avisos do som** (só com `--check` e `--contact`, ou na página, porque precisam calcular o som):
 
@@ -817,7 +820,7 @@ Seis comandos viram o som em texto e imagem. Servem para achar um problema antes
 
 De cima para baixo: as seções; os compassos com o acorde de cada um (um traço vermelho embaixo dos compassos que têm aviso); as notas de cada instrumento, na cor dele (piano roll; quanto mais forte a nota, mais viva a cor); a bateria (a altura do traço é a força); uma faixa para cada opção do timbre que muda numa seção (`cut=400>4000`), com o valor ao longo da música, forte onde a seção escreve e cinza onde vale o do `inst`; uma faixa para cada instrumento com `duck=`, com o volume dele (de 0 a −24 dB) descendo a cada batida; o espectrograma (o grave embaixo, o agudo em cima, o forte em amarelo); a curva de volume com a meta tracejada; a legenda com o volume de cada instrumento sozinho e a faixa em que ele soa; e os avisos por extenso. O tracejado verde marca o começo do loop, e o branco, o fim da música (depois é a cauda).
 
-**`--info`: a música em números.** Duração, volume, o loop; cada seção com os compassos, os acordes e o volume; cada instrumento com a linha, quantas notas, da mais grave à mais aguda, o volume sozinho e onde ele soa (em Hz).
+**`--info`: a música em números.** Duração, volume, o loop; cada seção com os compassos, os acordes e o volume; cada instrumento com a linha, quantas notas, da mais grave à mais aguda, o volume sozinho e onde ele soa (em Hz). Na linha de comando, ele diz também quanto a conta gastou: `a conta: 12,6 s, pico de memória 390 MB` (no `--json`, em `calc`). A página não diz, porque o navegador não conta a memória de verdade.
 
 **`--at`: um compasso ou um instante.** `--at 9` (ou `--at bar=9`) mostra o compasso 9: a seção, o acorde, o volume ali e de cada instrumento, e **as linhas do arquivo que tocam nele**, com as notas. Quando uma seção muda o timbre ali (`cut=400>4000`), ele diz de quanto a quanto a opção vai naquele compasso. `--at 0:42` (ou `--at 42s`) faz o mesmo para o compasso desse instante e diz o que soa naquele momento.
 
@@ -1020,6 +1023,30 @@ Com `--dir`, o código da página é um arquivo da pasta, e não o guardado no n
 - **Os arquivos:** a lista fica no alto (e no menu Arquivo). Arquivo › Novo cria um `.ferret` na pasta. O endereço leva o nome do arquivo (`http://localhost:5318/#temas/chefe.ferret`), então dá para abrir um arquivo direto por um link.
 
 Sem `--dir` (no GitHub Pages, ou com o `index.html` aberto direto do disco), o código fica guardado no navegador: Arquivo › Abrir lê um `.ferret` do computador, e Salvar baixa o `.ferret`.
+
+## Quanto cabe
+
+Uma trilha de jogo tem de 1 a 5 minutos, e cabe com folga. O que muda com o tamanho é a memória:
+
+- **Gravar o som** (`-o`) gasta uns 75 MB por minuto de som, quase sem depender de quantos instrumentos a música tem. Uma hora de música cabe em uns 5 GB.
+- **Conferir** (`--check`, `--contact`, `--info`) guarda o som de cada instrumento sozinho, para medir cada um: uns 240 MB por minuto.
+- **A página** guarda o som de cada instrumento, para tocar a mudança na hora: uns 400 MB por minuto.
+
+O `--info` diz quanto a conta gastou (`a conta: 12,6 s, pico de memória 390 MB`).
+
+**Acima de 30 minutos, o Ferret avisa.** Nenhuma trilha chega perto disso, e um `bars=` com zeros a mais passa fácil. O aviso vem na linha do `arrange`, com a seção que tem mais compassos:
+
+```text
+musica.ferret:12:1 aviso: a música tem 1 h 23 min (1.804 compassos). Confira o bars= da seção a e o arrange
+```
+
+**Acima de 6 h 12 min, é erro**, antes de calcular qualquer nota: o tamanho do WAV é um número de 32 bits, e não guarda mais que isso.
+
+**Quando a memória acaba no meio da conta,** o Ferret diz o tamanho da música e o que fazer:
+
+```text
+ferret: a música não coube na memória: são 2 h de som com 12 instrumentos, e a conta precisou de mais do que a máquina tem. Confira o bars= e o arrange, ou grave a música em trechos
+```
 
 ## A linha de comando
 

@@ -85,14 +85,41 @@
     const s = biquad(x, [1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585]);
     return biquad(s, [1, -2, 1], [1, -1.99004745483398, 0.99007225036621]);
   }
+  // O filtro do ouvido passa amostra por amostra (os dois biquads do kweight, com o estado em variáveis: a mesma conta,
+  // na mesma ordem), e a soma fica guardada só a cada 100 ms, que é onde a medida olha: sem cópias da música inteira
+  // (docs/planos/memoria.md)
+  const KB1 = [1.53512485958697, -2.69169618940638, 1.19839281085285], KA1 = [1, -1.69065929318241, 0.73248077421585];
+  const KB2 = [1, -2, 1], KA2 = [1, -1.99004745483398, 0.99007225036621];
   function loudness(L, R, sr) {
     if (sr !== 48000) throw new Error('o LUFS deste protótipo só conhece 48 kHz');
-    const kl = kweight(L), kr = kweight(R);
-    const n = L.length, pre = new Float64Array(n + 1);
-    for (let i = 0; i < n; i++) pre[i + 1] = pre[i] + kl[i] * kl[i] + kr[i] * kr[i];
-    const blk = Math.round(0.4 * sr), hop = Math.round(0.1 * sr);
+    const n = L.length, blk = Math.round(0.4 * sr), hop = Math.round(0.1 * sr);
+    // P[k]: a soma até a amostra k·hop (o pre[k·hop] da conta de antes)
+    const P = new Float64Array(Math.floor(n / hop) + 1);
+    let acc = 0;
+    let lx1 = 0, lx2 = 0, ly1 = 0, ly2 = 0, lu1 = 0, lu2 = 0, lw1 = 0, lw2 = 0;
+    let rx1 = 0, rx2 = 0, ry1 = 0, ry2 = 0, ru1 = 0, ru2 = 0, rw1 = 0, rw2 = 0;
+    for (let i = 0; i < n; i++) {
+      if (i % hop === 0) P[i / hop] = acc;
+      const xl = L[i];
+      let v = KB1[0] * xl + KB1[1] * lx1 + KB1[2] * lx2 - KA1[1] * ly1 - KA1[2] * ly2;
+      // zera o resto minúsculo: números "subnormais" deixam a conta até 100× mais lenta
+      if (v > -1e-30 && v < 1e-30) v = 0;
+      lx2 = lx1; lx1 = xl; ly2 = ly1; ly1 = v;
+      let w = KB2[0] * v + KB2[1] * lu1 + KB2[2] * lu2 - KA2[1] * lw1 - KA2[2] * lw2;
+      if (w > -1e-30 && w < 1e-30) w = 0;
+      lu2 = lu1; lu1 = v; lw2 = lw1; lw1 = w;
+      const xr = R[i];
+      let vr = KB1[0] * xr + KB1[1] * rx1 + KB1[2] * rx2 - KA1[1] * ry1 - KA1[2] * ry2;
+      if (vr > -1e-30 && vr < 1e-30) vr = 0;
+      rx2 = rx1; rx1 = xr; ry2 = ry1; ry1 = vr;
+      let wr = KB2[0] * vr + KB2[1] * ru1 + KB2[2] * ru2 - KA2[1] * rw1 - KA2[2] * rw2;
+      if (wr > -1e-30 && wr < 1e-30) wr = 0;
+      ru2 = ru1; ru1 = vr; rw2 = rw1; rw1 = wr;
+      acc = acc + w * w + wr * wr;
+    }
+    if (n % hop === 0) P[n / hop] = acc;
     const z = [], times = [];
-    for (let s = 0; s + blk <= n; s += hop) { z.push((pre[s + blk] - pre[s]) / blk); times.push((s + blk / 2) / sr); }
+    for (let s = 0; s + blk <= n; s += hop) { z.push((P[(s + blk) / hop] - P[s / hop]) / blk); times.push((s + blk / 2) / sr); }
     const lufs = (m) => -0.691 + 10 * Math.log10(m || 1e-20);
     const momentary = z.map(lufs);
     const abs = z.filter((m) => lufs(m) > -70);
@@ -104,32 +131,46 @@
 
   // ---------- limitador com antecipação: nunca passa do teto, sem estalo ----------
   // gains: onde guardar o ganho de cada amostra (os canais do --stems passam pelo mesmo limitador da música)
+  // A conta olha só 1,5 ms para cada lado: o pedido de cada amostra, o mínimo e a soma ficam em janelas que andam
+  // junto (anéis de umas 600 amostras), e não em listas do tamanho da música. A conta é a mesma, na mesma ordem
+  // (docs/planos/memoria.md)
   function limit(L, R, sr, ceilingDb = -1, gains = null) {
     const n = L.length, ceil = Math.pow(10, ceilingDb / 20);
-    const req = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      const p = Math.max(Math.abs(L[i]), Math.abs(R[i]));
-      req[i] = p > ceil ? ceil / p : 1;
-    }
     const W = Math.round(0.0015 * sr); // 1,5 ms para cada lado
-    // mínimo numa janela em volta (fila monotônica) e depois média na mesma janela: a média nunca passa do pedido
-    const mn = new Float64Array(n), dq = new Int32Array(n);
-    let h = 0, t = 0, next = 0;
-    for (let i = 0; i < n; i++) {
-      while (next < n && next <= i + W) {
-        while (t > h && req[dq[t - 1]] >= req[next]) t--;
-        dq[t++] = next++;
+    let S = 1;
+    while (S < 4 * W + 8) S *= 2;
+    const M = S - 1;
+    // req: o ganho pedido por cada amostra (o pico acima do teto), calculado antes de a amostra ser mexida
+    const req = new Float64Array(S);
+    let reqN = 0;
+    const ask = (j) => {
+      for (; reqN <= j; reqN++) {
+        const p = Math.max(Math.abs(L[reqN]), Math.abs(R[reqN]));
+        req[reqN & M] = p > ceil ? ceil / p : 1;
       }
-      while (dq[h] < i - W) h++;
-      mn[i] = req[dq[h]];
-    }
-    const pre = new Float64Array(n + 1);
-    for (let i = 0; i < n; i++) pre[i + 1] = pre[i] + mn[i];
+    };
+    // mínimo numa janela em volta (fila monotônica) e depois média na mesma janela: a média nunca passa do pedido.
+    // pre[k]: a soma dos mínimos até k (só a janela, num anel)
+    const dq = new Int32Array(S), pre = new Float64Array(S);
+    let h = 0, t = 0, next = 0, k = 0;
+    pre[0] = 0;
+    const upTo = (b) => {
+      for (; k < b; k++) {
+        while (next < n && next <= k + W) {
+          ask(next);
+          while (t > h && req[dq[(t - 1) & M] & M] >= req[next & M]) t--;
+          dq[t++ & M] = next++;
+        }
+        while (dq[h & M] < k - W) h++;
+        pre[(k + 1) & M] = pre[k & M] + req[dq[h & M] & M];
+      }
+    };
     const relK = 1 - Math.exp(-1 / (0.08 * sr));
     let gPrev = 1, most = 1, mostAt = -1;
     for (let i = 0; i < n; i++) {
       const a = Math.max(0, i - W), b = Math.min(n, i + W + 1);
-      const avg = (pre[b] - pre[a]) / (b - a);
+      upTo(b);
+      const avg = (pre[b & M] - pre[a & M]) / (b - a);
       const gg = Math.min(avg, gPrev + (1 - gPrev) * relK);
       gPrev = gg;
       if (gg < most) { most = gg; mostAt = i; }
@@ -156,7 +197,10 @@
 
   // ---------- WAV: PCM 16 bits, estéreo (Uint8Array: serve no navegador e no Node) ----------
   function encodeWav(L, R, sr) {
-    const n = L.length, out = new Uint8Array(44 + n * 4), dv = new DataView(out.buffer);
+    const n = L.length;
+    // o tamanho do WAV é um número de 32 bits (a leitura da música já para antes, acima de 6 h 12 min)
+    if (36 + n * 4 > 0xffffffff) throw new Error(`o WAV só guarda até 6 h 12 min de som, e este tem ${Math.round(n / sr / 60)} min`);
+    const out = new Uint8Array(44 + n * 4), dv = new DataView(out.buffer);
     const put = (o, t) => { for (let i = 0; i < 4; i++) out[o + i] = t.charCodeAt(i); };
     put(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); put(8, 'WAVE');
     put(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
