@@ -181,3 +181,16 @@ A tabela da seção 2 se confirmou. Cada exemplo diz, no comentário do alto, o 
 - **O crescendo:** na house, a subida é um rufo que só cresce pelo `X`, e a folha mostra o volume caindo uns 8 LUFS nela, em vez de subir.
 - **O eco no tempo:** no ambiente, ele é uma segunda caixinha que toca o mesmo tema uma colcheia depois, escrito de novo à mão.
 - **A onda do videogame:** no chiptune, a melodia é um pad de uma voz sem filtro, uma serra crua. A onda quadrada só existe no `sfx`.
+
+### 0.9.0: o balanço e o ritmo
+
+- **`swing=`** no `song`, no `pattern`, numa linha ou num gerador (de 0.5 a 0.75). No `song`, ele vale na grade de `swing.step=` (`1/16`, o padrão): as semicolcheias balançam e as colcheias ficam no lugar, então todas as linhas da música balançam juntas, sem uma tropeçar na outra. Num pattern, numa linha ou num gerador, ele vale nos passos dele. Só balançam os passos de `1/8` ou menores.
+- **`x3`** (de 1 a 16 batidas no passo), **`x?`** e **`x?0.3`** (também nas notas: `5?`), sorteados de novo em cada volta, pelo instrumento e pelo lugar na música. As batidas de um `x3?` vão juntas.
+- **`euclid 3 8`** (e o giro, `euclid 3 8 2`) é a linha inteira de uma bateria; o ciclo repete até fechar compassos inteiros (até quatro).
+- **`loose=`** (até 50 ms) sorteia, nota a nota, um pouco antes ou depois. Uma nota nunca passa para o compasso de antes, então o loop e os trechos do jogo continuam cortando no compasso.
+- **O tempo escrito fica guardado** (`tq`): o `fixar em pattern` usa a grade, e leva o `swing=` e o `loose=` do gerador para o pattern novo, então ele continua soando igual.
+- **No estúdio:** os controles **balanço** e **tempo solto** nas Propriedades da música, de um pattern e de um gerador; a grade da bateria mostra o `3` do `x3` e o `?` do `x?` (e o clique guarda o resto: `x3` vira `X3`), e a linha do `euclid` aparece para ver, com as batidas que ele espalha. Consertei também dois testes do campo do pattern (a oitava e a força), que tinham perdido as barras e recusavam tudo.
+- **O exemplo do lo-fi** (`exemplos/lofi.ferret`) está na página, e o guia ganhou o capítulo 7, "Outros estilos", com o balanço e o euclid.
+- **Nada mudou no que existe:** as referências de todos os exemplos e casos continuam iguais, byte a byte. O caso `balanco` confere as notas novas, e quatro casos de erro conferem as mensagens.
+
+O som do balanço espera o seu ouvido: o lo-fi, na página.

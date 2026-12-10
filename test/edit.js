@@ -83,6 +83,19 @@ const evs = (t) => F.lang.parse(t).events.map((e) => [e.inst, +e.t.toFixed(9), +
 same(evs(fixed), evs(before), 'fixGenerator: as mesmas notas, com a mesma duração e a mesma força');
 same(F.lang.parse(fixed).warnings.length, 0, 'fixGenerator: sem aviso');
 same(E.fixGenerator(before, 2, 'a').error, 'a linha 2 não é um gerador da seção a', 'fixGenerator: só numa linha de gerador');
+// com o balanço e o tempo solto (no song e no gerador), as notas continuam no mesmo lugar depois de fixar
+const swung = `song tempo=90 key=Am swing=0.6 loose=5ms
+inst baixo bass
+inst harpa pluck
+chords c : i VI
+section a bars=2 chords=c
+  baixo : root 1/8 swing=0.66 loose=9ms
+  harpa : arp up 1/16
+arrange a
+`;
+let swFixed = E.fixGenerator(swung, 6, 'a').text;
+swFixed = E.fixGenerator(swFixed, 7, 'a').text;
+same(evs(swFixed), evs(swung), 'fixGenerator: com swing= e loose=, as mesmas notas no mesmo lugar');
 
 // ---------- só aqui: a cópia toca só na seção escolhida ----------
 const song = `song tempo=100 key=C

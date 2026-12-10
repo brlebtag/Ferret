@@ -1,0 +1,55 @@
+# 7. Outros estilos
+
+O Ferret nasceu para a música de jogo, mas o mesmo texto faz outros estilos: o lo-fi, a música de pista, o chiptune, a música ambiente, a bossa. Este capítulo mostra o que cada um pede, com um exemplo para copiar na página e tocar.
+
+## O balanço: um lo-fi
+
+Numa batida reta, as semicolcheias caem a distâncias iguais. No lo-fi, no hip-hop e no jazz, a segunda de cada par chega um pouco atrasada: é o **balanço** (o swing). No Ferret, ele é uma opção do `song`:
+
+```ferret
+# Lo-fi: o balanço, as notas que tocam às vezes e o tempo solto
+song tempo=80 key=F seed=11 swing=0.6 loose=6ms
+inst piano   pluck decay=3.5 bright=0.15 vol=-8
+inst bumbo   kick  tune=52 decay=0.35 vol=-3
+inst caixa   snare tone=0.55 vol=-8
+inst chimbal hat   decay=0.03 tone=0.2 vol=-10
+chords lofi : IVmaj7 iii7 ii9 Imaj7
+pattern batida
+  bumbo   : x . . . . . x . . . x . . . . . | x . . x? . . x . . . . . . . x? .
+  caixa   : . . . . x . . . . . . x?0.3 x . . . | . . . . x . . . . . . . x . x3 .
+  chimbal : x x? x x x x? x x x x? x x x x? x x | x x? x x x x? x x x x? x x x x? x x  vel=0.25..0.55
+section a bars=4 chords=lofi
+  piano : chord hold
+  play batida
+arrange a loop=a
+```
+
+- **`swing=0.6`**: cada par de semicolcheias divide o tempo em 60% e 40%, em vez de metade e metade. Com 0.5 é reto; com 0.66, o balanço de tercina. As colcheias ficam no lugar (para elas balançarem, como no jazz: `swing.step=1/8`).
+- **`x?`** toca metade das vezes, e **`x?0.3`** três vezes em dez. A cada volta, o Ferret sorteia de novo, então a batida nunca repete igual. O sorteio sai do `seed=`: o mesmo arquivo dá sempre o mesmo som.
+- **`x3`** são três batidas dentro de um passo, o rufo.
+- **`loose=6ms`** adianta ou atrasa cada nota um pouco, como de gente tocando.
+
+O balanço também vale só num pattern (`pattern batida swing=0.58`) ou numa linha, e o estúdio tem os dois controles nas Propriedades: o **balanço** e o **tempo solto**.
+
+## Ritmos que se espalham sozinhos
+
+`euclid 3 8` espalha três batidas o mais por igual que dá em oito passos: `x . . x . . x .`, o ritmo que a música cubana chama de tresillo. Muitos ritmos conhecidos saem assim:
+
+```ferret
+# Três ritmos euclidianos juntos
+song tempo=104 key=Am
+inst bumbo kick
+inst aro   snare tune=420 decay=0.04 tone=0.9 vol=-8
+inst ganza hat   decay=0.06 tone=0.9 vol=-12
+pattern roda
+  bumbo : euclid 3 8
+  aro   : euclid 5 16 2
+  ganza : euclid 7 16
+section a bars=2
+  play roda
+arrange a
+```
+
+O terceiro número gira o ritmo: `euclid 5 16 2` começa dois passos depois. O euclid é a linha inteira de uma bateria; ele não aceita graus.
+
+**Próximo:** a [referência](referencia.md#o-balanço-e-o-ritmo) tem cada opção do balanço e do ritmo.

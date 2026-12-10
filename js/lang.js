@@ -182,6 +182,15 @@
     const n = Number(s);
     return Number.isFinite(n) ? n : NaN;
   }
+  // euclid k n: k batidas espalhadas o mais por igual em n passos (o ritmo euclidiano), começando numa batida;
+  // rot: começa rot passos depois. Devolve [true, false, …]
+  function euclid(k, n, rot = 0) {
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(Math.floor((i * k) / n) !== Math.floor(((i - 1) * k) / n) || i === 0);
+    if (k === 0) out.fill(false);
+    const r = ((rot % n) + n) % n;
+    return out.slice(n - r).concat(out.slice(0, n - r));
+  }
   function fmtFrac(x) {
     for (const d of [1, 2, 4, 8, 16, 32, 3, 6, 12, 24]) {
       const n = x * d;
@@ -195,7 +204,7 @@
     const warn = (line, col, msg, extra) => warnings.push(Object.assign({ file, line, col, text: msg, message: `${file}:${line}:${col} aviso: ${msg}` }, extra));
     const fail = (line, col, msg) => { const e = new FerretError(file, line, col, msg); e.warnings = warnings; throw e; };
 
-    const song = { tempo: 100, key: T.parseKey('C'), meter: [4, 4], seed: 1, target: -16, room: 2.2, line: 0 };
+    const song = { tempo: 100, key: T.parseKey('C'), meter: [4, 4], seed: 1, target: -16, room: 2.2, swing: 0.5, swingStep: 1 / 16, loose: 0, line: 0 };
     const insts = {}, chords = {}, patterns = {}, sections = {};
     let arrange = null, block = null;
 
@@ -227,6 +236,36 @@
       return [v, v];
     };
 
+    // o balanço e o tempo solto: swing=0.6 (de 0.5, reto, a 0.75), swing.step=1/8 (a grade) e loose=8ms.
+    // Conferidos na linha em que estão escritos; FEEL: as opções que toda linha com notas aceita
+    const FEEL = ['swing', 'swing.step', 'loose'];
+    const seconds = (raw, line, col, k, max) => {
+      const s = String(raw), ms = /ms$/i.test(s);
+      const v = Number(s.replace(/m?s$/i, '')) / (ms ? 1000 : 1);
+      if (!Number.isFinite(v) || v < 0 || v > max) fail(line, col, `${k}=${raw}: use de 0 a ${max * 1000}ms (ou em segundos, como 0.008)`);
+      return v;
+    };
+    function checkFeel(opts, line) {
+      if (opts.swing !== undefined) {
+        const v = Number(opts.swing);
+        if (!Number.isFinite(v) || v < 0.5 || v > 0.75) fail(line, opts['@swing'], `swing=${opts.swing}: o balanço vai de 0.5 (reto) a 0.75; 0.66 é o balanço de tercina`);
+      }
+      if (opts['swing.step'] !== undefined) {
+        const v = fraction(opts['swing.step']);
+        if (!(v > 0) || v > 1 / 8 + 1e-9) fail(line, opts['@swing.step'], `swing.step=${opts['swing.step']}: a grade do balanço é 1/8 ou 1/16 (o segundo passo de cada par chega atrasado)`);
+      }
+      if (opts.loose !== undefined) seconds(opts.loose, line, opts['@loose'], 'loose', 0.05);
+    }
+    // o balanço e o tempo solto de uma linha: own são as opções dela (as do pattern e as da linha, ou as do gerador);
+    // step, o passo dela. Escrito na linha (ou no pattern), o balanço vale na grade do passo dela; no song, na de 1/16
+    function feelOf(own, step) {
+      let amt = song.swing, grid = song.swingStep;
+      if (own.swing !== undefined) { amt = Number(own.swing); grid = step; }
+      if (own['swing.step'] !== undefined) grid = fraction(own['swing.step']);
+      const loose = own.loose !== undefined ? seconds(own.loose, 0, 0, 'loose', 0.05) : song.loose;
+      return { sw: amt > 0.5 + 1e-9 && grid <= 1 / 8 + 1e-9 ? [amt, grid] : null, loose: loose > 0 ? loose : 0 };
+    }
+
     // "nome : coisas" -> { name, after } ; aceita "nome:" grudado
     function colonSplit(ws) {
       if (ws.length && ws[0].w.endsWith(':') && ws[0].w.length > 1) return { name: ws[0], after: ws.slice(1) };
@@ -256,7 +295,8 @@
           const cs = colonSplit(ws);
           if (!cs) fail(ln, ws[0].col, `no ${block.kind} ${block.name}, cada linha é "instrumento : passos". Ex.: bumbo : x . . . x . . .`);
           const nm = cs.name.w.replace(/:$/, '');
-          const { rest, opts } = splitOpts(cs.after, ln, ['step', 'oct', 'vel', 'gate']);
+          const { rest, opts } = splitOpts(cs.after, ln, ['step', 'oct', 'vel', 'gate'].concat(FEEL));
+          checkFeel(opts, ln);
           block.tracks.push({ inst: nm, instCol: cs.name.col, steps: rest, opts, line: ln });
         } else {
           if (ws[0].w === 'play') {
@@ -268,7 +308,8 @@
           const cs = colonSplit(ws);
           if (!cs || !cs.after.length) fail(ln, ws[0].col, `na section ${block.name}, cada linha é "instrumento : chord hold", "instrumento : arp up 1/8", "instrumento : root 1/4" ou "play pattern".`);
           const nm = cs.name.w.replace(/:$/, '');
-          const { rest, opts } = splitOpts(cs.after, ln, ['oct', 'vel', 'gate']);
+          const { rest, opts } = splitOpts(cs.after, ln, ['oct', 'vel', 'gate'].concat(FEEL));
+          checkFeel(opts, ln);
           block.items.push({ kind: 'gen', inst: nm, instCol: cs.name.col, gen: rest, opts, line: ln });
         }
         continue;
@@ -277,7 +318,11 @@
       block = null;
       const cmd = ws[0].w;
       if (cmd === 'song') {
-        const { rest, opts } = splitOpts(ws.slice(1), ln, ['tempo', 'key', 'meter', 'seed', 'target', 'room']);
+        const { rest, opts } = splitOpts(ws.slice(1), ln, ['tempo', 'key', 'meter', 'seed', 'target', 'room'].concat(FEEL));
+        checkFeel(opts, ln);
+        if (opts.swing !== undefined) song.swing = Number(opts.swing);
+        if (opts['swing.step'] !== undefined) song.swingStep = fraction(opts['swing.step']);
+        if (opts.loose !== undefined) song.loose = seconds(opts.loose, ln, opts['@loose'], 'loose', 0.05);
         if (rest.length) warn(ln, rest[0].col, `"${rest[0].w}" sobrando no song; as opções são nome=valor`);
         song.tempo = num(opts, 'tempo', 100, ln);
         if (song.tempo < 20 || song.tempo > 400) fail(ln, opts['@tempo'], `tempo=${song.tempo} fora da faixa (20 a 400 batidas por minuto)`);
@@ -332,7 +377,8 @@
         const name = ws[1].w;
         // uma versão: pattern tema:b (o choose escolhe qual toca)
         if (name.includes(':') && !/^[^:]+:[a-z0-9]+$/i.test(name)) fail(ln, ws[1].col, `${name}: o nome de uma versão é o do pattern, dois-pontos e uma letra ou número. Ex.: pattern tema:b`);
-        const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate']);
+        const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate'].concat(FEEL));
+        checkFeel(opts, ln);
         block = { kind: 'pattern', name, opts, tracks: [], line: ln, col: ws[1].col };
         patterns[block.name] = block;
       } else if (cmd === 'section') {
@@ -351,11 +397,13 @@
         if (stingers[name]) fail(ln, nameW.col, `o stinger ${name} já existe (linha ${stingers[name].line})`);
         if (cs) {
           if (!cs.after.length || cs.after[0].w.includes('=')) fail(ln, nameW.col, `stinger ${name}: depois dos dois-pontos vêm o instrumento e os passos. Ex.: stinger ${name} : caixinha 1 3 5 8 step=1/16`);
-          const { rest, opts } = splitOpts(cs.after.slice(1), ln, ['step', 'oct', 'vel', 'gate']);
+          const { rest, opts } = splitOpts(cs.after.slice(1), ln, ['step', 'oct', 'vel', 'gate'].concat(FEEL));
+          checkFeel(opts, ln);
           if (!rest.length) fail(ln, cs.after[0].col, `stinger ${name}: faltam os passos. Ex.: stinger ${name} : ${cs.after[0].w} 1 3 5 8`);
           stingers[name] = { kind: 'stinger', name, opts: {}, tracks: [{ inst: cs.after[0].w, instCol: cs.after[0].col, steps: rest, opts, line: ln }], line: ln, col: nameW.col };
         } else {
-          const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate']);
+          const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate'].concat(FEEL));
+          checkFeel(opts, ln);
           block = { kind: 'stinger', name, opts, tracks: [], line: ln, col: nameW.col };
           stingers[name] = block;
         }
@@ -496,6 +544,24 @@
         const first = notes.length;
         const rng = mulberry32(hash(`${song.seed}|${p.name}|${tr.inst}|${tr.line}`));
         const pick = () => vel[0] + (vel[1] - vel[0]) * rng();
+        const feel = feelOf(o, step);
+        // euclid 3 8: as batidas espalhadas por igual, e o ciclo repete até fechar compassos inteiros
+        let toks = tr.steps;
+        if (toks.length && toks[0].w === 'euclid') {
+          const e = toks[0], nums = toks.slice(1).map((x) => Number(x.w));
+          const ex = `${tr.inst} : euclid 3 8 (três batidas em oito passos)`;
+          if (!inst.drum) fail(tr.line, e.col, `o euclid é para a bateria, e ${tr.inst} é ${inst.type}. Ex.: ${ex}`);
+          if (nums.length < 2 || nums.length > 3 || nums.some((v) => !Number.isInteger(v))) fail(tr.line, e.col, `o euclid pede as batidas e os passos, e um giro se quiser: euclid 3 8 (ou euclid 3 8 2). Ex.: ${ex}`);
+          const [k, n, r = 0] = nums;
+          if (!(n >= 1 && n <= 64)) fail(tr.line, toks[2].col, `euclid ${k} ${n}: os passos vão de 1 a 64`);
+          if (!(k >= 0 && k <= n)) fail(tr.line, toks[1].col, `euclid ${k} ${n}: as batidas vão de 0 a ${n} (não cabem mais batidas que passos)`);
+          const cyc = euclid(k, n, r), spbN = Math.round(spb);
+          let total = n;
+          while (total % spbN && total < 4 * spbN) total += n;
+          if (total % spbN) total = Math.ceil(n / spbN) * spbN;
+          toks = [];
+          for (let i = 0; i < total; i++) toks.push({ w: cyc[i % n] ? 'x' : '.', col: e.col });
+        }
 
         // conferir os compassos marcados com |
         let group = [], barNo = 1, idx = 0, sawBar = false;
@@ -506,7 +572,14 @@
           }
         };
         let cur = null;
-        for (const s of tr.steps) {
+        // o que toda nota desta linha leva: o balanço, o tempo solto e, com ?, a chance de tocar
+        const mark = (n, prob, at) => {
+          if (feel.sw) n.sw = feel.sw;
+          if (feel.loose) n.loose = feel.loose;
+          if (prob !== null) { n.prob = prob; n.pt = at; }
+          return n;
+        };
+        for (const s of toks) {
           if (s.w === '|') { sawBar = true; checkGroup(group, false); group = []; barNo++; continue; }
           group.push(s);
           const t = idx * step;
@@ -517,21 +590,35 @@
             else if (idx === 1) warn(tr.line, s.col, `o - no começo de ${p.name}/${tr.inst} não segura nada (não tem nota antes). Use . para esperar.`);
             continue;
           }
+          // x? toca metade das vezes; x?0.3, três vezes em dez (sorteado em cada volta)
+          let w = s.w, prob = null;
+          const q = /\?([\d.]*)$/.exec(w);
+          if (q) {
+            prob = q[1] === '' ? 0.5 : Number(q[1]);
+            if (!(prob > 0 && prob <= 1)) fail(tr.line, s.col, `${s.w}: depois do ? vem a chance de tocar, de 0 a 1 (x?0.3 toca três vezes em dez; x? sozinho, metade das vezes)`);
+            w = w.slice(0, q.index);
+          }
           if (inst.drum) {
-            if (s.w !== 'x' && s.w !== 'X') fail(tr.line, s.col, `${tr.inst} é bateria: use x (toca), X (forte), . (espera)`);
-            cur = { inst: tr.inst, t, dur: step, midi: null, vel: s.w === 'X' ? 1 : pick(), line: tr.line, col: s.col, kind: 'pat' };
-            notes.push(cur);
+            // x3: três batidas no passo (o rufo)
+            const d = /^([xX])(\d*)$/.exec(w);
+            if (!d) fail(tr.line, s.col, `${tr.inst} é bateria: use x (toca), X (forte), x3 (três batidas no passo), x? (às vezes) ou . (espera)`);
+            const hits = d[2] === '' ? 1 : Number(d[2]);
+            if (!(hits >= 1 && hits <= 16)) fail(tr.line, s.col, `${s.w}: o número depois do x diz quantas batidas cabem no passo, de 1 a 16`);
+            for (let j = 0; j < hits; j++) {
+              cur = mark({ inst: tr.inst, t: t + (j * step) / hits, dur: step / hits, midi: null, vel: d[1] === 'X' ? 1 : pick(), line: tr.line, col: s.col, kind: 'pat' }, prob, t);
+              notes.push(cur);
+            }
             continue;
           }
           let midi = null;
-          const m = /^(\d+)([#b]?)([',]*)$/.exec(s.w);
+          const m = /^(\d+)([#b]?)([',]*)$/.exec(w);
           if (m) {
             if (Number(m[1]) < 1) fail(tr.line, s.col, 'os graus começam no 1');
             const shift = (m[3].match(/'/g) || []).length - (m[3].match(/,/g) || []).length;
             midi = T.degreeToMidi(key, Number(m[1]), m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0, shift, oct);
-          } else midi = T.parseNoteName(s.w);
+          } else midi = T.parseNoteName(w);
           if (midi === null) fail(tr.line, s.col, `"${s.w}" não é um passo. Use um grau (5, 7#, 3', 7,), uma nota (A4), - (segura) ou . (pausa)`);
-          cur = { inst: tr.inst, t, dur: step, midi, vel: pick(), line: tr.line, col: s.col, kind: 'pat' };
+          cur = mark({ inst: tr.inst, t, dur: step, midi, vel: pick(), line: tr.line, col: s.col, kind: 'pat' }, prob, t);
           notes.push(cur);
         }
         checkGroup(group, true);
@@ -545,6 +632,12 @@
       patCache[ck] = res;
       return res;
     }
+
+    // x?: a nota toca ou não, sorteado pelo instrumento e pelo lugar dela na música (cada volta sorteia de novo;
+    // as batidas de um x3? vão juntas, porque o sorteio é o do começo do passo)
+    const chance = (n, at) => mulberry32(hash(`${song.seed}|talvez|${n.inst}|${at.toFixed(6)}|${n.midi}`))() < n.prob;
+
+    const withFeel = (e, feel) => { if (feel.sw) e.sw = feel.sw; if (feel.loose) e.loose = feel.loose; return e; };
 
     let t0 = 0, loopStart = null;
     const occ = {};
@@ -588,6 +681,7 @@
             for (let off = 0; off < len - 1e-9; off += pn.length) {
               for (const n of pn.notes) {
                 if (off + n.t >= len - 1e-9) continue;
+                if (n.prob !== undefined && !chance(n, t0 + off + n.pt)) continue;
                 events.push(Object.assign({}, n, { t: t0 + off + n.t, dur: Math.min(n.dur, len - off - n.t), vel: n.vel * velMul, play: it.line, pattern: p.name }));
               }
             }
@@ -609,12 +703,13 @@
           const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : (g[1] === 'hold' || g[1] === undefined ? 1 : 0.8);
           const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : 3;
           let prev = null;
+          const feel = feelOf(it.opts, rate);
           for (let b = 0; b < nBars; b++) {
             const v = T.voiceChord(chordAt(b), prev, 12 * (oct + 1) + 7);
             prev = v;
             for (let s = 0; s < barWn - 1e-9; s += rate) {
               const vv = pick();
-              for (const midi of v) events.push({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi, vel: vv, line: it.line, kind: 'gen' });
+              for (const midi of v) events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi, vel: vv, line: it.line, kind: 'gen' }, feel));
             }
           }
         } else {
@@ -625,6 +720,7 @@
           if (!(rate > 0)) fail(it.line, it.gen[0].col, `"${rateTok}" não é uma duração. Use 1/4, 1/8, 1/16…`);
           const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : 0.85;
           const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : (kind === 'root' ? 2 : 4);
+          const feel = feelOf(it.opts, rate);
           for (let b = 0; b < nBars; b++) {
             const ch = chordAt(b);
             let seq;
@@ -640,7 +736,7 @@
             }
             let k = 0;
             for (let s = 0; s < barWn - 1e-9; s += rate, k++) {
-              events.push({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi: seq[k % seq.length], vel: pick(), line: it.line, kind: 'gen' });
+              events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi: seq[k % seq.length], vel: pick(), line: it.line, kind: 'gen' }, feel));
             }
           }
         }
@@ -653,8 +749,32 @@
     const stingerList = Object.values(stingers).map((st) => {
       if (!st.tracks.length) fail(st.line, st.col, `o stinger ${st.name} não tem passos. Ex.: stinger ${st.name} : caixinha 1 3 5 8 step=1/16`);
       const r = patternNotes(st);
-      return { name: st.name, line: st.line, length: r.raw, events: r.notes.map((n) => Object.assign({}, n, { stinger: st.name })) };
+      return { name: st.name, line: st.line, length: r.raw, events: r.notes.filter((n) => n.prob === undefined || chance(n, n.pt)).map((n) => Object.assign({}, n, { stinger: st.name })) };
     });
+
+    // o balanço: o segundo passo de cada par (na grade g) chega atrasado. O par de 2g vira amt·2g e (1−amt)·2g;
+    // conta dentro do compasso, e um par que não cabe inteiro no fim do compasso fica reto
+    function warpT(t, [amt, g]) {
+      const b0 = Math.floor(t / barWn + 1e-9) * barWn, p = t - b0, pair = 2 * g;
+      const k = Math.floor(p / pair + 1e-9), q = p - k * pair;
+      if ((k + 1) * pair > barWn + 1e-9) return t;
+      return b0 + k * pair + (q < g - 1e-9 ? q * 2 * amt : 2 * g * amt + (q - g) * 2 * (1 - amt));
+    }
+    // o balanço e o tempo solto mudam o tempo de uma nota (tq guarda o tempo escrito, para o estúdio).
+    // O tempo solto não passa do começo do compasso da nota: o loop e os trechos do jogo cortam no compasso
+    function applyFeel(e) {
+      if (e.sw) {
+        const t = warpT(e.t, e.sw), end = warpT(e.t + e.dur, e.sw);
+        e.tq = e.t; e.t = t; e.dur = end - t;
+      }
+      if (e.loose) {
+        const t = e.tq !== undefined ? e.tq : e.t, b0 = Math.floor(t / barWn + 1e-9) * barWn;
+        const r = mulberry32(hash(`${song.seed}|solto|${e.inst}|${t.toFixed(6)}|${e.midi}`))();
+        e.tq = t;
+        e.t = Math.max(b0, e.t + (r * 2 - 1) * e.loose * song.tempo / 240);
+      }
+      delete e.sw; delete e.loose; delete e.prob; delete e.pt;
+    }
 
     // ---------- o que foi escrito e não toca ----------
     const playing = new Set(events.map((e) => e.inst).concat(stingerList.flatMap((s) => s.events.map((e) => e.inst))));
@@ -709,6 +829,8 @@
       warn(e.line, e.col, `o instrumento ${e.inst} toca ${T.noteName(key, e.midi)} no compasso ${bi + 1}, num tempo forte, e ela não é do tom (${key.name}) nem do acorde (${bars[bi].chord}). Se foi sem querer, confira o grau: o # e o b sobem e descem meio tom.`, { bars: [bi + 1, bi + 1] });
     }
 
+    for (const e of events) applyFeel(e);
+    for (const st of stingerList) for (const e of st.events) applyFeel(e);
     events.sort((a, b) => a.t - b.t || (a.midi || 0) - (b.midi || 0) || (a.inst < b.inst ? -1 : a.inst > b.inst ? 1 : 0));
     warnings.sort((a, b) => a.line - b.line || a.col - b.col);
     const conversa = { notes, choices: Object.values(chooses), locks: talk(text).locks };
@@ -719,5 +841,5 @@
       layers: layers.map((l) => ({ name: l.name, insts: l.insts.map((x) => x.w), off: l.off, line: l.line })) };
   }
 
-  F.lang = { parse, talk, setOption, quote, unquote, stripComment, words, fraction, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, SFX_WAVES, SFX_OPTS };
+  F.lang = { parse, talk, setOption, quote, unquote, stripComment, words, fraction, euclid, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, SFX_WAVES, SFX_OPTS };
 })(globalThis.Ferret = globalThis.Ferret || {});

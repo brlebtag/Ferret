@@ -1,0 +1,7 @@
+# espera: e_euclid.ferret:4:11 erro: o euclid é para a bateria, e harpa é pluck
+inst harpa pluck
+pattern p
+  harpa : euclid 3 8
+section a bars=1
+  play p
+arrange a

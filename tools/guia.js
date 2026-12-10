@@ -85,7 +85,8 @@ for (const w of F.lang.SFX_WAVES) need.push([w, 'a onda do sfx']);
 for (const o of F.lang.SFX_OPTS) need.push([`${o}=`, 'a opção do sfx']);
 for (const t of F.lang.INST_TYPES) need.push([t, 'o tipo de instrumento']);
 for (const k in F.lang.INST_OPTS) for (const o of F.lang.INST_OPTS[k]) need.push([`${o}=`, `a opção de ${k === 'common' ? 'todos os instrumentos' : k}`]);
-for (const o of ['tempo', 'key', 'meter', 'seed', 'target', 'room', 'step', 'oct', 'vel', 'bars', 'gate', 'loop', 'done', 'answer', 'use']) need.push([`${o}=`, 'a opção']);
+for (const o of ['tempo', 'key', 'meter', 'seed', 'target', 'room', 'swing', 'swing.step', 'loose', 'step', 'oct', 'vel', 'bars', 'gate', 'loop', 'done', 'answer', 'use']) need.push([`${o}=`, 'a opção']);
+for (const w of ['euclid', 'x3', 'x?']) need.push([w, 'o passo']);
 for (const g of ['hold', 'up', 'down', 'updown', 'root']) need.push([g, 'o gerador']);
 for (const [w, what] of need) {
   if (![...words].some((x) => x === w || x.startsWith(w))) problems.push(`${rel(refFile)}: falta ${what} \`${w}\``);

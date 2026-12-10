@@ -73,6 +73,9 @@ song tempo=84 key=Dm meter=4/4 seed=7 target=-16lufs room=2.4
 | `seed=` | `1` | o número do sorteio. Outro número, outras forças de nota e fases; o mesmo número, o mesmo som |
 | `target=` | `-16` | o volume final, em LUFS (`-16lufs` também vale). −16 é bom para jogo; −14 é o das plataformas de música |
 | `room=` | `2.2` | o tamanho da sala: quantos segundos o eco leva para sumir, de 0.1 a 12. A música ganha uma cauda de `2.5 + room` segundos no fim |
+| `swing=` | `0.5` | o balanço da música inteira: o segundo passo de cada par chega atrasado. De 0.5 (reto) a 0.75; 0.66 é o balanço de tercina. Veja [o balanço e o ritmo](#o-balanço-e-o-ritmo) |
+| `swing.step=` | `1/16` | a grade do balanço: com `1/16`, as semicolcheias balançam e as colcheias ficam no lugar; com `1/8`, as colcheias balançam (o jazz) |
+| `loose=` | `0` | o tempo um pouco solto, como de gente tocando: cada nota adianta ou atrasa, sorteado, até esse tanto (`loose=8ms`, ou em segundos, `0.008`; até 50ms) |
 
 ## inst: os instrumentos
 
@@ -159,6 +162,7 @@ Um pattern é um bloco de ritmos e melodias, um instrumento por linha recuada. E
 | `oct=` | `4` | a oitava do grau 1. Em `key=Dm`, `oct=4` faz o 1 ser o ré 4 |
 | `vel=` | `0.8` | a força das notas, de 0 a 1, ou uma faixa sorteada nota a nota: `vel=0.3..0.6` |
 | `gate=` | `1` | quanto do que está escrito a nota soa: com `1`, ela vai até a próxima; com `0.5`, solta na metade. É o mesmo `gate=` dos geradores (o `arp` usa `0.85`) |
+| `swing=` `swing.step=` `loose=` | os do `song` | o balanço e o tempo solto só deste pattern (ou só desta linha). Escrito aqui, o `swing=` balança os pares de passos deste pattern: num `step=1/8`, as colcheias |
 
 As opções valem para o pattern inteiro ou só para uma linha (no fim dela); a da linha vence.
 
@@ -174,6 +178,8 @@ As opções valem para o pattern inteiro ou só para uma linha (no fim dela); a 
 | `-` | segura a nota de antes por mais um passo |
 | `.` | pausa |
 | `x` `X` | na bateria: toca, e toca forte (força 1). A bateria não aceita graus |
+| `x3` `X2` | na bateria: três (ou duas) batidas iguais dentro do passo, o rufo. De 1 a 16 |
+| `x?` `5?` | toca metade das vezes; `x?0.3`, três vezes em dez. O sorteio muda a cada volta do pattern e sai do `seed=`: o mesmo arquivo dá sempre o mesmo som. Vale também nas notas (`5?`) e no rufo (`x3?`, as três juntas) |
 | <code>&#124;</code> | a barra de compasso: não toca nada, mas o Ferret confere se cada compasso tem os passos certos |
 
 ```ferret
@@ -190,6 +196,28 @@ arrange a
 ```
 
 Os patterns podem ter comprimentos diferentes em cada linha: o pattern dura o da linha mais longa, arredondado para compassos inteiros.
+
+### O balanço e o ritmo
+
+```ferret
+# Um lo-fi de dois compassos: o balanço, o rufo, as notas que tocam às vezes e o euclid
+song tempo=86 key=F swing=0.6 loose=6ms
+inst bumbo   kick
+inst caixa   snare vol=-4
+inst chimbal hat   vol=-8
+pattern batida
+  bumbo   : euclid 3 8
+  caixa   : . . . . x . . . . . . x?0.3 x . x3 .
+  chimbal : x x x? x x x x? x x x x? x x x x? x  vel=0.4..0.7
+section a bars=2
+  play batida
+arrange a
+```
+
+- **`swing=`** atrasa o segundo passo de cada par: com 0.6, um par de semicolcheias vira 60% e 40% do tempo dele. No `song`, ele vale na grade do `swing.step=` (`1/16`); num pattern, numa linha ou num gerador, nos passos dele (num `arp up 1/8`, as colcheias). Só balançam os passos de `1/8` ou menores: o `chord hold` fica no lugar. Um par que não cabe inteiro no fim do compasso (no 7/8) fica reto.
+- **`euclid 3 8`** é a linha inteira de uma bateria: três batidas espalhadas o mais por igual que dá em oito passos (`x . . x . . x .`, o tresillo). Um terceiro número gira o ritmo: `euclid 3 8 2` começa dois passos depois. O ciclo repete até fechar compassos inteiros.
+- **`loose=`** sorteia, para cada nota, um pouco antes ou depois. Uma nota nunca passa para o compasso de antes: o loop e os trechos do jogo cortam no compasso.
+- **O tempo escrito continua o mesmo:** a folha mostra as notas onde elas soam, mas o estúdio e o `fixar em pattern` usam a grade em que elas foram escritas.
 
 ## section: um trecho da música
 
@@ -224,6 +252,7 @@ As opções dos geradores, no fim da linha:
 | `oct=` | a oitava. No `chord`, a nota de baixo fica entre o sol dessa oitava e o fá# de cima; no `arp`, o arpejo começa na fundamental dessa oitava; no `root`, o baixo fica entre o sol# de baixo e o sol dessa oitava |
 | `vel=` | a força: `vel=0.5` ou `vel=0.35..0.5` |
 | `gate=` | quanto de cada passo a nota soa: `1` liga uma na outra, `0.5` é curto (o `release=` do timbre vem depois) |
+| `swing=` `swing.step=` `loose=` | o balanço e o tempo solto só deste gerador (no passo dele); sem eles, valem os do `song` |
 
 O `chord` escolhe, a cada compasso, a inversão que anda menos em relação ao acorde de antes (condução de vozes), então a harmonia soa ligada. O `root` fica numa faixa fixa de uma oitava, para o baixo não pular de oitava entre ré e si bemol.
 

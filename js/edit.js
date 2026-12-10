@@ -106,12 +106,13 @@
     cutHolds(out, end);
     return out;
   }
-  // a bateria: . -> x -> X -> .
-  const cycleDrum = (t) => (t === 'x' ? 'X' : t === 'X' ? '.' : 'x');
+  // a bateria: . -> x -> X -> . (o x3 e o x? guardam o que vem depois do x: x3 -> X3 -> .)
+  const cycleDrum = (t) => { const m = /^([xX])(.*)$/.exec(t || ''); return !m ? 'x' : m[1] === 'x' ? 'X' + m[2] : '.'; };
 
   // ---------- notas e graus ----------
-  // o passo vira nota MIDI (ou null): 5, 7#, 3', 7, e A4
+  // o passo vira nota MIDI (ou null): 5, 7#, 3', 7, e A4 (o 5? é o 5, que toca às vezes)
   function tokenMidi(key, tok, oct) {
+    tok = String(tok).replace(/\?[\d.]*$/, '');
     const m = /^(\d+)([#b]?)([',]*)$/.exec(tok);
     if (m) {
       if (Number(m[1]) < 1) return null;
@@ -212,10 +213,12 @@
     const rate = kind === 'chord' ? (g[1] === 'hold' || g[1] === undefined ? barWn : fr(g[1])) : fr((kind === 'arp' ? g[2] : g[1]) || (kind === 'arp' ? '1/8' : '1/4'));
     const gateDef = kind === 'chord' ? (g[1] === 'hold' || g[1] === undefined ? 1 : 0.8) : 0.85;
     const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : gateDef;
-    const evs = score.events.filter((e) => e.line === line && e.t >= t0 - 1e-9 && e.t < t1 - 1e-9);
+    // o tempo escrito (tq): com o balanço ou o tempo solto, a nota soa fora da grade, mas foi escrita nela
+    const tw = (e) => (e.tq !== undefined ? e.tq : e.t);
+    const evs = score.events.filter((e) => e.line === line && tw(e) >= t0 - 1e-9 && tw(e) < t1 - 1e-9);
     const n = Math.round((t1 - t0) / rate), spb = Math.round(barWn / rate);
     const at = []; for (let k = 0; k < n; k++) at.push([]);
-    for (const e of evs) { const k = Math.round((e.t - t0) / rate); if (k >= 0 && k < n) at[k].push(e.midi); }
+    for (const e of evs) { const k = Math.round((tw(e) - t0) / rate); if (k >= 0 && k < n) at[k].push(e.midi); }
     for (const a of at) a.sort((x, y) => x - y);
     const voices = Math.max(1, ...at.map((a) => a.length));
     const key = score.song.key, all = evs.map((e) => e.midi);
@@ -231,6 +234,7 @@
     const extra = [];
     if (it.opts.vel !== undefined) extra.push(`vel=${it.opts.vel}`);
     if (Math.abs(gate - 1) > 1e-9) extra.push(`gate=${+gate.toFixed(4)}`);
+    for (const k of ['swing', 'swing.step', 'loose']) if (it.opts[k] !== undefined) extra.push(`${k}=${it.opts[k]}`);
     const block = [`pattern ${name} step=${F.lang.fmtFrac(rate)} oct=${oct}`];
     for (let v = 0; v < voices; v++) {
       const toks = at.map((a) => (a.length > v ? degreeToken(key, a[v], oct) : '.'));

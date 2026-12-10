@@ -1,4 +1,4 @@
-# espera: e_bateria.ferret:4:11 erro: bumbo é bateria: use x (toca), X (forte), . (espera)
+# espera: e_bateria.ferret:4:11 erro: bumbo é bateria: use x (toca), X (forte), x3 (três batidas no passo), x? (às vezes) ou . (espera)
 inst bumbo kick
 pattern p
   bumbo : 1 . . . x . . . x . . . x . . .

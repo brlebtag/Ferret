@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="docs/logo.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <script>try{var p=localStorage.getItem('ferret.theme'),v=localStorage.getItem('ferret.view'),h=document.documentElement;h.dataset.theme=p==='light'||(p==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';h.dataset.view=v==='code'||v==='studio'?v:'split'}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.view='split'}</script>
-<link rel="stylesheet" href="css/style.css?v=0.8.1">
+<link rel="stylesheet" href="css/style.css?v=0.9.0">
 </head>
 <body>
 <header class="top">
@@ -86,6 +86,7 @@
 <b>sfx</b> moeda square pitch=B5>E6 time=0.14  <i># efeito de jogo</i></code></pre>
       <p><b>No estúdio</b>, embaixo: arraste uma seção para mudar a ordem, clique num acorde para trocar, clique numa nota ou num instrumento para ver as <b>Propriedades</b> dele à direita. Uma linha de pattern abre o editor de notas embaixo: clique para pôr uma nota, arraste para mudar, botão direito apaga. Cada gesto muda o código (Ctrl+Z desfaz). <b>Na folha</b>: clique num compasso para tocar dali, arraste por vários para repetir o trecho, clique numa nota para ir à linha que a escreveu. <b>M</b> cala um instrumento; <b>S</b> deixa só ele (só para ouvir: o WAV sai sempre inteiro).</p>
       <p>Timbres: <code>pluck</code> <code>bell</code> <code>pad</code> <code>bass</code> <code>kick</code> <code>snare</code> <code>clap</code> <code>hat</code>. Ondas do <code>sfx</code>: <code>square</code> <code>saw</code> <code>sine</code> <code>triangle</code> <code>noise</code> (cada efeito toca no estúdio, na linha dos efeitos). Tudo é calculado na hora, sem amostras: o mesmo código dá sempre o mesmo som.</p>
+      <p id="helpStyles"><b>Outros estilos:</b> <code>swing=0.6</code> no song, num pattern ou numa linha (o balanço: o segundo passo de cada par chega atrasado) · <code>x3</code> três batidas num passo · <code>x?</code> toca às vezes (<code>x?0.3</code>, três vezes em dez) · <code>euclid 3 8</code> três batidas espalhadas em oito passos · <code>loose=8ms</code> o tempo um pouco solto, como de gente.</p>
       <p id="helpKeys"><b>Atalhos:</b> <kbd>Ctrl</kbd>+<kbd>Enter</kbd> toca · <kbd>Esc</kbd> para · <kbd>Ctrl</kbd>+<kbd>S</kbd> salva · <kbd>Ctrl</kbd>+<kbd>O</kbd> abre · <kbd>Ctrl</kbd>+<kbd>G</kbd> vai para a linha · <kbd>Tab</kbd> recua dois espaços. Em <b>Exibir</b>: as vistas Código, Dividido e Estúdio, e o tema. No Dividido, o cursor numa linha acende as notas dela na folha. As divisórias entre as partes se arrastam, e dois cliques numa delas voltam ao tamanho padrão.</p>
       <p><b>Junto com o Claude:</b> <code>npm run web -- --dir pasta</code> abre os <code>.ferret</code> da pasta. O que você muda vai para o disco, e o que o Claude grava lá aparece aqui na hora.</p>
       <p><b>A conversa</b>, no próprio código: <code>note 9..12 "a harpa some"</code> aponta um trecho para o Claude (o <b>+ Nota</b> escreve para você); <code>ask 9..12 "…"</code> é a pergunta dele, que você responde com <b>sim</b> ou <b>não</b>; <code>pattern tema:b</code> e <code>choose tema a b use=b</code> trocam de versão; <code>lock</code> no fim de uma linha trava o que você já aprovou. Nada disso muda o som, menos a versão escolhida.</p>
@@ -121,25 +122,25 @@
   <button id="barWarn" type="button" class="warnBtn" hidden></button>
 </footer>
 
-<script src="js/theory.js?v=0.8.1"></script>
-<script src="js/lang.js?v=0.8.1"></script>
-<script src="js/edit.js?v=0.8.1"></script>
-<script src="js/synth.js?v=0.8.1"></script>
-<script src="js/fx.js?v=0.8.1"></script>
-<script src="js/render.js?v=0.8.1"></script>
-<script src="js/efeitos.js?v=0.8.1"></script>
-<script src="js/jogo.js?v=0.8.1"></script>
-<script src="js/analyze.js?v=0.8.1"></script>
-<script src="js/check.js?v=0.8.1"></script>
-<script src="js/font.js?v=0.8.1"></script>
-<script src="js/raster.js?v=0.8.1"></script>
-<script src="js/sheet.js?v=0.8.1"></script>
-<script src="js/job.js?v=0.8.1"></script>
-<script src="js/examples.js?v=0.8.1"></script>
-<script src="js/theme.js?v=0.8.1"></script>
-<script src="js/menu.js?v=0.8.1"></script>
-<script src="js/pasta.js?v=0.8.1"></script>
-<script src="js/studio.js?v=0.8.1"></script>
-<script src="js/app.js?v=0.8.1"></script>
+<script src="js/theory.js?v=0.9.0"></script>
+<script src="js/lang.js?v=0.9.0"></script>
+<script src="js/edit.js?v=0.9.0"></script>
+<script src="js/synth.js?v=0.9.0"></script>
+<script src="js/fx.js?v=0.9.0"></script>
+<script src="js/render.js?v=0.9.0"></script>
+<script src="js/efeitos.js?v=0.9.0"></script>
+<script src="js/jogo.js?v=0.9.0"></script>
+<script src="js/analyze.js?v=0.9.0"></script>
+<script src="js/check.js?v=0.9.0"></script>
+<script src="js/font.js?v=0.9.0"></script>
+<script src="js/raster.js?v=0.9.0"></script>
+<script src="js/sheet.js?v=0.9.0"></script>
+<script src="js/job.js?v=0.9.0"></script>
+<script src="js/examples.js?v=0.9.0"></script>
+<script src="js/theme.js?v=0.9.0"></script>
+<script src="js/menu.js?v=0.9.0"></script>
+<script src="js/pasta.js?v=0.9.0"></script>
+<script src="js/studio.js?v=0.9.0"></script>
+<script src="js/app.js?v=0.9.0"></script>
 </body>
 </html>

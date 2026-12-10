@@ -1,0 +1,24 @@
+# O balanço e o ritmo: swing no song, num pattern e num gerador, o rufo (x3), o x?, o euclid e o tempo solto
+song tempo=92 key=Am seed=3 swing=0.62
+
+inst bumbo   kick  vol=-2
+inst caixa   snare vol=-4
+inst chimbal hat   vol=-8
+inst baixo   bass  vol=-3
+inst harpa   pluck reverb=0.3 vol=-4
+
+chords roda : i VI III VII
+
+pattern batida
+  bumbo   : euclid 3 8
+  caixa   : . . . . x . . x3 . . . . x . . x?0.4
+  chimbal : x x x? x x x x? x x x x? x x x X x  vel=0.4..0.7
+
+pattern reto step=1/8 oct=5 swing=0.5 loose=6ms
+  harpa : 1 3 5 3 8? 5 3 5
+
+section a bars=4 chords=roda
+  baixo : root 1/8 swing=0.66
+  play batida reto
+
+arrange a loop=a

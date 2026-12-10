@@ -69,4 +69,4 @@ Abre a página com os `.ferret` da pasta `musicas`. O que você muda na página 
 
 ## Daqui para a frente
 
-A [referência](referencia.md) tem tudo o que o Ferret entende: cada comando, cada opção e os padrões. O [exemplo da floresta](../../exemplos/floresta.ferret) é uma música inteira, e o [dos efeitos](../../exemplos/efeitos.ferret) tem os sons de uma fase.
+O [capítulo 7](07-outros-estilos.md) leva o Ferret para outros estilos: o lo-fi, a música de pista, o chiptune. A [referência](referencia.md) tem tudo o que o Ferret entende: cada comando, cada opção e os padrões. O [exemplo da floresta](../../exemplos/floresta.ferret) é uma música inteira, e o [dos efeitos](../../exemplos/efeitos.ferret) tem os sons de uma fase.

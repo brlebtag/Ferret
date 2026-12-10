@@ -687,16 +687,24 @@
       lab.append(sw, t.inst);
       lab.title = `linha ${n}`;
       r.appendChild(lab);
-      const toks = stepsOf(n);
+      let toks = stepsOf(n);
+      // euclid 3 8: as batidas que ele espalha, só para ver (muda no código)
+      const euc = toks[0] === 'euclid' ? toks.slice(0, 4).join(' ') : null;
+      if (euc) {
+        const [k, m, r] = toks.slice(1).map(Number);
+        const cyc = m > 0 ? F.lang.euclid(k, m, r || 0) : [];
+        toks = Array.from({ length: Math.max(nSteps, g.spb) }, (_, i) => (cyc.length && cyc[i % cyc.length] ? 'x' : '.'));
+      }
       const cells = el('div', 'edCells');
       for (let i = 0; i < nSteps; i++) {
         const w = toks[i] || '';
-        const c = el('button', 'edCell' + (w === 'x' ? ' x' : w === 'X' ? ' X' : '') + (i % g.spb === 0 ? ' bar' : '') + (i >= toks.length ? ' out' : ''));
+        const c = el('button', 'edCell' + (/^x/.test(w) ? ' x' : /^X/.test(w) ? ' X' : '') + (i % g.spb === 0 ? ' bar' : '') + (i >= toks.length ? ' out' : ''));
         c.type = 'button';
         c.style.width = `${cw}px`;
         c.style.setProperty('--c', colorOf(t.inst));
-        c.title = lk ? LOCKED : `${t.inst}, passo ${i + 1}: ${w || '(fora da linha)'} — clique para trocar (. x X)`;
-        c.disabled = lk || i >= toks.length;
+        if (/^[xX]./.test(w)) c.textContent = w.slice(1); // o 3 do x3, o ? do x?
+        c.title = lk ? LOCKED : euc ? `${t.inst}: a linha é ${euc}; mude no código` : `${t.inst}, passo ${i + 1}: ${w || '(fora da linha)'} — clique para trocar (. x X)`;
+        c.disabled = lk || !!euc || i >= toks.length;
         c.addEventListener('click', () => {
           const tk = stepsOf(n);
           tk[i] = E.cycleDrum(tk[i]);
@@ -804,7 +812,15 @@
     const sd = field('sorteio (seed)', String(s.seed), (v) => setOpt(n, 'seed', Number(v), 1), Object.assign({ tip: 'muda a força sorteada das notas (vel=0.4..0.7)', check: (v) => /^\d+$/.test(v) }, dis));
     sd.appendChild(button('outro', 'Sorteia de novo: o seed seguinte', () => setOpt(n, 'seed', s.seed + 1, 1)));
     box.appendChild(sd);
+    feelSliders(box, [n, n], s.swing, s.loose, dis.disabled, [0.5, 0], 'o segundo passo de cada par chega atrasado: 0.5 é reto, 0.66 o balanço de tercina (na grade de 1/16)');
   }
+  // o balanço e o tempo solto de uma linha (song, pattern, linha ou gerador)
+  // n: as linhas do swing= e do loose=; def: o que vale sem escrever (o do song, numa linha)
+  function feelSliders(box, [n, nl], swing, looseSec, disabled, [defSw, defLo], tip) {
+    box.appendChild(slider('balanço', [0.5, 0.75, 0.01, 0.5, ''], swing, (v) => setOpt(n, 'swing', num(v), defSw), { disabled, tip }));
+    box.appendChild(slider('tempo solto', [0, 30, 1, 0, 'ms'], Math.round(looseSec * 1000), (v) => setOpt(nl, 'loose', Math.round(v) === Math.round(defLo * 1000) ? null : `${Math.round(v)}ms`), { disabled, tip: 'adianta ou atrasa cada nota um pouco, sorteado, como de gente tocando' }));
+  }
+  const looseSecs = (v) => (v === undefined ? undefined : /ms$/i.test(String(v)) ? Number(String(v).replace(/ms$/i, '')) / 1000 : Number(String(v).replace(/s$/i, '')));
 
   function propsInst(box, name) {
     const inst = score.insts[name], n = inst.line, lk = isLocked(n);
@@ -910,6 +926,7 @@
       box.appendChild(field('força', it.opts.vel || '0.8', (v) => setOpt(n, 'vel', v === '0.8' ? null : v), { disabled: lk, check: (v) => /^(0?\.\d+|1(\.0+)?)(\.\.(0?\.\d+|1(\.0+)?))?$/.test(v), tip: 'um número (0.6) ou uma faixa sorteada (0.4..0.7)' }));
       const gateDef = kind === 'chord' ? (words[1] === 'hold' || !words[1] ? 1 : 0.8) : 0.85;
       box.appendChild(slider('gate', [0.1, 1, 0.05, gateDef, ''], it.opts.gate !== undefined ? Number(it.opts.gate) : gateDef, (v) => setOpt(n, 'gate', num(v), gateDef), { disabled: lk, tip: 'quanto de cada passo a nota soa' }));
+      feelSliders(box, [n, n], it.opts.swing !== undefined ? Number(it.opts.swing) : score.song.swing, it.opts.loose !== undefined ? looseSecs(it.opts.loose) : score.song.loose, lk, [score.song.swing, score.song.loose], 'o segundo passo de cada par chega atrasado (no passo deste gerador): 0.5 é reto');
       // fixar em pattern: as notas que o gerador toca viram um pattern escrito nota por nota, para mexer uma a uma
       const fix = button('fixar em pattern', 'As notas que este gerador toca na seção viram um pattern escrito nota por nota (no fim do arquivo), e esta linha vira play', () => {
         const r = E.fixGenerator(api.text(), n, k.section);
@@ -953,9 +970,10 @@
     const mine = ['step', 'oct', 'vel', 'gate'].filter(own);
     if (k.kind === 'track' && pn !== n) box.appendChild(el('p', 'pNote', `As opções abaixo são da linha ${pn} (pattern ${p.name}) e valem para todas as linhas dele${mine.length ? `, menos ${mine.join(', ').replace(/, ([^,]*)$/, ' e $1')}, que esta linha escreve` : ''}.`));
     box.appendChild(choice('passo', STEPS, val('step') || '1/16', (v) => setOpt(at('step'), 'step', v === '1/16' && !own('step') ? null : v), Object.assign({ tip: 'a duração de cada passo: 1/16 é uma semicolcheia' }, dis('step'))));
-    box.appendChild(field('oitava', String(val('oct') !== undefined ? val('oct') : 4), (v) => setOpt(at('oct'), 'oct', Number(v), own('oct') ? undefined : 4), Object.assign({ check: (v) => /^-?d$/.test(v), width: 3, tip: 'a oitava do 1: 4 é a do meio' }, dis('oct'))));
-    box.appendChild(field('força', val('vel') || '0.8', (v) => setOpt(at('vel'), 'vel', v === '0.8' && !own('vel') ? null : v), Object.assign({ check: (v) => /^(0?.d+|1(.0+)?)(..(0?.d+|1(.0+)?))?$/.test(v), tip: 'um número (0.6) ou uma faixa sorteada (0.4..0.7)' }, dis('vel'))));
+    box.appendChild(field('oitava', String(val('oct') !== undefined ? val('oct') : 4), (v) => setOpt(at('oct'), 'oct', Number(v), own('oct') ? undefined : 4), Object.assign({ check: (v) => /^-?\d$/.test(v), width: 3, tip: 'a oitava do 1: 4 é a do meio' }, dis('oct'))));
+    box.appendChild(field('força', val('vel') || '0.8', (v) => setOpt(at('vel'), 'vel', v === '0.8' && !own('vel') ? null : v), Object.assign({ check: (v) => /^(0?\.\d+|1(\.0+)?)(\.\.(0?\.\d+|1(\.0+)?))?$/.test(v), tip: 'um número (0.6) ou uma faixa sorteada (0.4..0.7)' }, dis('vel'))));
     box.appendChild(slider('gate', [0.1, 1, 0.05, 1, ''], val('gate') !== undefined ? Number(val('gate')) : 1, (v) => setOpt(at('gate'), 'gate', num(v), own('gate') ? undefined : 1), Object.assign({ tip: 'quanto da duração escrita a nota soa' }, dis('gate'))));
+    feelSliders(box, [at('swing'), at('loose')], val('swing') !== undefined ? Number(val('swing')) : score.song.swing, val('loose') !== undefined ? looseSecs(val('loose')) : score.song.loose, dis('swing').disabled, [own('swing') ? undefined : score.song.swing, own('loose') ? -1 : score.song.loose], 'o segundo passo de cada par chega atrasado (no passo deste pattern): 0.5 é reto');
     if (places.length > 1) box.appendChild(el('p', 'pNote', `Este pattern toca em ${places.length} lugares (seções ${[...new Set(places.map((x) => x.section))].join(', ')}): mudar aqui muda em todos.`));
     box.appendChild(el('p', 'pNote', 'As notas mudam no editor, embaixo das faixas do estúdio.'));
   }

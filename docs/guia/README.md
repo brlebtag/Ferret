@@ -10,6 +10,7 @@ Leia na ordem. Cada capítulo tem exemplos para copiar na página e tocar.
 4. [Os timbres e a mistura](04-timbres-e-mistura.md): os oito timbres, o volume, o lado e a sala.
 5. [A música do jogo](05-musica-do-jogo.md): a introdução e o loop, o Godot, as camadas e os efeitos.
 6. [Conferir e conversar com o Claude](06-conferir-e-conversar.md): a folha, os comandos de conferir e a conversa no arquivo.
+7. [Outros estilos](07-outros-estilos.md): o balanço do lo-fi, os ritmos que se espalham sozinhos (`euclid`) e o que cada estilo pede.
 
 Depois do guia, a [referência](referencia.md) tem tudo o que o Ferret entende: cada comando, cada opção e os padrões.
 

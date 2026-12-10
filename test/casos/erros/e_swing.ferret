@@ -1,0 +1,8 @@
+# espera: e_swing.ferret:2:15 erro: swing=0.9: o balanço vai de 0.5 (reto) a 0.75
+song tempo=90 swing=0.9
+inst bumbo kick
+pattern p
+  bumbo : x . . . x . . . x . . . x . . .
+section a bars=1
+  play p
+arrange a

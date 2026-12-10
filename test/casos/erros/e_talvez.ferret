@@ -1,0 +1,7 @@
+# espera: e_talvez.ferret:4:17 erro: x?2: depois do ? vem a chance de tocar, de 0 a 1
+inst bumbo kick
+pattern p
+  bumbo : x . . x?2 . . . . x . . . x . . .
+section a bars=1
+  play p
+arrange a

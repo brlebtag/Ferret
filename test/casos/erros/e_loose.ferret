@@ -1,0 +1,7 @@
+# espera: e_loose.ferret:4:44 erro: loose=200ms: use de 0 a 50ms
+inst bumbo kick
+pattern p
+  bumbo : x . . . x . . . x . . . x . . .  loose=200ms
+section a bars=1
+  play p
+arrange a
