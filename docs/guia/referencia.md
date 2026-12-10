@@ -1030,7 +1030,7 @@ Uma trilha de jogo tem de 1 a 5 minutos, e cabe com folga. O que muda com o tama
 
 - **Gravar o som** (`-o`) gasta uns 75 MB por minuto de som, quase sem depender de quantos instrumentos a música tem. Uma hora de música cabe em uns 5 GB.
 - **Conferir** (`--check`, `--contact`, `--info`) mede o som de cada instrumento sozinho. Numa música curta, ele guarda o som de todos: uns 230 MB por minuto. Quando eles passariam de 1 GB (uns 6 minutos e meio com 7 instrumentos, ou 3 minutos com 15), a conta passa duas vezes: a primeira mistura a música, e a segunda calcula cada instrumento de novo, mede e joga fora. Fica em uns 75 MB por minuto, como gravar, e os números saem os mesmos.
-- **A página** guarda o som de cada instrumento, para tocar a mudança na hora: uns 400 MB por minuto.
+- **A página** guarda as notas de cada instrumento (a memória das notas), para tocar a mudança na hora: uns 300 MB por minuto, com 7 instrumentos. Quando essa memória passaria de 1 GB, a página calcula sem ela, e a barra de baixo diz "música longa". Cada mudança calcula tudo de novo, mais devagar: na floresta de 10 minutos, uns 35 s até tocar de novo, umas três vezes mais que com a memória. Em troca, a aba fica em uns 1,3 GB, e não em 2,9 GB.
 
 O `--info` diz quanto a conta gastou (`a conta: 12,6 s, pico de memória 390 MB`).
 

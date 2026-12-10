@@ -46,19 +46,25 @@
         post({ type: 'efeitos', id, warnings: score.warnings.map(plain), sfx: score.sfx.map((e) => ({ name: e.name, variations: e.variations, line: e.line })), stingers: score.stingers.map((s) => ({ name: s.name, line: s.line })) });
         return;
       }
-      // 1. o som: as notas (da memória, se não mudaram), a mistura, a sala e o volume final
+      // 1. o som: as notas (da memória, se não mudaram), a mistura, a sala e o volume final. O canal de cada
+      // instrumento (com o volume e o pan) não fica guardado: a folha mistura cada um de novo, da memória das notas,
+      // quando precisa dele (docs/planos/memoria.md)
+      // Numa música longa (a memória das notas passaria de 1 GB), a conta vai sem ela: cada Ctrl+Enter calcula tudo
+      // de novo, mais devagar, mas a aba não fica com gigas de memória. memo: a memória desta conta (ou null)
       cache.gen++;
       const R = F.render;
-      const mix = R.renderMix(score, 0, { cache, stems: true });
-      const m = R.master(mix.L, mix.R, score.song.target);
-      const out = { sr: R.SR, L: mix.L, R: mix.R, master: m, songSec: mix.songSec, tailSec: mix.tailSec, stems: mix.stems, loop: null };
-      cur = { id, score, out };
       const names = Object.keys(score.insts);
+      const memo = R.longMix(score) ? null : cache;
+      if (!memo) cache.map.clear();
+      const mix = R.renderMix(score, 0, { cache: memo, stems: false });
+      const m = R.master(mix.L, mix.R, score.song.target);
+      const out = { sr: R.SR, L: mix.L, R: mix.R, master: m, songSec: mix.songSec, tailSec: mix.tailSec, stems: R.lazyStems(score, names, memo), loop: null };
+      cur = { id, score, out, memo };
       const mute = silenced(names, listen);
       const muted = mute.length ? new Set(mute) : null;
-      const heard = muted ? R.remix(score, cache, muted, m.gainDb) : null;
+      const heard = muted ? R.remix(score, memo, muted, m.gainDb) : null;
       const msg = {
-        type: 'som', id, sr: out.sr, L: out.L.slice(), R: out.R.slice(), heard, mute, key: score.song.key,
+        type: 'som', id, sr: out.sr, L: out.L.slice(), R: out.R.slice(), heard, mute, key: score.song.key, memo: !!memo,
         songSec: out.songSec, tailSec: out.tailSec, seconds: (performance.now() - t0) / 1000,
         master: { lufs: m.lufs, peak: m.peak, limiterDb: m.limiterDb, gainDb: m.gainDb },
         warnings: score.warnings.map(plain),
@@ -82,9 +88,9 @@
       const { score, out } = cur;
       if (score.loopStart !== null) {
         const t0 = performance.now();
-        const l = F.render.renderLoop(score, out.master.gainDb, { cache });
+        const l = F.render.renderLoop(score, out.master.gainDb, { cache: cur.memo });
         out.loop = { loopSec: l.loopSec, startSec: l.startSec, seam: l.seam, master: l.master };
-        const heard = muted ? F.render.renderLoop(score, out.master.gainDb, { cache, mute: muted }) : null;
+        const heard = muted ? F.render.renderLoop(score, out.master.gainDb, { cache: cur.memo, mute: muted }) : null;
         const msg = {
           type: 'loop', id, L: l.L, R: l.R, heard: heard && { L: heard.L, R: heard.R },
           loopSec: l.loopSec, startSec: l.startSec, seamOk: l.seam.ok, seconds: (performance.now() - t0) / 1000,
@@ -101,7 +107,8 @@
       if (id !== latest || !cur) return;
       const t0 = performance.now();
       const { score, out } = cur;
-      out.stemLufs = F.render.stemLoudness(out.stems, out.master.gainDb);
+      // (cada canal uma vez: o volume dele e onde ele soa; a folha e os avisos usam o que foi medido)
+      F.render.measureStems(score, out);
       const warnings = score.warnings.concat(F.check.check(score, out));
       const g = F.sheet.draw(score, out, warnings);
       post({
@@ -122,12 +129,12 @@
       const { score, out } = cur;
       const list = silenced(Object.keys(score.insts), listen);
       const muted = list.length ? new Set(list) : null;
-      const heard = muted ? F.render.remix(score, cache, muted, out.master.gainDb) : null;
+      const heard = muted ? F.render.remix(score, cur.memo, muted, out.master.gainDb) : null;
       post({ type: 'mudo', id, mute: list, heard, seconds: (performance.now() - t0) / 1000 }, heard ? [heard.L.buffer, heard.R.buffer] : []);
       if (muted && score.loopStart !== null) {
         later(id, 'no loop sem os calados', () => {
           if (!cur || cur.id !== id) return;
-          const l = F.render.renderLoop(score, out.master.gainDb, { cache, mute: muted });
+          const l = F.render.renderLoop(score, out.master.gainDb, { cache: cur.memo, mute: muted });
           post({ type: 'mudoLoop', id, mute: list, heard: { L: l.L, R: l.R } }, [l.L.buffer, l.R.buffer]);
         });
       }

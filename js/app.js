@@ -478,6 +478,8 @@ arrange a loop=a
     if (r.hasLoop) s += r.loop ? ` · loop de ${fmt(r.loop.loopSec)} s, ${r.loop.seamOk ? 'sem estalo na emenda' : 'pode estalar na emenda'}` : ' · calculando o loop…';
     if (!r.sheetReady) s += ' · desenhando a folha…';
     if (r.mute && r.mute.length) s += ` · calados: ${r.mute.join(', ')}`;
+    // a música longa: a página calcula sem a memória das notas (cada mudança calcula tudo de novo)
+    if (r.memo === false) s += ' · música longa: cada mudança calcula tudo de novo, para caber na memória';
     return s;
   }
 

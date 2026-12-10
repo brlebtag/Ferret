@@ -1,6 +1,6 @@
 # Músicas longas, com menos memória
 
-**Situação:** ideia de 10/12/2026, de uma pergunta do usuário: "o Ferret não tem limite de tamanho da música?". O usuário deu o "pode fazer" em 10/12/2026, com as recomendações ("é preciso corrigir isso porque está consumindo uma memória absurda"). A etapa 1 (a mistura e o volume sem cópias, o aviso e o erro da música longa, a memória no `--info`) saiu na 0.21.0: gravar caiu de 252 para 77 MB por minuto, com o som igual, byte a byte. A etapa 2 (as conferências em duas passadas, nas músicas longas) saiu na 0.22.0: conferir 10 minutos caiu de 2,3 GB para 0,7 GB, com os mesmos números. Veja "Como ficou", no fim.
+**Situação:** ideia de 10/12/2026, de uma pergunta do usuário: "o Ferret não tem limite de tamanho da música?". O usuário deu o "pode fazer" em 10/12/2026, com as recomendações ("é preciso corrigir isso porque está consumindo uma memória absurda"). A etapa 1 (a mistura e o volume sem cópias, o aviso e o erro da música longa, a memória no `--info`) saiu na 0.21.0: gravar caiu de 252 para 77 MB por minuto, com o som igual, byte a byte. A etapa 2 (as conferências em duas passadas, nas músicas longas) saiu na 0.22.0: conferir 10 minutos caiu de 2,3 GB para 0,7 GB, com os mesmos números. A etapa 3 (a página) saiu na 0.23.0: a página com 5 minutos caiu de 2,9 GB para 1,5 GB, e a de 10 minutos, de 3,9 GB para 1,3 GB. O plano está feito. Veja "Como ficou", no fim.
 
 A linguagem não tem limite de tamanho. Uma seção aceita qualquer número de compassos, e o `arrange` repete as seções quantas vezes você quiser. O limite é a memória do computador, e hoje o Ferret gasta bem mais do que precisa.
 
@@ -155,7 +155,7 @@ Cada etapa é uma versão. O número sai quando a etapa começar, porque a orque
 3. **A página com música longa:** acima de um tamanho, calcular sem a memória das notas? Assim, cada mudança calcula tudo de novo, mais devagar. A outra saída é só avisar. Decido com você depois da medida no navegador.
 4. **A memória no `--info`,** só na linha de comando: pode ser?
 
-**Decidido em 10/12/2026:** as recomendações. Duas passadas só nas músicas longas, o aviso acima de 30 minutos e a memória só na linha de comando. A página (3) se decide depois da medida no navegador.
+**Decidido em 10/12/2026:** as recomendações. Duas passadas só nas músicas longas, o aviso acima de 30 minutos e a memória só na linha de comando. A página (3) se decide depois da medida: ficou a recomendação, calcular sem a memória das notas acima de 1 GB (veja a 0.23.0).
 
 ## 9. Como ficou
 
@@ -193,3 +193,20 @@ Cada etapa é uma versão. O número sai quando a etapa começar, porque a orque
   Os 5 minutos ficam com uma passada (os canais dão 830 MB). Nos 10 minutos, as duas passadas nem custaram tempo: guardar 1,6 GB de canais também custa.
 - **O teste:** cada exemplo e cada caso passa pelos dois caminhos, e a música, os avisos, o `--info`, o `--at` de um compasso do meio, o `--notes` e a análise de cada instrumento têm que sair iguais. Os exemplos vão pelo caminho da linha de comando (as notas tocadas de novo); os casos, pela memória das notas (só a mistura de novo), que leva menos tempo. Os testes dos casos foram de 103 s para 173 s.
 - **O guia:** "Quanto cabe" diz quando a conferência passa duas vezes.
+
+### 0.23.0: a página
+
+- **Sem a cópia de cada canal:** a página não guarda mais o canal de cada instrumento com o volume e o pan. Quando a folha precisa dele, ela mistura cada um de novo, da memória das notas (sem tocar as notas de novo), e mede o volume e onde ele soa numa volta só.
+- **A música longa, sem a memória das notas** (o item 3 do que faltava decidir): quando a memória das notas passaria de 1 GB, a página calcula sem ela. A barra de baixo diz "música longa: cada mudança calcula tudo de novo, para caber na memória".
+- **O som não mudou:** o caminho inteiro da página (o som, o ouvido sem o primeiro instrumento, o loop, os avisos, o volume de cada um e a folha, duas vezes seguidas) deu o mesmo md5 que na 0.21.0, nos 30 exemplos e casos.
+- **A memória,** medida com o mesmo trabalho da página (o `js/job.js`), fora do navegador. Duas vezes Ctrl+Enter, a segunda com uma linha a mais:
+
+  | | 0.21.0 | 0.23.0 |
+  |---|---|---|
+  | 2,5 minutos | 1.478 MB | 722 MB |
+  | 5 minutos | 2.949 MB | 1.545 MB |
+  | 10 minutos | 3.944 MB (uma vez só) | 1.317 MB, sem a memória das notas |
+
+  Nos 10 minutos, o preço é o tempo: sem a memória das notas, a primeira conta leva 106 s e cada mudança, 86 s. Com ela, seriam 67 s e 24 s, mas com 2.851 MB.
+- **A medida no navegador:** o navegador não diz a memória de verdade de uma aba (o `performance.memory` não conta o som guardado), então a memória foi medida com o mesmo código, no Node. No navegador do Claude, conferi que a página toca, desenha a folha e cala um instrumento (a orquestra), que a música de 159 horas para no erro antes de calcular, e que a floresta de 10 minutos mostra a nota da música longa: o som em 30 s e a folha em mais 17 s; depois de uma mudança, o som em 34 s (com os testes rodando ao lado). No navegador, a conta é mais rápida que no Node.
+

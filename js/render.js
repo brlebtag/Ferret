@@ -305,6 +305,18 @@
     }
     return out;
   }
+  // O volume de cada canal e a análise (onde ele soa, quem cobre quem), numa volta só pelos canais: com os canais
+  // calculados a cada pedido, cada um é calculado uma vez. out: com sr, master e songSec (o render, ou a página)
+  function measureStems(score, out) {
+    out.stemLufs = {};
+    const an = F.analyze ? F.analyze.begin(score, out) : null, k = Math.pow(10, out.master.gainDb / 20);
+    for (const name in out.stems) {
+      const s = out.stems[name];
+      out.stemLufs[name] = FX.loudness(s.L, s.R, SR, k).integrated;
+      if (an) an.add(name, s.L, s.R);
+    }
+    if (an) out.analysis = an.done();
+  }
   // acima disso, os canais (de todos os instrumentos, do tamanho da música) não ficam guardados: 1 GB
   const STEMS_BYTES = 1024 * 1024 * 1024;
   // os canais guardariam mais que STEMS_BYTES? (twoPass: true ou false força um dos caminhos, para os testes)
@@ -326,16 +338,9 @@
       timing: Object.assign({}, mix.timing, { master: m.time }), loop: null,
     };
     if (stems && lazy) {
-      // a segunda passada: cada canal uma vez, para o volume dele e para a análise (onde ele soa, quem cobre quem)
+      // a segunda passada: cada canal uma vez, para o volume dele e para a análise
       out.stems = lazyStems(score, Object.keys(score.insts), cache);
-      out.stemLufs = {};
-      const an = F.analyze ? F.analyze.begin(score, out) : null, k = Math.pow(10, m.gainDb / 20);
-      for (const name in out.stems) {
-        const s = out.stems[name];
-        out.stemLufs[name] = FX.loudness(s.L, s.R, SR, k).integrated;
-        if (an) an.add(name, s.L, s.R);
-      }
-      if (an) out.analysis = an.done();
+      measureStems(score, out);
       out.twoPass = true;
     } else if (stems) { out.stems = mix.stems; out.stemLufs = stemLoudness(mix.stems, m.gainDb); }
     if (gains) out.limiter = gains;
@@ -382,6 +387,6 @@
 
   F.render = {
     SR, render: guard(render), renderMix: guard(renderMix), master, renderLoop: guard(renderLoop), renderStems: guard(renderStems),
-    stemLoudness, remix: guard(remix), makeCache, prune, mixCurve, duckGain, noRoom, lazyStems, longMix, sizeOf, STEMS_BYTES,
+    stemLoudness, remix: guard(remix), makeCache, prune, mixCurve, duckGain, noRoom, lazyStems, measureStems, longMix, sizeOf, STEMS_BYTES,
   };
 })(globalThis.Ferret = globalThis.Ferret || {});
