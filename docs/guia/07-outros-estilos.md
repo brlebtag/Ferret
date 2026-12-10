@@ -227,4 +227,16 @@ arrange a b fim
 
 O exemplo **Bossa**, na página, tem a batida inteira e o tema na caixinha.
 
-**Próximo:** a referência tem cada opção do [balanço e do ritmo](referencia.md#o-balanço-e-o-ritmo), do [timbre numa seção](referencia.md#o-timbre-numa-seção), do [tom e do andamento de uma seção](referencia.md#o-tom-e-o-andamento-de-uma-seção) e dos [instrumentos](referencia.md#inst-os-instrumentos), com a mesa de efeitos.
+## Para fora: os canais e o MIDI
+
+Uma música de pista pode ir para o DJ; um tema de piano, para um programa com um piano de verdade. O Ferret não vira esses programas: ele entrega o que eles leem.
+
+```text
+ferret bossa.ferret --stems          bossa.wav e, em bossa_stems/, violao.wav, baixo.wav, bumbo.wav…
+ferret bossa.ferret -o bossa.mid     as notas em MIDI
+```
+
+- **`--stems`** grava um arquivo por instrumento, do tamanho da música, cada um com a sala dele e o volume final. Somados, dão a música, e o Ferret confere isso a cada vez. No outro programa, é só pôr todos começando juntos.
+- **`-o bossa.mid`** grava as notas: uma trilha por instrumento, com o andamento (também o de cada seção), o tom e o nome das seções. A bateria vai no canal 10, como todo programa espera. O timbre, a sala e os efeitos ficam no Ferret: lá, escolha o instrumento de cada trilha. Na página, é **Arquivo › Baixar MIDI**.
+
+**Próximo:** a referência tem cada opção do [balanço e do ritmo](referencia.md#o-balanço-e-o-ritmo), do [timbre numa seção](referencia.md#o-timbre-numa-seção), do [tom e do andamento de uma seção](referencia.md#o-tom-e-o-andamento-de-uma-seção) e dos [instrumentos](referencia.md#inst-os-instrumentos), com a mesa de efeitos, e o que vai [para fora](referencia.md#para-fora-os-canais-e-o-midi).

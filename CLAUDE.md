@@ -42,7 +42,7 @@ O usuário ouve e corrige pela página; o Claude escreve e confere pelo código.
 
 ## Testes
 
-- `npm test`: confere a versão, os exemplos da página (`js/examples.js` em dia com `exemplos/`) e o guia, e compara cada exemplo e cada caso de `test/casos/` com `test/ref/`: as notas (`.notas.txt`) e o md5 do WAV e do loop (`.json`). O `test/web.js` confere o modo pasta do servidor. Rode antes de todo commit.
+- `npm test`: confere a versão, os exemplos da página (`js/examples.js` em dia com `exemplos/`) e o guia, e compara cada exemplo e cada caso de `test/casos/` com `test/ref/`: as notas (`.notas.txt`) e o md5 do WAV e do loop (`.json`). O `test/web.js` confere o modo pasta do servidor, e o `test/saidas.js`, o `--stems` e o MIDI. Rode antes de todo commit.
 - Os casos de `test/casos/erros/` dizem o que esperam numa linha `# espera: …`; os outros, e os exemplos, não podem dar aviso, nem os do som.
 - Um exemplo do guia (bloco ` ```ferret `) não pode dar aviso, nem os do `--check`; o que mostra um aviso de propósito leva `<!-- aviso: um pedaço do aviso -->` antes do bloco. Um pedaço que não é a música inteira vai em ` ```text `.
 - Uma mudança de propósito no som: `npm run test:update` regrava as referências; ouça antes, e diga no commit o que mudou e por quê. Quando falha, o WAV novo fica em `test/out/` para ouvir.

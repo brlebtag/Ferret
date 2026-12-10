@@ -1,0 +1,25 @@
+{
+  "stems": {
+    "mesa": {
+      "bumbo": "ef3faa4d2288b3b74d72e0ae1639c57d",
+      "baixo": "848475724c62bee44c536bf965b0daa4",
+      "lead": "e8d489e4d8afcf1a5abe98908a9fd63a",
+      "tapete": "3f5aed3b167089b04b44e539c1843c6b",
+      "teclas": "34a6e78dcf5b8e8e6dc48a048d447c58",
+      "sino": "5af279136815bd570ed2d69c7036241b",
+      "_vinil": "9ca0133fb8a70ad68826e4e32da8fa63"
+    }
+  },
+  "midi": {
+    "forma": "fbc84c4a89d016d9ab96167d217b758c",
+    "mesa": "c33b3c0df654d1bb1014440c1554e0d0",
+    "ambiente": "c67e962f96a8f59fc2569e89847dec1b",
+    "bossa": "4412ca9be472ea5e6bd6db54e1ea4837",
+    "chiptune": "8c991b90dd48139d161188e7f3fb4663",
+    "efeitos": "2e9574b776f1f2a087ef65ec3b2c67b1",
+    "floresta": "6601ea1fe7f72875214a024ee6e2b14f",
+    "house": "8f404a8db95880f9aa9d2ea49612f6d1",
+    "lofi": "ee67ad74889fc4ef0008fda318547373",
+    "timbres": "46d1fbfc9823f65838677661f314460b"
+  }
+}

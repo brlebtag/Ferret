@@ -1,0 +1,5 @@
+# saída: 0
+test/out/comando-forma.mid: as notas em MIDI, 5 trilhas e 422 notas, a 120 batidas por minuto (e o andamento de cada seção), em 4/4, no tom de D dorian
+  as notas: baixo (canal 1), violao (canal 2), piano (canal 3) e flauta (canal 4)
+  a bateria, no canal 10: bumbo
+  só as notas: o timbre, a sala e os efeitos ficam no Ferret. No outro programa, escolha o instrumento de cada trilha

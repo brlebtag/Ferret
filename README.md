@@ -47,6 +47,7 @@ arrange a loop=a
 - **Os timbres de cada estilo:** além dos timbres de jogo, as máquinas `synth` (`wave=saw`, `square`, `triangle`, `sine`, `noise`, `glide=`, `vibrato=`) e `fm`, os nomes prontos feitos com elas (`lead`, `keys`, `organ`, `strings` e o `chip` do videogame antigo) e a bateria nova: `tom`, `cymbal`, `shaker`, `perc` e o `riser`, que sobe antes da batida voltar ([guia, cap. 7](docs/guia/07-outros-estilos.md#os-timbres-de-cada-estilo-um-chiptune)).
 - **A mesa de efeitos:** `echo=1/8.` é o eco no tempo da música, `duck=bumbo` abaixa o baixo a cada bumbo (o bombear da música de pista), `chorus=` ondula, `crush=` e `drive=` sujam; no `song`, `tape=` e `vinyl=` dão o som gasto da fita e do disco ([guia, cap. 7](docs/guia/07-outros-estilos.md#a-mesa-de-efeitos-a-pista-que-bombeia-e-o-lo-fi-gasto)).
 - **A harmonia e a forma:** os modos (`mode=dorian`, `lydian`…), os acordes do jazz (`V13`, `VI7b9`, `iiø`), o acorde num ritmo (`chord x . . x . . x .`), o dedilhado (`strum`), o baixo que anda (`walk`), o pattern que segue o acorde (`follow=chord`), o tema mais alto (`play tema up=2`) e o tom e o andamento de cada seção (`tempo=96>70` freia). O [exemplo da bossa](exemplos/bossa.ferret) tem o violão e o baixo sem uma nota escrita à mão ([guia, cap. 7](docs/guia/07-outros-estilos.md#a-harmonia-e-a-forma-a-bossa-e-o-jazz)).
+- **Para outro programa:** `--stems` grava um arquivo por instrumento (somados, dão a música: o Ferret confere), para mixar ou para o DJ; `-o musica.mid` (ou Arquivo › Baixar MIDI, na página) leva as notas, com o andamento e o tom, a um programa com instrumentos de verdade ([referência](docs/guia/referencia.md#para-fora-os-canais-e-o-midi)).
 - **Avisos que ajudam:** compasso com passos de menos, nota fora da faixa do instrumento, nota fora do tom e do acorde num tempo forte, um instrumento que mal se ouve, instrumentos que brigam na mesma faixa, o limitador apertando demais. Todos com linha e coluna e o que fazer ([referência](docs/guia/referencia.md#os-avisos)).
 - **Conferir sem ouvir:** a folha de conferência (`--contact`) mostra a música inteira numa imagem; `--at 9` diz que linhas tocam no compasso 9; `--diff` diz o que mudou de uma versão para outra. Assim o Claude confere uma música antes de você ouvir, e você aponta um problema pelo número do compasso ([guia, cap. 6](docs/guia/06-conferir-e-conversar.md)).
 
@@ -109,7 +110,7 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho. O [capítulo 
 | `js/lang.js` | o leitor: texto `.ferret` → notas no tempo, com os erros e avisos; e a conversa (`note`, `ask`, `choose`, `lock`) |
 | `js/synth.js` | os timbres, nota por nota |
 | `js/fx.js` | a sala (reverb), a medida de volume (LUFS), o limitador e o WAV |
-| `js/render.js` | da partitura ao som: mistura, sala, volume final e o loop sem emenda |
+| `js/render.js` | da partitura ao som: mistura, sala, volume final, o loop sem emenda e os canais do `--stems` |
 | `js/check.js` | os avisos que dependem do som |
 | `js/analyze.js` | os ouvidos: o espectrograma, onde cada instrumento soa, quem cobre quem |
 | `js/font.js`, `js/raster.js`, `js/sheet.js` | a folha de conferência: uma fonte de pixels, um quadro de pixels e o desenho |
@@ -121,6 +122,7 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho. O [capítulo 
 | `js/studio.js` | o estúdio da página: o arranjo, os acordes, as faixas, as Propriedades e o Mixer |
 | `js/efeitos.js` | os efeitos: o som de cada `sfx` (todas as versões) e de cada `stinger`, e o sorteio do Godot (`AudioStreamRandomizer`) |
 | `js/jogo.js` | a música do jogo: os trechos, as camadas, a fila e o texto do `.tres` e dos `.import` do Godot |
+| `js/midi.js` | o MIDI: as notas de cada instrumento numa trilha, com o andamento, o compasso e o tom (`-o musica.mid` e Arquivo › Baixar MIDI) |
 | `js/edit.js` | as trocas pequenas de texto que o estúdio faz (um acorde, uma opção, o arrange, o fixar em pattern) |
 | `js/examples.js` | os exemplos da página, gerado de `exemplos/` por `npm run exemplos` |
 | `cli/ferret.js` | a linha de comando; `cli/runtime.js` carrega os mesmos arquivos de `js/` no Node |
@@ -140,7 +142,7 @@ Os arquivos de `js/` são os mesmos na página e no Node, então o som sai igual
 npm test
 ```
 
-Confere a versão, os exemplos da página e o guia, e compara a música de cada exemplo e de cada caso de `test/casos/` com `test/ref/`: as notas, uma por linha, o md5 do WAV, que precisa bater byte a byte, e o md5 dos pixels da folha de conferência. Os exemplos e os casos não podem dar aviso, nem os do som. Os casos de `test/casos/erros/` dizem na linha `# espera:` o erro ou o aviso que devem dar, e `test/comandos.txt` roda a linha de comando de verdade (`--info`, `--at`, `--diff`). O `test/edit.js` confere as trocas de texto do estúdio, sem página. O `test/jogo.js` confere a música do jogo sem o Godot: os trechos somados dão a música, a fila não corta cauda nenhuma, e o texto do `.tres` (com os toques e o sorteio dos efeitos) e o som de cada trecho batem com `test/ref/jogo/`; com o ffmpeg, a gravação sai igual duas vezes. Os efeitos de cada exemplo e caso têm o md5 deles no `.json` da referência. O `test/web.js` liga o servidor numa pasta temporária e confere o modo pasta: ler, gravar, recusar o que não pode e avisar as mudanças. Uma mudança de propósito: `npm run test:update`.
+Confere a versão, os exemplos da página e o guia, e compara a música de cada exemplo e de cada caso de `test/casos/` com `test/ref/`: as notas, uma por linha, o md5 do WAV, que precisa bater byte a byte, e o md5 dos pixels da folha de conferência. Os exemplos e os casos não podem dar aviso, nem os do som. Os casos de `test/casos/erros/` dizem na linha `# espera:` o erro ou o aviso que devem dar, e `test/comandos.txt` roda a linha de comando de verdade (`--info`, `--at`, `--diff`). O `test/edit.js` confere as trocas de texto do estúdio, sem página. O `test/jogo.js` confere a música do jogo sem o Godot: os trechos somados dão a música, a fila não corta cauda nenhuma, e o texto do `.tres` (com os toques e o sorteio dos efeitos) e o som de cada trecho batem com `test/ref/jogo/`; com o ffmpeg, a gravação sai igual duas vezes. Os efeitos de cada exemplo e caso têm o md5 deles no `.json` da referência. O `test/saidas.js` confere os arquivos para fora: os canais do `--stems` somados dão a música, e o MIDI, lido de volta, tem cada nota no instante e na altura em que o Ferret toca (os md5 ficam em `test/ref/saidas/`). O `test/web.js` liga o servidor numa pasta temporária e confere o modo pasta: ler, gravar, recusar o que não pode e avisar as mudanças. Uma mudança de propósito: `npm run test:update`.
 
 ## Os planos
 

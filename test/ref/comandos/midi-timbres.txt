@@ -1,0 +1,141 @@
+# saída: 0
+{
+  "file": "timbres.ferret",
+  "warnings": [],
+  "midi": {
+    "path": "test/out/comando-timbres.mid",
+    "ppq": 480,
+    "tempo": 96,
+    "tracks": [
+      {
+        "name": "caixinha",
+        "notes": 16,
+        "channel": 1,
+        "program": 10
+      },
+      {
+        "name": "harpa",
+        "notes": 16,
+        "channel": 2,
+        "program": 24
+      },
+      {
+        "name": "pizz",
+        "notes": 16,
+        "channel": 3,
+        "program": 24
+      },
+      {
+        "name": "nevoa",
+        "notes": 6,
+        "channel": 4,
+        "program": 89
+      },
+      {
+        "name": "baixo",
+        "notes": 16,
+        "channel": 5,
+        "program": 38
+      },
+      {
+        "name": "bumbo",
+        "notes": 6,
+        "channel": 10,
+        "drum": true
+      },
+      {
+        "name": "caixa",
+        "notes": 2,
+        "channel": 10,
+        "drum": true
+      },
+      {
+        "name": "palma",
+        "notes": 2,
+        "channel": 10,
+        "drum": true
+      },
+      {
+        "name": "chiado",
+        "notes": 17,
+        "channel": 10,
+        "drum": true
+      },
+      {
+        "name": "serra",
+        "notes": 16,
+        "channel": 6,
+        "program": 81
+      },
+      {
+        "name": "metal",
+        "notes": 8,
+        "channel": 7,
+        "program": 5
+      },
+      {
+        "name": "lead",
+        "notes": 16,
+        "channel": 8,
+        "program": 81
+      },
+      {
+        "name": "teclas",
+        "notes": 12,
+        "channel": 9,
+        "program": 4
+      },
+      {
+        "name": "orgao",
+        "notes": 6,
+        "channel": 11,
+        "program": 16
+      },
+      {
+        "name": "cordas",
+        "notes": 6,
+        "channel": 12,
+        "program": 48
+      },
+      {
+        "name": "chip",
+        "notes": 32,
+        "channel": 13,
+        "program": 80
+      },
+      {
+        "name": "tom",
+        "notes": 2,
+        "channel": 10,
+        "drum": true
+      },
+      {
+        "name": "prato",
+        "notes": 1,
+        "channel": 10,
+        "drum": true
+      },
+      {
+        "name": "chocalho",
+        "notes": 16,
+        "channel": 10,
+        "drum": true
+      },
+      {
+        "name": "conga",
+        "notes": 6,
+        "channel": 10,
+        "drum": true
+      },
+      {
+        "name": "cowbell",
+        "notes": 4,
+        "channel": 10,
+        "drum": true
+      }
+    ],
+    "skipped": [
+      "subida"
+    ]
+  }
+}

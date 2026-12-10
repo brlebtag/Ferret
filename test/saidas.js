@@ -1,0 +1,152 @@
+#!/usr/bin/env node
+/* Ferret — os arquivos para fora (o --stems e o -o .mid):
+   - os canais: um por instrumento (e o _vinil), do tamanho da música; somados, dão a música (com a fita, o vinil,
+     o duck e o eco); o md5 de cada um, contra test/ref/saidas/saidas.json;
+   - o MIDI, lido de volta: cada nota no instante e na altura em que o Ferret toca (também com o andamento de cada
+     seção, o balanço e o tempo solto), a bateria no canal 10, o compasso, a armadura de cada seção e o nome das
+     seções; o md5 de cada arquivo, contra test/ref/saidas/saidas.json.
+     node test/saidas.js            confere
+     node test/saidas.js --update   regrava as referências (junto com o npm run test:update)
+*/
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { F } = require('../cli/runtime');
+
+const ROOT = path.join(__dirname, '..');
+const REF = path.join(__dirname, 'ref', 'saidas', 'saidas.json');
+const UPDATE = process.argv.includes('--update');
+const STEMS = ['test/casos/mesa.ferret'];
+const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
+const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
+const ref = UPDATE || !fs.existsSync(REF) ? { stems: {}, midi: {} } : JSON.parse(fs.readFileSync(REF, 'utf8'));
+const got = { stems: {}, midi: {} };
+let fails = 0, checks = 0;
+const check = (ok, what) => { checks++; if (!ok) { fails++; console.log(`FALHOU saídas: ${what}`); } };
+const parse = (file) => F.lang.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'), path.basename(file));
+
+// ---------- os canais ----------
+for (const file of STEMS) {
+  const name = path.basename(file, '.ferret');
+  const score = parse(file);
+  const res = F.render.render(score, { loop: false, limiter: true });
+  const N = res.L.length, sL = new Float64Array(N), sR = new Float64Array(N), sums = {};
+  F.render.renderStems(score, res.master.gainDb, res.limiter, (inst, L, R) => {
+    check(L.length === N && R.length === N, `${name}: o canal ${inst} tem ${L.length} amostras, e a música ${N}`);
+    for (let i = 0; i < N; i++) { sL[i] += L[i]; sR[i] += R[i]; }
+    sums[inst] = md5(F.fx.encodeWav(L, R, F.render.SR));
+  });
+  let d = 0;
+  for (let i = 0; i < N; i++) d = Math.max(d, Math.abs(sL[i] - res.L[i]), Math.abs(sR[i] - res.R[i]));
+  check(d < 1e-5, `${name}: somados, os canais ficam a ${(20 * Math.log10(d)).toFixed(1)} dB da música`);
+  const want = Object.keys(score.insts).filter((n) => score.events.some((e) => e.inst === n)).concat(score.song.vinyl > 0 ? ['_vinil'] : []);
+  check(JSON.stringify(Object.keys(sums)) === JSON.stringify(want), `${name}: os canais são ${Object.keys(sums).join(', ')}, e deviam ser ${want.join(', ')}`);
+  got.stems[name] = sums;
+  if (!UPDATE) check(JSON.stringify(sums) === JSON.stringify(ref.stems[name]), `${name}: o som dos canais mudou (node test/saidas.js --update, se foi de propósito)`);
+}
+
+// ---------- o MIDI, lido de volta ----------
+function readMidi(b) {
+  const u16 = (i) => (b[i] << 8) | b[i + 1], u32 = (i) => ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0;
+  const str = (i, n) => String.fromCharCode(...b.slice(i, i + n));
+  if (str(0, 4) !== 'MThd' || u32(4) !== 6) throw new Error('não começa com MThd');
+  const mid = { format: u16(8), ntrk: u16(10), ppq: u16(12), tracks: [] };
+  let p = 14;
+  for (let k = 0; k < mid.ntrk; k++) {
+    if (str(p, 4) !== 'MTrk') throw new Error(`a trilha ${k} não começa com MTrk`);
+    const end = p + 8 + u32(p + 4);
+    p += 8;
+    const evs = [];
+    let t = 0, ended = false;
+    while (p < end) {
+      let d = 0, c;
+      do { c = b[p++]; d = (d << 7) | (c & 0x7f); } while (c & 0x80);
+      t += d;
+      const s = b[p++];
+      if (s === 0xff) {
+        const type = b[p++];
+        let len = 0;
+        do { c = b[p++]; len = (len << 7) | (c & 0x7f); } while (c & 0x80);
+        evs.push({ t, meta: type, data: b.slice(p, p + len) });
+        if (type === 0x2f) ended = true;
+        p += len;
+      } else {
+        const hi = s & 0xf0, ch = s & 15;
+        if (hi === 0xc0) { evs.push({ t, ch, kind: 'program', a: b[p++] }); continue; }
+        evs.push({ t, ch, kind: hi === 0x90 ? 'on' : hi === 0x80 ? 'off' : hi === 0xb0 ? 'cc' : '?', a: b[p], v: b[p + 1] });
+        p += 2;
+      }
+    }
+    if (!ended || p !== end) throw new Error(`a trilha ${k} não termina direito`);
+    mid.tracks.push(evs);
+  }
+  if (p !== b.length) throw new Error('sobram bytes no fim');
+  return mid;
+}
+
+for (const file of MIDI) {
+  const name = path.basename(file, '.ferret');
+  const score = parse(file);
+  const r = F.midi.encode(score, name);
+  got.midi[name] = md5(r.bytes);
+  if (!UPDATE) check(got.midi[name] === ref.midi[name], `${name}.mid mudou (node test/saidas.js --update, se foi de propósito)`);
+  let mid;
+  try { mid = readMidi(r.bytes); } catch (e) { check(false, `${name}.mid: ${e.message}`); continue; }
+  check(mid.format === 1 && mid.ntrk === r.tracks.length + 1, `${name}.mid: formato ${mid.format}, ${mid.ntrk} trilhas`);
+  // o relógio: os tiques viram segundos pelo andamento da trilha 0
+  const tempos = mid.tracks[0].filter((e) => e.meta === 0x51).map((e) => ({ t: e.t, us: (e.data[0] << 16) | (e.data[1] << 8) | e.data[2] }));
+  check(tempos.length && tempos[0].t === 0, `${name}.mid: o andamento não começa no tique 0`);
+  const sec = (tk) => {
+    let s = 0, at = 0, us = tempos[0].us;
+    for (const x of tempos) { if (x.t > tk) break; s += (x.t - at) * us / mid.ppq / 1e6; at = x.t; us = x.us; }
+    return s + (tk - at) * us / mid.ppq / 1e6;
+  };
+  const ts = mid.tracks[0].find((e) => e.meta === 0x58);
+  check(ts && ts.data[0] === score.song.meter[0] && 1 << ts.data[1] === score.song.meter[1], `${name}.mid: o compasso`);
+  const marks = mid.tracks[0].filter((e) => e.meta === 0x06).map((e) => ({ t: e.t, text: new TextDecoder().decode(e.data) }));
+  check(marks.length === score.sections.length, `${name}.mid: ${marks.length} seções marcadas, e a música tem ${score.sections.length}`);
+  const spw = 240 / score.song.tempo;
+  score.sections.forEach((s, i) => {
+    const m = marks[i];
+    if (m) check(m.text.startsWith(s.name) && Math.abs(sec(m.t) - s.start * spw) < 0.002, `${name}.mid: a seção ${s.name} em ${sec(m.t).toFixed(3)} s, e no Ferret em ${(s.start * spw).toFixed(3)} s`);
+  });
+  const keys = mid.tracks[0].filter((e) => e.meta === 0x59);
+  const want = F.midi.keySig(score.song.key);
+  check(keys.length && keys[0].t === 0 && (keys[0].data[0] << 24 >> 24) === want.sf && keys[0].data[1] === want.mi, `${name}.mid: a armadura do tom`);
+  check(keys.length === 1 + score.sections.reduce((n, s, i, all) => n + ((s.key || score.song.key).name !== ((i ? all[i - 1].key : null) || score.song.key).name ? 1 : 0), 0), `${name}.mid: ${keys.length} armaduras`);
+  // as notas: cada uma no instante (até 3 ms) e na altura do Ferret, na trilha do instrumento
+  r.tracks.forEach((info, k) => {
+    const evs = mid.tracks[k + 1];
+    const tn = evs.find((e) => e.meta === 0x03);
+    check(tn && new TextDecoder().decode(tn.data) === info.name, `${name}.mid: a trilha ${k + 1} chama ${info.name}`);
+    const ons = evs.filter((e) => e.kind === 'on'), offs = evs.filter((e) => e.kind === 'off');
+    check(ons.length === offs.length && ons.length === info.notes, `${name}.mid: ${info.name} tem ${ons.length} notas e ${offs.length} solturas, e devia ter ${info.notes}`);
+    check(ons.every((e) => e.ch === (info.drum ? 9 : info.channel - 1)), `${name}.mid: ${info.name} fora do canal ${info.channel}`);
+    const inst = score.insts[info.name];
+    const wantOn = new Map();
+    for (const e of score.events) {
+      if (e.inst !== info.name) continue;
+      const n = inst.drum ? F.midi.drumNote(inst) : Math.round(e.midi);
+      const key = `${n}|${Math.round(e.t * spw * 1000)}`;
+      wantOn.set(key, { n, s: e.t * spw });
+    }
+    let bad = null;
+    for (const e of ons) {
+      const s = sec(e.t);
+      let ok = false;
+      for (let d = -3; d <= 3 && !ok; d++) if (wantOn.has(`${e.a}|${Math.round(s * 1000) + d}`)) ok = true;
+      if (!ok) { bad = `${e.a} em ${s.toFixed(4)} s`; break; }
+    }
+    check(!bad, `${name}.mid: ${info.name} toca ${bad}, e o Ferret não`);
+    check(ons.length === wantOn.size, `${name}.mid: ${info.name} tem ${ons.length} notas, e o Ferret toca ${wantOn.size} (contando as que começam juntas uma vez)`);
+  });
+}
+
+if (UPDATE) {
+  fs.writeFileSync(REF, JSON.stringify(got, null, 2) + '\n');
+  console.log(`saídas: referências regravadas (${Object.keys(got.stems).length} com canais, ${Object.keys(got.midi).length} MIDI)`);
+} else if (fails) {
+  console.log(`saídas: ${fails} de ${checks} conferências falharam`);
+  process.exitCode = 1;
+} else console.log(`saídas ok: ${checks} conferências`);

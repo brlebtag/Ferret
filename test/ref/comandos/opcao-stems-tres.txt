@@ -1,0 +1,2 @@
+# saída: 2
+ferret: o --stems grava um arquivo por instrumento junto do som (.wav, .ogg ou .mp3). Na música do jogo, as camadas (layer) já saem separadas

@@ -1,0 +1,84 @@
+# saída: 0
+{
+  "file": "toque.ferret",
+  "warnings": [],
+  "wav": {
+    "path": "test/out/comando-toque-stems.wav",
+    "songSec": 4.36,
+    "tailSec": 3.7,
+    "lufs": -16,
+    "peak": -5.41,
+    "tempo": 110,
+    "meter": "4/4",
+    "bars": 2,
+    "barSec": 2.18,
+    "sections": [
+      {
+        "name": "a",
+        "bar": 1,
+        "bars": 2,
+        "sec": 0
+      }
+    ]
+  },
+  "loop": {
+    "path": "test/out/comando-toque-stems_loop.wav",
+    "sec": 4.36,
+    "fromBar": 1,
+    "seamOk": true
+  },
+  "efeitos": [
+    {
+      "kind": "sfx",
+      "name": "moeda",
+      "files": [
+        "test/out/comando-toque-stems_moeda_1.wav",
+        "test/out/comando-toque-stems_moeda_2.wav",
+        "test/out/comando-toque-stems_moeda_3.wav",
+        "test/out/comando-toque-stems_moeda_4.wav",
+        "test/out/comando-toque-stems_moeda_5.wav"
+      ],
+      "secs": [
+        0.12,
+        0.12,
+        0.12,
+        0.13,
+        0.12
+      ]
+    },
+    {
+      "kind": "sfx",
+      "name": "queda",
+      "files": [
+        "test/out/comando-toque-stems_queda.wav"
+      ],
+      "secs": [
+        0.6
+      ]
+    },
+    {
+      "kind": "stinger",
+      "name": "achou",
+      "files": [
+        "test/out/comando-toque-stems_achou.wav"
+      ],
+      "secs": [
+        1.9
+      ]
+    }
+  ],
+  "stems": {
+    "dir": "test/out/comando-toque-stems_stems",
+    "files": [
+      {
+        "inst": "sino",
+        "path": "test/out/comando-toque-stems_stems/sino.wav"
+      },
+      {
+        "inst": "baixo",
+        "path": "test/out/comando-toque-stems_stems/baixo.wav"
+      }
+    ],
+    "sumOk": true
+  }
+}

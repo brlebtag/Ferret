@@ -1214,6 +1214,14 @@ arrange a loop=a
   const download = (x, name) => downloadBlob(new Blob([F.fx.encodeWav(x.L, x.R, result.sr)], { type: 'audio/wav' }), name);
   const dlWav = () => { if (fresh()) download(result.full, `${current}.wav`); };
   const dlLoopWav = () => { if (fresh() && result.loop) download(result.loop, `${current}_loop.wav`); };
+  // o MIDI: as notas de cada instrumento numa trilha, para levar a outro programa (o mesmo do -o musica.mid)
+  const dlMidi = () => {
+    if (!fresh()) return;
+    let score;
+    try { score = F.lang.parse(code.value, `${current}.ferret`); } catch (e) { return; }
+    if (!score.music) return;
+    downloadBlob(new Blob([F.midi.encode(score, current).bytes], { type: 'audio/midi' }), `${current}.mid`);
+  };
   dl.addEventListener('click', dlWav);
   dlLoop.addEventListener('click', dlLoopWav);
 
@@ -1268,6 +1276,7 @@ arrange a loop=a
       '-',
       { label: 'Baixar WAV', run: dlWav, enabled: fresh() },
       { label: 'Baixar o loop', run: dlLoopWav, enabled: fresh() && !!result.loop },
+      { label: 'Baixar MIDI (só as notas)', run: dlMidi, enabled: fresh() },
     ] },
     { label: 'Editar', items: () => [
       { label: 'Desfazer', key: 'Ctrl+Z', run: () => editCmd('undo') },

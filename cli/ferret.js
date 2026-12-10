@@ -19,6 +19,10 @@ uso:
                                        efeitos (sfx, stinger) ao lado: musica_moeda.wav, musica_achou.wav
   ferret musica.ferret -o trilha.wav   grava trilha.wav (e trilha_loop.wav)
   ferret musica.ferret -o trilha.ogg   o mesmo em OGG (ou .mp3), pelo ffmpeg
+  ferret musica.ferret --stems         grava também um arquivo por instrumento, na pasta musica_stems/:
+                                       somados, eles dão a música (para mixar em outro programa)
+  ferret musica.ferret -o trilha.mid   a música em MIDI: as notas de cada instrumento numa trilha, com o
+                                       andamento e o tom (para levar a outro programa)
   ferret musica.ferret -o godot/trilha.tres   a música do jogo, para o Godot 4: um OGG por trecho (um por camada,
                                        com layer), em fila, que o jogo troca no compasso (cada trecho no
                                        andamento da sua seção); e os efeitos, com o
@@ -39,7 +43,11 @@ uso:
 
 opções:
   -o arquivo.wav   onde gravar o som (padrão: o nome do .ferret, em WAV, na pasta atual). O fim do nome diz o
-                   formato: .wav, .ogg e .mp3 (pelo ffmpeg), ou .tres: a música do jogo, para o Godot 4
+                   formato: .wav, .ogg e .mp3 (pelo ffmpeg), .tres (a música do jogo, para o Godot 4) ou .mid
+                   (as notas, em MIDI: o timbre, a sala e os efeitos ficam no Ferret)
+  --stems          um arquivo por instrumento, no formato do -o, na pasta musica_stems/ (ou trilha_stems/), do
+                   tamanho da música, com a sala e o volume final de cada um; somados, dão a música. O chiado do
+                   vinil (song vinyl=) sai no _vinil
   --ffmpeg caminho onde está o ffmpeg (ou a variável FERRET_FFMPEG; sem eles, o ffmpeg do PATH)
   --godot-check    o Godot 4 abre o .tres (o do -o, ou o arquivo dado) e diz os trechos, a fila e as camadas
   --ouvir          com o --godot-check: o Godot toca a fila, e o Ferret compara com os trechos e mede cada troca
@@ -98,7 +106,7 @@ function fromGit(rev, file) {
 // "a, b e c"
 const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
 
-const OUT_KINDS = /\.(wav|ogg|mp3|tres)$/i;
+const OUT_KINDS = /\.(wav|ogg|mp3|tres|mid)$/i;
 
 // "4 efeitos (11 versões) e 1 toque"
 function effectsLine(score) {
@@ -179,7 +187,7 @@ function checkInGodot(tres, o) {
 
 function main(argv) {
   let file = null, text = null, out = null, loop = true, quiet = false, asJson = false;
-  let ffmpegAt = null, godotAt = null, godotCheck = false, ouvir = false;
+  let ffmpegAt = null, godotAt = null, godotCheck = false, ouvir = false, wantStems = false;
   const want = { check: false, contact: null, info: false, at: null, diff: null, notes: false };
   // o que a linha de comando não faria calada: os arquivos pedidos (um por vez), as opções com valor repetidas
   // (vale a última) e a palavra logo depois do --contact que não termina em .png (ela vira a música)
@@ -190,7 +198,7 @@ function main(argv) {
     const a = argv[i];
     if (a === '-o') {
       out = argv[++i];
-      if (out === undefined || (out.startsWith('-') && out.length > 1)) { console.error('ferret: -o precisa do nome do arquivo, como em -o trilha.wav (ou .ogg, .mp3, ou .tres para o Godot)'); return 2; }
+      if (out === undefined || (out.startsWith('-') && out.length > 1)) { console.error('ferret: -o precisa do nome do arquivo, como em -o trilha.wav (ou .ogg, .mp3, .mid, ou .tres para o Godot)'); return 2; }
       note('-o', `-o ${out}`);
     } else if (a === '-e') { text = (argv[++i] || '').split(';').join('\n'); file = '-e'; sources.push('o -e'); }
     else if (a === '--check') want.check = true;
@@ -218,6 +226,7 @@ function main(argv) {
     } else if (a === '--godot-check') godotCheck = true;
     else if (a === '--ouvir') ouvir = true;
     else if (a === '--no-loop') loop = false;
+    else if (a === '--stems') wantStems = true;
     else if (a === '-q') quiet = true;
     else if (a === '--version') { console.log(VERSION); return 0; }
     else if (a === '-h' || a === '--help') { console.log(HELP); return 0; }
@@ -244,8 +253,8 @@ function main(argv) {
   if (out !== null && !inspect && !OUT_KINDS.test(out)) {
     const ext = path.extname(out);
     if (/[\\/]$/.test(out)) console.error(`ferret: -o ${out}: dê o nome do arquivo, e não só a pasta: -o ${out}${name}.wav`);
-    else if (ext) console.error(`ferret: -o ${out}: o -o grava o som (.wav, .ogg, .mp3) ou a música do jogo (.tres), então o nome termina num desses (${out.slice(0, -ext.length)}.wav)${forSheet(out)}`);
-    else console.error(`ferret: -o ${out}: o nome termina em .wav, .ogg, .mp3 ou .tres: use -o ${out}.wav`);
+    else if (ext) console.error(`ferret: -o ${out}: o -o grava o som (.wav, .ogg, .mp3), a música do jogo (.tres) ou as notas (.mid), então o nome termina num desses (${out.slice(0, -ext.length)}.wav)${forSheet(out)}`);
+    else console.error(`ferret: -o ${out}: o nome termina em .wav, .ogg, .mp3, .tres ou .mid: use -o ${out}.wav`);
     return 2;
   }
   for (const [opt, g] of given) if (g.n > 1) console.error(`ferret: o ${opt} aparece mais de uma vez; vale o último (${g.shown})`);
@@ -258,14 +267,18 @@ function main(argv) {
     if (out !== null) { console.error(`ferret: o -o ${out} não vale aqui: o ${file} já é a música do jogo`); return 2; }
     return checkInGodot(file, { ffmpegAt, godotAt, ouvir, quiet, asJson, label });
   }
+  if (wantStems && inspect) console.error('ferret: o --stems ficou de fora: ele vale só para gravar o som, e a conferência não grava som');
+  else if (wantStems && kind === 'tres') { console.error('ferret: o --stems grava um arquivo por instrumento junto do som (.wav, .ogg ou .mp3). Na música do jogo, as camadas (layer) já saem separadas'); return 2; }
+  else if (wantStems && kind === 'mid') { console.error('ferret: o --stems grava o som de cada instrumento; o MIDI já tem uma trilha por instrumento. Rode um comando para cada: -o musica.mid e --stems'); return 2; }
   if (godotCheck && kind !== 'tres') { console.error(`ferret: o --godot-check confere a música do jogo, o .tres: ferret ${label} -o godot/${name}.tres --godot-check (ou ferret godot/${name}.tres --godot-check, se ele já existe)`); return 2; }
   // o OGG, o MP3 e o .tres saem pelo ffmpeg: achar antes de calcular o som
   let ffmpeg = null;
-  if (!inspect && kind !== 'wav') {
+  if (!inspect && kind !== 'wav' && kind !== 'mid') {
     const ff = G.findFfmpeg(ffmpegAt);
     if (ff.error) { console.error(`ferret: ${ff.error}. ${G.FFMPEG_HELP}`); return 1; }
     ffmpeg = ff.exe;
   } else if (ffmpegAt) console.error(`ferret: o --ffmpeg ficou de fora: ele vale só para gravar .ogg, .mp3 ou .tres`);
+  if (godotAt && !godotCheck && kind === 'mid') console.error(`ferret: o --godot ficou de fora: ele vale só com o --godot-check`);
   if (godotAt && !godotCheck) console.error(`ferret: o --godot ficou de fora: ele vale só com o --godot-check`);
 
   if (text === null) {
@@ -307,8 +320,10 @@ function main(argv) {
     }
   }
 
+  if (kind === 'mid' && !inspect) return writeMidi(text, label, out, { quiet, asJson, doc, finish, failed, say, sayErr });
+
   const t0 = performance.now();
-  const cur = load(text, label, { loop, stems: !!inspect });
+  const cur = load(text, label, { loop, stems: !!inspect, limiter: wantStems && !inspect });
   if (cur.error) return failed(cur.error);
   const { score, res } = cur;
   for (const w of score.warnings) sayErr(w.message);
@@ -396,6 +411,58 @@ function main(argv) {
     if (!quiet) say(`${lp}: ${fmt(res.loop.loopSec)} s (do compasso ${bar} ao fim), ${res.loop.seam.ok ? 'sem estalo na emenda' : 'PODE ESTALAR NA EMENDA (veja --check)'}`);
   }
   if (!writeEffects(score, m.gainDb, fxBase, kind, write, { quiet, say, doc })) return 1;
+  if (wantStems && !writeStems(score, res, `${fxBase}_stems`, kind, write, { quiet, say, doc })) return 1;
+  return finish(0);
+}
+
+// os canais (--stems): um arquivo por instrumento, um de cada vez, e a soma deles comparada com a música
+function writeStems(score, res, dir, kind, write, { quiet, say, doc }) {
+  const t = performance.now();
+  fs.mkdirSync(dir, { recursive: true });
+  const N = res.L.length, sL = new Float64Array(N), sR = new Float64Array(N), files = [];
+  let ok = true;
+  F.render.renderStems(score, res.master.gainDb, res.limiter, (name, L, R) => {
+    for (let i = 0; i < N; i++) { sL[i] += L[i]; sR[i] += R[i]; }
+    const file = `${dir}/${name.replace(/[\\/:*?"<>|]/g, '_')}.${kind}`;
+    if (ok && !write(file, L, R)) ok = false;
+    files.push({ inst: name, path: file });
+  });
+  if (!ok) return false;
+  let d = 0;
+  for (let i = 0; i < N; i++) d = Math.max(d, Math.abs(sL[i] - res.L[i]), Math.abs(sR[i] - res.R[i]));
+  const db = 20 * Math.log10(d || 1e-20), sumOk = db < -100;
+  doc.stems = { dir, files, sumOk };
+  const insts = files.filter((f) => f.inst !== '_vinil').map((f) => f.inst);
+  if (!quiet) say(`${dir}/: ${insts.length} cana${insts.length > 1 ? 'is' : 'l'}, um por instrumento (${andList(insts)})${files.length > insts.length ? ', e o chiado do disco (_vinil)' : ''}, do tamanho da música — calculado em ${fmt((performance.now() - t) / 1000)} s`);
+  if (!quiet || !sumOk) say(sumOk ? '  somados, dão a música (a diferença fica abaixo de -100 dB)' : `  AVISO: somados, os canais ficam a ${fmt(db)} dB da música. Conte isso no Ferret: é um erro dele`);
+  return true;
+}
+
+// o MIDI: lê a música e grava as notas, sem calcular o som
+function writeMidi(text, label, out, { quiet, asJson, doc, finish, failed, say, sayErr }) {
+  let score;
+  try { score = F.lang.parse(text, label); } catch (e) {
+    if (e instanceof F.lang.FerretError) return failed(e);
+    throw e;
+  }
+  for (const w of score.warnings) sayErr(w.message);
+  doc.warnings = score.warnings.map(F.report.plainWarning);
+  if (!score.music) { console.error(`ferret: ${label} só tem efeitos (sfx, stinger), sem arrange: o MIDI leva as notas da música`); return 2; }
+  const name = path.basename(out).replace(/\.mid$/i, '');
+  const r = F.midi.encode(score, name);
+  fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+  try { fs.writeFileSync(out, r.bytes); } catch (e) { console.error(`ferret: não consegui gravar ${out}: ${e.message}`); return 1; }
+  const notes = r.tracks.reduce((s, x) => s + x.notes, 0);
+  const tempo = score.song.tempo, own = score.sections.filter((s) => s.tempo);
+  doc.midi = { path: out, ppq: r.ppq, tempo, tracks: r.tracks, skipped: r.skipped };
+  if (quiet) return finish(0);
+  say(`${out}: as notas em MIDI, ${r.tracks.length} trilha${r.tracks.length > 1 ? 's' : ''} e ${notes} nota${notes > 1 ? 's' : ''}, a ${tempo} batidas por minuto${own.length ? ' (e o andamento de cada seção)' : ''}, em ${score.song.meter.join('/')}, no tom de ${score.song.key.name}`);
+  const melodic = r.tracks.filter((x) => !x.drum), drums = r.tracks.filter((x) => x.drum);
+  if (melodic.length) say(`  as notas: ${andList(melodic.map((x) => `${x.name} (canal ${x.channel})`))}`);
+  if (drums.length) say(`  a bateria, no canal 10: ${andList(drums.map((x) => x.name))}`);
+  if (r.skipped.length) say(`  o riser não tem nota no MIDI: ${andList(r.skipped)} ficou de fora`);
+  if (r.shared) say('  AVISO: mais de 15 instrumentos de notas, e o MIDI tem 15 canais para eles: alguns dividem o canal');
+  say('  só as notas: o timbre, a sala e os efeitos ficam no Ferret. No outro programa, escolha o instrumento de cada trilha');
   return finish(0);
 }
 

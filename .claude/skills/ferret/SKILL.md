@@ -84,6 +84,7 @@ arrange a loop=a
 | `kick` `snare` `clap` `hat` | a bateria, só em pattern (`x`, `X` forte) | — |
 | `tom` `cymbal` `shaker` `perc` `riser` | tom, prato, chocalho, conga e cowbell (`perc tone=`), o ruído que sobe (`x - - -` segura) | — |
 
+- **Para fora:** `--stems` grava, além do WAV, um arquivo por instrumento em `musica_stems/` (o `_vinil` é o chiado do disco); a linha "somados, dão a música" é a conferência. `-o musica.mid` grava só as notas (não calcula o som): confira na saída as trilhas, os canais e o que ficou de fora (o `riser`). Não vão com o `.tres`.
 - **A mesa de efeitos** (qualquer `inst`): `echo=1/8.` (`echo.mix=`, `echo.feedback=`; o `--check` avisa quando o eco embola), `duck=bumbo` (a folha mostra a faixa do duck), `chorus=`, `crush=`, `drive=`. No `song`: `tape=` e `vinyl=`. Numa seção, só `echo.mix=`, `drive=` e `crush=`.
 - **O volume final é medido:** a música é levada ao `target=` (−16 LUFS, a meta de jogo). O `vol=` de cada instrumento é o equilíbrio entre eles.
 - **Dois instrumentos na mesma faixa brigam:** o `--check` diz os compassos e quem cobre quem. Mude a oitava (`oct=`) de um deles ou baixe o outro.

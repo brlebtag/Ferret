@@ -103,7 +103,8 @@
   }
 
   // ---------- limitador com antecipação: nunca passa do teto, sem estalo ----------
-  function limit(L, R, sr, ceilingDb = -1) {
+  // gains: onde guardar o ganho de cada amostra (os canais do --stems passam pelo mesmo limitador da música)
+  function limit(L, R, sr, ceilingDb = -1, gains = null) {
     const n = L.length, ceil = Math.pow(10, ceilingDb / 20);
     const req = new Float64Array(n);
     for (let i = 0; i < n; i++) {
@@ -132,6 +133,7 @@
       const gg = Math.min(avg, gPrev + (1 - gPrev) * relK);
       gPrev = gg;
       if (gg < most) { most = gg; mostAt = i; }
+      if (gains) gains[i] = gg;
       L[i] *= gg; R[i] *= gg;
     }
     // mostAt: a amostra onde ele mais apertou (o --check diz quem estava tocando ali)

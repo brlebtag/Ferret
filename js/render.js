@@ -103,10 +103,11 @@
 
   // Calcula o som de [from, fim] (em semibreves). Devolve o mix sem o tratamento final, os canais e os tempos.
   // cache: a memória das notas; mute: os instrumentos que não entram (mudo e solo, na página);
-  // stems: devolver o canal de cada instrumento (com o volume e o pan dele).
+  // stems: devolver o canal de cada instrumento (com o volume e o pan dele); noise: o chiado do vinil (os canais do
+  // --stems vêm sem ele, e ele vira um canal só dele).
   // origin: a amostra da música inteira em que este pedaço começa (os trechos do jogo): cada nota cai na amostra
   // dela na música, e a sala segue o mesmo relógio, então os trechos somados dão a música de novo
-  function renderMix(score, from = 0, { cache = null, mute = null, stems: wantStems = true, origin = null, wrapWn = 0 } = {}) {
+  function renderMix(score, from = 0, { cache = null, mute = null, stems: wantStems = true, origin = null, wrapWn = 0, noise = true } = {}) {
     const { song, insts } = score;
     const secPerWn = 240 / song.tempo;
     const songSec = (score.totalWn - from) * secPerWn;
@@ -207,19 +208,20 @@
     FX.dcBlock(dryL, SR); FX.dcBlock(dryR, SR);
     // o som gasto da música inteira: a fita (a altura oscila e o agudo cai) e o vinil (o chiado e os estalos)
     if (song.tape > 0) ({ L: dryL, R: dryR } = FX.tape(dryL, dryR, SR, song.tape, F0, score.barWn * secPerWn * SR));
-    if (song.vinyl > 0) FX.vinyl(dryL, dryR, SR, song.vinyl, F0, Math.round(songSec * SR), song.seed);
+    if (song.vinyl > 0 && noise) FX.vinyl(dryL, dryR, SR, song.vinyl, F0, Math.round(songSec * SR), song.seed);
     timing.reverb = now() - t;
     return { L: dryL, R: dryR, stems, songSec, tailSec, timing, N };
   }
 
   // O tratamento final: leva o volume à meta (LUFS) com um ganho e segura os picos no limitador.
-  function master(L, R, target, gainDb = null) {
+  // gains: onde guardar o ganho do limitador, amostra a amostra (para os canais do --stems)
+  function master(L, R, target, gainDb = null, gains = null) {
     const t = now();
     const before = FX.loudness(L, R, SR).integrated;
     const g = gainDb !== null ? gainDb : target - before;
     const k = Math.pow(10, g / 20);
     for (let i = 0; i < L.length; i++) { L[i] *= k; R[i] *= k; }
-    const lim = FX.limit(L, R, SR, -1);
+    const lim = FX.limit(L, R, SR, -1, gains);
     const after = FX.loudness(L, R, SR);
     return {
       gainDb: g, before, lufs: after.integrated, momentary: after.momentary, times: after.times,
@@ -263,14 +265,17 @@
 
   // Tudo de uma vez: a música (com a cauda) e, se o arrange tem loop=, o loop. stems: true guarda os canais;
   // cache: a memória das notas (o som sai igual, byte a byte, com ou sem ela).
-  function render(score, { loop = true, stems = false, cache = null } = {}) {
+  // limiter: guardar o ganho do limitador (out.limiter), para os canais do --stems.
+  function render(score, { loop = true, stems = false, cache = null, limiter = false } = {}) {
     const mix = renderMix(score, 0, { cache, stems });
-    const m = master(mix.L, mix.R, score.song.target);
+    const gains = limiter ? new Float32Array(mix.N) : null;
+    const m = master(mix.L, mix.R, score.song.target, null, gains);
     const out = {
       sr: SR, L: mix.L, R: mix.R, master: m, songSec: mix.songSec, tailSec: mix.tailSec,
       timing: Object.assign({}, mix.timing, { master: m.time }), loop: null,
     };
     if (stems) { out.stems = mix.stems; out.stemLufs = stemLoudness(mix.stems, m.gainDb); }
+    if (gains) out.limiter = gains;
     if (loop && score.loopStart !== null) out.loop = renderLoop(score, m.gainDb, { cache });
     return out;
   }
@@ -283,5 +288,23 @@
     return { L: mix.L, R: mix.R };
   }
 
-  F.render = { SR, render, renderMix, master, renderLoop, stemLoudness, remix, makeCache, prune, mixCurve, duckGain };
+  // Os canais (--stems): cada instrumento sozinho, com a sala, a fita e o tratamento final da música (o mesmo ganho
+  // e a mesma curva do limitador, que vem da música inteira, limiter). Somados, dão a música. O chiado do vinil
+  // (song vinyl=) é um canal só dele, o "_vinil". onStem(nome, L, R): um por vez, para não guardar todos juntos.
+  // Um instrumento sem nota nenhuma fica de fora.
+  function renderStems(score, gainDb, limiter, onStem) {
+    const k = Math.pow(10, gainDb / 20);
+    const names = Object.keys(score.insts).filter((n) => score.events.some((e) => e.inst === n));
+    const finish = (mix) => { const { L, R } = mix; for (let i = 0; i < L.length; i++) { const g = k * limiter[i]; L[i] *= g; R[i] *= g; } return mix; };
+    for (const name of names) {
+      const mix = finish(renderMix(score, 0, { mute: new Set(Object.keys(score.insts).filter((n) => n !== name)), stems: false, noise: false }));
+      onStem(name, mix.L, mix.R);
+    }
+    if (score.song.vinyl > 0) {
+      const mix = finish(renderMix(score, 0, { mute: new Set(Object.keys(score.insts)), stems: false }));
+      onStem('_vinil', mix.L, mix.R);
+    }
+  }
+
+  F.render = { SR, render, renderMix, master, renderLoop, renderStems, stemLoudness, remix, makeCache, prune, mixCurve, duckGain };
 })(globalThis.Ferret = globalThis.Ferret || {});

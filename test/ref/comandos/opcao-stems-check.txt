@@ -1,0 +1,14 @@
+# saída: 0
+{
+  "file": "compasso.ferret",
+  "warnings": [],
+  "check": {
+    "songSec": 7.2,
+    "tailSec": 3.3,
+    "lufs": -16,
+    "peak": -1.28,
+    "limiterDb": 0,
+    "loop": null
+  }
+}
+ferret: o --stems ficou de fora: ele vale só para gravar o som, e a conferência não grava som

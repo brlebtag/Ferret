@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="docs/logo.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <script>try{var p=localStorage.getItem('ferret.theme'),v=localStorage.getItem('ferret.view'),h=document.documentElement;h.dataset.theme=p==='light'||(p==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';h.dataset.view=v==='code'||v==='studio'?v:'split'}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.view='split'}</script>
-<link rel="stylesheet" href="css/style.css?v=0.13.0">
+<link rel="stylesheet" href="css/style.css?v=0.14.0">
 </head>
 <body>
 <header class="top">
@@ -89,6 +89,7 @@
       <p id="helpStyles"><b>Outros estilos:</b> <code>swing=0.6</code> no song, num pattern ou numa linha (o balanço: o segundo passo de cada par chega atrasado) · <code>x3</code> três batidas num passo · <code>x?</code> toca às vezes (<code>x?0.3</code>, três vezes em dez) · <code>euclid 3 8</code> três batidas espalhadas em oito passos · <code>loose=8ms</code> o tempo um pouco solto, como de gente.</p>
       <p id="helpFx"><b>A mesa de efeitos</b> (na linha do <code>inst</code>): <code>echo=1/8.</code> o eco no tempo (<code>echo.mix=</code>, <code>echo.feedback=</code>) · <code>duck=bumbo</code> abaixa quando o bumbo toca · <code>chorus=0.4</code> ondula · <code>crush=8</code> menos bits · <code>drive=2</code> satura. Na música inteira: <code>song tape=0.3 vinyl=0.2</code>, a fita e o disco.</p>
       <p id="helpForm"><b>A harmonia e a forma:</b> <code>song key=D mode=dorian</code> (os modos: <code>dorian</code>, <code>lydian</code>, <code>mixolydian</code>…) · os acordes do jazz <code>V13</code> <code>ii11</code> <code>VI7b9</code> <code>iiø</code> · <code>chord x . . x . . x .</code> o acorde num ritmo (<code>-</code> segura) · <code>strum 1/4</code> dedilhado · <code>walk 1/4</code> o baixo que anda · <code>pattern baixo follow=chord</code> os graus contam do acorde · <code>play tema up=2</code> dois graus acima · <code>section fim key=E tempo=96&gt;70</code> outro tom e o andamento que freia.</p>
+      <p id="helpOut"><b>Para fora:</b> <b>Arquivo › Baixar MIDI</b> leva as notas a outro programa (uma trilha por instrumento, com o andamento e o tom). Na linha de comando, <code>--stems</code> grava um arquivo por instrumento, que somados dão a música.</p>
       <p id="helpTone"><b>O som que muda:</b> uma opção do timbre numa linha da seção vale só ali, e <code>a&gt;b</code> vai de um ao outro ao longo dela: <code>tapete : chord hold cut=900&gt;5000</code> abre o filtro na subida; <code>caixa : vol=-24&gt;-8</code> (sem gerador) faz a caixa crescer.</p>
       <p id="helpKeys"><b>Atalhos:</b> <kbd>Ctrl</kbd>+<kbd>Enter</kbd> toca · <kbd>Esc</kbd> para · <kbd>Ctrl</kbd>+<kbd>S</kbd> salva · <kbd>Ctrl</kbd>+<kbd>O</kbd> abre · <kbd>Ctrl</kbd>+<kbd>G</kbd> vai para a linha · <kbd>Tab</kbd> recua dois espaços. Em <b>Exibir</b>: as vistas Código, Dividido e Estúdio, e o tema. No Dividido, o cursor numa linha acende as notas dela na folha. As divisórias entre as partes se arrastam, e dois cliques numa delas voltam ao tamanho padrão.</p>
       <p><b>Junto com o Claude:</b> <code>npm run web -- --dir pasta</code> abre os <code>.ferret</code> da pasta. O que você muda vai para o disco, e o que o Claude grava lá aparece aqui na hora.</p>
@@ -125,25 +126,26 @@
   <button id="barWarn" type="button" class="warnBtn" hidden></button>
 </footer>
 
-<script src="js/theory.js?v=0.13.0"></script>
-<script src="js/lang.js?v=0.13.0"></script>
-<script src="js/edit.js?v=0.13.0"></script>
-<script src="js/synth.js?v=0.13.0"></script>
-<script src="js/fx.js?v=0.13.0"></script>
-<script src="js/render.js?v=0.13.0"></script>
-<script src="js/efeitos.js?v=0.13.0"></script>
-<script src="js/jogo.js?v=0.13.0"></script>
-<script src="js/analyze.js?v=0.13.0"></script>
-<script src="js/check.js?v=0.13.0"></script>
-<script src="js/font.js?v=0.13.0"></script>
-<script src="js/raster.js?v=0.13.0"></script>
-<script src="js/sheet.js?v=0.13.0"></script>
-<script src="js/job.js?v=0.13.0"></script>
-<script src="js/examples.js?v=0.13.0"></script>
-<script src="js/theme.js?v=0.13.0"></script>
-<script src="js/menu.js?v=0.13.0"></script>
-<script src="js/pasta.js?v=0.13.0"></script>
-<script src="js/studio.js?v=0.13.0"></script>
-<script src="js/app.js?v=0.13.0"></script>
+<script src="js/theory.js?v=0.14.0"></script>
+<script src="js/lang.js?v=0.14.0"></script>
+<script src="js/edit.js?v=0.14.0"></script>
+<script src="js/synth.js?v=0.14.0"></script>
+<script src="js/fx.js?v=0.14.0"></script>
+<script src="js/render.js?v=0.14.0"></script>
+<script src="js/efeitos.js?v=0.14.0"></script>
+<script src="js/jogo.js?v=0.14.0"></script>
+<script src="js/midi.js?v=0.14.0"></script>
+<script src="js/analyze.js?v=0.14.0"></script>
+<script src="js/check.js?v=0.14.0"></script>
+<script src="js/font.js?v=0.14.0"></script>
+<script src="js/raster.js?v=0.14.0"></script>
+<script src="js/sheet.js?v=0.14.0"></script>
+<script src="js/job.js?v=0.14.0"></script>
+<script src="js/examples.js?v=0.14.0"></script>
+<script src="js/theme.js?v=0.14.0"></script>
+<script src="js/menu.js?v=0.14.0"></script>
+<script src="js/pasta.js?v=0.14.0"></script>
+<script src="js/studio.js?v=0.14.0"></script>
+<script src="js/app.js?v=0.14.0"></script>
 </body>
 </html>

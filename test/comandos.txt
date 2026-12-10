@@ -49,3 +49,11 @@ subida-diff: test/casos/diff/subida_depois.ferret --diff test/casos/subida.ferre
 forma-info: test/casos/forma.ferret --info
 forma-at14: test/casos/forma.ferret --at 14
 forma-at030: test/casos/forma.ferret --at 0:30
+# para fora (0.14.0): o MIDI e os canais (--stems)
+midi-forma: test/casos/forma.ferret -o test/out/comando-forma.mid
+midi-timbres: exemplos/timbres.ferret -o test/out/comando-timbres.mid --json
+stems-json: test/casos/toque.ferret -o test/out/comando-toque-stems.wav --stems --json
+opcao-stems-tres: test/casos/toque.ferret -o test/out/toque.tres --stems
+opcao-stems-mid: test/casos/toque.ferret -o test/out/toque.mid --stems
+opcao-stems-check: test/casos/compasso.ferret --check --json --stems
+opcao-mid-efeitos: exemplos/efeitos.ferret -o test/out/efeitos.mid

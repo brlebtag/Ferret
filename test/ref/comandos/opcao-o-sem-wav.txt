@@ -1,2 +1,2 @@
 # saída: 2
-ferret: -o trilha: o nome termina em .wav, .ogg, .mp3 ou .tres: use -o trilha.wav
+ferret: -o trilha: o nome termina em .wav, .ogg, .mp3, .tres ou .mid: use -o trilha.wav

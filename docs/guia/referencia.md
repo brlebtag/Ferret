@@ -20,6 +20,7 @@ O mesmo arquivo dá sempre o mesmo som, byte a byte, no navegador e na linha de 
 - [A conversa: note, ask, choose e lock](#a-conversa-note-ask-choose-e-lock)
 - [Os avisos](#os-avisos)
 - [Conferir sem ouvir](#conferir-sem-ouvir)
+- [Para fora: os canais e o MIDI](#para-fora-os-canais-e-o-midi)
 - [Na página](#na-página)
 - [A linha de comando](#a-linha-de-comando)
 
@@ -649,6 +650,34 @@ para o Claude:
 
 **`--json`: os números para um programa.** Junto com `--check`, `--info`, `--at`, `--diff` ou `--notes`, a resposta sai num objeto JSON só, com os números com ponto (e até duas casas): `warnings` (os avisos, com `file`, `line`, `col` e `text`), e `check`, `info`, `at`, `diff` ou `notes`, um para cada comando pedido. Um erro no código também sai em JSON, em `error`, com a linha e a coluna. Sem conferência, ele diz o que gravou, em `wav` e `loop`.
 
+## Para fora: os canais e o MIDI
+
+Para levar a música a outro programa, sem o Ferret virar esse programa:
+
+```text
+ferret musica.ferret --stems            grava musica.wav e, na pasta musica_stems/, um arquivo por instrumento
+ferret musica.ferret -o mix.ogg --stems   o mesmo em OGG: mix.ogg e mix_stems/baixo.ogg…
+ferret musica.ferret -o musica.mid      as notas em MIDI (não calcula o som)
+```
+
+**Os canais (`--stems`)** servem para mixar em outro programa, ou para o DJ:
+
+- Um arquivo por instrumento que toca (`baixo.wav`, `bumbo.wav`…), no formato do `-o`, todos do tamanho da música (com a cauda). Um instrumento sem nota nenhuma fica de fora.
+- Cada um sai com o que é dele: o volume (`vol=`), o `pan=`, a mesa de efeitos, o `duck=`, a sala, a fita (`tape=`) e o volume final da música, com o mesmo limitador. **Somados, dão a música**: o Ferret soma e confere, e diz "somados, dão a música".
+- O chiado e os estalos do vinil (`song vinyl=`) são um canal só deles, o `_vinil`.
+- Os canais são da música inteira; o loop, os efeitos (`sfx`) e os toques (`stinger`) saem como sempre, ao lado.
+- Calcular os canais leva mais ou menos três vezes o tempo da música, porque cada instrumento passa pela sala sozinho.
+
+**O MIDI (`-o musica.mid`)** leva as notas para um programa com instrumentos de verdade (piano, orquestra):
+
+- Uma trilha por instrumento, com o nome dele, e uma trilha com o andamento, o compasso, o tom (a armadura) e o nome de cada seção (a do loop leva "(loop)").
+- **O andamento de cada seção** vai junto: `tempo=100` muda no compasso da seção, e `tempo=96>70` muda a cada semicolcheia, no mesmo relógio do Ferret. O tom de cada seção (`key=E`) também.
+- Cada nota no instante em que o Ferret toca, com o balanço (`swing=`), o tempo solto (`loose=`) e a força (`vel=`). O `x?` já vem sorteado.
+- A bateria vai no canal 10, cada peça numa nota do General MIDI: `kick` 36, `snare` 38, `clap` 39, `hat` 42 (46 com `decay=` longo), `cymbal` 49, `shaker` 70, `tom` de 41 a 50 (pelo `tune=`), `perc` 56 (o cowbell, `tone=` alto) ou 63 e 64 (a conga). O `riser` não tem nota, e fica de fora.
+- Os outros instrumentos ganham um canal cada e o instrumento do General MIDI mais perto: `pluck` o violão de náilon, `bell` a caixinha de música, `pad` o pad quente, `bass` o baixo de sintetizador, `keys` o piano elétrico, `organ` o órgão, `strings` as cordas, `chip` a onda quadrada. O `vol=` e o `pan=` do `inst` viram o volume e o pan da trilha.
+- **Só as notas:** o timbre, a sala, a mesa de efeitos, o `cut=900>5000` e o `glide=` ficam no Ferret. No outro programa, escolha o instrumento de cada trilha.
+- Na página: **Arquivo › Baixar MIDI**, o mesmo arquivo.
+
 ## Na página
 
 A página é o mesmo Ferret: o mesmo código dá o mesmo som, byte a byte. O que ela tem a mais é para ouvir, apontar e mexer com o mouse. Embaixo há duas abas: o **Estúdio** (mais abaixo) e a **Folha**.
@@ -711,7 +740,7 @@ O cursor numa linha do código escolhe o que ela escreve (o instrumento, a seç�
   - **Dividido:** o código e a folha;
   - **Estúdio:** o estúdio e a folha na tela inteira, sem o código. Na folha, clicar numa nota toca do compasso dela. Um erro aparece na barra de baixo, e clicar nele abre o Dividido na linha.
 - **As divisórias** entre as partes se arrastam: a do código e da coluna da direita (no Código e no Dividido), a do estúdio e da coluna da direita (no Estúdio) e a da altura do estúdio e da folha (no Dividido). Dois cliques numa divisória voltam ao tamanho padrão. Numa tela estreita, como a do celular, as partes ficam uma embaixo da outra, sem divisórias.
-- **Os menus:** Arquivo (Novo, Abrir, Salvar, os exemplos, Baixar WAV e Baixar o loop), Editar (Desfazer, Refazer, Ir para a linha), Tocar, Exibir (as vistas e o tema) e Ajuda.
+- **Os menus:** Arquivo (Novo, Abrir, Salvar, os exemplos, Baixar WAV, Baixar o loop e [Baixar MIDI](#para-fora-os-canais-e-o-midi)), Editar (Desfazer, Refazer, Ir para a linha), Tocar, Exibir (as vistas e o tema) e Ajuda.
 - **O tema:** Escuro (o padrão), Claro ou Do sistema. A folha e as cores dos instrumentos não mudam com o tema.
 - **A barra de baixo:** se o código está gravado, onde está o cursor, o volume da música e os avisos (clicar leva ao primeiro).
 - **Atalhos:** Ctrl+Enter toca, Esc para, Ctrl+S salva, Ctrl+O abre, Ctrl+G vai para uma linha, Tab recua dois espaços.
@@ -753,6 +782,8 @@ Sem `--dir` (no GitHub Pages, ou com o `index.html` aberto direto do disco), o c
 ferret musica.ferret                 grava musica.wav (e musica_loop.wav, se o arrange tem loop=; e os efeitos)
 ferret musica.ferret -o trilha.wav   grava trilha.wav (e trilha_loop.wav)
 ferret musica.ferret -o trilha.ogg   o mesmo em OGG (ou .mp3), pelo ffmpeg
+ferret musica.ferret --stems         também um arquivo por instrumento, em musica_stems/
+ferret musica.ferret -o trilha.mid   as notas em MIDI, para outro programa
 ferret musica.ferret -o godot/trilha.tres   a música do jogo, para o Godot 4
 ferret godot/trilha.tres --godot-check   o Godot abre a música; com --ouvir, toca e compara
 ferret musica.ferret --check         só confere: lê, calcula o som e mostra os avisos (não grava nada)
@@ -769,7 +800,8 @@ ferret - < musica.ferret             lê da entrada padrão
 
 | opção | o que faz |
 |---|---|
-| `-o arquivo.wav` | onde gravar o som (padrão: o nome do `.ferret`, em WAV, na pasta atual). O fim do nome diz o formato: `.wav`, `.ogg` e `.mp3` (pelo ffmpeg), ou `.tres`, [a música do jogo](#a-música-do-jogo-godot) |
+| `-o arquivo.wav` | onde gravar o som (padrão: o nome do `.ferret`, em WAV, na pasta atual). O fim do nome diz o formato: `.wav`, `.ogg` e `.mp3` (pelo ffmpeg), `.tres`, [a música do jogo](#a-música-do-jogo-godot), ou `.mid`, [as notas em MIDI](#para-fora-os-canais-e-o-midi) |
+| `--stems` | também [um arquivo por instrumento](#para-fora-os-canais-e-o-midi), no formato do `-o`, na pasta `musica_stems/`; somados, dão a música |
 | `--ffmpeg caminho` | onde está o ffmpeg (ou a variável `FERRET_FFMPEG`; sem eles, o ffmpeg do PATH) |
 | `--godot-check` | o Godot 4 abre o `.tres` (o do `-o`, ou o arquivo dado) e diz os trechos, a fila e as camadas |
 | `--ouvir` | com o `--godot-check`: o Godot toca a fila, e o Ferret compara com os trechos e mede cada troca |
@@ -792,6 +824,7 @@ O Ferret não ignora nada calado:
 
 - **Um arquivo por vez.** Dois arquivos no mesmo comando dão erro.
 - **Um arquivo só de efeitos** grava os efeitos (e o `--check` confere); as conferências da música (`--contact`, `--info`, `--at`, `--diff`, `--notes`) dão erro, dizendo que ele não tem música.
-- **O `-o` vale só para gravar o som.** Numa conferência, que não grava som, ele fica de fora, com um aviso. Um `-o` que não termina em `.wav`, `.ogg`, `.mp3` ou `.tres` dá erro, com o nome certo na mensagem (`-o olhar.png` lembra que a folha é `--contact olhar.png`).
+- **O `-o` vale só para gravar o som.** Numa conferência, que não grava som, ele fica de fora, com um aviso (o `--stems` também). Um `-o` que não termina em `.wav`, `.ogg`, `.mp3`, `.tres` ou `.mid` dá erro, com o nome certo na mensagem (`-o olhar.png` lembra que a folha é `--contact olhar.png`).
+- **O `--stems` vai com o som** (`.wav`, `.ogg`, `.mp3`): com o `.tres` (as camadas já saem separadas) ou com o `.mid` (que já tem uma trilha por instrumento), ele dá erro.
 - **O `--ouvir` vai com o `--godot-check`,** e o `--godot-check` confere só o `.tres`: sozinhos ou fora do lugar, eles dão erro, com o comando certo. O `--ffmpeg` e o `--godot` que não servem ao comando ficam de fora, com um aviso.
 - **Uma opção repetida** (`--at 2 --at 3`) vale a última, com um aviso.
