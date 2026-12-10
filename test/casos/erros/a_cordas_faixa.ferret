@@ -1,0 +1,7 @@
+# espera: a_cordas_faixa.ferret:6:1 aviso: o instrumento c (cellos) toca D1 no compasso 1, e os celos não descem abaixo de C2. Suba com oct= maior.
+song key=Dm
+inst c cellos
+chords c : i
+section s bars=1 chords=c
+  c : root hold oct=1
+arrange s

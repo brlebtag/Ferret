@@ -40,7 +40,8 @@
   // organ e o keys, com o acorde: chord hold, e chord 1/2 no keys)
   const GAIN = { pluck: 0.5, bell: 0.3, pad: 0.2, bass: 0.26, kick: 0.53, snare: 0.63, clap: 0.95, hat: 0.8,
     synth: 0.28, lead: 0.27, strings: 0.13, chip: 0.17, fm: 0.36, keys: 0.24, organ: 0.09,
-    tom: 0.47, cymbal: 0.39, shaker: 0.34, perc: 0.47, riser: 0.42 };
+    tom: 0.47, cymbal: 0.39, shaker: 0.34, perc: 0.47, riser: 0.42,
+    violin: 1.55, viola: 1.55, cello: 1.55, contrabass: 1.55, violins: 0.78, violas: 0.8, cellos: 0.72, basses: 0.72 };
 
   // shape: o drive= e o crush= da nota que está tocando (null: o som passa como está)
   let shape = null;
@@ -483,9 +484,146 @@
     }
   }
 
+  // ---------- as cordas da orquestra: a serra com o corpo de madeira ----------
+  // A corda escorrega do arco uma vez por volta (a serra), passa por um filtro que abre com a força (o forte é mais
+  // brilhante), ganha o chiado do arco (mais no piano, quando o arco mal encosta) e passa pelo corpo de madeira:
+  // ressonâncias fixas (o ar da caixa, a madeira, o cavalete), na escala do tamanho do instrumento. O naipe são
+  // players= músicos, cada um com o seu vibrato, um fio de desafinação, um começo uns milissegundos depois e o seu
+  // lugar no estéreo. (A etapa 0 do plano da orquestra comparou com o arco de verdade, o atrito: nele, a força não
+  // mandava no som.) A força (dyn=) é desta voz: o volume e o brilho, dentro da nota
+  const BODY = [[275, 10, 1.0], [460, 14, 0.7], [550, 14, 0.8], [1050, 5, 0.45], [2800, 2.5, 0.6], [4400, 3, 0.25]];
+  function bodyFilter(sr, scale, mute) {
+    // a surdina (art=mute) pesa no cavalete: o agudo do corpo quase some
+    const fl = BODY.map(([hz, q, g]) => { const s = new SVF(sr); s.set(hz * scale, Math.min(0.97, 1 - 1 / q)); return { s, g: mute && hz > 1000 ? g * 0.3 : g }; });
+    return (x) => { let y = 0.35 * x; for (const b of fl) { b.s.run(x); y += b.s.band * b.g; } return y; };
+  }
+  // O corpo ressoa mais em umas notas que em outras: sem conta, o volume pulava até 16 dB de uma nota para a
+  // vizinha. Cada altura é medida uma vez (a serra pura, no brilho do mf, pelo corpo, com o peso do ouvido, o do
+  // LUFS) e a nota vai para o mesmo volume. bodyLevel devolve o quanto multiplicar
+  const LEVEL = new Map(), BODY_REF = -20;
+  function bodyLevel(type, midi, sr) {
+    const key = `${type}|${midi.toFixed(2)}|${sr}`;
+    if (LEVEL.has(key)) return LEVEL.get(key);
+    const f = mtof(midi), n = Math.floor(0.5 * sr), x = new Float32Array(n), dt = f / sr;
+    const lp = new SVF(sr), body = bodyFilter(sr, F.lang.ORCH[type].body, false);
+    lp.set(Math.max(3 * f, 900 * Math.pow(2, F.lang.DYN_MF * 3.2)), 0.05);
+    let ph = 0;
+    for (let i = 0; i < n; i++) { x[i] = body(lp.run(2 * ph - 1 - blep(ph, dt))); ph += dt; if (ph >= 1) ph -= 1; }
+    const g = Math.pow(10, (BODY_REF - kRms(x, Math.floor(0.2 * sr), n)) / 20);
+    LEVEL.set(key, g);
+    return g;
+  }
+  // o volume com o peso do ouvido (o do LUFS), em dB, das amostras de a até b
+  function kRms(x, a, b) {
+    const k = F.fx.kweight(x);
+    let s = 0;
+    for (let i = a; i < b; i++) s += k[i] * k[i];
+    return 10 * Math.log10(s / Math.max(1, b - a) + 1e-20);
+  }
+  function bowed(type) {
+    return (o, ev, sr, rng, L, R, at) => {
+      const spec = F.lang.ORCH[type], DB = F.lang.dynDb, art = ev.art;
+      const P = Math.max(1, Math.min(16, Math.round(o.players ?? spec.players)));
+      const dynF = param(o, ev, 'dyn', F.lang.DYN_MF);
+      if (art === 'pizz') { pizz(type, o, ev, sr, rng, L, R, at, spec, P, dynF); return; }
+      const f = mtof(ev.midi), mute = art === 'mute', trem = art === 'tremolo', marc = art === 'marcato';
+      // o legato: a nota que vem ligada da de antes não tem arco novo (entra rápido, com o vibrato já andando), e a
+      // que liga na seguinte sai rápido; o staccato é o arco curto; o marcato, o arco que morde no começo
+      const slur = !!ev.slur, tie = !!ev.tie;
+      const attack = slur ? 0.02 : art === 'staccato' ? 0.03 : marc ? 0.025 : Math.max(0.005, o.attack ?? 0.09);
+      const release = tie ? 0.06 : art === 'staccato' ? 0.1 : Math.max(0.02, o.release ?? 0.3);
+      const noteN = Math.max(1, Math.floor(ev.durSec * sr)), total = noteN + Math.ceil(release * sr);
+      const vib = o.vibrato ?? 0.13, bright = Math.pow(2, ((o.bright ?? 0.5) - 0.5) * 2) * (mute ? 0.55 : 1);
+      const pl = [];
+      for (let k = 0; k < P; k++) {
+        const pan = P > 1 ? (k / (P - 1)) * 0.7 - 0.35 : 0;
+        pl.push({ k: Math.pow(2, (P > 1 ? (rng() * 2 - 1) * 7 : 0) / 1200), vib: vib * (P > 1 ? 0.8 + 0.4 * rng() : 1), rate: 5 + rng() * 1.4, vph: rng() * TAU,
+          j: 0, jt: 0, ph: rng(), dt: f / sr, late: P > 1 && !slur ? Math.floor(rng() * 0.03 * sr) : 0, tr: rng(), trLen: 1 / (12 + 4 * rng()),
+          gl: Math.cos((pan + 1) * Math.PI / 4) * Math.SQRT2, gr: Math.sin((pan + 1) * Math.PI / 4) * Math.SQRT2 });
+      }
+      const lpL = new SVF(sr), lpR = new SVF(sr), nz = new SVF(sr);
+      const bodyL = bodyFilter(sr, spec.body, mute), bodyR = bodyFilter(sr, spec.body, mute);
+      const atkN = attack * sr, relK = Math.pow(10, -3 / (release * sr));
+      const amp = (GAIN[type] || 0.2) * Math.pow(ev.vel, 1.1) / Math.sqrt(P) * (mute ? 0.75 : 1) * bodyLevel(type, ev.midi, sr);
+      let d = dynF(0), gD = 1, e = 0;
+      for (let n = 0; n < total; n++) {
+        const t = n / sr;
+        if ((n & 15) === 0) {
+          d = dynF(t); gD = Math.pow(10, DB(d) / 20);
+          const c = Math.max(3 * f, 900 * Math.pow(2, d * 3.2) * bright);
+          lpL.set(c, 0.05); lpR.set(c, 0.05); nz.set(Math.min(9000, 2 * c), 0.1);
+          // a altura de cada músico: o vibrato entra devagar (na nota ligada, já está lá) e um fio que anda sozinho
+          const vin = slur ? 1 : Math.max(0, Math.min(1, (t - 0.18) / 0.35));
+          for (const x of pl) {
+            if ((n & 255) === 0) x.jt = (rng() * 2 - 1) * 4;
+            x.j += (x.jt - x.j) * 0.031;
+            x.dt = Math.min(0.45, f * x.k * Math.pow(2, (x.vib * vin * Math.sin(x.vph + TAU * x.rate * t) + x.j / 100) / 12) / sr);
+          }
+        }
+        nz.run(rng() * 2 - 1);
+        // o chiado do arco: mais no piano; no marcato, a mordida do começo
+        const hiss = (0.25 + 0.5 * (1 - d)) * (marc && t < 0.06 ? 3 : 1);
+        let l = 0, r = 0;
+        for (const x of pl) {
+          if (n < x.late) continue;
+          let s = 2 * x.ph - 1 - blep(x.ph, x.dt);
+          s += nz.low * (x.ph < 0.15 ? 1 : 0.25) * hiss;
+          if (trem) {
+            // o tremolo: o arco vai e volta de 12 a 16 vezes por segundo, nunca certinho, cada músico no seu
+            x.tr += 1 / (x.trLen * sr);
+            if (x.tr >= 1) { x.tr -= 1; x.trLen = 1 / (12 + 4 * rng()); }
+            s *= 0.35 + 0.65 * Math.sin(Math.PI * x.tr);
+          }
+          x.ph += x.dt; if (x.ph >= 1) x.ph -= 1;
+          l += s * x.gl; r += s * x.gr;
+        }
+        if (n < noteN) {
+          const a = Math.min(1, n / atkN);
+          e = a < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * a) : 1;
+          if (marc) e *= 1 + 0.5 * Math.exp(-t / 0.06);
+        } else e *= relK;
+        const g = amp * e * gD;
+        add(L, at + n, bodyL(lpL.run(l)) * g); add(R, at + n, bodyR(lpR.run(r)) * g);
+      }
+    };
+  }
+  // o pizz: a corda beliscada pelo dedo (a do pluck, escura e curta) passando pelo mesmo corpo de madeira. No naipe,
+  // até quatro dedos, um pouco fora do tempo um do outro. Como no arco, o corpo ressoa mais em umas notas: cada
+  // pizz é medido depois de pronto (os primeiros 250 ms, com o peso do ouvido) e começa no volume do arco (+PIZZ_UP dB)
+  const PIZZ_UP = 0;
+  function pizz(type, o, ev, sr, rng, L, R, at, spec, P, dynF) {
+    const f = mtof(ev.midi), decay = 0.45 / Math.sqrt(spec.body), Pz = Math.min(P, 4);
+    const n = Math.min(Math.ceil((decay * Math.pow(220 / f, 0.35) + 0.08) * sr), 10 * sr);
+    const bL = new Float32Array(n), bR = new Float32Array(n), one = new Float32Array(n);
+    const sh = shape; shape = null; // o drive= e o crush= valem uma vez só, no fim
+    try {
+      for (let k = 0; k < Pz; k++) {
+        one.fill(0);
+        const late = Pz > 1 ? Math.floor(rng() * 0.012 * sr) : 0, cents = Pz > 1 ? (rng() * 2 - 1) * 6 : 0;
+        pluck({ decay, bright: 0.3 }, { midi: ev.midi + cents / 100, vel: ev.vel, durSec: ev.durSec }, sr, rng, one, one, late);
+        const pan = Pz > 1 ? (k / (Pz - 1)) * 0.7 - 0.35 : 0, gl = Math.cos((pan + 1) * Math.PI / 4) * Math.SQRT2, gr = Math.sin((pan + 1) * Math.PI / 4) * Math.SQRT2;
+        for (let i = 0; i < n; i++) { bL[i] += one[i] * gl; bR[i] += one[i] * gr; }
+      }
+    } finally { shape = sh; }
+    const bodyL = bodyFilter(sr, spec.body, false), bodyR = bodyFilter(sr, spec.body, false);
+    const m = Math.min(n, Math.floor(0.25 * sr)), mono = new Float32Array(m);
+    for (let i = 0; i < n; i++) {
+      bL[i] = bodyL(bL[i]); bR[i] = bodyR(bR[i]);
+      if (i < m) mono[i] = (bL[i] + bR[i]) / 2;
+    }
+    const lv = kRms(mono, 0, m), DB = F.lang.dynDb;
+    const g0 = lv > -150 ? (GAIN[type] || 0.2) * Math.pow(ev.vel, 1.1) * Math.pow(10, (BODY_REF + PIZZ_UP - lv) / 20) : 0;
+    let g = g0;
+    for (let i = 0; i < n; i++) {
+      if ((i & 15) === 0) g = g0 * Math.pow(10, DB(dynF(i / sr)) / 20);
+      add(L, at + i, bL[i] * g); add(R, at + i, bR[i] * g);
+    }
+  }
+
   const VOICES = { pluck, bell, pad, bass, kick, snare, clap, hat, tom, cymbal, shaker, perc, riser,
     synth: synthVoice('synth'), lead: synthVoice('lead'), strings: synthVoice('strings'), chip: synthVoice('chip'),
     fm: fmVoice('fm'), keys: fmVoice('keys'), organ: fmVoice('organ') };
+  for (const t of ['violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses']) VOICES[t] = bowed(t);
 
   // ---------- os efeitos (sfx): ondas simples, a altura e o filtro indo de um valor a outro ----------
   // e: { waves, pitch:[de, para] (Hz), time, attack, cut:[de, para] ou null, res, duty }. rng: o sorteio do ruído.

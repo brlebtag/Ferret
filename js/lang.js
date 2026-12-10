@@ -6,6 +6,7 @@
   const T = F.theory;
 
   const INST_TYPES = ['pluck', 'bell', 'pad', 'bass', 'synth', 'fm', 'lead', 'keys', 'organ', 'strings', 'chip',
+    'violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses',
     'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser'];
   const DRUMS = new Set(['kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser']);
   // as duas máquinas (synth e fm) e os nomes prontos feitos com elas: lead é um synth com as opções já escolhidas
@@ -30,6 +31,16 @@
     perc: ['tune', 'decay', 'tone'],
     riser: ['tone'],
   };
+  // as cordas da orquestra: o timbre com arco (js/synth.js). O plural é o naipe; o singular, o solista. Cada nome
+  // traz o tamanho do corpo (a escala das ressonâncias da madeira), quantos músicos tocam (players=), o lugar no
+  // palco (pan= e reverb=, que a linha pode mudar) e, no MIDI e no --check, o instrumento de verdade (o próprio nome)
+  const ORCH = {
+    violin: { body: 1, players: 1, pan: -0.4, reverb: 0.35 }, viola: { body: 0.85, players: 1, pan: 0.1, reverb: 0.35 },
+    cello: { body: 0.45, players: 1, pan: 0.35, reverb: 0.35 }, contrabass: { body: 0.3, players: 1, pan: 0.5, reverb: 0.35 },
+    violins: { body: 1, players: 6, pan: -0.4, reverb: 0.35 }, violas: { body: 0.85, players: 4, pan: 0.1, reverb: 0.35 },
+    cellos: { body: 0.45, players: 4, pan: 0.35, reverb: 0.35 }, basses: { body: 0.3, players: 3, pan: 0.5, reverb: 0.35 },
+  };
+  for (const t in ORCH) INST_OPTS[t] = ['players', 'vibrato', 'attack', 'release', 'bright'];
   // a faixa em que cada timbre soa bem (MIDI); fora dela o --check avisa
   const RANGE = { bass: [24, 60], pad: [36, 96], pluck: [36, 96], bell: [55, 108],
     synth: [24, 108], fm: [24, 108], lead: [48, 96], keys: [36, 96], organ: [36, 96], strings: [36, 96], chip: [36, 108] };
@@ -84,9 +95,10 @@
   // a faixa de um instrumento: a do instrumento de verdade (o nome no midi=, ou o número do mesmo programa), ou a boa do timbre
   function rangeOf(inst) {
     const m = inst.opts.midi;
-    const mi = MIDI_INST[m] || (/^\d+$/.test(String(m)) ? Object.values(MIDI_INST).find((x) => x[0] === Number(m) - 1) : null);
+    const mi = MIDI_INST[m] || (/^\d+$/.test(String(m)) ? Object.values(MIDI_INST).find((x) => x[0] === Number(m) - 1) : null) || (m === undefined ? MIDI_INST[inst.type] : null);
     return mi ? [mi[1], mi[2]] : RANGE[inst.type];
   }
+  for (const t in ORCH) RANGE[t] = MIDI_INST[t].slice(1, 3);
   const MIDI_DRUM = { bassdrum: [35, 'o bumbo da orquestra'], cymbals: [49, 'os pratos'], triangle: [81, 'o triângulo'] };
   // as opções do timbre numa seção: as da mistura mudam como um botão girando; as do filtro andam dentro da nota.
   // A força (dyn=) também é da mistura, nos timbres de hoje: ela muda o volume
@@ -96,7 +108,7 @@
   function autoValue(au, x) {
     x = Math.max(0, Math.min(1, x));
     if (au.a === au.b) return au.a;
-    if (au.key === 'voices') return Math.round(au.a + (au.b - au.a) * x);
+    if (au.key === 'voices' || au.key === 'players') return Math.round(au.a + (au.b - au.a) * x);
     return /^(cut|tune)$/.test(au.key) ? au.a * Math.pow(au.b / au.a, x) : au.a + (au.b - au.a) * x;
   }
   // o valor de uma opção de um instrumento no tempo t (no relógio da música): a da seção em que t está, ou a do inst
@@ -181,7 +193,10 @@
         const i = onsets.findIndex((t) => t > e.t + 1e-9);
         if (i < 0) continue;
         const next = onsets[i], gap = next - (e.t + e.dur);
-        if (gap > -1e-9 && gap < 0.5 * (next - e.t)) { e.dur = next - e.t; e.tie = true; }
+        if (gap > -1e-9 && gap < 0.5 * (next - e.t)) {
+          e.dur = next - e.t; e.tie = true;
+          for (const x of list) if (Math.abs(x.t - next) < 1e-9) x.slur = true;
+        }
       }
     }
   }
@@ -326,7 +341,7 @@
         const eq = x.w.indexOf('=');
         if (eq > 0) {
           const k = x.w.slice(0, eq), v = x.w.slice(eq + 1);
-          if (known && !known.includes(k)) warn(line, x.col, `a opção ${k}= não existe aqui; ela é ignorada. Use: ${known.join(', ')}`);
+          if (known && !known.includes(k)) warn(line, x.col, k === 'players' && known.includes('vol') ? `o players= (quantos músicos tocam) só vale nas cordas da orquestra: ${Object.keys(ORCH).join(', ')}; ele é ignorado` : `a opção ${k}= não existe aqui; ela é ignorada. Use: ${known.join(', ')}`);
           opts[k] = v; opts['@' + k] = x.col;
         } else rest.push(x);
       }
@@ -516,6 +531,7 @@
           }
           if (k !== 'wave') {
             o[k] = num(opts, k, 0, ln);
+            if (k === 'players' && !(Number.isInteger(o[k]) && o[k] >= 1 && o[k] <= 16)) fail(ln, opts['@players'], `players=${opts[k]}: quantos músicos tocam, um número inteiro de 1 a 16 (o naipe de violinos tem ${ORCH.violins.players}; 1 é o solista)`);
             const r = FX_RANGE[k];
             if (r && (o[k] < r[0] || o[k] > r[1]) && !(k === 'drive' && type === 'bass')) fail(ln, opts['@' + k], `${k}=${opts[k]}: ${r[2]} vai de ${r[0]} a ${r[1]}`);
             continue;
@@ -523,7 +539,9 @@
           if (!waveOk(opts[k])) fail(ln, opts['@wave'] || ws[2].col, `wave=${opts[k]}: as ondas são ${WAVES.join(', ')}; duas juntas com + (wave=saw+square)`);
           o[k] = String(opts[k]);
         }
-        insts[name] = { name, type, opts: o, line: ln, drum: DRUMS.has(type), index: Object.keys(insts).length, cols: Object.fromEntries(Object.keys(o).map((k) => [k, opts['@' + k]])) };
+        const cols = Object.fromEntries(Object.keys(o).map((k) => [k, opts['@' + k]]));
+        if (ORCH[type]) for (const k of ['pan', 'reverb']) if (o[k] === undefined) o[k] = ORCH[type][k];
+        insts[name] = { name, type, opts: o, line: ln, drum: DRUMS.has(type), index: Object.keys(insts).length, cols };
       } else if (cmd === 'chords') {
         const cs = colonSplit(ws.slice(1));
         if (!cs) fail(ln, ws[0].col, 'chords precisa de nome e dois-pontos. Ex.: chords verso : i VI III VII');
@@ -1064,6 +1082,7 @@
             fail(it.line, col, `dyn=${it.opts[k]}: a força vai de ppp a fff (ppp, pp, p, mp, mf, f, ff, fff) ou de 0 a 1; com >, anda ao longo da seção (dyn=pp>f)`);
           } else if (parts.length > 2 || vals.some((v) => !Number.isFinite(v))) fail(it.line, col, `${k}=${it.opts[k]}: use um número (${k}=1200) ou dois, de um ao outro ao longo da seção (${k}=400>4000)`);
           if (/^(cut|tune)$/.test(k) && vals.some((v) => v <= 0)) fail(it.line, col, `${k}=${it.opts[k]}: a frequência precisa ser maior que 0`);
+          if (k === 'players' && vals.some((v) => !(Number.isInteger(v) && v >= 1 && v <= 16))) fail(it.line, col, `players=${it.opts[k]}: quantos músicos tocam, um número inteiro de 1 a 16 (ou dois: players=2>6 vai entrando gente ao longo da seção)`);
           const dup = autos.find((a) => a.inst === it.inst && a.key === k && a.t0 === t0);
           if (dup) fail(it.line, col, `o ${k}= de ${it.inst} já está escrito nesta seção, na linha ${dup.line}. Deixe um só`);
           autos.push(Object.assign({ inst: it.inst, key: k, a: vals[0], b: vals[vals.length - 1], t0, t1: t0 + len, line: it.line, col }, it.grp ? { grp: it.grp.name } : {}));
@@ -1235,7 +1254,7 @@
     const seen = new Set();
     for (const e of events) {
       if (e.midi === null) continue;
-      const type = insts[e.inst].type, mi = MIDI_INST[insts[e.inst].opts.midi], r = mi ? [mi[1], mi[2]] : RANGE[type];
+      const type = insts[e.inst].type, mi = MIDI_INST[insts[e.inst].opts.midi] || (insts[e.inst].opts.midi === undefined ? MIDI_INST[type] : null), r = mi ? [mi[1], mi[2]] : RANGE[type];
       if (!r || (e.midi >= r[0] && e.midi <= r[1])) continue;
       const k = `${e.line}|${e.inst}`;
       if (seen.has(k)) continue;
@@ -1243,7 +1262,7 @@
       const fix = e.midi < r[0] ? 'Suba com oct= maior.' : 'Desça com oct= menor.';
       const bar = Math.floor(e.t / barWn + 1e-9) + 1;
       const pl = mi && /^(os|as) /.test(mi[3]);
-      if (mi) warn(e.line, 1, `o instrumento ${e.inst} (midi=${insts[e.inst].opts.midi}) toca ${T.noteName(key, e.midi)} no compasso ${bar}, e ${mi[3]} ${e.midi < r[0] ? `não ${pl ? 'descem' : 'desce'} abaixo de ${T.noteName(null, r[0])}` : `não ${pl ? 'sobem' : 'sobe'} acima de ${T.noteName(null, r[1])}`}. ${fix}`, { bars: [bar, bar] });
+      if (mi) warn(e.line, 1, `o instrumento ${e.inst} (${insts[e.inst].opts.midi !== undefined ? `midi=${insts[e.inst].opts.midi}` : type}) toca ${T.noteName(key, e.midi)} no compasso ${bar}, e ${mi[3]} ${e.midi < r[0] ? `não ${pl ? 'descem' : 'desce'} abaixo de ${T.noteName(null, r[0])}` : `não ${pl ? 'sobem' : 'sobe'} acima de ${T.noteName(null, r[1])}`}. ${fix}`, { bars: [bar, bar] });
       else warn(e.line, 1, `o instrumento ${e.inst} (${type}) toca ${T.noteName(key, e.midi)} no compasso ${bar}, fora da faixa boa dele (${T.noteName(null, r[0])} a ${T.noteName(null, r[1])}). ${fix}`, { bars: [bar, bar] });
     }
 
@@ -1273,7 +1292,12 @@
       if (io.dyn !== undefined) e.dyn = io.dyn;
       for (const a of autos) {
         if (a.inst !== e.inst || e.t < a.t0 - 1e-9 || e.t >= a.t1 - 1e-9) continue;
-        if (a.key === 'dyn') { e.dyn = autoValue(a, (e.t - a.t0) / (a.t1 - a.t0)); continue; }
+        if (a.key === 'dyn') {
+          e.dyn = autoValue(a, (e.t - a.t0) / (a.t1 - a.t0));
+          // nas cordas da orquestra, a força é da voz (o brilho e o volume, dentro da nota); nos outros, um volume
+          if (ORCH[insts[e.inst].type]) { (e.o || (e.o = {})).dyn = e.dyn; if (a.a !== a.b) (e.ramp || (e.ramp = {})).dyn = [a.a, a.b, a.t0, a.t1]; }
+          continue;
+        }
         if (MIX_KEYS.includes(a.key)) continue;
         if (a.key === 'art') { e.art = a.a; continue; }
         (e.o || (e.o = {}))[a.key] = autoValue(a, (e.t - a.t0) / (a.t1 - a.t0));
@@ -1438,5 +1462,5 @@
   // onde acaba uma seção
   const secEnd = (score, s) => (score.tempoMap ? s.end : s.start + s.bars * score.barWn);
 
-  F.lang = { parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS };
+  F.lang = { parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS };
 })(globalThis.Ferret = globalThis.Ferret || {});

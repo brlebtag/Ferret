@@ -24,6 +24,7 @@ O Ferret não usa gravações: cada som é calculado na hora, a partir de contas
 | `shaker` | chocalho | o ritmo miúdo, mais macio que o chimbal |
 | `perc` | percussão de mão (conga, bloco, cowbell) | o ritmo da bossa, do latino |
 | `riser` | o ruído que sobe | antes da batida voltar |
+| `violin` `viola` `cello` `contrabass` | as cordas da orquestra, com arco; no plural (`violins`…), o naipe | a trilha de orquestra ([capítulo 8](08-orquestra.md)) |
 
 O `lead`, o `keys`, o `organ`, o `strings` e o `chip` são **nomes prontos**: cada um é uma das duas máquinas que se ajustam muito, o `synth` (uma ou duas ondas, várias vozes, o filtro) e o `fm` (uma onda que mexe na outra), com as opções já escolhidas. Comece pelo nome pronto e mude só o que quiser:
 

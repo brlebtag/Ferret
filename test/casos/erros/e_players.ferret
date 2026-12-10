@@ -1,0 +1,7 @@
+# espera: e_players.ferret:3:16 erro: players=0: quantos músicos tocam, um número inteiro de 1 a 16 (o naipe de violinos tem 6; 1 é o solista)
+song key=Dm
+inst v violins players=0
+chords c : i
+section s bars=1 chords=c
+  v : chord hold oct=4
+arrange s

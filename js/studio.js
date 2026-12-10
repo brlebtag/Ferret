@@ -46,6 +46,11 @@
     SPEC[t] = { ratio: [0.5, 16, 0.05, d.ratio, ''], index: [0, 10, 0.1, d.index, ''], attack: [0.001, 2, 0.001, d.attack, 's'], decay: [0.02, 6, 0.01, d.decay, 's'],
       sustain: [0, 1, 0.05, d.sustain, ''], release: [0.01, 4, 0.01, d.release, 's'], vibrato: [0, 1, 0.01, d.vibrato, ''] };
   }
+  for (const t in F.lang.ORCH) {
+    SPEC[t] = { players: [1, 16, 1, F.lang.ORCH[t].players, ''], vibrato: [0, 1, 0.01, 0.13, ''], attack: [0.005, 1, 0.005, 0.09, 's'], release: [0.02, 3, 0.01, 0.3, 's'], bright: [0, 1, 0.05, 0.5, ''] };
+  }
+  // o pan= e o reverb= que valem sem escrever: os da orquestra têm o lugar no palco
+  const commonOf = (type) => (F.lang.ORCH[type] ? Object.assign({}, COMMON, { pan: COMMON.pan.slice(0, 3).concat(F.lang.ORCH[type].pan, ''), reverb: COMMON.reverb.slice(0, 3).concat(F.lang.ORCH[type].reverb, '') }) : COMMON);
   const WAVE_CHOICES = ['saw', 'square', 'triangle', 'sine', 'noise', 'saw+square', 'square+triangle', 'saw+sine'];
   // a mesa de efeitos: vale em todo timbre. O crush= começa em 2 bits (0 é sem crush); o drive= do bass é o dele
   const FX_SPEC = { 'echo.mix': [0, 1, 0.05, 0.3, ''], 'echo.feedback': [0, 0.9, 0.05, 0.35, ''], 'duck.amount': [0, 1, 0.05, 0.6, ''],
@@ -66,15 +71,18 @@
     'echo.feedback': 'quantas vezes o eco volta: 0.2 volta pouco; 0.7, muitas vezes', duck: 'abaixa este instrumento quando o outro toca: o bombear da música de pista',
     'duck.amount': 'o quanto abaixa: 0.6 é uns 8 dB', chorus: 'o som ondula e abre para os lados', crush: 'menos bits: o som gasto, de videogame; 0 é sem crush, 4 já é bem sujo',
     tape: 'a fita: a altura oscila de leve e o agudo cai', vinyl: 'o vinil: o chiado e os estalos do disco',
+    players: 'quantos músicos tocam: 1 é o solista; o naipe de violinos tem 6. Menos é mais rápido de calcular',
   };
   // a dica que muda com o timbre
   const TIP_OF = { perc: { tone: 'de 0 (a pele: conga, bloco de madeira) a 1 (o metal: cowbell)' }, riser: { tone: 'até onde o filtro sobe: 0 para no médio, 1 chega no agudo' },
     cymbal: { decay: 'quanto tempo leva para sumir: 0.3 é curto, 2 é o prato de ataque' }, fm: {}, keys: {}, organ: {} };
+  for (const t in F.lang.ORCH) TIP_OF[t] = { bright: 'o brilho do arco: de 0 (escuro) a 1 (brilhante); a força (dyn=) também abre o brilho', vibrato: 'o quanto a nota balança, em semitons: entra devagar, cada músico no seu' };
   const DRIVE_TIP = 'a saturação: 0 é limpo, 2 já esquenta, 6 é sujo';
   const tipOf = (type, k) => (TIP_OF[type] && TIP_OF[type][k]) || TIP[k];
   const TYPE_NAME = { pluck: 'corda beliscada', bell: 'caixinha de música', pad: 'tapete de som', bass: 'baixo', kick: 'bumbo', snare: 'caixa', clap: 'palmas', hat: 'chimbal',
     synth: 'sintetizador', fm: 'sintetizador FM', lead: 'melodia de sintetizador', keys: 'piano elétrico', organ: 'órgão', strings: 'cordas', chip: 'videogame',
-    tom: 'tom', cymbal: 'prato', shaker: 'chocalho', perc: 'percussão de mão', riser: 'ruído que sobe' };
+    tom: 'tom', cymbal: 'prato', shaker: 'chocalho', perc: 'percussão de mão', riser: 'ruído que sobe',
+    violin: 'violino', viola: 'viola', cello: 'violoncelo', contrabass: 'contrabaixo', violins: 'o naipe de violinos', violas: 'o naipe de violas', cellos: 'o naipe de violoncelos', basses: 'o naipe de contrabaixos' };
   const KEYS = 'C C# D Eb E F F# G Ab A Bb B Cm C#m Dm Ebm Em Fm F#m Gm G#m Am Bbm Bm'.split(' ');
   // os modos (mode=): a escala do tom
   const MODE_CHOICES = ['dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian', 'harmonic', 'melodic'];
@@ -879,7 +887,7 @@
     const inst = score.insts[name], n = inst.line, lk = isLocked(n);
     head(box, `${name}, ${TYPE_NAME[inst.type]}`, n, button('▶ nota de teste', 'Toca uma nota só deste instrumento', () => testNote(name)));
     box.appendChild(choice('timbre', F.lang.INST_TYPES.map((t) => ({ value: t, label: `${t} (${TYPE_NAME[t]})` })), inst.type, (t) => changeType(name, t), { disabled: lk }));
-    const all = Object.assign({}, COMMON, SPEC[inst.type]);
+    const all = Object.assign({}, commonOf(inst.type), SPEC[inst.type]);
     for (const k in all) {
       const s = all[k], v = inst.opts[k] !== undefined ? inst.opts[k] : s[3];
       if (k === 'wave') {
@@ -893,8 +901,8 @@
     fxBox(box, inst, n, lk);
   }
   // a força, o jeito de tocar e o instrumento do MIDI: o caminho para a orquestra
-  const DYN_TIP = 'a força do músico, de ppp a fff: nos timbres de hoje, muda o volume (cada degrau, uns 4 dB; o mf é o volume de sempre); no MIDI, vai na força de cada nota';
-  const ART_TIP = 'o jeito de tocar: legato (as notas ligadas), staccato (curta), marcato (o ataque forte); o tremolo, o pizz e o mute valem no MIDI (nas cordas, trocam o instrumento)';
+  const DYN_TIP = 'a força do músico, de ppp a fff: nas cordas da orquestra (violins, cello…), o som fica mais alto e mais brilhante; nos outros timbres, muda o volume (cada degrau, uns 4 dB; o mf é o volume de sempre); no MIDI, vai na força de cada nota';
+  const ART_TIP = 'o jeito de tocar: legato (as notas ligadas), staccato (curta), marcato (o ataque forte); nas cordas da orquestra, também o tremolo (o arco indo e voltando), o pizz (a corda beliscada) e o mute (a surdina, mais escura); nos outros timbres, esses três só valem no MIDI';
   const MIDI_TIP = 'o instrumento desta trilha no MIDI (o som do Ferret não muda); com ele, o --check confere a faixa do instrumento de verdade';
   function playBox(box, inst, n, lk) {
     const o = inst.opts;
@@ -979,7 +987,8 @@
     // (o wave= é uma palavra, e vai como está)
     const opts = Object.keys(inst.opts).filter((k) => !['vol', 'pan', 'duck', 'duck.amount'].includes(k)).map((k) => `${k}=${typeof inst.opts[k] === 'number' ? num(inst.opts[k]) : inst.opts[k]}`).join(' ');
     const C = T.parseKey('C');
-    const tok = inst.drum ? `${loud ? 'X' : 'x'} . . .` : midi !== null ? `${T.noteName(C, midi)} . . .` : `${{ bass: 'C2', bell: 'C5' }[inst.type] || 'C4'} - - -`;
+    const mid = F.lang.ORCH[inst.type] ? T.noteName(C, Math.round((F.lang.RANGE[inst.type][0] * 3 + F.lang.RANGE[inst.type][1] * 2) / 5)) : null;
+    const tok = inst.drum ? `${loud ? 'X' : 'x'} . . .` : midi !== null ? `${T.noteName(C, midi)} . . .` : `${mid || { bass: 'C2', bell: 'C5' }[inst.type] || 'C4'} - - -`;
     const text = `song tempo=120 key=C room=${num(score.song.room)}\ninst t ${inst.type} ${opts}\npattern p step=1/4\n  t : ${tok}\nsection a bars=1\n  play p\narrange a\n`;
     try {
       const sc = F.lang.parse(text, 'nota.ferret');

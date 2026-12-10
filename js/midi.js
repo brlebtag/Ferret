@@ -16,6 +16,8 @@
   function programOf(inst) {
     const m = inst.opts.midi;
     if (m !== undefined) return /^\d+$/.test(m) ? Number(m) - 1 : F.lang.MIDI_INST[m][0];
+    // os nomes da orquestra (violins, cellos) já são o instrumento de verdade
+    if (F.lang.MIDI_INST[inst.type]) return F.lang.MIDI_INST[inst.type][0];
     return PROGRAM[inst.type] ?? 0;
   }
   // o jeito de tocar que troca o instrumento: nas cordas (40 a 43, 48 e 49), o pizz (45) e o tremolo (44); no
@@ -195,7 +197,9 @@
         }
       }
       tracks.push(track(evs));
-      info.push(Object.assign({ name, notes: notes.length, channel: ch + 1 }, drum ? { drum: true } : { program }, o.midi !== undefined ? { midi: o.midi } : {}, dynOn ? { dyn: true } : {}));
+      // o instrumento de verdade: o do midi=, ou o do timbre da orquestra (violins)
+      const real = o.midi !== undefined ? o.midi : F.lang.ORCH[score.insts[name].type] ? score.insts[name].type : undefined;
+      info.push(Object.assign({ name, notes: notes.length, channel: ch + 1 }, drum ? { drum: true } : { program }, real !== undefined ? { midi: real } : {}, dynOn ? { dyn: true } : {}));
     }
     const headChunk = [...text('MThd'), ...u32(6), 0, 1, (tracks.length >> 8) & 255, tracks.length & 255, (PPQ >> 8) & 255, PPQ & 255];
     const all = headChunk.concat(...tracks);

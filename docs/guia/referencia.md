@@ -102,8 +102,8 @@ O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos timbres abaixo. Tudo
 
 | opção | padrão | o que faz |
 |---|---|---|
-| `dyn=` | `mf` | a força do músico: `ppp`, `pp`, `p`, `mp`, `mf`, `f`, `ff`, `fff`, ou um número de 0 a 1. Nos timbres de hoje, muda o volume: cada degrau, uns 4 dB, e o `mf` é o volume de sempre. No MIDI, vai na força de cada nota |
-| `art=` | — | o jeito de tocar: `legato`, `staccato`, `marcato`, `tremolo`, `pizz` ou `mute` |
+| `dyn=` | `mf` | a força do músico: `ppp`, `pp`, `p`, `mp`, `mf`, `f`, `ff`, `fff`, ou um número de 0 a 1. Nas [cordas da orquestra](#as-cordas-da-orquestra), muda o som: o forte é mais alto e mais brilhante. Nos outros timbres, muda o volume: cada degrau, uns 4 dB, e o `mf` é o volume de sempre. No MIDI, vai na força de cada nota |
+| `art=` | — | o jeito de tocar: `legato`, `staccato`, `marcato`, `tremolo`, `pizz` ou `mute`. O `tremolo`, o `pizz` e o `mute` soam nas [cordas da orquestra](#as-cordas-da-orquestra); nos outros timbres, valem no MIDI |
 | `midi=` | o do timbre | o instrumento da trilha no MIDI: um nome da orquestra (`violin`, `cellos`, `flute`, `horns`…) ou o número do General MIDI, de 1 a 128. O som do Ferret não muda; o `--check` passa a conferir a faixa do instrumento de verdade |
 
 **A mesa de efeitos** (também para todos; sem escrever, nada muda):
@@ -154,6 +154,8 @@ As opções das máquinas:
 - `ratio=` (no `fm`): a onda que mexe, em vezes a nota. `1` e `2` soam afinados; `3.5` e `1.41`, como sino de metal.
 - `index=` (no `fm`): quanto uma onda mexe na outra. Mais é mais brilhante; a nota forte fica mais brilhante que a fraca.
 
+**As cordas da orquestra** (o arco, o corpo de madeira e o naipe; a força muda o som): `violin`, `viola`, `cello` e `contrabass`, o solista, e `violins`, `violas`, `cellos` e `basses`, o naipe. Opções: `players=` (quantos músicos), `vibrato=`, `attack=`, `release=` e `bright=`. Veja [as cordas da orquestra](#as-cordas-da-orquestra).
+
 **A bateria** (toca só em `pattern`, com `x` e `X`):
 
 | tipo | o som | opções (padrão) |
@@ -179,6 +181,7 @@ Cada timbre tem uma faixa em que soa bem; uma nota fora dela dá aviso (veja [os
 | `lead` | C3 a C7 |
 | `keys`, `organ`, `strings` | C2 a C7 |
 | `chip` | C2 a C8 |
+| as cordas da orquestra | a do instrumento de verdade: `violin` G3 a E7, `viola` C3 a E6, `cello` C2 a A5, `contrabass` E1 a G4 (o naipe, a mesma) |
 
 ## chords: os acordes
 
@@ -372,8 +375,8 @@ section subida bars=4 chords=c
 ### A orquestra: a força, os jeitos de tocar e o MIDI
 
 ```text
-inst celos    pad     midi=cellos              # o instrumento da trilha no MIDI
-inst trompas  organ   midi=horns art=legato    # o jeito de tocar do instrumento inteiro
+inst celos    cellos                           # o naipe de violoncelos: o som, a faixa e o MIDI
+inst trompas  organ   midi=horns art=legato    # o instrumento da trilha no MIDI; o legato, no instrumento inteiro
 section abertura bars=8 chords=a
   celos    : root hold dyn=pp>f                # do pianíssimo ao forte, ao longo da seção
   violinos : chord 1/8 art=staccato dyn=mf     # só nesta seção
@@ -381,10 +384,10 @@ section abertura bars=8 chords=a
 ```
 
 - **`dyn=`, a força do músico**, de `ppp` a `fff` (`ppp` 0.125, `pp` 0.25, `p` 0.375, `mp` 0.5, `mf` 0.625, `f` 0.75, `ff` 0.875, `fff` 1), ou um número de 0 a 1. No `inst`, vale a música inteira; numa linha da seção, só ali, e `dyn=pp>f` anda ao longo dela: a nota segurada cresce por dentro. O `vol=` é o botão da mistura; o `dyn=` é o músico tocando mais forte.
-- **Nos timbres de hoje, a força muda o volume:** cada degrau, uns 4 dB (do `pp` ao `ff`, 20 dB), e o `mf` é o volume de sempre. Ela anda como o `vol=`, a cada instante. Os timbres da orquestra (nas próximas versões) vão mudar o som também: o forte do trompete mais brilhante.
+- **Nas [cordas da orquestra](#as-cordas-da-orquestra), a força muda o som:** o `pp` é escuro, com o chiado do arco; o `ff`, brilhante. O volume sobe junto, uns 4 dB por degrau. **Nos outros timbres, ela muda o volume:** cada degrau, uns 4 dB (do `pp` ao `ff`, 20 dB), e o `mf` é o volume de sempre. Ela anda como o `vol=`, a cada instante. Os sopros vêm nas próximas versões.
 - **O `vel=` continua sendo a força de cada nota**, o acento: a nota soa com os dois juntos.
-- **`art=`, o jeito de tocar:** `staccato` toca metade da nota; `marcato` acentua (a força da nota sobe um terço, até 1) e solta um pouco (três quartos da nota); `legato` liga: cada nota vai até a próxima da mesma linha começar (tira o respiro do `gate=`, mas não as pausas escritas). O `tremolo`, o `pizz` e o `mute` ainda não mudam o som dos timbres de hoje: valem no MIDI. O jeito vale o instrumento inteiro (no `inst`) ou a seção inteira (numa linha dela), sem `>`.
-- **`midi=`, o instrumento da trilha no MIDI:** o som do Ferret não muda. Os nomes, com a faixa do instrumento de verdade (a nota que soa) e o número do General MIDI:
+- **`art=`, o jeito de tocar:** `staccato` toca metade da nota; `marcato` acentua (a força da nota sobe um terço, até 1) e solta um pouco (três quartos da nota); `legato` liga: cada nota vai até a próxima da mesma linha começar (tira o respiro do `gate=`, mas não as pausas escritas). O `tremolo`, o `pizz` e o `mute` mudam o som das [cordas da orquestra](#as-cordas-da-orquestra); nos outros timbres, valem só no MIDI. O jeito vale o instrumento inteiro (no `inst`) ou a seção inteira (numa linha dela), sem `>`.
+- **`midi=`, o instrumento da trilha no MIDI:** o som do Ferret não muda. Os nomes das cordas também são timbres (`inst violinos violins`): aí o som, a faixa e o MIDI vêm juntos, sem o `midi=`. Os nomes, com a faixa do instrumento de verdade (a nota que soa) e o número do General MIDI:
 
 | família | nomes | faixa | no MIDI |
 |---|---|---|---|
@@ -397,7 +400,48 @@ section abertura bars=8 chords=a
 | na bateria | `bassdrum`, `cymbals`, `triangle` | | as notas 35, 49 e 81, no canal 10 |
 
   Os números da tabela contam do 1, como as listas do General MIDI; `midi=41` é o violino. Os da bateria só valem num instrumento de bateria (`inst bumbo kick midi=bassdrum`), e os outros só num instrumento de nota.
-- **Para conferir:** com `midi=`, o `--check` avisa da nota fora da faixa do instrumento de verdade ("os celos não descem abaixo de C2"). A folha ganha a curva da força de cada instrumento que escreve `dyn=` numa seção, com os nomes (`celos pp>f`), e o `--at` diz a força de cada compasso.
+- **Para conferir:** com `midi=` (ou com um timbre da orquestra), o `--check` avisa da nota fora da faixa do instrumento de verdade ("os celos não descem abaixo de C2"). A folha ganha a curva da força de cada instrumento que escreve `dyn=` numa seção, com os nomes (`celos pp>f`), e o `--at` diz a força de cada compasso.
+
+### As cordas da orquestra
+
+```ferret
+song tempo=72 key=Dm
+inst violinos violins                 # o naipe: 6 músicos
+inst celos    cellos  players=2       # só dois celos
+inst solo     violin  art=legato      # um violino só, com as notas ligadas
+chords c : i VI III VII
+section a bars=4 chords=c
+  violinos : chord hold oct=4 dyn=pp>f    # cresce e abre o brilho dentro da nota
+  celos    : root 1/4 oct=3 art=pizz      # a corda beliscada
+  solo     : arp up 1/8 oct=5
+arrange a
+```
+
+A corda tocada com arco, pelo que o ouvido ouve: a serra (a corda que escorrega do arco uma vez por volta), o chiado do arco e o corpo de madeira, que ressoa onde o corpo do violino ressoa (o ar da caixa, a madeira, o cavalete), na escala do tamanho de cada um.
+
+| tipo | o instrumento | faixa (a nota que soa) | no palco | no MIDI |
+|---|---|---|---|---|
+| `violin` (`violins`) | o violino (o naipe, 6 músicos) | G3 a E7 | `pan=-0.4` | 41 (49) |
+| `viola` (`violas`) | a viola (o naipe, 4) | C3 a E6 | `pan=0.1` | 42 |
+| `cello` (`cellos`) | o violoncelo (o naipe, 4) | C2 a A5 | `pan=0.35` | 43 |
+| `contrabass` (`basses`) | o contrabaixo (o naipe, 3) | E1 a G4 | `pan=0.5` | 44 |
+
+Todos com `reverb=0.35`. O `pan=` e o `reverb=` são o lugar de cada um no palco; escrever muda.
+
+| opção | padrão | o que faz |
+|---|---|---|
+| `players=` | 1 no solista; 6, 4, 4 e 3 no naipe | quantos músicos tocam, de 1 a 16. Cada um tem o seu vibrato, um fio de desafinação, um começo uns milissegundos depois e o seu lugar no estéreo, tudo sorteado pelo `seed=`. Numa seção, `players=2>6` põe mais gente a cada nota nova |
+| `vibrato=` | `0.13` | o quanto a nota balança, em semitons. Entra devagar (na nota ligada, já está lá), cada músico no seu ritmo |
+| `attack=` | `0.09` | segundos para o arco pegar |
+| `release=` | `0.3` | segundos para a corda parar depois de soltar |
+| `bright=` | `0.5` | o brilho, de 0 (escuro) a 1 (brilhante). A força também abre o brilho |
+
+- **A força (`dyn=`) é do músico:** o `pp` é escuro, com mais chiado do arco (o arco mal encosta); o `ff` é brilhante. O volume sobe junto, uns 4 dB por degrau, como nos outros timbres. Com `dyn=pp>f` numa seção, a nota segurada cresce e abre por dentro.
+- **Os jeitos de tocar (`art=`) mudam o som:** `legato`, a nota ligada não tem arco novo (entra rápido, com o vibrato já andando); `staccato`, o arco curto; `marcato`, o arco que morde no começo; `tremolo`, o arco indo e voltando de 12 a 16 vezes por segundo, nunca certinho, cada músico no seu; `pizz`, a corda beliscada pelo dedo, no corpo do instrumento (no naipe, até quatro dedos), no volume do arco; `mute`, a surdina: o corpo mais escuro e um pouco mais baixo.
+- **Cada nota sai no mesmo volume** em toda a faixa: o corpo de madeira ressoa mais em umas notas que em outras, e o Ferret mede cada altura uma vez e acerta.
+- **A conta:** cada nota de um solista custa uns 7 ms de conta por segundo de som; a de um naipe de 6, uns 11 ms. Um `players=` menor deixa mais rápido.
+- **O MIDI** leva o instrumento de verdade, e o `--check` confere a faixa dele ("os celos não descem abaixo de C2"), sem precisar do `midi=`.
+- O `strings` continua como está: as cordas de sintetizador, que entram devagar.
 
 ## group: o acorde repartido
 
@@ -738,7 +782,7 @@ ferret musica.ferret -o musica.mid      as notas em MIDI (não calcula o som)
 - Cada nota no instante em que o Ferret toca, com o balanço (`swing=`), o tempo solto (`loose=`) e a força (`vel=`). O `x?` já vem sorteado.
 - **A orquestra:** com `midi=`, a trilha leva o instrumento escrito. Com `dyn=` (no `inst` ou numa seção), a força de cada nota é a do `dyn=` no começo dela, vezes o `vel=` (o `0.8` é o normal): `pp` dá 32, `mf` 79 e `ff` 111, como o MuseScore toca o p e o f da partitura. A força que muda vai também no CC1, a cada semicolcheia: é o controle de força das bibliotecas de orquestra. O legato encosta cada nota ligada 20 ms na seguinte, que é como as bibliotecas reconhecem a nota ligada. Nas cordas, o `pizz` e o `tremolo` trocam o instrumento da trilha (Pizzicato Strings e Tremolo Strings) e voltam na primeira nota sem eles; no trompete, o `mute` troca para o trompete com surdina.
 - A bateria vai no canal 10, cada peça numa nota do General MIDI: `kick` 36, `snare` 38, `clap` 39, `hat` 42 (46 com `decay=` longo), `cymbal` 49, `shaker` 70, `tom` de 41 a 50 (pelo `tune=`), `perc` 56 (o cowbell, `tone=` alto) ou 63 e 64 (a conga). O `riser` não tem nota, e fica de fora.
-- Os outros instrumentos ganham um canal cada e o instrumento do General MIDI mais perto: `pluck` o violão de náilon, `bell` a caixinha de música, `pad` o pad quente, `bass` o baixo de sintetizador, `keys` o piano elétrico, `organ` o órgão, `strings` as cordas, `chip` a onda quadrada. O `vol=` e o `pan=` do `inst` viram o volume e o pan da trilha.
+- Os outros instrumentos ganham um canal cada e o instrumento do General MIDI mais perto: `pluck` o violão de náilon, `bell` a caixinha de música, `pad` o pad quente, `bass` o baixo de sintetizador, `keys` o piano elétrico, `organ` o órgão, `strings` as cordas, `chip` a onda quadrada. As cordas da orquestra levam o instrumento delas (`violin` o 41, `violins` o 49, `cello` o 43). O `vol=` e o `pan=` do `inst` viram o volume e o pan da trilha.
 - **Só as notas:** o timbre, a sala, a mesa de efeitos, o `cut=900>5000` e o `glide=` ficam no Ferret. No outro programa, escolha o instrumento de cada trilha (as com `midi=` já vão com o delas).
 - Na página: **Arquivo › Baixar MIDI**, o mesmo arquivo.
 - **No MuseScore** (Arquivo › Abrir, ou `MuseScore4 -o musica.pdf musica.mid` na linha de comando): as trilhas, os nomes, o andamento e o tom vêm certos. O nome das seções não aparece na partitura, porque o MuseScore não lê as marcas do MIDI. O dedilhado (`strum`) vira notas muito curtas, separadas por pausas pequenas: é o instante exato de cada corda. O MuseScore escolhe o instrumento de cada pauta pelo número da trilha (com `midi=cellos`, o violoncelo) e lê só a força de cada nota: o CC1 fica de fora, então a nota segurada não cresce lá. `MuseScore4 -o musica.mp3 musica.mid` grava o som dele.

@@ -1,0 +1,7 @@
+# espera: e_players_secao.ferret:6:24 erro: players=2.5: quantos músicos tocam, um número inteiro de 1 a 16 (ou dois: players=2>6 vai entrando gente ao longo da seção)
+song key=Dm
+inst v violins
+chords c : i
+section s bars=1 chords=c
+  v : chord hold oct=4 players=2.5
+arrange s

@@ -1,0 +1,5 @@
+# saída: 0
+test/out/comando-cordas.mid: as notas em MIDI, 8 trilhas e 166 notas, a 84 batidas por minuto, em 4/4, no tom de Em
+  as notas: violinos (canal 1, violins), violas (canal 2, violas), celos (canal 3, cellos), baixos (canal 4, basses), solo (canal 5, violin), viola1 (canal 6, viola), celo1 (canal 7, cello) e cb1 (canal 8, contrabass)
+  a força (dyn=) vai na força de cada nota e no CC1: violinos, violas, celos, baixos e celo1
+  só as notas: o timbre, a sala e os efeitos ficam no Ferret.

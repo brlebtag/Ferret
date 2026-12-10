@@ -257,5 +257,5 @@
     }
   }
 
-  F.fx = { reverb, loudness, limit, peakDb, dcBlock, encodeWav, echo, echoTail, chorus, tape, vinyl };
+  F.fx = { reverb, loudness, kweight, limit, peakDb, dcBlock, encodeWav, echo, echoTail, chorus, tape, vinyl };
 })(globalThis.Ferret = globalThis.Ferret || {});

@@ -20,7 +20,7 @@ const ROOT = path.join(__dirname, '..');
 const REF = path.join(__dirname, 'ref', 'saidas', 'saidas.json');
 const UPDATE = process.argv.includes('--update');
 const STEMS = ['test/casos/mesa.ferret'];
-const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', 'test/casos/forca.ferret', 'test/casos/grupo.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
+const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', 'test/casos/forca.ferret', 'test/casos/grupo.ferret', 'test/casos/cordas.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
 const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
 const ref = UPDATE || !fs.existsSync(REF) ? { stems: {}, midi: {} } : JSON.parse(fs.readFileSync(REF, 'utf8'));
 const got = { stems: {}, midi: {} };

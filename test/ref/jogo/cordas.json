@@ -1,0 +1,14 @@
+{
+ "queue": [
+  "a",
+  "b",
+  "c",
+  "d"
+ ],
+ "sound": {
+  "cordas_a.ogg": "796468f8043532bf286fb2bf8ae8dd66",
+  "cordas_b.ogg": "1f06d157196ab06ca30ea43f1c58404a",
+  "cordas_c.ogg": "78d0c4dc62466e5b9d0178be9f2a8c21",
+  "cordas_d.ogg": "e57669bc3aa6a2a3c60475e128e32eaf"
+ }
+}
