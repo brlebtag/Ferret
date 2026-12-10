@@ -1,6 +1,6 @@
 # A orquestra, sempre em código
 
-**Situação:** ideia de 10/12/2026. Nada foi feito. O plano espera o "pode fazer", e cada etapa espera o seu.
+**Situação:** ideia de 10/12/2026. No mesmo dia, você disse "trabalhe no próximo plano, comita e envie": as etapas seguem as recomendações da seção 7, e o que pedia o seu ouvido foi decidido pela medida (seção 8). O som de cada etapa espera o seu ouvido.
 
 **O pedido.** Existem programas que tocam uma orquestra sinfônica, com cada instrumento. Você perguntou se o Ferret consegue, e pediu um plano para dois caminhos:
 
@@ -195,3 +195,36 @@ A ordem que eu recomendo, se a etapa 0 não disser outra coisa:
 10. **Quantos músicos num naipe, por padrão?** Recomendo 6 violinos, 4 violas, 4 celos, 3 contrabaixos e 4 trompas, com o `players=` para mudar. A etapa 0 mede o custo.
 11. **A partitura (MusicXML) entra?** Recomendo que sim, como última etapa, ou antes, se a etapa 0 mostrar que o MIDI perde demais.
 12. **Os nomes da orquestração:** `group` e `with=`? São propostas; a etapa 2 pode achar nomes melhores.
+
+## 8. Como ficou
+
+### Etapa 0: o MIDI de hoje no MuseScore e os protótipos de cada família
+
+Tudo em `.claude/prototipos/orquestra/`: o `trecho.ferret` (um trecho de orquestra com os timbres de hoje), o MIDI dele, o que o MuseScore fez com ele (`ms_trecho.wav`, `ms_trecho-1.png`) e os timbres em protótipo (`vozes.js`), com uma frase para ouvir de cada um (`ouvir_*.wav`).
+
+**Caminho 1, o MIDI no MuseScore Studio 4.7.8:**
+
+- **O MuseScore escolhe o instrumento pelo número do General MIDI:** o `strings` virou "Violins", o `pluck` violão, o `bell` crotales, o `organ` órgão Hammond, o `lead` sintetizador. Com o número certo de cada instrumento da orquestra, ele escolhe o violino, a trompa, a flauta. O tímpano feito com o `tom` foi para a bateria: o tímpano precisa ser um instrumento de nota (o 48 do General MIDI, num canal que não é o 10).
+- **O crescendo se perde:** a abertura do trecho cresce com `vol=-24>-6`. No Ferret, o volume sobe de −23 para −19 dB; no MuseScore, fica reto (−17, −15, −16, −16). É o que o CC1 e o CC11 da seção 3.3 resolvem.
+- **O MuseScore grava o som pela linha de comando:** `MuseScore4 -o musica.wav musica.mid` leva 2,6 s para 40 s de música. Então o Ferret pode medir o som dele (seção 3.9). Ele passou do teto: pico de +0,7 dBFS.
+- **Os Muse Sounds não estão instalados** (eles vêm pelo MuseHub). Sem eles, o MuseScore toca com o som básico dele; com eles, a linha de comando aceita `--sound-profile MuseSounds`.
+- **O `root hold` do exemplo da seção 3.2 não existe:** hoje é `root 1/1`. A 0.15.0 aceita o `root hold`, como o `chord hold`.
+
+**Caminho 2, os protótipos**, medidos nota a nota em toda a faixa do instrumento de verdade (`tocar.js`) e em pp, mf e ff (`brilho.js`):
+
+| família | afinação na faixa | a força muda o brilho? | conta por segundo de som |
+|---|---|---|---|
+| cordas A, o arco de verdade (o atrito) | depois de acertar o atraso do filtro da ponte, ±15 cents; o topo do violino 27 cents baixo | não: o pp saiu mais alto que o ff. A corda só soa limpa numa faixa estreita de pressão do arco | 11 ms (um músico) |
+| cordas B, a serra com o corpo | ±11 cents (é o vibrato) | sim: o centro do espectro vai de 860 Hz (pp) a 2070 Hz (ff), e o volume sobe 6 dB | 9 ms (um), 20 ms (seis) |
+| metais (a FM 1:1, o índice que cresce com a força) | exata | o trompete vai de 980 a 1940 Hz; a trompa e a tuba quase não mudam, de propósito (a campana escura) | 5 a 6 ms |
+| flauta | ±12 cents (o vibrato) | o pp fica com mais sopro | 7 ms |
+| clarinete, oboé, fagote | exata no clarinete; ±8 cents nos outros (o vibrato) | sim, de 960 a 1540 Hz no clarinete | 3,5 a 6,5 ms |
+| tímpano (os modos da pele) | ±27 cents na medida (o som não é harmônico; a medida acha a nota do modo principal) | pouco | 6 ms |
+
+Para comparar: o `strings` de hoje custa 5,6 ms por segundo de som.
+
+**As decisões que eram do ouvido, tomadas pela medida** (você pode trocar depois de ouvir):
+
+- **As cordas são a B, a serra com o corpo** (decisão 9). O arco de verdade pega na faixa toda, mas a força não manda nele: para soar limpo, a pressão do arco precisa ficar dentro de uma faixa que muda com a nota e com a velocidade (o diagrama de Schelleng), e o `dyn=` sairia aos saltos. A frase dos dois está nos `ouvir_violinoA.wav` e `ouvir_violinoB.wav`.
+- **O naipe padrão** (decisão 10): 6 violinos, 4 violas, 4 celos, 3 contrabaixos e 4 trompas. Seis músicos custam 3,6 vezes o `strings` de hoje, nota a nota; o `players=` menor deixa mais rápido.
+- **As outras decisões seguem as recomendações:** a etapa 0 primeiro; a ordem da seção 5; o plural é o naipe e o singular o solista; os nomes entram com o timbre de cada família (até lá, o `midi=`); o `dyn=` ao lado do `vel=`; o crescendo só com `dyn=a>b`; o `art=` na linha; o CC1 e o CC11 juntos; a partitura como última etapa; `group` e `with=`.
