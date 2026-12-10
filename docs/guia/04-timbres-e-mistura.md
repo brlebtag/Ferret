@@ -2,7 +2,7 @@
 
 O Ferret não usa gravações: cada som é calculado na hora, a partir de contas. Isso tem uma vantagem: cada timbre tem botões, e você muda o som mexendo neles.
 
-## Os oito timbres
+## Os timbres
 
 | tipo | o som | bom para |
 |---|---|---|
@@ -10,17 +10,45 @@ O Ferret não usa gravações: cada som é calculado na hora, a partir de contas
 | `bell` | sino pequeno, caixinha de música | melodia, brilho |
 | `pad` | um som longo e macio | o tapete dos acordes |
 | `bass` | baixo de sintetizador | o grave |
+| `lead` | melodia de sintetizador | a melodia da música de pista, do pop |
+| `keys` | piano elétrico | os acordes do lo-fi, do jazz |
+| `organ` | órgão | os acordes segurados |
+| `strings` | cordas de sintetizador | o tapete que cresce, a trilha |
+| `chip` | a onda quadrada do videogame antigo | o chiptune: melodia, arpejo, até o baixo |
 | `kick` | bumbo | a batida |
 | `snare` | caixa | a batida |
 | `clap` | palmas | a batida |
 | `hat` | chimbal | o ritmo miúdo |
+| `tom` | tom | a virada |
+| `cymbal` | prato | o começo de uma parte, o fim da virada |
+| `shaker` | chocalho | o ritmo miúdo, mais macio que o chimbal |
+| `perc` | percussão de mão (conga, bloco, cowbell) | o ritmo da bossa, do latino |
+| `riser` | o ruído que sobe | antes da batida voltar |
+
+O `lead`, o `keys`, o `organ`, o `strings` e o `chip` são **nomes prontos**: cada um é uma das duas máquinas que se ajustam muito, o `synth` (uma ou duas ondas, várias vozes, o filtro) e o `fm` (uma onda que mexe na outra), com as opções já escolhidas. Comece pelo nome pronto e mude só o que quiser:
+
+```ferret
+# O chip com outra onda: o baixo de onda triangular e a melodia com vibrato
+song tempo=150 key=G
+inst baixo   chip wave=triangle vol=-2
+inst melodia chip duty=0.25 vibrato=0.2 vol=-6
+chords c : I V vi IV
+pattern tema step=1/8 oct=5
+  melodia : 1 - 3 5 8 - 7 5 | 7 - 5 2 5 - - . | 6 - 5 3 6 - 8 6 | 5 - 4 3 1 - - .
+section a bars=4 chords=c
+  baixo : root 1/8 oct=2 gate=0.6
+  play tema
+arrange a
+```
 
 Cada um tem opções, escritas na linha do `inst`. Algumas que mudam muito o som:
 
 - `decay=` (no `pluck` e no `bell`): quantos segundos a nota leva para sumir. `decay=0.5` é seco; `decay=4`, longo.
 - `bright=` (no `pluck` e no `bell`): de 0 (abafado) a 1 (brilhante).
 - `cut=` (no `pad` e no `bass`): o filtro, em Hz. Menos é mais escuro: `cut=600` é um tapete fosco; `cut=3000`, um tapete aberto.
-- `attack=` (no `pad`): quantos segundos a nota leva para entrar. `attack=2` faz o tapete surgir devagar.
+- `attack=` (no `pad`, no `synth` e no `fm`): quantos segundos a nota leva para entrar. `attack=2` faz o tapete surgir devagar.
+- `wave=` (no `synth` e nos nomes prontos dele): a onda. `saw` é cheia, `square` é a do videogame, `triangle` é macia, `sine` é pura e `noise` é o ruído.
+- `glide=` e `vibrato=` (no `synth`): a nota escorrega da anterior, e balança.
 
 A [referência](referencia.md#inst-os-instrumentos) tem todas as opções, com os padrões.
 

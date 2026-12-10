@@ -11,7 +11,32 @@ inst caixa    snare reverb=0.2
 inst palma    clap  reverb=0.25
 inst chiado   hat
 
+# as duas máquinas (synth e fm) e os nomes prontos feitos com elas
+inst serra    synth   wave=saw voices=3 detune=9 cut=3000 env=1.5 reverb=0.3
+inst metal    fm      ratio=3.5 index=2.5 decay=1.8 reverb=0.4
+inst lead     lead    reverb=0.25
+inst teclas   keys    reverb=0.3
+inst orgao    organ   reverb=0.25
+inst cordas   strings reverb=0.45
+inst chip     chip    reverb=0.1
+
+# a bateria nova
+inst tom      tom
+inst prato    cymbal
+inst chocalho shaker
+inst conga    perc    tune=330
+inst cowbell  perc    tune=560 tone=1
+inst subida   riser
+
 chords demo : i VI
+
+pattern kit2
+  tom      : . . . . . . . . . . . . x . x . | . . . . . . . . . . . . . . . .
+  prato    : . . . . . . . . . . . . . . . . | x . . . . . . . . . . . . . . .
+  chocalho : x x x x x x x x x x x x x x x x | . . . . . . . . . . . . . . . .  vel=0.3..0.7
+  conga    : . . . . . . x . . . x x . . . . | . . . . . . x . . . x x . . . .
+  cowbell  : . . . . . . . . . . . . . . . . | x . . x . . x . . . x . . . . .
+  subida   : x - - - - - - - - - - - . . . . | . . . . . . . . . . . . . . . .
 
 pattern kit
   bumbo  : x . . . . . . . x . x . . . . . | x . . . . . . . x . x . . . . .
@@ -37,4 +62,28 @@ section baixo bars=2 chords=demo
 section bateria bars=2
   play kit
 
-arrange caixinha harpa pizz nevoa baixo bateria
+section serra bars=2 chords=demo
+  serra : arp updown 1/8 oct=4
+
+section metal bars=2 chords=demo
+  metal : arp up 1/4 oct=5
+
+section lead bars=2 chords=demo
+  lead : arp updown 1/8 oct=5
+
+section teclas bars=2 chords=demo
+  teclas : chord 1/2 oct=4
+
+section orgao bars=2 chords=demo
+  orgao : chord hold oct=4
+
+section cordas bars=2 chords=demo
+  cordas : chord hold
+
+section chip bars=2 chords=demo
+  chip : arp up 1/16 oct=5
+
+section bateria2 bars=2
+  play kit2
+
+arrange caixinha harpa pizz nevoa baixo bateria serra metal lead teclas orgao cordas chip bateria2

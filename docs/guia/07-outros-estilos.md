@@ -86,4 +86,34 @@ arrange a subida a loop=a
 
 Na folha de conferência, cada opção que muda ganha uma faixa com a curva, e o `--at 7` diz de quanto a quanto ela vai no compasso 7. O exemplo **House**, na página, tem a subida inteira.
 
-**Próximo:** a referência tem cada opção do [balanço e do ritmo](referencia.md#o-balanço-e-o-ritmo) e do [timbre numa seção](referencia.md#o-timbre-numa-seção).
+## Os timbres de cada estilo: um chiptune
+
+Cada estilo tem os seus timbres: o piano elétrico (`keys`) no lo-fi, a serra (`lead`) e as cordas (`strings`) na música de pista, o órgão (`organ`) e a percussão de mão (`perc`) na bossa. O chiptune, a música dos videogames antigos, usa um só: a onda quadrada do `chip`. Ela faz tudo, até a bateria:
+
+```ferret
+# Chiptune: só a onda do videogame, até na bateria
+song tempo=150 key=G seed=8
+inst melodia chip duty=0.25 vibrato=0.15 glide=0.05 vol=-4
+inst arpejo  chip duty=0.12 vol=-14
+inst baixo   chip wave=triangle vol=-2
+inst ruido   chip wave=noise decay=0.15 sustain=0 vol=-6
+chords c : I V vi IV
+pattern tema step=1/8 oct=5
+  melodia : 1 - 3 5 8 - 7 5 | 7 - 5 2 5 - - . | 6 - 5 3 6 - 8 6 | 5 - 4 3 1 - - .
+pattern caixa step=1/8 oct=6
+  ruido : . . 1 . . . 1 . | . . 1 . . . 1 1 | . . 1 . . . 1 . | . . 1 . 1 1 1 1
+section a bars=4 chords=c
+  arpejo : arp up 1/16 oct=5
+  baixo  : root 1/8 oct=2 gate=0.6
+  play tema caixa
+arrange a
+```
+
+- **`duty=0.25` e `duty=0.12`** afinam a onda quadrada: a melodia e o arpejo ficam com cores diferentes, sem trocar de timbre.
+- **`wave=triangle`** é o baixo dos videogames: a onda triangular é macia, e não briga com a melodia.
+- **`wave=noise`** faz o ruído, e a nota muda a cor dele: na `oct=6`, ele chia como uma caixa.
+- **`glide=0.05`** faz a melodia escorregar de uma nota para a outra, e **`vibrato=0.15`** faz ela balançar nas notas longas.
+
+O `chip` é um nome pronto: é o `synth` com as opções já escolhidas. A [referência](referencia.md#inst-os-instrumentos) diz o que cada nome pronto escolhe, e todas as opções das duas máquinas, o `synth` e o `fm`. O exemplo **Chiptune**, na página, tem a música inteira, e o **Timbres** toca cada timbre sozinho.
+
+**Próximo:** a referência tem cada opção do [balanço e do ritmo](referencia.md#o-balanço-e-o-ritmo), do [timbre numa seção](referencia.md#o-timbre-numa-seção) e dos [instrumentos](referencia.md#inst-os-instrumentos).

@@ -1,26 +1,47 @@
 # saída: 0
-timbres.ferret: 96 bpm, Dm, 4/4, seed 3, 12 compassos
-duração: 30,0 s de música + 4,7 s de cauda
-volume: -16,0 LUFS (meta -16), pico -1,5 dBFS, o limitador apertou 0,0 dB
+timbres.ferret: 96 bpm, Dm, 4/4, seed 3, 28 compassos
+duração: 70,0 s de música + 4,7 s de cauda
+volume: -16,0 LUFS (meta -16), pico -1,0 dBFS, o limitador apertou 1,5 dB
 loop: não tem (o arrange não tem loop=)
 
 seções, na ordem do arrange
   compassos   seção      acordes   volume
-  1 a 2       caixinha   Dm Bb     -15,1 LUFS
-  3 a 4       harpa      Dm Bb     -15,6 LUFS
-  5 a 6       pizz       Dm Bb     -20,5 LUFS
-  7 a 8       nevoa      Dm Bb     -15,4 LUFS
-  9 a 10      baixo      Dm Bb     -16,4 LUFS
-  11 a 12     bateria    — —       -15,0 LUFS
+  1 a 2       caixinha   Dm Bb     -15,7 LUFS
+  3 a 4       harpa      Dm Bb     -16,2 LUFS
+  5 a 6       pizz       Dm Bb     -21,1 LUFS
+  7 a 8       nevoa      Dm Bb     -16,1 LUFS
+  9 a 10      baixo      Dm Bb     -17,0 LUFS
+  11 a 12     bateria    — —       -15,7 LUFS
+  13 a 14     serra      Dm Bb     -16,7 LUFS
+  15 a 16     metal      Dm Bb     -14,2 LUFS
+  17 a 18     lead       Dm Bb     -15,3 LUFS
+  19 a 20     teclas     Dm Bb     -17,2 LUFS
+  21 a 22     orgao      Dm Bb     -16,8 LUFS
+  23 a 24     cordas     Dm Bb     -16,2 LUFS
+  25 a 26     chip       Dm Bb     -15,4 LUFS
+  27 a 28     bateria2   — —       -14,4 LUFS
 
 instrumentos
-  nome       tipo    linha   notas        do grave ao agudo   sozinho    onde soa
-  caixinha   bell    4       16           D5 a Bb6            -16 LUFS   590 a 1.400 Hz (mais forte perto de 590)
-  harpa      pluck   5       16           D3 a Bb4            -16 LUFS   340 a 2.100 Hz (mais forte perto de 560)
-  pizz       pluck   6       16           D3 a Bb4            -21 LUFS   290 a 1.400 Hz (mais forte perto de 460)
-  nevoa      pad     7       6            D4 a Bb4            -16 LUFS   290 a 1.000 Hz (mais forte perto de 320)
-  baixo      bass    8       16           Bb1 a D2            -17 LUFS   35 a 210 Hz (mais forte perto de 70)
-  bumbo      kick    9       6 batidas    —                   -16 LUFS   47 a 140 Hz (mais forte perto de 59)
-  caixa      snare   10      2 batidas    —                   -17 LUFS   340 a 9.700 Hz (mais forte perto de 190)
-  palma      clap    11      2 batidas    —                   -17 LUFS   930 a 5.100 Hz (mais forte perto de 1.100)
-  chiado     hat     12      17 batidas   —                   -23 LUFS   8.100 a 15.900 Hz (mais forte perto de 10.500)
+  nome       tipo      linha   notas        do grave ao agudo   sozinho    onde soa
+  caixinha   bell      4       16           D5 a Bb6            -16 LUFS   590 a 1.400 Hz (mais forte perto de 590)
+  harpa      pluck     5       16           D3 a Bb4            -17 LUFS   340 a 2.100 Hz (mais forte perto de 560)
+  pizz       pluck     6       16           D3 a Bb4            -22 LUFS   290 a 1.400 Hz (mais forte perto de 460)
+  nevoa      pad       7       6            D4 a Bb4            -17 LUFS   290 a 1.000 Hz (mais forte perto de 320)
+  baixo      bass      8       16           Bb1 a D2            -17 LUFS   35 a 210 Hz (mais forte perto de 70)
+  bumbo      kick      9       6 batidas    —                   -17 LUFS   47 a 140 Hz (mais forte perto de 59)
+  caixa      snare     10      2 batidas    —                   -18 LUFS   340 a 9.700 Hz (mais forte perto de 190)
+  palma      clap      11      2 batidas    —                   -17 LUFS   930 a 5.100 Hz (mais forte perto de 1.100)
+  chiado     hat       12      17 batidas   —                   -24 LUFS   8.100 a 15.900 Hz (mais forte perto de 10.500)
+  serra      synth     15      16           D4 a Bb5            -17 LUFS   350 a 2.100 Hz (mais forte perto de 590)
+  metal      fm        16      8            D5 a Bb6            -14 LUFS   890 a 8.400 Hz (mais forte perto de 900)
+  lead       lead      17      16           D5 a Bb6            -16 LUFS   690 a 3.500 Hz (mais forte perto de 1.200)
+  teclas     keys      18      12           D5 a Bb5            -17 LUFS   590 a 1.800 Hz (mais forte perto de 590)
+  orgao      organ     19      6            D5 a Bb5            -18 LUFS   590 a 2.100 Hz (mais forte perto de 590)
+  cordas     strings   20      6            D4 a Bb4            -17 LUFS   290 a 1.400 Hz (mais forte perto de 320)
+  chip       chip      21      32           D5 a Bb6            -16 LUFS   600 a 3.500 Hz (mais forte perto de 900)
+  tom        tom       24      2 batidas    —                   -17 LUFS   110 a 180 Hz (mais forte perto de 120)
+  prato      cymbal    25      1 batidas    —                   -20 LUFS   6.300 a 16.600 Hz (mais forte perto de 8.600)
+  chocalho   shaker    26      16 batidas   —                   -21 LUFS   4.800 a 13.000 Hz (mais forte perto de 6.500)
+  conga      perc      27      6 batidas    —                   -17 LUFS   330 a 490 Hz (mais forte perto de 350)
+  cowbell    perc      28      4 batidas    —                   -17 LUFS   550 a 830 Hz (mais forte perto de 550)
+  subida     riser     29      1 batidas    —                   -16 LUFS   3.200 a 11.000 Hz (mais forte perto de 5.800)

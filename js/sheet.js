@@ -53,7 +53,8 @@
     const Y = { sec: 62, bar: 96, roll: 116 };
     Y.drum = Y.roll + PR + 6;
     // as curvas: uma faixa por opção do timbre escrita numa seção (baixo cut=400>4000)
-    const autoKeys = [...new Set((score.autos || []).map((a) => `${a.inst}|${a.key}`))];
+    // (só as de número: o wave= troca de onda, e não tem curva)
+    const autoKeys = [...new Set((score.autos || []).filter((a) => typeof a.a === 'number').map((a) => `${a.inst}|${a.key}`))];
     Y.auto = Y.drum + drumNames.length * 22;
     Y.spec = Y.auto + autoKeys.length * 22 + 14;
     const SH = 220;

@@ -83,7 +83,7 @@ song tempo=84 key=Dm meter=4/4 seed=7 target=-16lufs room=2.4
 inst nome tipo opção=valor …
 ```
 
-O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos oito timbres. Tudo é sintetizado na hora, sem amostras de som.
+O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos timbres abaixo. Tudo é sintetizado na hora, sem amostras de som.
 
 **Para todos:**
 
@@ -102,6 +102,30 @@ O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos oito timbres. Tudo �
 | `pad` | um tapete de som longo, várias vozes desafinadas de leve | `voices=5`, `detune=12` (centésimos de semitom entre as vozes), `attack=0.6` e `release=1.2` (segundos para entrar e para sair), `cut=1800` (Hz: o filtro; menos é mais escuro), `res=0.1` (0 a 1: o filtro canta), `width=0.8` (0 no meio, 1 aberto) |
 | `bass` | baixo de sintetizador: serra, uma oitava abaixo e o filtro que fecha depois do ataque | `cut=420` (Hz), `res=0.2`, `env=2.5` (quanto o filtro abre no ataque), `attack=0.004`, `release=0.12`, `sub=0.5` (a oitava de baixo, 0 a 1), `drive=1.6` (saturação: mais é mais sujo) |
 
+**As duas máquinas**, que se ajustam muito, e **os nomes prontos** feitos com elas. O nome pronto é a máquina com as opções já escolhidas: comece por ele, e mude só o que quiser (`inst baixo chip wave=triangle`).
+
+| tipo | o som | opções (padrão) |
+|---|---|---|
+| `synth` | o sintetizador: uma ou duas ondas, uma ou mais vozes, o filtro | `wave=saw`, `voices=1`, `detune=10`, `width=0.5`, `duty=0.5`, `attack=0.005`, `decay=0.4`, `sustain=0.7`, `release=0.15`, `cut=12000`, `res=0.1`, `env=0`, `glide=0`, `vibrato=0` |
+| `lead` | a melodia de sintetizador: duas serras, o filtro que abre no ataque, um pouco de vibrato e de glide | é um `synth` com `voices=2 detune=7 cut=2800 res=0.25 env=2 decay=0.6 sustain=0.75 release=0.12 glide=0.04 vibrato=0.12` |
+| `strings` | as cordas de sintetizador: cinco serras abertas no estéreo, que entram devagar | é um `synth` com `voices=5 detune=12 width=0.9 attack=0.35 decay=1 sustain=1 release=0.7 cut=3200 res=0.05 vibrato=0.08` |
+| `chip` | o videogame antigo: a onda quadrada crua, sem filtro | é um `synth` com `wave=square voices=1 attack=0.002 decay=0.15 sustain=0.75 release=0.03 cut=20000 res=0` |
+| `fm` | a síntese FM: uma onda mexe na outra. A nota começa brilhante e escurece enquanto cai | `ratio=1`, `index=2`, `attack=0.003`, `decay=1.5`, `sustain=0`, `release=0.3`, `vibrato=0` |
+| `keys` | o piano elétrico | é um `fm` com `ratio=1 index=1.6 decay=2.2 sustain=0 release=0.35` |
+| `organ` | o órgão: a nota fica enquanto segura | é um `fm` com `ratio=2 index=0.9 attack=0.008 decay=0.2 sustain=1 release=0.06 vibrato=0.08` |
+
+As opções das máquinas:
+
+- `wave=` a onda: `saw` (a serra, cheia), `square` (a quadrada do videogame), `triangle` (macia, boa para o baixo do chip), `sine` (pura) e `noise` (o ruído: a nota muda a cor dele, mais aguda é mais chiada). Duas juntas com `+`: `wave=saw+square`.
+- `duty=` a largura da onda quadrada: `0.5` é a cheia; `0.25` e `0.12` soam mais finas, como nos videogames antigos.
+- `voices=`, `detune=` e `width=`, como no `pad`: várias vozes um pouco desafinadas, abertas no estéreo.
+- `attack=`, `decay=`, `sustain=` e `release=`: a nota entra em `attack`, cai até o `sustain` (de 0 a 1) em `decay` e sai em `release` depois de soltar. O `decay=` é o tempo de cair 60 dB: com `sustain=0`, a nota some nele, como a corda.
+- `cut=`, `res=` e `env=`: o filtro, como no `bass`. O `env=` abre o filtro no ataque, e ele fecha no tempo do `decay`.
+- `glide=` (segundos): a nota escorrega da nota de antes do mesmo instrumento. `glide=0.06` é um escorregão curto.
+- `vibrato=` (semitons): a nota balança 5,5 vezes por segundo, entrando aos poucos. `0.15` é discreto; `0.5`, largo.
+- `ratio=` (no `fm`): a onda que mexe, em vezes a nota. `1` e `2` soam afinados; `3.5` e `1.41`, como sino de metal.
+- `index=` (no `fm`): quanto uma onda mexe na outra. Mais é mais brilhante; a nota forte fica mais brilhante que a fraca.
+
 **A bateria** (toca só em `pattern`, com `x` e `X`):
 
 | tipo | o som | opções (padrão) |
@@ -110,6 +134,11 @@ O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos oito timbres. Tudo �
 | `snare` | caixa | `tune=185` (Hz do corpo), `decay=0.17`, `tone=0.4` (0 mais corpo, 1 mais chiado) |
 | `clap` | palmas | `decay=0.14`, `tone=0.5` |
 | `hat` | chimbal | `decay=0.045` (curto é fechado, longo é aberto), `tone=0.5` |
+| `tom` | tom: o bumbo mais agudo, que desce um pouco | `tune=110` (Hz), `decay=0.45`, `tone=0.3` (o quanto da baqueta se ouve) |
+| `cymbal` | prato | `decay=1.4` (segundos até sumir: `0.3` é curto, `2` é o prato de ataque), `tone=0.5` |
+| `shaker` | chocalho, ganzá | `decay=0.08`, `tone=0.5` |
+| `perc` | percussão de mão | `tune=400` (Hz), `decay=0.15`, `tone=0.3` (0 é a pele: conga, bloco de madeira; 1 é o metal: o cowbell) |
+| `riser` | o ruído que sobe antes da batida voltar, do tamanho da nota: `x - - - - - - -` sobe por meio compasso | `tone=0.6` (até onde o filtro sobe) |
 
 Cada timbre tem uma faixa em que soa bem; uma nota fora dela dá aviso (veja [os avisos](#os-avisos)):
 
@@ -118,6 +147,10 @@ Cada timbre tem uma faixa em que soa bem; uma nota fora dela dá aviso (veja [os
 | `bass` | C1 a C4 |
 | `pad`, `pluck` | C2 a C7 |
 | `bell` | G3 a C8 |
+| `synth`, `fm` | C1 a C8 |
+| `lead` | C3 a C7 |
+| `keys`, `organ`, `strings` | C2 a C7 |
+| `chip` | C2 a C8 |
 
 ## chords: os acordes
 

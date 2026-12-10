@@ -1,0 +1,6 @@
+# espera: e_onda_secao.ferret:5:22 erro: wave=saw>square: a onda vale a seção inteira (sem >): saw
+inst serra synth
+chords c : i
+section a bars=1 chords=c
+  serra : chord hold wave=saw>square
+arrange a

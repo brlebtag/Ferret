@@ -26,14 +26,44 @@
     snare: { tune: [120, 300, 1, 185, 'Hz'], decay: [0.05, 0.6, 0.01, 0.17, 's'], tone: [0, 1, 0.05, 0.4, ''] },
     clap: { decay: [0.05, 0.5, 0.01, 0.14, 's'], tone: [0, 1, 0.05, 0.5, ''] },
     hat: { decay: [0.01, 0.5, 0.005, 0.045, 's'], tone: [0, 1, 0.05, 0.5, ''] },
+    tom: { tune: [50, 300, 1, 110, 'Hz'], decay: [0.1, 1.5, 0.05, 0.45, 's'], tone: [0, 1, 0.05, 0.3, ''] },
+    cymbal: { decay: [0.1, 4, 0.05, 1.4, 's'], tone: [0, 1, 0.05, 0.5, ''] },
+    shaker: { decay: [0.02, 0.4, 0.01, 0.08, 's'], tone: [0, 1, 0.05, 0.5, ''] },
+    perc: { tune: [100, 1200, 5, 400, 'Hz'], decay: [0.03, 0.8, 0.01, 0.15, 's'], tone: [0, 1, 0.05, 0.3, ''] },
+    riser: { tone: [0, 1, 0.05, 0.6, ''] },
   };
+  // as duas máquinas e os nomes prontos: o padrão de cada opção é o do nome pronto (js/synth.js, PRESETS).
+  // O wave= é uma escolha, e não um controle de arrastar (o mínimo e o máximo dele ficam null)
+  for (const t of ['synth', 'lead', 'strings', 'chip']) {
+    const d = F.synth.PRESETS[t];
+    SPEC[t] = { wave: [null, null, null, d.wave, ''], voices: [1, 9, 1, d.voices, ''], detune: [0, 50, 1, d.detune, ''], width: [0, 1, 0.05, d.width, ''],
+      duty: [0.05, 0.95, 0.05, d.duty, ''], attack: [0.001, 2, 0.001, d.attack, 's'], decay: [0.02, 6, 0.01, d.decay, 's'], sustain: [0, 1, 0.05, d.sustain, ''],
+      release: [0.01, 4, 0.01, d.release, 's'], cut: [100, 20000, 50, d.cut, 'Hz'], res: [0, 0.95, 0.05, d.res, ''], env: [0, 6, 0.1, d.env, ''],
+      glide: [0, 0.5, 0.01, d.glide, 's'], vibrato: [0, 1, 0.01, d.vibrato, ''] };
+  }
+  for (const t of ['fm', 'keys', 'organ']) {
+    const d = F.synth.PRESETS[t];
+    SPEC[t] = { ratio: [0.5, 16, 0.05, d.ratio, ''], index: [0, 10, 0.1, d.index, ''], attack: [0.001, 2, 0.001, d.attack, 's'], decay: [0.02, 6, 0.01, d.decay, 's'],
+      sustain: [0, 1, 0.05, d.sustain, ''], release: [0.01, 4, 0.01, d.release, 's'], vibrato: [0, 1, 0.01, d.vibrato, ''] };
+  }
+  const WAVE_CHOICES = ['saw', 'square', 'triangle', 'sine', 'noise', 'saw+square', 'square+triangle', 'saw+sine'];
   const TIP = {
     vol: 'o volume, em dB: −6 é a metade, +6 o dobro', pan: 'de −1 (esquerda) a 1 (direita)', reverb: 'quanto vai para a sala (o eco)',
     decay: 'quanto tempo leva para sumir', bright: 'de 0 (abafado) a 1 (brilhante)', voices: 'quantas vozes', detune: 'quanto as vozes desafinam entre si (centésimos de semitom)',
     attack: 'quanto tempo para entrar', release: 'quanto tempo para sair', cut: 'o filtro: menos é mais escuro', res: 'o filtro canta', width: 'de 0 (no meio) a 1 (aberto)',
     env: 'quanto o filtro abre no ataque', sub: 'a oitava de baixo', drive: 'a saturação: mais é mais sujo', tune: 'a altura da batida', tone: 'de 0 (mais corpo) a 1 (mais chiado)',
+    wave: 'a onda: saw (serra, cheia), square (quadrada, do videogame), triangle (macia), sine (pura), noise (ruído); duas juntas com +',
+    duty: 'a largura da onda quadrada: 0.5 é a cheia; 0.25 e 0.12 soam mais finas', sustain: 'o volume enquanto a nota segura, depois do decay: 0 some, 1 fica',
+    glide: 'quanto tempo a nota leva escorregando da anterior (0: pula direto)', vibrato: 'o quanto a nota balança, em semitons (0.15 é discreto)',
+    ratio: 'a onda que mexe, em vezes a nota: 1 e 2 soam afinados; 3.5 e 1.41, como sino de metal', index: 'quanto uma onda mexe na outra: mais é mais brilhante',
   };
-  const TYPE_NAME = { pluck: 'corda beliscada', bell: 'caixinha de música', pad: 'tapete de som', bass: 'baixo', kick: 'bumbo', snare: 'caixa', clap: 'palmas', hat: 'chimbal' };
+  // a dica que muda com o timbre
+  const TIP_OF = { perc: { tone: 'de 0 (a pele: conga, bloco de madeira) a 1 (o metal: cowbell)' }, riser: { tone: 'até onde o filtro sobe: 0 para no médio, 1 chega no agudo' },
+    cymbal: { decay: 'quanto tempo leva para sumir: 0.3 é curto, 2 é o prato de ataque' }, fm: {}, keys: {}, organ: {} };
+  const tipOf = (type, k) => (TIP_OF[type] && TIP_OF[type][k]) || TIP[k];
+  const TYPE_NAME = { pluck: 'corda beliscada', bell: 'caixinha de música', pad: 'tapete de som', bass: 'baixo', kick: 'bumbo', snare: 'caixa', clap: 'palmas', hat: 'chimbal',
+    synth: 'sintetizador', fm: 'sintetizador FM', lead: 'melodia de sintetizador', keys: 'piano elétrico', organ: 'órgão', strings: 'cordas', chip: 'videogame',
+    tom: 'tom', cymbal: 'prato', shaker: 'chocalho', perc: 'percussão de mão', riser: 'ruído que sobe' };
   const KEYS = 'C C# D Eb E F F# G Ab A Bb B Cm C#m Dm Ebm Em Fm F#m Gm G#m Am Bbm Bm'.split(' ');
   const METERS = ['4/4', '3/4', '2/4', '6/8', '5/4', '7/8', '12/8'];
   const GENS = ['chord hold', 'chord 1/2', 'chord 1/4', 'chord 1/8', 'arp up 1/8', 'arp up 1/16', 'arp down 1/8', 'arp down 1/16', 'arp updown 1/8', 'arp updown 1/16', 'root 1/2', 'root 1/4', 'root 1/8'];
@@ -829,7 +859,12 @@
     const all = Object.assign({}, COMMON, SPEC[inst.type]);
     for (const k in all) {
       const s = all[k], v = inst.opts[k] !== undefined ? inst.opts[k] : s[3];
-      box.appendChild(slider(k, s, v, (x) => setOpt(n, k, num(x), s[3]), { disabled: lk, tip: TIP[k] }));
+      if (k === 'wave') {
+        const opts = WAVE_CHOICES.includes(String(v)) ? WAVE_CHOICES : [String(v)].concat(WAVE_CHOICES);
+        box.appendChild(choice(k, opts, String(v), (x) => setOpt(n, k, x === s[3] ? null : x), { disabled: lk, tip: tipOf(inst.type, k) }));
+        continue;
+      }
+      box.appendChild(slider(k, s, v, (x) => setOpt(n, k, num(x), s[3]), { disabled: lk, tip: tipOf(inst.type, k) }));
     }
   }
   // trocar o timbre: as opções que o novo não tem saem da linha
@@ -883,7 +918,8 @@
   // uma nota só, calculada aqui (é curta), com o timbre e as opções de agora
   function testNote(name, midi = null, loud = false) {
     const inst = score.insts[name];
-    const opts = Object.keys(inst.opts).filter((k) => !['vol', 'pan'].includes(k)).map((k) => `${k}=${num(inst.opts[k])}`).join(' ');
+    // (o wave= é uma palavra, e vai como está)
+    const opts = Object.keys(inst.opts).filter((k) => !['vol', 'pan'].includes(k)).map((k) => `${k}=${typeof inst.opts[k] === 'number' ? num(inst.opts[k]) : inst.opts[k]}`).join(' ');
     const C = T.parseKey('C');
     const tok = inst.drum ? `${loud ? 'X' : 'x'} . . .` : midi !== null ? `${T.noteName(C, midi)} . . .` : `${{ bass: 'C2', bell: 'C5' }[inst.type] || 'C4'} - - -`;
     const text = `song tempo=120 key=C room=${num(score.song.room)}\ninst t ${inst.type} ${opts}\npattern p step=1/4\n  t : ${tok}\nsection a bars=1\n  play p\narrange a\n`;
@@ -997,14 +1033,19 @@
     const okVal = (v) => /^-?[\d.]+(>-?[\d.]+)?$/.test(v) && v.split('>').every((x) => Number.isFinite(Number(x)));
     for (const key of written) {
       const sp = spec[key];
-      box.appendChild(field(key, String(it.opts[key]), (v) => setOpt(n, key, v === '' ? null : v), { disabled: lk, check: (v) => v === '' || okVal(v), tip: `${TIP[key] || ''}${sp[4] ? ` (${sp[4]})` : ''}. Um número, ou dois: ${key}=${num(sp[0])}>${num(sp[1])} vai de um ao outro ao longo da seção. Vazio: volta ao do inst` }));
+      if (key === 'wave') {
+        const cur = String(it.opts[key]), opts = WAVE_CHOICES.includes(cur) ? WAVE_CHOICES : [cur].concat(WAVE_CHOICES);
+        box.appendChild(choice(key, opts, cur, (v) => setOpt(n, key, v), { disabled: lk, tip: `${tipOf(inst.type, key)}. Vale a seção inteira` }));
+        continue;
+      }
+      box.appendChild(field(key, String(it.opts[key]), (v) => setOpt(n, key, v === '' ? null : v), { disabled: lk, check: (v) => v === '' || okVal(v), tip: `${tipOf(inst.type, key) || ''}${sp[4] ? ` (${sp[4]})` : ''}. Um número, ou dois: ${key}=${num(sp[0])}>${num(sp[1])} vai de um ao outro ao longo da seção. Vazio: volta ao do inst` }));
     }
     const rest = Object.keys(spec).filter((key) => !written.includes(key));
     if (rest.length && !lk) {
       box.appendChild(choice('mudar nesta seção', [{ value: '', label: '(escolha)' }, ...rest], '', (v) => {
         if (!v) return;
         const cur = inst.opts[v] !== undefined ? inst.opts[v] : spec[v][3];
-        setOpt(n, v, num(cur));
+        setOpt(n, v, v === 'wave' ? String(cur) : num(cur));
       }, { tip: 'escreve a opção nesta linha, com o valor do inst: depois, mude o número (ou escreva 400>4000)' }));
     }
   }

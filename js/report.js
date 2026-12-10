@@ -186,7 +186,7 @@
   }
 
   // um número para ler: a frequência sem casas, o resto com até duas
-  const numTxt = (v) => String(+v.toFixed(Math.abs(v) >= 100 ? 0 : 2)).replace('.', ',');
+  const numTxt = (v) => (typeof v !== 'number' ? String(v) : String(+v.toFixed(Math.abs(v) >= 100 ? 0 : 2)).replace('.', ','));
 
   // ---------- --diff ----------
   // o que estava travado (lock) na versão de antes e não está igual na de agora: cada bloco travado procurado,

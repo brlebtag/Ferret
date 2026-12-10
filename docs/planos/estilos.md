@@ -208,3 +208,15 @@ O som do balanço espera o seu ouvido: o lo-fi, na página.
 - **O exemplo do house** (`exemplos/house.ferret`) tem a intro que abre, a subida com o filtro, o tapete e a caixa crescendo, e o riff na volta da batida; o capítulo 7 do guia ganhou "O som que muda aos poucos". O que existe continua igual, byte a byte.
 
 O som da subida espera o seu ouvido: o house, na página.
+
+### 0.11.0: mais timbres
+
+- **As duas máquinas, como a recomendação 3:** o `synth` (uma onda ou duas juntas, `wave=saw+square`; várias vozes com `voices=`, `detune=` e `width=`; o `duty=` da quadrada; o envelope `attack`, `decay`, `sustain`, `release`; o filtro do `bass` com `cut=`, `res=` e `env=`; `glide=` e `vibrato=`) e o `fm` (`ratio=` e `index=`: a nota forte fica mais brilhante, e o brilho cai junto com o volume).
+- **Os nomes prontos:** `lead`, `strings` e `chip` são o `synth` com as opções escolhidas; `keys` e `organ`, o `fm`. Cada opção escrita muda só ela (`inst baixo chip wave=triangle`). O `wave=noise` faz o ruído afinado, que a nota colore: a caixa do chiptune.
+- **A bateria nova:** `tom`, `cymbal`, `shaker`, `perc` (de 0, a pele da conga, a 1, o metal do cowbell, sem afundar no meio) e `riser`, que sobe do tamanho da nota: `x - - -` segura a batida, como numa nota.
+- **O `glide=` olha a nota de antes do mesmo instrumento** (num acorde, a mais perto). Ele não conta como salto no aviso do loop. O `wave=` numa seção vale a seção inteira (`wave=saw>square` é erro), e o aviso do loop sabe o que cada nome pronto já escolhe: `wave=square` num `chip` não é troca.
+- **Os volumes começam parecidos:** cada timbre novo, sozinho, com `vol=0`, soa perto de −18 LUFS, medido com a mesma frase (os de acorde com o acorde segurado). Dois consertos de som que só os timbres novos têm: a quadrada estreita (`duty=0.25`) e a FM com `ratio=1` tinham um nível parado, que o envelope virava um baque grave; os dois saíram.
+- **Cada timbre novo tem a sua faixa** no aviso de nota fora da faixa, e as Propriedades do estúdio mostram as opções de cada um, com o padrão do nome pronto. O `wave=` é uma escolha, também na linha da seção.
+- **O exemplo do chiptune** (`exemplos/chiptune.ferret`) só usa o `chip`, até no baixo e no ruído da caixa; o capítulo 7 ganhou "Os timbres de cada estilo", o 4 ganhou a tabela nova, e a referência tem cada opção. **O exemplo dos timbres mudou de propósito:** ganhou os timbres novos no fim (de 12 para 28 compassos), e por isso o volume medido da música inteira e o começo dele mudaram um pouco. O resto continua igual, byte a byte.
+
+O som dos timbres novos espera o seu ouvido: o chiptune e o timbres, na página.

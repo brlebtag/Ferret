@@ -1,0 +1,6 @@
+# espera: e_onda.ferret:2:18 erro: wave=serra: as ondas são saw, square, triangle, sine, noise; dua
+inst serra synth wave=serra
+chords c : i
+section a bars=1 chords=c
+  serra : chord hold
+arrange a

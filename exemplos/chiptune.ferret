@@ -1,0 +1,45 @@
+# Chiptune: a onda quadrada do videogame (chip), o arpejo rápido, o vibrato e o baixo de onda triangular
+# O chip é um synth com as opções já escolhidas: wave=square, uma voz, sem filtro. O baixo troca a onda
+# (wave=triangle), a melodia ganha o vibrato= e escorrega de uma nota à outra na ponte (glide=).
+song tempo=150 key=G seed=8 room=0.6
+
+inst lead    chip  duty=0.5 vibrato=0.15 reverb=0.1 vol=-5
+inst arpejo  chip  duty=0.25 decay=0.08 sustain=0.3 reverb=0.1 vol=-13
+inst baixo   chip  wave=triangle release=0.02 vol=-2
+inst bumbo   kick  tune=60 decay=0.15 vol=-4
+inst ruido   chip  wave=noise decay=0.15 sustain=0 release=0.02 vol=-6
+inst chimbal hat   decay=0.02 tone=1 vol=-12
+
+chords heroi : I V vi IV
+chords ponte : vi IV I V
+
+pattern batida step=1/8
+  bumbo   : x . . x x . . . | x . . x x . x .
+  chimbal : x x x x x x x x | x x x x x x x x  vel=0.4..0.7
+
+# o ruído é um chip de onda noise: a nota escolhe a cor (mais aguda, mais chiada)
+pattern caixa step=1/8 oct=6
+  ruido : . . 1 . . . 1 . | . . 1 . . . 1 1
+
+pattern tema step=1/8 oct=5
+  lead : 1 - 3 5 8 - 7 5 | 7 - 5 2 5 - - . | 6 - 5 3 6 - 8 6 | 5 - 4 3 1 - - .
+
+pattern tema2 step=1/8 oct=5
+  lead : 3 - 1 3 6 - 5 3 | 4 - 3 4 6 - 8 - | 8 - 7 5 3 - 5 - | 7 - - - 5 - - .
+
+section intro bars=2 chords=heroi
+  arpejo : arp up 1/32 oct=4 vel=0.5..0.7
+  baixo  : root 1/8 oct=2 gate=0.6
+
+section a bars=8 chords=heroi
+  arpejo : arp up 1/32 oct=4 vel=0.5..0.7
+  baixo  : root 1/8 oct=2 gate=0.6
+  play batida caixa tema
+
+section b bars=4 chords=ponte
+  arpejo : arp up 1/32 oct=4 vel=0.5..0.7
+  baixo  : root 1/8 oct=2 gate=0.6
+  lead   : glide=0.06
+  play batida caixa tema2
+
+arrange intro a b loop=a

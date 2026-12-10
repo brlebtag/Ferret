@@ -35,8 +35,12 @@
   }
 
   // quanto cada tipo soa, para os volumes começarem parecidos: medido no timbres.ferret, cada um sozinho
-  // perto de −18 LUFS com vol=0 (o chimbal fica uns 6 dB abaixo, que é onde ele mora numa mistura)
-  const GAIN = { pluck: 0.5, bell: 0.3, pad: 0.2, bass: 0.26, kick: 0.53, snare: 0.63, clap: 0.95, hat: 0.8 };
+  // perto de −18 LUFS com vol=0 (o chimbal fica uns 4 dB abaixo, e o prato e o chocalho uns 2: é onde eles moram
+  // numa mistura). Os novos foram medidos com a mesma frase (arp updown 1/8; os de acorde, o pad, o strings, o
+  // organ e o keys, com o acorde: chord hold, e chord 1/2 no keys)
+  const GAIN = { pluck: 0.5, bell: 0.3, pad: 0.2, bass: 0.26, kick: 0.53, snare: 0.63, clap: 0.95, hat: 0.8,
+    synth: 0.28, lead: 0.27, strings: 0.13, chip: 0.17, fm: 0.36, keys: 0.24, organ: 0.09,
+    tom: 0.47, cymbal: 0.39, shaker: 0.34, perc: 0.47, riser: 0.42 };
 
   const add = (buf, i, v) => { if (i >= 0 && i < buf.length) buf[i] += v; };
 
@@ -270,7 +274,216 @@
     }
   }
 
-  const VOICES = { pluck, bell, pad, bass, kick, snare, clap, hat };
+  // ---------- o envelope das duas máquinas: sobe em attack, cai até sustain em decay (o decay é o tempo de cair
+  // 60 dB; com sustain=0, a nota some nele, como a corda), e sai em release depois do fim da nota ----------
+  function adsr(o, sr, ev, def) {
+    const attack = Math.max(0.001, o.attack ?? def.attack), decay = Math.max(0.005, o.decay ?? def.decay);
+    const sustain = Math.max(0, Math.min(1, o.sustain ?? def.sustain)), release = Math.max(0.005, o.release ?? def.release);
+    const noteN = Math.max(1, Math.floor(ev.durSec * sr)), relN = Math.ceil(release * sr);
+    const dK = Math.pow(10, -3 / (decay * sr)), relK = Math.pow(10, -3 / (release * sr)), atkN = attack * sr;
+    let env = 0, fall = 1;
+    // devolve o envelope da amostra n (chamada em ordem, uma vez por amostra)
+    const at = (n) => {
+      if (n < noteN) {
+        if (n < atkN) { const a = n / atkN; env = 0.5 - 0.5 * Math.cos(Math.PI * a); }
+        else { fall *= dK; env = sustain + (1 - sustain) * fall; }
+      } else env *= relK;
+      return env;
+    };
+    return { at, total: noteN + relN, decay, sustain };
+  }
+
+  // a altura de cada momento: escorrega da nota de antes (glide=, em segundos) e balança (vibrato=, em semitons,
+  // 5,5 vezes por segundo, entrando aos poucos depois de 0,15 s)
+  function pitchOf(o, ev, def) {
+    const f = mtof(ev.midi), glide = Math.max(0, o.glide ?? def.glide ?? 0), vib = o.vibrato ?? def.vibrato ?? 0;
+    const f0 = glide > 0 && ev.prev !== undefined && ev.prev !== null ? mtof(ev.prev) : f;
+    return (t) => {
+      let x = f;
+      if (f0 !== f && t < glide) x = f * Math.pow(f0 / f, 1 - t / glide);
+      if (vib) x *= Math.pow(2, vib / 12 * Math.sin(TAU * 5.5 * t) * Math.max(0, Math.min(1, (t - 0.15) / 0.3)));
+      return x;
+    };
+  }
+
+  // ---------- synth: uma ou duas ondas, uma ou mais vozes desafinadas, o filtro que abre no ataque ----------
+  // PRESETS: os nomes prontos (lead, strings, chip) são um synth com estas opções; o que a linha escreve vale por cima
+  const PRESETS = {
+    synth: { wave: 'saw', voices: 1, detune: 10, width: 0.5, duty: 0.5, attack: 0.005, decay: 0.4, sustain: 0.7, release: 0.15, cut: 12000, res: 0.1, env: 0, glide: 0, vibrato: 0 },
+    lead: { wave: 'saw', voices: 2, detune: 7, width: 0.3, duty: 0.5, attack: 0.004, decay: 0.6, sustain: 0.75, release: 0.12, cut: 2800, res: 0.25, env: 2, glide: 0.04, vibrato: 0.12 },
+    strings: { wave: 'saw', voices: 5, detune: 12, width: 0.9, duty: 0.5, attack: 0.35, decay: 1, sustain: 1, release: 0.7, cut: 3200, res: 0.05, env: 0, glide: 0, vibrato: 0.08 },
+    chip: { wave: 'square', voices: 1, detune: 0, width: 0, duty: 0.5, attack: 0.002, decay: 0.15, sustain: 0.75, release: 0.03, cut: 20000, res: 0, env: 0, glide: 0, vibrato: 0 },
+    fm: { ratio: 1, index: 2, attack: 0.003, decay: 1.5, sustain: 0, release: 0.3, vibrato: 0 },
+    keys: { ratio: 1, index: 1.6, attack: 0.002, decay: 2.2, sustain: 0, release: 0.35, vibrato: 0 },
+    organ: { ratio: 2, index: 0.9, attack: 0.008, decay: 0.2, sustain: 1, release: 0.06, vibrato: 0.08 },
+  };
+  function synthVoice(type) {
+    return (o0, ev, sr, rng, L, R, at) => {
+      const def = PRESETS[type], o = Object.assign({}, def, o0);
+      const waves = String(o.wave).split('+');
+      const V = Math.max(1, Math.min(16, Math.round(o.voices))), det = o.detune, width = V > 1 ? o.width : 0;
+      const duty = Math.max(0.05, Math.min(0.95, o.duty)), dc = 2 * duty - 1;
+      const env = adsr(o, sr, ev, def), pitch = pitchOf(o, ev, def);
+      const cutF = param(o, ev, 'cut', def.cut), resF = param(o, ev, 'res', def.res), envAmt = o.env, envT = env.decay / 3;
+      const voices = [];
+      for (let v = 0; v < V; v++) {
+        const spread = V > 1 ? (v / (V - 1)) * 2 - 1 : 0;
+        const cents = spread * det + (V > 1 ? (rng() - 0.5) * det * 0.15 : 0);
+        const pan = spread * width;
+        voices.push({ k: Math.pow(2, cents / 1200), dt: 0, ph: V > 1 ? rng() : 0, np: 0, nz: 0, gl: Math.cos((pan + 1) * Math.PI / 4) * Math.SQRT2, gr: Math.sin((pan + 1) * Math.PI / 4) * Math.SQRT2 });
+      }
+      const amp = (GAIN[type] || GAIN.synth) * Math.pow(ev.vel, 1.1) / Math.sqrt(V) / Math.sqrt(waves.length);
+      const fl = new SVF(sr), fr = new SVF(sr), stereo = V > 1 && width > 0;
+      for (let n = 0; n < env.total; n++) {
+        const t = n / sr;
+        if ((n & 15) === 0) {
+          const f = pitch(t);
+          for (const vo of voices) vo.dt = Math.min(0.45, f * vo.k / sr);
+          const c = cutF(t) * (1 + envAmt * Math.exp(-t / envT)), res = resF(t);
+          fl.set(c, res); if (stereo) fr.set(c, res);
+        }
+        let l = 0, r = 0;
+        for (const vo of voices) {
+          const ph = vo.ph, dt = vo.dt;
+          let s = 0;
+          for (const w of waves) {
+            if (w === 'saw') s += 2 * ph - 1 - blep(ph, dt);
+            else if (w === 'square') s += (ph < duty ? 1 : -1) - dc + blep(ph, dt) - blep((ph - duty + 1) % 1, dt); // sem o nível contínuo do duty
+            else if (w === 'triangle') s += 4 * Math.abs(ph - 0.5) - 1;
+            else if (w === 'sine') s += Math.sin(TAU * ph);
+            else {
+              // noise: um valor sorteado, trocado 16 vezes por volta (como no sfx: a nota muda a cor do ruído)
+              vo.np += Math.min(1, dt * 16);
+              if (vo.np >= 1 || n === 0) { vo.np -= Math.floor(vo.np); vo.nz = rng() * 2 - 1; }
+              s += vo.nz;
+            }
+          }
+          vo.ph = ph + dt; if (vo.ph >= 1) vo.ph -= 1;
+          l += s * vo.gl; r += s * vo.gr;
+        }
+        const e = env.at(n) * amp;
+        if (stereo) { add(L, at + n, fl.run(l) * e); add(R, at + n, fr.run(r) * e); }
+        else { const v = fl.run(l) * e; add(L, at + n, v); add(R, at + n, v); }
+      }
+    };
+  }
+
+  // ---------- fm: uma onda (a moduladora, em ratio= vezes a nota) mexe na outra; index= é quanto ela mexe ----------
+  // O brilho segue o volume: a nota começa brilhante e escurece enquanto cai (o piano elétrico, o sino de metal)
+  function fmVoice(type) {
+    return (o0, ev, sr, rng, L, R, at) => {
+      const def = PRESETS[type], o = Object.assign({}, def, o0);
+      const env = adsr(o, sr, ev, def), pitch = pitchOf(o, ev, def);
+      const ratio = Math.max(0.01, o.ratio), index = Math.max(0, o.index) * (0.55 + 0.45 * ev.vel);
+      const amp = (GAIN[type] || GAIN.fm) * Math.pow(ev.vel, 1.1);
+      let pc = rng(), pm = rng(), f = mtof(ev.midi);
+      // com ratio=1, uma das faixas da FM cai em 0 Hz (um nível contínuo, que o envelope vira um baque): um corte
+      // de grave em 20 Hz tira ele
+      const hpR = 1 - TAU * 20 / sr;
+      let hx = 0, hy = 0;
+      for (let n = 0; n < env.total; n++) {
+        if ((n & 15) === 0) f = pitch(n / sr);
+        const e = env.at(n);
+        const mod = Math.sin(TAU * pm) * index * e;
+        const x = Math.sin(TAU * pc + mod) * e * amp;
+        hy = x - hx + hpR * hy; hx = x;
+        if (hy > -1e-30 && hy < 1e-30) hy = 0; // nada de subnormais
+        pc += f / sr; if (pc >= 1) pc -= 1;
+        pm += f * ratio / sr; if (pm >= 1) pm -= Math.floor(pm);
+        add(L, at + n, hy); add(R, at + n, hy);
+      }
+    };
+  }
+
+  // ---------- a bateria nova ----------
+  // tom: o bumbo mais agudo, que desce um pouco; tone= é o quanto da baqueta se ouve
+  function tom(o, ev, sr, rng, L, R, at) {
+    const tune = o.tune ?? 110, decay = o.decay ?? 0.45, tone = o.tone ?? 0.3;
+    const total = Math.ceil(decay * 1.5 * sr), amp = GAIN.tom * Math.pow(ev.vel, 1.2);
+    const lp = new SVF(sr); lp.set(3000, 0);
+    let ph = 0;
+    for (let n = 0; n < total; n++) {
+      const t = n / sr;
+      ph += (tune + tune * 0.7 * Math.exp(-t / 0.04)) / sr;
+      const body = Math.sin(TAU * ph) * Math.exp(-t / (decay * 0.35));
+      const stick = lp.run(rng() * 2 - 1) * Math.exp(-t / 0.005) * tone;
+      let v = Math.tanh(1.3 * (body + stick)) * amp;
+      if (n < 24) v *= n / 24;
+      add(L, at + n, v); add(R, at + n, v);
+    }
+  }
+  // o prato: o metal do chimbal, mais grave e mais longo (decay= é o tempo de sumir: 0.3 é curto, 2 é o prato de ataque)
+  function cymbal(o, ev, sr, rng, L, R, at) {
+    const decay = Math.max(0.05, o.decay ?? 1.4), tone = o.tone ?? 0.5;
+    const total = Math.ceil(decay * sr), amp = GAIN.cymbal * Math.pow(ev.vel, 1.2);
+    const fr = [205.3, 304.4, 369.6, 522.7, 540, 800, 1126, 1457].map((x) => x * 1.12);
+    const ph = fr.map(() => rng());
+    const hp = new SVF(sr), bp = new SVF(sr);
+    hp.set(3500 + 3000 * tone, 0.05); bp.set(7000 + 3000 * tone, 0.1);
+    const k = Math.pow(10, -3 / (decay * sr));
+    let e = 1;
+    for (let n = 0; n < total; n++) {
+      let m = 0;
+      for (let j = 0; j < fr.length; j++) { ph[j] += fr[j] / sr; if (ph[j] >= 1) ph[j] -= 1; m += ph[j] < 0.5 ? 1 : -1; }
+      const s = m / fr.length * 0.5 + (rng() * 2 - 1) * 0.5;
+      bp.run(s); hp.run(bp.band + 0.3 * s);
+      e *= k;
+      let v = hp.high * (n < 0.01 * sr ? 1.6 : 1) * e * 1.8 * amp;
+      if (n < 48) v *= n / 48;
+      add(L, at + n, v); add(R, at + n, v);
+    }
+  }
+  // o chocalho: um chiado que cresce um pouco antes de cair (a mão sacudindo)
+  function shaker(o, ev, sr, rng, L, R, at) {
+    const decay = Math.max(0.01, o.decay ?? 0.08), tone = o.tone ?? 0.5;
+    const total = Math.ceil((0.02 + decay * 6) * sr), amp = GAIN.shaker * Math.pow(ev.vel, 1.2);
+    const bp = new SVF(sr), hp = new SVF(sr);
+    bp.set(4500 + 5000 * tone, 0.3); hp.set(2500, 0);
+    for (let n = 0; n < total; n++) {
+      const t = n / sr;
+      const e = t < 0.02 ? Math.pow(t / 0.02, 2) : Math.exp(-(t - 0.02) / decay);
+      bp.run(rng() * 2 - 1); hp.run(bp.band);
+      const v = hp.high * e * 2 * amp;
+      add(L, at + n, v); add(R, at + n, v);
+    }
+  }
+  // a percussão de mão: tone=0 é a pele (conga, bloco de madeira, pelo tune=), tone=1 é o metal (o cowbell)
+  function perc(o, ev, sr, rng, L, R, at) {
+    const tune = o.tune ?? 400, decay = Math.max(0.01, o.decay ?? 0.15), tone = Math.max(0, Math.min(1, o.tone ?? 0.3));
+    const total = Math.ceil(decay * 4 * sr), amp = GAIN.perc * Math.pow(ev.vel, 1.2);
+    const bp = new SVF(sr); bp.set(tune * 2.2, 0.5);
+    let p1 = 0, p2 = 0, p3 = 0;
+    for (let n = 0; n < total; n++) {
+      const t = n / sr;
+      p1 += (tune * (1 + 0.5 * Math.exp(-t / 0.008))) / sr;
+      const skin = Math.sin(TAU * p1) * Math.exp(-t / (decay * 0.5)) * 1.3;
+      p2 += tune / sr; if (p2 >= 1) p2 -= 1;
+      p3 += tune * 1.48 / sr; if (p3 >= 1) p3 -= 1;
+      const metal = bp.run((p2 < 0.5 ? 1 : -1) + (p3 < 0.5 ? 1 : -1)) * Math.exp(-t / decay) * 0.42; // a pele e o metal soam parecidos
+      let v = (Math.cos(tone * Math.PI / 2) * skin + Math.sin(tone * Math.PI / 2) * metal) * amp; // a mistura não afunda no meio
+      if (n < 12) v *= n / 12;
+      add(L, at + n, v); add(R, at + n, v);
+    }
+  }
+  // o ruído que sobe: do tamanho da nota (x - - - segura), o filtro sobe e o volume cresce; tone= é até onde ele sobe
+  function riser(o, ev, sr, rng, L, R, at) {
+    const tone = Math.max(0, Math.min(1, o.tone ?? 0.6));
+    const noteN = Math.max(1, Math.floor(ev.durSec * sr)), fade = Math.floor(0.03 * sr), total = noteN + fade;
+    const amp = GAIN.riser * Math.pow(ev.vel, 1.2), top = 3000 + 9000 * tone;
+    const bpl = new SVF(sr), bpr = new SVF(sr);
+    for (let n = 0; n < total; n++) {
+      const x = Math.min(1, n / noteN);
+      if ((n & 15) === 0) { const c = 250 * Math.pow(top / 250, x); bpl.set(c, 0.55); bpr.set(c, 0.55); }
+      let e = x * x;
+      if (n >= noteN) e *= 1 - (n - noteN) / fade;
+      bpl.run(rng() * 2 - 1); bpr.run(rng() * 2 - 1); // o passa-faixa sai em .band (o run devolve o passa-baixa)
+      add(L, at + n, bpl.band * e * amp); add(R, at + n, bpr.band * e * amp);
+    }
+  }
+
+  const VOICES = { pluck, bell, pad, bass, kick, snare, clap, hat, tom, cymbal, shaker, perc, riser,
+    synth: synthVoice('synth'), lead: synthVoice('lead'), strings: synthVoice('strings'), chip: synthVoice('chip'),
+    fm: fmVoice('fm'), keys: fmVoice('keys'), organ: fmVoice('organ') };
 
   // ---------- os efeitos (sfx): ondas simples, a altura e o filtro indo de um valor a outro ----------
   // e: { waves, pitch:[de, para] (Hz), time, attack, cut:[de, para] ou null, res, duty }. rng: o sorteio do ruído.
@@ -316,5 +529,5 @@
     VOICES[inst.type](ev.o ? Object.assign({}, inst.opts, ev.o) : inst.opts, ev, sr, rng, L, R, at);
   }
 
-  F.synth = { playNote, SVF, GAIN, sfxSound, param, blep };
+  F.synth = { playNote, SVF, GAIN, PRESETS, sfxSound, param, blep };
 })(globalThis.Ferret = globalThis.Ferret || {});

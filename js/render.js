@@ -19,7 +19,7 @@
   function instKey(score, name, from, N, evs) {
     const inst = score.insts[name];
     const opts = Object.keys(inst.opts).filter((k) => !MIX_OPTS.has(k)).sort().map((k) => [k, inst.opts[k]]);
-    return JSON.stringify([name, inst.type, opts, score.song.tempo, score.song.seed, from, N, evs.map((e) => (e.o ? [e.t, e.dur, e.midi, e.vel, e.o, e.ramp || 0] : [e.t, e.dur, e.midi, e.vel]))]);
+    return JSON.stringify([name, inst.type, opts, score.song.tempo, score.song.seed, from, N, evs.map((e) => (e.o || e.prev !== undefined ? [e.t, e.dur, e.midi, e.vel, e.o || 0, e.ramp || 0, e.prev ?? null] : [e.t, e.dur, e.midi, e.vel]))]);
   }
 
   // O valor de uma opção da mistura (vol, pan, reverb) no tempo t (em semibreves): a da seção em que t está (de a

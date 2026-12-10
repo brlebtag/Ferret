@@ -5,21 +5,37 @@
   'use strict';
   const T = F.theory;
 
-  const INST_TYPES = ['pluck', 'bell', 'pad', 'bass', 'kick', 'snare', 'clap', 'hat'];
-  const DRUMS = new Set(['kick', 'snare', 'clap', 'hat']);
+  const INST_TYPES = ['pluck', 'bell', 'pad', 'bass', 'synth', 'fm', 'lead', 'keys', 'organ', 'strings', 'chip',
+    'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser'];
+  const DRUMS = new Set(['kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser']);
+  // as duas máquinas (synth e fm) e os nomes prontos feitos com elas: lead é um synth com as opções já escolhidas
+  const BASE = { lead: 'synth', strings: 'synth', chip: 'synth', keys: 'fm', organ: 'fm' };
+  const SYNTH_OPTS = ['wave', 'voices', 'detune', 'width', 'duty', 'attack', 'decay', 'sustain', 'release', 'cut', 'res', 'env', 'glide', 'vibrato'];
+  const FM_OPTS = ['ratio', 'index', 'attack', 'decay', 'sustain', 'release', 'vibrato'];
   const INST_OPTS = {
     common: ['vol', 'pan', 'reverb'],
     pluck: ['decay', 'bright'],
     bell: ['decay', 'bright'],
     pad: ['voices', 'detune', 'attack', 'release', 'cut', 'res', 'width'],
     bass: ['cut', 'res', 'env', 'attack', 'release', 'sub', 'drive'],
+    synth: SYNTH_OPTS, lead: SYNTH_OPTS, strings: SYNTH_OPTS, chip: SYNTH_OPTS,
+    fm: FM_OPTS, keys: FM_OPTS, organ: FM_OPTS,
     kick: ['tune', 'decay'],
     snare: ['tune', 'decay', 'tone'],
     clap: ['decay', 'tone'],
     hat: ['decay', 'tone'],
+    tom: ['tune', 'decay', 'tone'],
+    cymbal: ['decay', 'tone'],
+    shaker: ['decay', 'tone'],
+    perc: ['tune', 'decay', 'tone'],
+    riser: ['tone'],
   };
   // a faixa em que cada timbre soa bem (MIDI); fora dela o --check avisa
-  const RANGE = { bass: [24, 60], pad: [36, 96], pluck: [36, 96], bell: [55, 108] };
+  const RANGE = { bass: [24, 60], pad: [36, 96], pluck: [36, 96], bell: [55, 108],
+    synth: [24, 108], fm: [24, 108], lead: [48, 96], keys: [36, 96], organ: [36, 96], strings: [36, 96], chip: [36, 108] };
+  // o wave= é a única opção de palavra: uma onda, ou duas juntas (wave=saw+square)
+  const WAVES = ['saw', 'square', 'triangle', 'sine', 'noise'];
+  const waveOk = (v) => String(v).split('+').every((w) => WAVES.includes(w));
   // as opções do timbre numa seção: as da mistura mudam como um botão girando; as do filtro andam dentro da nota
   const MIX_KEYS = ['vol', 'pan', 'reverb'];
   const RAMP_KEYS = ['cut', 'res'];
@@ -364,7 +380,12 @@
           else warn(ln, r.col, `"${r.w}" sobrando no inst ${name}; ele é ignorado`);
         }
         const o = {};
-        for (const k of known) if (opts[k] !== undefined) o[k] = num(opts, k, 0, ln);
+        for (const k of known) {
+          if (opts[k] === undefined) continue;
+          if (k !== 'wave') { o[k] = num(opts, k, 0, ln); continue; }
+          if (!waveOk(opts[k])) fail(ln, opts['@wave'] || ws[2].col, `wave=${opts[k]}: as ondas são ${WAVES.join(', ')}; duas juntas com + (wave=saw+square)`);
+          o[k] = String(opts[k]);
+        }
         insts[name] = { name, type, opts: o, line: ln, drum: DRUMS.has(type), index: Object.keys(insts).length };
       } else if (cmd === 'chords') {
         const cs = colonSplit(ws.slice(1));
@@ -715,8 +736,12 @@
             continue;
           }
           const parts = String(it.opts[k]).split('>');
-          const vals = parts.map(Number);
-          if (parts.length > 2 || vals.some((v) => !Number.isFinite(v))) fail(it.line, col, `${k}=${it.opts[k]}: use um número (${k}=1200) ou dois, de um ao outro ao longo da seção (${k}=400>4000)`);
+          let vals = parts.map(Number);
+          // a onda troca de uma vez, na seção inteira (não anda de uma à outra)
+          if (k === 'wave') {
+            if (parts.length > 1 || !waveOk(it.opts[k])) fail(it.line, col, `wave=${it.opts[k]}: a onda vale a seção inteira (sem >): ${WAVES.join(', ')}, ou duas juntas (wave=saw+square)`);
+            vals = [String(it.opts[k])];
+          } else if (parts.length > 2 || vals.some((v) => !Number.isFinite(v))) fail(it.line, col, `${k}=${it.opts[k]}: use um número (${k}=1200) ou dois, de um ao outro ao longo da seção (${k}=400>4000)`);
           if (/^(cut|tune)$/.test(k) && vals.some((v) => v <= 0)) fail(it.line, col, `${k}=${it.opts[k]}: a frequência precisa ser maior que 0`);
           const dup = autos.find((a) => a.inst === it.inst && a.key === k && a.t0 === t0);
           if (dup) fail(it.line, col, `o ${k}= de ${it.inst} já está escrito nesta seção, na linha ${dup.line}. Deixe um só`);
@@ -876,16 +901,21 @@
     const lastSec = secList[secList.length - 1], firstLoop = secList.find((s) => Math.abs(s.start - loopStart) < 1e-9);
     const heard = lastSec && firstLoop && secList.some((s, i) => i > 0 && secList[i - 1].name === lastSec.name && s.name === firstLoop.name);
     if (loopStart !== null && !heard) {
-      const fv = (v) => (v === undefined ? 'do inst' : String(+v.toFixed(3)));
+      const fv = (v) => (v === undefined ? 'do inst' : typeof v !== 'number' ? String(v) : String(+v.toFixed(3))); // o wave= é uma palavra
       const sounds = (nm, a, b) => events.some((e) => e.inst === nm && e.t < b - 1e-9 && e.t + e.dur > a + 1e-9);
       const jumps = new Map(); // a linha que avisa -> os saltos dela
       for (const ik of new Set(autos.map((a) => `${a.inst}|${a.key}`))) {
-        const [nm, k] = ik.split('|'), list = autos.filter((a) => a.inst === nm && a.key === k), base = insts[nm].opts[k];
+        const [nm, k] = ik.split('|'), list = autos.filter((a) => a.inst === nm && a.key === k);
+        // sem a opção no inst, vale a do nome pronto (o chip já é wave=square); o synth.js carrega depois, mas a
+        // conta só roda na hora de ler a música
+        const preset = (F.synth && F.synth.PRESETS[insts[nm].type]) || {};
+        const base = insts[nm].opts[k] !== undefined ? insts[nm].opts[k] : preset[k];
+        if (k === 'glide') continue; // o glide= é o jeito de ir de uma nota à outra: não salta
         if (!sounds(nm, t0 - barWn, t0) || !sounds(nm, loopStart, loopStart + barWn)) continue;
         const inA = list.find((a) => loopStart >= a.t0 - 1e-9 && loopStart < a.t1 - 1e-9);
         const v0 = inA ? autoValue(inA, (loopStart - inA.t0) / (inA.t1 - inA.t0)) : base;
         const last = list.find((a) => Math.abs(a.t1 - t0) < 1e-9), v1 = last ? last.b : base;
-        if (v0 === v1 || (v0 !== undefined && v1 !== undefined && Math.abs(v0 - v1) <= 1e-6 * Math.max(1, Math.abs(v0)))) continue;
+        if (v0 === v1 || (typeof v0 === 'number' && typeof v1 === 'number' && Math.abs(v0 - v1) <= 1e-6 * Math.max(1, Math.abs(v0)))) continue;
         const at = last || inA;
         if (!jumps.has(at.line)) jumps.set(at.line, { col: at.col, nm, list: [], ex: null, same: false });
         const j = jumps.get(at.line);
@@ -903,6 +933,19 @@
     for (const e of events) applyFeel(e);
     for (const st of stingerList) for (const e of st.events) applyFeel(e);
     events.sort((a, b) => a.t - b.t || (a.midi || 0) - (b.midi || 0) || (a.inst < b.inst ? -1 : a.inst > b.inst ? 1 : 0));
+    // o glide= (a nota escorrega da anterior): cada nota de um synth (e dos nomes prontos dele) guarda a nota de
+    // antes do mesmo instrumento; num acorde, a mais perto dela
+    const glides = new Set(Object.keys(insts).filter((n) => (BASE[insts[n].type] || insts[n].type) === 'synth'));
+    if (glides.size) {
+      const st = {};
+      for (const e of events) {
+        if (!glides.has(e.inst) || e.midi === null) continue;
+        const s = st[e.inst] || (st[e.inst] = { t: -1, cur: [], before: [] });
+        if (e.t > s.t + 1e-9) { if (s.cur.length) s.before = s.cur; s.cur = []; s.t = e.t; }
+        s.cur.push(e.midi);
+        if (s.before.length) e.prev = s.before.reduce((m, x) => (Math.abs(x - e.midi) < Math.abs(m - e.midi) ? x : m));
+      }
+    }
     warnings.sort((a, b) => a.line - b.line || a.col - b.col);
     const conversa = { notes, choices: Object.values(chooses), locks: talk(text).locks };
     // o que foi escrito, para o estúdio da página (js/edit.js): as linhas de cada coisa, com as palavras e as colunas
@@ -912,5 +955,5 @@
       layers: layers.map((l) => ({ name: l.name, insts: l.insts.map((x) => x.w), off: l.off, line: l.line })) };
   }
 
-  F.lang = { parse, talk, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, MIX_KEYS, RAMP_KEYS, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, SFX_WAVES, SFX_OPTS };
+  F.lang = { parse, talk, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, MIX_KEYS, RAMP_KEYS, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS };
 })(globalThis.Ferret = globalThis.Ferret || {});

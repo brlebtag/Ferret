@@ -76,7 +76,12 @@ arrange a loop=a
 | `bell` | caixinha de música: melodia por cima | G3 a C8 |
 | `pad` | o tapete longo: `chord hold` | C2 a C7 |
 | `bass` | o baixo: `root 1/4` ou um pattern | C1 a C4 |
+| `synth` `fm` | as máquinas: `wave=` (saw, square, triangle, sine, noise), `glide=`, `vibrato=`; o `fm` com `ratio=` e `index=` | C1 a C8 |
+| `lead` | a melodia de sintetizador | C3 a C7 |
+| `keys` `organ` `strings` | piano elétrico, órgão, cordas: os acordes | C2 a C7 |
+| `chip` | a onda quadrada do videogame (o baixo: `wave=triangle`) | C2 a C8 |
 | `kick` `snare` `clap` `hat` | a bateria, só em pattern (`x`, `X` forte) | — |
+| `tom` `cymbal` `shaker` `perc` `riser` | tom, prato, chocalho, conga e cowbell (`perc tone=`), o ruído que sobe (`x - - -` segura) | — |
 
 - **O volume final é medido:** a música é levada ao `target=` (−16 LUFS, a meta de jogo). O `vol=` de cada instrumento é o equilíbrio entre eles.
 - **Dois instrumentos na mesma faixa brigam:** o `--check` diz os compassos e quem cobre quem. Mude a oitava (`oct=`) de um deles ou baixe o outro.
@@ -139,6 +144,6 @@ Com `--json`, o `--check`, o `--info`, o `--at`, o `--diff` e o `--notes` saem n
 | todo comando, com as opções e os padrões | `docs/guia/referencia.md` |
 | a conversa (`note`, `ask`, `choose`, `lock`) | `docs/guia/referencia.md`, "A conversa" |
 | os avisos e o que fazer | `docs/guia/referencia.md`, "Os avisos" |
-| músicas inteiras | `exemplos/floresta.ferret`, `exemplos/lofi.ferret`, `exemplos/house.ferret` e `exemplos/timbres.ferret` |
+| músicas inteiras | `exemplos/floresta.ferret`, `exemplos/lofi.ferret`, `exemplos/house.ferret`, `exemplos/chiptune.ferret` e `exemplos/timbres.ferret` |
 | outros estilos (lo-fi, pista, chiptune…) | `docs/guia/07-outros-estilos.md` |
 | o que vem pela frente | `docs/planos/` |

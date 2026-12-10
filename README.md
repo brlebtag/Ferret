@@ -44,6 +44,7 @@ arrange a loop=a
 - **Efeitos de jogo:** `sfx moeda square pitch=B5>E6 time=0.14 variations=4` faz a moeda, o pulo, a explosão (ondas simples, a altura e o filtro indo de um valor a outro), com versões que o jogo sorteia; `stinger achou : sino 1 3 5 8` é um toque curto da música, que o jogo toca por cima dela. O [exemplo dos efeitos](exemplos/efeitos.ferret) é um arquivo só de efeitos ([referência](docs/guia/referencia.md#sfx-os-efeitos)).
 - **Outros estilos:** `swing=0.6` dá o balanço do lo-fi e do jazz; `x3` é o rufo, `x?` a batida que toca às vezes (sorteada de novo a cada volta), `euclid 3 8` espalha as batidas por igual e `loose=8ms` deixa o tempo um pouco solto, como de gente. O [exemplo do lo-fi](exemplos/lofi.ferret) usa tudo isso ([guia, cap. 7](docs/guia/07-outros-estilos.md)).
 - **O som que muda aos poucos:** uma opção do timbre escrita numa seção vale só ali, e `cut=900>5000` vai de um valor ao outro ao longo dela: o filtro que abre, o tapete que cresce (`vol=-10>-4`). A folha de conferência mostra cada curva. O [exemplo do house](exemplos/house.ferret) tem a subida inteira ([guia, cap. 7](docs/guia/07-outros-estilos.md#o-som-que-muda-aos-poucos-a-subida-da-pista)).
+- **Os timbres de cada estilo:** além dos timbres de jogo, as máquinas `synth` (`wave=saw`, `square`, `triangle`, `sine`, `noise`, `glide=`, `vibrato=`) e `fm`, os nomes prontos feitos com elas (`lead`, `keys`, `organ`, `strings` e o `chip` do videogame antigo) e a bateria nova: `tom`, `cymbal`, `shaker`, `perc` e o `riser`, que sobe antes da batida voltar ([guia, cap. 7](docs/guia/07-outros-estilos.md#os-timbres-de-cada-estilo-um-chiptune)).
 - **Avisos que ajudam:** compasso com passos de menos, nota fora da faixa do instrumento, nota fora do tom e do acorde num tempo forte, um instrumento que mal se ouve, instrumentos que brigam na mesma faixa, o limitador apertando demais. Todos com linha e coluna e o que fazer ([referência](docs/guia/referencia.md#os-avisos)).
 - **Conferir sem ouvir:** a folha de conferência (`--contact`) mostra a música inteira numa imagem; `--at 9` diz que linhas tocam no compasso 9; `--diff` diz o que mudou de uma versão para outra. Assim o Claude confere uma música antes de você ouvir, e você aponta um problema pelo número do compasso ([guia, cap. 6](docs/guia/06-conferir-e-conversar.md)).
 
@@ -83,7 +84,7 @@ Todos os comandos e as opções estão na [referência](docs/guia/referencia.md#
 
 ## Os instrumentos
 
-Oito timbres, todos calculados a partir de contas (osciladores, filtros, uma corda simulada):
+Vinte timbres, todos calculados a partir de contas (osciladores, filtros, uma corda simulada):
 
 | tipo | o som |
 |---|---|
@@ -91,7 +92,10 @@ Oito timbres, todos calculados a partir de contas (osciladores, filtros, uma cor
 | `bell` | caixinha de música |
 | `pad` | um tapete de som longo, de várias vozes |
 | `bass` | baixo de sintetizador |
+| `synth` `fm` | as duas máquinas que se ajustam muito: o sintetizador (uma ou duas ondas, `wave=saw`, `square`, `triangle`, `sine`, `noise`; o filtro, o `glide=`, o `vibrato=`) e a síntese FM (uma onda mexe na outra) |
+| `lead` `keys` `organ` `strings` `chip` | os nomes prontos feitos com elas: a melodia de sintetizador, o piano elétrico, o órgão, as cordas e a onda quadrada do videogame |
 | `kick` `snare` `clap` `hat` | bumbo, caixa, palmas e chimbal |
+| `tom` `cymbal` `shaker` `perc` `riser` | tom, prato, chocalho, percussão de mão (conga, bloco, cowbell) e o ruído que sobe |
 
 O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho. O [capítulo 4 do guia](docs/guia/04-timbres-e-mistura.md) mostra cada um, com o volume, o lado e a sala, e a [referência](docs/guia/referencia.md#inst-os-instrumentos) tem as opções de cada timbre.
 
@@ -101,7 +105,7 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho. O [capítulo 
 |---|---|
 | `js/theory.js` | tons, escalas, graus e acordes; empilha as notas de um acorde perto do anterior |
 | `js/lang.js` | o leitor: texto `.ferret` → notas no tempo, com os erros e avisos; e a conversa (`note`, `ask`, `choose`, `lock`) |
-| `js/synth.js` | os oito timbres, nota por nota |
+| `js/synth.js` | os timbres, nota por nota |
 | `js/fx.js` | a sala (reverb), a medida de volume (LUFS), o limitador e o WAV |
 | `js/render.js` | da partitura ao som: mistura, sala, volume final e o loop sem emenda |
 | `js/check.js` | os avisos que dependem do som |

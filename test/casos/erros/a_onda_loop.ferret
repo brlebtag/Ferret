@@ -1,0 +1,9 @@
+# espera: o timbre é outro (wave saw → square)
+song tempo=120 key=C
+inst som chip
+chords c : I V
+section a bars=2 chords=c
+  som : arp up 1/8 oct=5
+section b bars=2 chords=c
+  som : arp up 1/8 oct=5 wave=saw
+arrange a b loop=a

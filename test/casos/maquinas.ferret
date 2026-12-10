@@ -1,0 +1,34 @@
+# As duas máquinas e os nomes prontos: duas ondas juntas, a onda trocada numa seção, o glide num acorde e numa
+# melodia, o vibrato, a FM que não é afinada (ratio=3.5), o ruído do chip e a bateria nova (o riser segura com -).
+song tempo=112 key=Am seed=6
+inst duas    synth wave=saw+square voices=2 detune=6 cut=2500 env=2 vol=-6
+inst melodia lead  glide=0.08 vol=-4
+inst sinos   fm    ratio=3.5 index=3 decay=1.2 vol=-8
+inst teclas  keys  vol=-6
+inst ruido   chip  wave=noise decay=0.2 sustain=0 vol=2
+inst tom     tom   tune=90
+inst prato   cymbal decay=0.8 vol=-6
+inst chocalho shaker vol=-10
+inst conga   perc  tone=0.2
+inst sobe    riser tone=0.8 vol=-6
+chords c : i VI III VII
+pattern tema step=1/8 oct=5
+  melodia : 5 - 6 5 3 - 1 - | 3 4 5 - 8 - 7 - | 6 - 5 - 3 - 5 - | 4 - 3 - 2 - . .
+pattern pele
+  tom      : . . . . . . . . . . . . x . x . | . . . . . . . . . . . . x x x x
+  conga    : x . . x . . x . x . . x . . x . | x . . x . . x . x . . x . . x .
+  chocalho : x x x x x x x x x x x x x x x x | x x x x x x x x x x x x x x x x  vel=0.3..0.6
+  prato    : x . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . .
+pattern subida
+  sobe : x - - - - - - - - - - - - - - - | x - - - - - - - . . . . . . . .
+section a bars=4 chords=c
+  duas    : chord 1/4 oct=3
+  sinos   : arp up 1/8 oct=5 vel=0.3..0.5
+  ruido   : root 1/8 oct=6
+  play tema pele
+section b bars=4 chords=c
+  duas    : chord 1/4 oct=3 wave=triangle
+  teclas  : chord 1/2 oct=4
+  melodia : vibrato=0.3
+  play tema subida
+arrange a b
