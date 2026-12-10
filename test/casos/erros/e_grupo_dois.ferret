@@ -1,0 +1,9 @@
+# espera: e_grupo_dois.ferret:6:15 erro: o a está duas vezes no grupo g
+song key=Dm
+inst a strings midi=violins
+inst b strings midi=cellos
+chords c : i iv
+group g : a b a
+section s bars=2 chords=c
+  g : chord hold
+arrange s

@@ -1,0 +1,20 @@
+# saída: 0
+compasso 6 de 12 · seção b · acorde Dm · de 0:14,3 a 0:17,1
+volume ali: -18,8 LUFS; cada um sozinho: baixos -23, trompa1 -24, trompa2 -26, flauta -28, trompa3 -28, violas -29, celos -29, oboe -31, violinos -31
+
+as linhas que tocam aqui:
+  linha 31: cordas : chord x . . x . . x . gate=0.6 dyn=mf
+    baixos, 3 notas: D2 D2 D2
+    celos, 3 notas: F3 F3 F3
+    violas, 3 notas: D4 D4 D4
+    violinos, 3 notas: A4 A4 A4
+  linha 32: metais : chord hold
+    trompa1, 1 nota: A3
+    trompa2, 1 nota: D3
+    trompa3, 1 nota: F4
+  linha 33: play melodia with=flauta,oboe up=7   (pattern melodia, pelo with=)
+    flauta, 1 nota: F5
+    oboe, 1 nota: F5
+
+o timbre que a seção muda aqui:
+  linha 31: baixos, celos, violas e violinos dyn=mf

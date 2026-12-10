@@ -81,6 +81,12 @@
     trombone: [57, 40, 74, 'o trombone'], trombones: [57, 40, 74, 'os trombones'], tuba: [58, 26, 65, 'a tuba'],
     timpani: [47, 38, 60, 'o tímpano'], celesta: [8, 60, 108, 'a celesta'], glockenspiel: [9, 79, 108, 'o glockenspiel'], chimes: [14, 60, 77, 'os sinos'],
   };
+  // a faixa de um instrumento: a do instrumento de verdade (o nome no midi=, ou o número do mesmo programa), ou a boa do timbre
+  function rangeOf(inst) {
+    const m = inst.opts.midi;
+    const mi = MIDI_INST[m] || (/^\d+$/.test(String(m)) ? Object.values(MIDI_INST).find((x) => x[0] === Number(m) - 1) : null);
+    return mi ? [mi[1], mi[2]] : RANGE[inst.type];
+  }
   const MIDI_DRUM = { bassdrum: [35, 'o bumbo da orquestra'], cymbals: [49, 'os pratos'], triangle: [81, 'o triângulo'] };
   // as opções do timbre numa seção: as da mistura mudam como um botão girando; as do filtro andam dentro da nota.
   // A força (dyn=) também é da mistura, nos timbres de hoje: ela muda o volume
@@ -393,7 +399,7 @@
       return null;
     }
 
-    const chooses = {}, notes = [], layers = [], sfx = {}, stingers = {};
+    const chooses = {}, notes = [], layers = [], sfx = {}, stingers = {}, groups = {};
     const lines = text.replace(/^﻿/, '').split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
       const ln = i + 1;
@@ -420,7 +426,7 @@
           block.tracks.push({ inst: nm, instCol: cs.name.col, steps: rest, opts, line: ln });
         } else {
           if (ws[0].w === 'play') {
-            const { rest, opts } = splitOpts(ws.slice(1), ln, ['vel', 'up']);
+            const { rest, opts } = splitOpts(ws.slice(1), ln, ['vel', 'up', 'with']);
             if (!rest.length) fail(ln, ws[0].col, 'play sem pattern. Ex.: play batida tema');
             if (opts.up !== undefined && !(/^[+-]?\d+$/.test(opts.up) && Math.abs(Number(opts.up)) <= 21)) fail(ln, opts['@up'], `up=${opts.up}: use um número inteiro de graus, como up=2 (o tema dois graus acima) ou up=-3 (três abaixo)`);
             block.items.push({ kind: 'play', pats: rest, opts, line: ln });
@@ -623,6 +629,21 @@
         };
         if (!Number.isInteger(e.variations)) fail(ln, opts['@variations'], `variations=${opts.variations}: use um número inteiro de versões, de 1 a 16`);
         sfx[name] = e;
+      } else if (cmd === 'group') {
+        // o grupo da orquestra: group cordas : violinos violas celos baixos. Numa seção, cordas : chord hold reparte
+        // o acorde entre eles, cada um na sua faixa
+        const cs = colonSplit(ws.slice(1));
+        if (!cs) fail(ln, ws[0].col, 'group precisa de nome e dois-pontos. Ex.: group cordas : violinos violas celos baixos');
+        const name = cs.name.w.replace(/:$/, '');
+        if (groups[name]) fail(ln, cs.name.col, `o grupo ${name} já existe (linha ${groups[name].line})`);
+        const members = [];
+        for (const x of cs.after) {
+          if (x.w.includes('=')) fail(ln, x.col, `"${x.w}" no group ${name}: o grupo leva só os nomes dos instrumentos. As opções vão na linha da seção (${name} : chord hold dyn=p)`);
+          if (members.some((m) => m.w === x.w)) fail(ln, x.col, `o ${x.w} está duas vezes no grupo ${name}`);
+          members.push(x);
+        }
+        if (members.length < 2) fail(ln, ws[0].col, `o grupo ${name} precisa de dois instrumentos ou mais. Ex.: group ${name} : violinos violas celos`);
+        groups[name] = { name, members, line: ln, col: cs.name.col };
       } else if (cmd === 'layer') {
         // as camadas da música do jogo: layer perigo : bumbo palma off. O som do WAV não muda
         const cs = colonSplit(ws.slice(1));
@@ -645,13 +666,28 @@
         if (chooses[c.name]) fail(ln, c.col, `a escolha de ${c.name} já existe (linha ${chooses[c.name].line})`);
         chooses[c.name] = c;
       } else {
-        fail(ln, ws[0].col, `não conheço "${cmd}". Os comandos são: song, inst, chords, pattern, section, arrange, layer, stinger, sfx, e a conversa: note, ask, choose`);
+        fail(ln, ws[0].col, `não conheço "${cmd}". Os comandos são: song, inst, chords, pattern, section, arrange, group, layer, stinger, sfx, e a conversa: note, ask, choose`);
       }
     }
 
-    // as camadas: cada instrumento existe e fica numa camada só
+    // os grupos: de instrumentos que existem e têm notas. A faixa de cada um é a do midi= (a do instrumento de
+    // verdade) ou a do timbre; do grave para o agudo (na mesma faixa, quem vem antes no grupo fica em cima)
+    for (const name in groups) {
+      const gr = groups[name];
+      if (insts[name]) fail(gr.line, gr.col, `o grupo ${name} tem o nome de um instrumento (linha ${insts[name].line}): dê outro nome a um dos dois`);
+      gr.voices = gr.members.map((x, i) => {
+        const inst = insts[x.w];
+        if (!inst) fail(gr.line, x.col, `o instrumento ${x.w} não existe. Crie com: inst ${x.w} strings midi=violins`);
+        if (inst.drum) fail(gr.line, x.col, `${x.w} é bateria, e o grupo reparte as notas do acorde: tire ele do grupo ${name}`);
+        const r = rangeOf(inst);
+        return { name: x.w, lo: r[0], hi: r[1], home: Math.round(r[0] + 0.4 * (r[1] - r[0])), i };
+      }).sort((a, b) => a.lo + a.hi - (b.lo + b.hi) || b.i - a.i);
+    }
+
+    // as camadas: cada instrumento existe e fica numa camada só (um grupo vale os instrumentos dele)
     const layerOf = {};
     for (const lay of layers) {
+      lay.insts = lay.insts.flatMap((x) => (!insts[x.w] && groups[x.w] ? groups[x.w].members.map((m) => ({ w: m.w, col: x.col })) : [x]));
       for (const x of lay.insts) {
         if (!insts[x.w]) fail(lay.line, x.col, `o instrumento ${x.w} não existe. Crie com: inst ${x.w} pluck`);
         if (layerOf[x.w]) fail(lay.line, x.col, `o instrumento ${x.w} já está na camada ${layerOf[x.w].name} (linha ${layerOf[x.w].line}): um instrumento fica numa camada só`);
@@ -693,7 +729,36 @@
     // as opções do timbre escritas numa seção: { inst, key, a, b, t0, t1 } (de a até b, de t0 a t1, em semibreves)
     const autos = [];
     const key = song.key;
-    const used = { patterns: new Set(), chords: new Set(), sections: new Set(), chooses: new Set() };
+    const used = { patterns: new Set(), chords: new Set(), sections: new Set(), chooses: new Set(), groups: new Set() };
+    // a linha de um grupo (cordas : chord hold dyn=p) vira uma linha para cada instrumento dele: as opções valem para
+    // todos, e o chord dá a cada um a sua nota do acorde repartido
+    const expandGroups = (items) => items.flatMap((it) => {
+      const gr = it.kind !== 'play' && !insts[it.inst] && groups[it.inst];
+      if (!gr) return [it];
+      used.groups.add(gr.name);
+      return gr.voices.map((v, idx) => Object.assign({}, it, { inst: v.name, grp: gr, idx }));
+    });
+    // as notas de cada instrumento no with= (play tema with=flauta): um grupo vale os instrumentos dele
+    const withInsts = (it) => {
+      const out = [], col = it.opts['@with'], txt = `with=${it.opts.with}`;
+      const names = String(it.opts.with).split(',').filter(Boolean);
+      if (!names.length) fail(it.line, col, `${txt}: diga o instrumento que toca o pattern. Ex.: with=flauta`);
+      for (const w of names) {
+        const gr = !insts[w] && groups[w];
+        if (gr) used.groups.add(w);
+        for (const nm of gr ? gr.members.map((m) => m.w) : [w]) {
+          if (!insts[nm]) fail(it.line, col, `${txt}: o instrumento ${nm} não existe. Crie com: inst ${nm} lead midi=flute`);
+          if (insts[nm].drum) fail(it.line, col, `${txt}: ${nm} é bateria, e o with= leva as notas do pattern para outro instrumento`);
+          if (!out.includes(nm)) out.push(nm);
+        }
+      }
+      return out;
+    };
+    // a voz de cada grupo no acorde de antes: cada voz anda o menos possível, também de uma seção para a outra
+    const grpPrev = {};
+    // os avisos de uma linha de grupo saem uma vez só
+    const warned = new Set();
+    const warn1 = (l, c, m) => { const k = `${l}|${c}|${m}`; if (!warned.has(k)) { warned.add(k); warn(l, c, m); } };
 
     // um pattern vira notas: devolve { length (semibreves), notes:[{inst,t,dur,midi,vel,line}] }
     const patCache = {};
@@ -915,7 +980,22 @@
         return np ? progIn(np, ns.key || key)[0] : chordAt(nBars);
       };
 
-      for (const it of sec.items) {
+      // o acorde repartido de um grupo, compasso a compasso (o primeiro instrumento calcula, os outros leem)
+      const grpNotes = {};
+      const groupChord = (it, b) => {
+        const k = `${it.line}|${b}`;
+        if (!grpNotes[k]) {
+          const gr = it.grp, ch = chordAt(b), r = T.voiceGroup(ch, gr.voices, grpPrev[gr.name]);
+          grpPrev[gr.name] = r.notes;
+          grpNotes[k] = r.notes;
+          if (!r.ok && occ[sx.w] === 1) {
+            const bar = bars.length - nBars + b + 1;
+            warn(it.line, it.instCol, `no compasso ${bar}, o acorde ${ch.name} não cabe nas faixas do grupo ${gr.name}: ${r.level === 2 ? 'dois instrumentos tocam a mesma nota' : 'as vozes se cruzam'}. Ponha no grupo um instrumento mais agudo ou mais grave, ou troque o midi= de um deles`, { bars: [bar, bar] });
+          }
+        }
+        return grpNotes[k][it.idx];
+      };
+      for (const it of expandGroups(sec.items)) {
         const rng = mulberry32(hash(`${song.seed}|${sec.name}|${occ[sx.w]}|${it.line}`));
         if (it.kind === 'play') {
           for (const px of it.pats) {
@@ -930,6 +1010,9 @@
               warn(it.line, px.col, `o pattern ${p.name} tem ${pn.length / barWn} compassos e a seção ${sec.name} só ${nBars}: o fim dele não toca`);
             }
             const velMul = it.opts.vel !== undefined ? Number(it.opts.vel) : 1;
+            // with=flauta: as notas do pattern tocam na flauta, no lugar do instrumento escrito nele (a bateria fica de fora)
+            const withs = it.opts.with !== undefined ? withInsts(it) : null;
+            if (withs && pn.notes.every((n) => n.midi === null)) fail(it.line, it.opts['@with'], `o pattern ${p.name} só tem bateria: o with= leva as notas dele para outro instrumento`);
             const up = it.opts.up !== undefined ? Number(it.opts.up) : 0;
             if (pn.follow && !prog) fail(it.line, px.col, `o pattern ${p.name} segue o acorde (follow=chord), e a seção ${sec.name} não tem chords=`);
             // a nota no tom da seção, up= graus acima, e no acorde do compasso (follow=chord)
@@ -945,7 +1028,8 @@
                 if (n.prob !== undefined && !chance(n, t0 + off + n.pt)) continue;
                 const ev = Object.assign({}, n, { t: t0 + off + n.t, dur: Math.min(n.dur, len - off - n.t), vel: n.vel * velMul, play: it.line, pattern: p.name });
                 if (n.midi !== null && (up || (n.dg && (n.dg[4] || skey !== key)))) ev.midi = noteIn(n, off + n.t);
-                events.push(ev);
+                if (!withs) events.push(ev);
+                else if (n.midi !== null) for (const w of withs) events.push(Object.assign({}, ev, { inst: w, line: it.line, col: it.opts['@with'], with: true }));
               }
             }
           }
@@ -960,9 +1044,10 @@
           if (k[0] === '@' || genOpts.includes(k)) continue;
           const col = it.opts['@' + k];
           if (!tone.includes(k)) {
-            if (occ[sx.w] === 1 && k === 'midi') warn(it.line, col, `o midi= vale o instrumento inteiro: escreva na linha do inst ${it.inst}`);
-            else if (occ[sx.w] === 1 && FX_OPTS.includes(k)) warn(it.line, col, `a opção ${k}= vale o instrumento inteiro: escreva na linha do inst ${it.inst}. Numa seção, da mesa de efeitos, só o echo.mix=, o drive= e o crush=`);
-            else if (occ[sx.w] === 1) warn(it.line, col, ['oct', 'vel', 'gate'].concat(FEEL).includes(k) ? `a opção ${k}= só vale numa linha com gerador (chord, arp, root); ela é ignorada` : `a opção ${k}= não existe aqui; ela é ignorada. Use as do gerador (oct, vel, gate, swing, loose) ou as do timbre ${inst.type}: ${tone.join(', ')}`);
+            const where = it.grp ? `de cada instrumento do grupo ${it.grp.name}` : `do inst ${it.inst}`;
+            if (occ[sx.w] === 1 && k === 'midi') warn1(it.line, col, `o midi= vale o instrumento inteiro: escreva na linha ${where}`);
+            else if (occ[sx.w] === 1 && FX_OPTS.includes(k)) warn1(it.line, col, `a opção ${k}= vale o instrumento inteiro: escreva na linha ${where}. Numa seção, da mesa de efeitos, só o echo.mix=, o drive= e o crush=`);
+            else if (occ[sx.w] === 1) warn1(it.line, col, ['oct', 'vel', 'gate'].concat(FEEL).includes(k) ? `a opção ${k}= só vale numa linha com gerador (chord, arp, root); ela é ignorada` : `a opção ${k}= não existe aqui; ela é ignorada. Use as do gerador (oct, vel, gate, swing, loose) ou as do timbre ${inst.type}: ${tone.join(', ')}`);
             continue;
           }
           const parts = String(it.opts[k]).split('>');
@@ -981,7 +1066,7 @@
           if (/^(cut|tune)$/.test(k) && vals.some((v) => v <= 0)) fail(it.line, col, `${k}=${it.opts[k]}: a frequência precisa ser maior que 0`);
           const dup = autos.find((a) => a.inst === it.inst && a.key === k && a.t0 === t0);
           if (dup) fail(it.line, col, `o ${k}= de ${it.inst} já está escrito nesta seção, na linha ${dup.line}. Deixe um só`);
-          autos.push({ inst: it.inst, key: k, a: vals[0], b: vals[vals.length - 1], t0, t1: t0 + len, line: it.line, col });
+          autos.push(Object.assign({ inst: it.inst, key: k, a: vals[0], b: vals[vals.length - 1], t0, t1: t0 + len, line: it.line, col }, it.grp ? { grp: it.grp.name } : {}));
         }
         if (it.kind === 'set') continue;
         const g = it.gen.map((x) => x.w);
@@ -989,6 +1074,8 @@
         const pick = () => vel[0] + (vel[1] - vel[0]) * rng();
         const kind = g[0];
         if (inst.drum) fail(it.line, it.gen[0].col, `${it.inst} é bateria: toque com um pattern e play`);
+        if (it.grp && kind !== 'chord') fail(it.line, it.gen[0].col, `o grupo ${it.grp.name} toca o acorde repartido entre os instrumentos dele: use chord (chord hold, chord 1/4, chord x . . x). Para ${kind}, escreva a linha de um instrumento do grupo`);
+        if (it.grp && it.opts.oct !== undefined && occ[sx.w] === 1) warn1(it.line, it.opts['@oct'], `o grupo ${it.grp.name} reparte o acorde pela faixa de cada instrumento: o oct= fica de fora. Para mudar a faixa de um deles, troque o midi= dele`);
         if (!['chord', 'arp', 'root', 'walk', 'strum'].includes(kind)) fail(it.line, it.gen[0].col, `"${kind}" não é um gerador. Use chord hold, chord 1/4, chord x . . x (num ritmo), strum 1/4, arp up 1/8, root 1/4 ou walk 1/4`);
         if (!prog) fail(it.line, it.gen[0].col, `"${kind}" precisa de acordes, e a seção ${sec.name} não tem chords=`);
         // o acorde dedilhado: as notas uma logo atrás da outra (12 ms), de baixo para cima, e de cima para baixo no
@@ -1005,7 +1092,7 @@
           const feel = feelOf(it.opts, rhy.step);
           let prev = null;
           for (let b = 0; b < nBars; b++) {
-            const ch = chordAt(b), v = kind === 'root' ? [rootIn(ch, oct)] : T.voiceChord(ch, prev, 12 * (oct + 1) + 7);
+            const ch = chordAt(b), v = kind === 'root' ? [rootIn(ch, oct)] : it.grp ? [groupChord(it, b)] : T.voiceChord(ch, prev, 12 * (oct + 1) + 7);
             if (kind !== 'root') prev = v;
             const c0 = (b % rhy.cycle) * rhy.per;
             for (const h of rhy.hits) {
@@ -1049,7 +1136,7 @@
           let prev = null;
           const feel = feelOf(it.opts, rate);
           for (let b = 0; b < nBars; b++) {
-            const v = T.voiceChord(chordAt(b), prev, 12 * (oct + 1) + 7);
+            const v = it.grp ? [groupChord(it, b)] : T.voiceChord(chordAt(b), prev, 12 * (oct + 1) + 7);
             prev = v;
             for (let s = 0; s < barWn - 1e-9; s += rate) {
               const vv = pick();
@@ -1133,6 +1220,7 @@
       const why = !m ? `nenhuma seção tem play ${n}` : c ? `a escolha da linha ${c.line} não tem a versão ${m[2]}` : `falta escolher a versão: choose ${m[1]} a ${m[2]}`;
       warn(patterns[n].line, patterns[n].col, `o pattern ${n} não toca: ${why}`);
     }
+    for (const n in groups) if (!used.groups.has(n)) warn(groups[n].line, groups[n].col, `o grupo ${n} não toca: nenhuma seção tem uma linha dele (${n} : chord hold)`);
     for (const n in chooses) if (!used.chooses.has(n)) warn(chooses[n].line, chooses[n].col, `a escolha ${n} não toca: nenhuma seção tem play ${n}`);
     // as notas e os pedidos além do fim (o arrange pode ter encolhido)
     for (const t of notes) {
@@ -1198,6 +1286,7 @@
     const heard = lastSec && firstLoop && secList.some((s, i) => i > 0 && secList[i - 1].name === lastSec.name && s.name === firstLoop.name);
     if (loopStart !== null && !heard) {
       const fv = (v) => (v === undefined ? 'do inst' : typeof v !== 'number' ? String(v) : String(+v.toFixed(3))); // o wave= é uma palavra
+      const fk = (k, v) => (k === 'dyn' && typeof v === 'number' ? dynName(v) : fv(v)); // a força, pelo nome (dyn=p)
       const sounds = (nm, a, b) => events.some((e) => e.inst === nm && e.t < b - 1e-9 && e.t + e.dur > a + 1e-9);
       const jumps = new Map(); // a linha que avisa -> os saltos dela
       for (const ik of new Set(autos.map((a) => `${a.inst}|${a.key}`))) {
@@ -1213,12 +1302,13 @@
         const last = list.find((a) => Math.abs(a.t1 - t0) < 1e-9), v1 = last ? last.b : base;
         if (v0 === v1 || (typeof v0 === 'number' && typeof v1 === 'number' && Math.abs(v0 - v1) <= 1e-6 * Math.max(1, Math.abs(v0)))) continue;
         const at = last || inA;
-        if (!jumps.has(at.line)) jumps.set(at.line, { col: at.col, nm, list: [], ex: null, same: false });
-        const j = jumps.get(at.line);
-        j.list.push(`${k} ${fv(v1)} → ${fv(v0)}`);
+        // numa linha de grupo, o salto é do grupo, e sai uma vez só
+        if (!jumps.has(at.line)) jumps.set(at.line, { col: at.col, nm: at.grp ? `o grupo ${at.grp}` : nm, list: [], ex: null, same: false });
+        const j = jumps.get(at.line), txt = `${k} ${fk(k, v1)} → ${fk(k, v0)}`;
+        if (!j.list.includes(txt)) j.list.push(txt);
         // a mesma linha começa e termina o loop: o crescendo recomeça a cada volta
         if (last && inA && last.line === inA.line) j.same = true;
-        else if (!j.ex && v0 !== undefined) j.ex = last && last.a !== last.b ? `${k}=${fv(last.a)}>${fv(v0)}` : `${k}=${fv(v0)}`;
+        else if (!j.ex && v0 !== undefined) j.ex = last && last.a !== last.b ? `${k}=${fk(k, last.a)}>${fk(k, v0)}` : `${k}=${fk(k, v0)}`;
       }
       for (const [line, j] of jumps) {
         warn(line, j.col, j.same
@@ -1313,7 +1403,7 @@
     warnings.sort((a, b) => a.line - b.line || a.col - b.col);
     const conversa = { notes, choices: Object.values(chooses), locks: talk(text).locks };
     // o que foi escrito, para o estúdio da página (js/edit.js): as linhas de cada coisa, com as palavras e as colunas
-    const defs = { insts, chords, patterns, sections, arrange, chooses, versionOf, sfx, stingers };
+    const defs = { insts, chords, patterns, sections, arrange, chooses, versionOf, sfx, stingers, groups };
     return { file, song, insts, events, bars, sections: secList, barWn, totalWn: endWn, tempoMap, loopStart, loopLine: arrange ? arrange.line : null, warnings, talk: conversa, defs,
       music, sfx: Object.values(sfx), stingers: stingerList, autos,
       layers: layers.map((l) => ({ name: l.name, insts: l.insts.map((x) => x.w), off: l.off, line: l.line })) };

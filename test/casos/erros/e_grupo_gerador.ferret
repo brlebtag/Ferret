@@ -1,0 +1,9 @@
+# espera: e_grupo_gerador.ferret:8:7 erro: o grupo g toca o acorde repartido entre os instrumentos dele: use chord (chord hold, chord 1/4, chord x . . x). Para arp, escreva a linha de um instrumento do grupo
+song key=Dm
+inst a strings midi=violins
+inst b strings midi=cellos
+chords c : i iv
+group g : a b
+section s bars=2 chords=c
+  g : arp up 1/8
+arrange s

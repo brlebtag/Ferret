@@ -1,0 +1,15 @@
+# espera: a_grupo_cabe.ferret:14:3 aviso: no compasso 1, o acorde C não cabe nas faixas do grupo sinos: dois instrumentos tocam a mesma nota. Ponha no grupo um instrumento mais agudo ou mais grave, ou troque o midi= de um deles
+song key=C
+inst a bell midi=chimes
+inst b bell midi=chimes
+inst c bell midi=chimes
+inst d bell midi=chimes
+inst e bell midi=chimes
+inst f bell midi=chimes
+inst g bell midi=chimes
+inst h bell midi=chimes
+group sinos : a b c d e f g h
+chords c : I
+section s bars=1 chords=c
+  sinos : chord hold
+arrange s

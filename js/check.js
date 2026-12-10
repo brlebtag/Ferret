@@ -40,7 +40,12 @@
         const a = r.bars[0] + 1, b = r.bars[r.bars.length - 1] + 1;
         const where = b === a + 1 ? `nos compassos ${a} e ${b}` : `nos compassos ${a} a ${b}`;
         const over = Math.round(r.over.reduce((x, y) => x + y, 0) / r.over.length);
-        warn(insts[r.inst].line, 1, `${where}, o instrumento ${r.inst} some: entre ${A.bandName(r.lo, r.hi)}, onde ele soa mais, ${who.join(' e ')} ${who.length > 1 ? 'ficam' : 'fica'} ${over} dB acima dele. Mude a oitava de um deles (oct=) ou baixe o vol= de ${who[0]}.`, { bars: [a, b] });
+        // com a força (dyn=), o aviso diz a de cada um no meio do trecho (a flauta p debaixo das trompas f)
+        const mid = score.bars[r.bars[Math.floor(r.bars.length / 2)]].start + score.barWn / 2;
+        const dynOf = (n) => (score.insts[n].opts.dyn !== undefined || (score.autos || []).some((x) => x.inst === n && x.key === 'dyn') ? F.lang.optAt(score, n, 'dyn', mid) ?? F.lang.DYN_MF : null);
+        const tag = (n) => { const d = dynOf(n); if (d === null) return n; const D = F.lang.DYN, k = Object.keys(D).reduce((x, y) => (Math.abs(D[y] - d) < Math.abs(D[x] - d) ? y : x)); return `${n} (${k})`; };
+        const lower = dynOf(who[0]) !== null ? 'a força (dyn=)' : 'o vol=';
+        warn(insts[r.inst].line, 1, `${where}, o instrumento ${tag(r.inst)} some: entre ${A.bandName(r.lo, r.hi)}, onde ele soa mais, ${who.map(tag).join(' e ')} ${who.length > 1 ? 'ficam' : 'fica'} ${over} dB acima dele. Mude a oitava de um deles (oct=) ou baixe ${lower} de ${who[0]}.`, { bars: [a, b] });
       }
     }
 

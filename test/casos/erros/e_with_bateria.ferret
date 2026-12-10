@@ -1,0 +1,12 @@
+# espera: e_with_bateria.ferret:11:10 erro: o pattern m só tem bateria: o with= leva as notas dele para outro instrumento
+song key=Dm
+inst a strings midi=violins
+inst b strings midi=cellos
+chords c : i iv
+inst k kick
+pattern m
+  k : x . . . x . . . x . . . x . . .
+section s bars=2 chords=c
+  b : root hold
+  play m with=a
+arrange s

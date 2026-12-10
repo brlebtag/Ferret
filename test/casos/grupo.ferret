@@ -1,0 +1,43 @@
+# o grupo reparte o acorde entre os instrumentos (cada um na sua faixa), e o with= toca um pattern em outro
+song tempo=84 key=Dm seed=7 room=2.4
+inst violinos strings midi=violins pan=-0.3
+inst violas   strings midi=violas
+inst celos    pad     midi=cellos pan=0.3 attack=0.3 release=0.8
+inst baixos   bass    midi=basses vol=-4
+inst trompa1  organ   midi=61 vol=-4 dyn=mf
+inst trompa2  organ   midi=horn vol=-4 dyn=mf
+inst trompa3  keys    vol=-4 dyn=mf
+inst flauta   lead    midi=flute art=legato vol=-12
+inst oboe     lead    midi=oboe vol=-15
+inst caixa    snare   vol=-12
+
+# a ordem no grupo não importa: o mais grave pega a fundamental
+group cordas  : violinos violas celos baixos
+group metais  : trompa1 trompa2 trompa3
+
+chords tema  : i VI III VII
+chords volta : iv i V7 i
+
+pattern melodia step=1/4
+  violinos : 5 - 6 5 | 3 - - . | 1 2 3 4 | 5 - - .
+  caixa    : x . x . | x . x . | x . x . | x x x x
+
+section a bars=4 chords=tema
+  cordas : chord hold dyn=pp>mf
+  play melodia
+
+# as cordas no ritmo, os metais seguram, e a melodia vai para a flauta e o oboé, uma oitava acima
+section b bars=4 chords=volta
+  cordas : chord x . . x . . x . gate=0.6 dyn=mf
+  metais : chord hold
+  play melodia with=flauta,oboe up=7
+
+# a linha só do timbre num grupo vale para todos
+section c bars=4 chords=tema
+  cordas : chord 1/2 vel=0.6..0.75
+  cordas : dyn=f>mf
+  play melodia with=metais
+
+layer brilho : metais flauta
+
+arrange a b c loop=b

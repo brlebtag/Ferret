@@ -1,6 +1,6 @@
 # A orquestra, sempre em código
 
-**Situação:** ideia de 10/12/2026. No mesmo dia, você disse "trabalhe no próximo plano, comita e envie": as etapas seguem as recomendações da seção 7, e o que pedia o seu ouvido foi decidido pela medida (seção 8). A etapa 0 e a 0.15.0 (a força, os jeitos de tocar e o MIDI da orquestra) estão prontas. O som de cada etapa espera o seu ouvido.
+**Situação:** ideia de 10/12/2026. No mesmo dia, você disse "trabalhe no próximo plano, comita e envie": as etapas seguem as recomendações da seção 7, e o que pedia o seu ouvido foi decidido pela medida (seção 8). A etapa 0, a 0.15.0 (a força, os jeitos de tocar e o MIDI da orquestra) e a 0.16.0 (o grupo e o with=) estão prontas. O som de cada etapa espera o seu ouvido.
 
 **O pedido.** Existem programas que tocam uma orquestra sinfônica, com cada instrumento. Você perguntou se o Ferret consegue, e pediu um plano para dois caminhos:
 
@@ -243,3 +243,18 @@ Para comparar: o `strings` de hoje custa 5,6 ms por segundo de som.
 - **Nada mudou no que existe:** as referências de todos os exemplos e casos (as notas, os WAV, os MIDI e os trechos do jogo) continuam iguais, byte a byte.
 
 O som espera o seu ouvido: o exemplo da orquestra, na página, e o MIDI dele no MuseScore.
+
+### 0.16.0: o grupo e o with= (a orquestração por regra)
+
+- **`group cordas : violinos violas celos baixos`** junta dois instrumentos ou mais (com nota). Numa seção, **`cordas : chord hold`** reparte o acorde entre eles (`T.voiceGroup`, no `theory.js`), com as regras da seção 3.8: o mais grave na fundamental; em cima, a terça, a sétima e a nona, depois a quinta e a fundamental (a terça não dobra; quando faltam instrumentos, sai a quinta); as vozes não se cruzam e ficam a uma oitava ou menos uma da outra (o baixo, a duas); abaixo do dó 3, nada mais perto que uma quinta; e cada voz anda o menos possível, também de uma seção para a outra.
+- **A faixa de cada um** é a do `midi=` (o nome, ou o número do mesmo programa: `midi=61` é a trompa) ou, sem ele, a faixa boa do timbre. A ordem no grupo não importa: o mais grave é quem tem a faixa mais grave (na mesma faixa, quem vem antes no grupo fica em cima, como numa partitura).
+- **Medido:** sem nada que puxe as vozes, em 16 compassos de `i VI III VII iv i V V7`, as cordas desciam uma quinta (as violas chegavam ao G3). Com um puxão leve para o meio da faixa (meio ponto por semitom, contra um ponto por semitom andado), a segunda volta repete a primeira, e o baixo fica no grave do contrabaixo (Bb1, C2). O meio da faixa é a 40% dela, de baixo para cima: violinos C#5, violas E4, celos F#3, baixos G#2.
+- **O grupo toca só o `chord`** (`hold`, `1/4`, o ritmo escrito). O `oct=` numa linha de grupo fica de fora, com aviso. As opções do timbre da linha (`dyn=`, `art=`, `vol=`…) valem para cada um, e uma linha só do timbre (`cordas : dyn=f>p`) também. Um grupo vale numa camada (`layer`) e no `with=`.
+- **`with=`**, decidido pelo exemplo da seção 3.8: `play tema with=flauta up=7` toca o pattern na flauta, **no lugar** do instrumento escrito nele; com a linha `play tema` de antes, a melodia sai dobrada. A bateria do pattern fica de fora. Com vírgula, vários (`with=flauta,oboe`). As notas do `with=` levam a linha do `play`: o `--at`, o estúdio e o aviso de faixa apontam para ela.
+- **O `--check`:** o aviso de instrumentos que brigam diz a força de cada um e, quando quem cobre usa a força, pede o `dyn=` no lugar do `vol=` ("o instrumento flauta (pp) some: … trompas (ff) fica 20 dB acima dele … baixe a força (dyn=) de trompas"). Novos: o acorde que não cabe nas faixas do grupo, o grupo que não toca, o `oct=` na linha do grupo. O aviso do loop que salta diz "o grupo cordas salta na volta" (uma vez) e escreve a força pelo nome (`dyn=p`, e não `0.375`).
+- **Para conferir:** o `--at` mostra a linha do grupo uma vez, com a nota de cada instrumento embaixo; a folha mostra a força do grupo numa faixa só (`cordas pp>mf`).
+- **No estúdio:** a linha de um grupo mostra só os geradores do `chord`, sem a oitava, e o timbre do grupo inteiro; o **fixar em pattern** dá uma linha do pattern para cada instrumento (as notas saem iguais); a linha de `play` ganha o **tocar com** (`with=`).
+- **Os testes:** o caso `grupo` (com o `with=`, a camada, o `midi=` com número e um instrumento sem `midi=`) também no `test/jogo.js` e no MIDI do `test/saidas.js`; quinze casos de erro e aviso; o `--at` dele em `test/comandos.txt`. Ao montar o caso, o `--check` achou três brigas de verdade (a flauta e o oboé cobrindo os violinos; as cordas em f cobrindo as trompas em p), acertadas com o `dyn=` e o `vol=`.
+- **Nada mudou no que existe:** as referências de todos os exemplos e casos continuam iguais. Mudaram dois textos: a lista de comandos do erro "não conheço" ganhou o `group`, e o aviso do loop escreve a força pelo nome.
+
+O som espera o seu ouvido: o exemplo do grupo no capítulo 8 do guia (cole na página).

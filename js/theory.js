@@ -164,6 +164,60 @@
     return [...new Set(chord.ints)].sort((a, b) => a - b).map((i) => base + i);
   }
 
+  // O acorde repartido entre os instrumentos de um grupo (group cordas : violinos violas celos baixos), com as regras
+  // dos livros de orquestração: o mais grave pega a fundamental; as vozes de cima pegam a terça, a sétima e as notas
+  // de cor, depois a quinta e a fundamental (quando sobram instrumentos, dobram a fundamental e a quinta, e a terça
+  // não dobra; quando faltam, sai a quinta); ninguém cruza o vizinho; as vozes de cima ficam a uma oitava ou menos uma
+  // da outra; no grave, as notas juntas embolam (abaixo do dó 3, nada mais perto que uma quinta); e cada voz anda o
+  // menos possível desde o acorde de antes (ou fica perto do meio da faixa dela, no primeiro).
+  // voices: do grave para o agudo, { lo, hi, home }; prev: as notas do acorde de antes (ou null).
+  // Devolve { notes, ok }: ok é false quando o acorde não coube (as vozes se cruzam ou se encontram).
+  function voiceGroup(chord, voices, prev) {
+    const n = voices.length, ints = [...new Set(chord.ints)];
+    const pcOf = (i) => (((chord.root + i) % 12) + 12) % 12;
+    const third = ints.find((i) => i === 3 || i === 4) ?? ints.find((i) => i === 2 || i === 5);
+    const fifth = ints.find((i) => i >= 6 && i <= 8);
+    const color = ints.filter((i) => i >= 9 && i <= 11).concat(ints.filter((i) => i >= 12).sort((a, b) => a - b));
+    const up = [];
+    for (const i of (third !== undefined ? [third] : []).concat(color)) if (up.length < n - 1) up.push(pcOf(i));
+    const fill = (fifth !== undefined ? [pcOf(fifth)] : []).concat([pcOf(0)]);
+    for (let k = 0; up.length < n - 1; k++) up.push(fill[k % fill.length]);
+    const bassPc = pcOf(0);
+    const ref = voices.map((v, i) => (prev && prev[i] !== undefined ? prev[i] : v.home));
+    const cands = (v, pc) => { const out = []; for (let x = v.lo + ((pc - v.lo) % 12 + 12) % 12; x <= v.hi; x += 12) out.push(x); return out; };
+    // level 0: todas as regras; 1: sem a distância de uma oitava; 2: as vozes podem se encontrar; 3: e se cruzar
+    for (let level = 0; level <= 3; level++) {
+      let best = null, bestCost = Infinity;
+      const cur = new Array(n), used = new Array(up.length).fill(false);
+      const go = (v, cost) => {
+        if (cost >= bestCost) return;
+        if (v === n) { bestCost = cost; best = cur.slice(); return; }
+        const tried = new Set();
+        const pcs = v === 0 ? [[bassPc, -1]] : up.map((pc, j) => [pc, j]).filter(([pc, j]) => !used[j] && !tried.has(pc) && tried.add(pc));
+        for (const [pc, j] of pcs) {
+          for (const x of cands(voices[v], pc)) {
+            // anda o menos possível, e volta aos poucos para o meio da faixa (numa música longa, não desce até o fundo)
+            let c = Math.abs(x - ref[v]) + (prev ? 0.5 * Math.abs(x - voices[v].home) : 0);
+            if (v > 0) {
+              const below = cur[v - 1], gap = x - below;
+              if (level < 3 && gap < (level < 2 ? 1 : 0)) continue;
+              if (level < 1 && gap > (v === 1 ? 24 : 12)) continue;
+              if (below < 48 && gap >= 0 && gap < 7) c += 8; // o grave embolado
+            }
+            cur[v] = x;
+            if (j >= 0) used[j] = true;
+            go(v + 1, cost + c);
+            if (j >= 0) used[j] = false;
+          }
+        }
+      };
+      go(0, 0);
+      if (best) return { notes: best, ok: level < 2, level };
+    }
+    // sem nenhuma nota na faixa (não acontece com as faixas de verdade): cada um no meio da sua
+    return { notes: voices.map((v) => v.home), ok: false, level: 3 };
+  }
+
   // Um grau contado a partir do acorde (pattern … follow=chord): o 1 é a fundamental; o 3, o 5 e o 7 são os do
   // acorde (a terça menor do Am, a quinta diminuta do Bm7b5); o 2, o 4 e o 6, os da escala do tom a partir da
   // fundamental (num acorde de fora do tom, os da escala maior)
@@ -200,5 +254,5 @@
     return base + 12 * Math.floor(j / n) + sc[((j % n) + n) % n] + (rel - sc[i]);
   }
 
-  F.theory = { parseKey, withMode, MODES, mtof, noteName, degreeToMidi, chordDegreeToMidi, shiftInScale, parseNoteName, parseChord, voiceChord, chordTones };
+  F.theory = { parseKey, withMode, MODES, mtof, noteName, degreeToMidi, chordDegreeToMidi, shiftInScale, parseNoteName, parseChord, voiceChord, voiceGroup, chordTones };
 })(globalThis.Ferret = globalThis.Ferret || {});

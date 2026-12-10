@@ -146,6 +146,9 @@
 
   // o que é a linha n: o song, um inst, uma section, uma linha de section (gerador ou play), um pattern ou uma
   // linha de pattern
+  // o grupo que uma linha de seção nomeia (cordas : chord hold), ou null
+  const groupOf = (name) => (score && !score.insts[name] && score.defs.groups && score.defs.groups[name]) || null;
+  const listTxt = (xs) => xs.join(', ').replace(/, ([^,]*)$/, ' e $1');
   function lineKind(n) {
     if (!score) return null;
     const d = score.defs;
@@ -1013,10 +1016,12 @@
     if (k.kind === 'gen') {
       const it = k.item, words = E.genWords(lineText(n)).map((x) => x.w), cur = words.join(' ');
       const kind = words[0];
-      head(box, `${it.inst}: ${cur} (seção ${k.section})`, n);
-      box.appendChild(choice('gerador', GENS, cur, (v) => edit(n, (l) => E.setGenWords(l, v.split(' '))), { disabled: lk, tip: 'chord x . . x: o acorde no ritmo escrito (x toca, - segura, . espera); strum: dedilhado; walk: o baixo que anda até o acorde seguinte' }));
+      const gr = groupOf(it.inst);
+      head(box, gr ? `o grupo ${it.inst}: ${cur} (seção ${k.section})` : `${it.inst}: ${cur} (seção ${k.section})`, n);
+      box.appendChild(choice('gerador', gr ? GENS.filter((x) => x.startsWith('chord')) : GENS, cur, (v) => edit(n, (l) => E.setGenWords(l, v.split(' '))), { disabled: lk, tip: 'chord x . . x: o acorde no ritmo escrito (x toca, - segura, . espera); strum: dedilhado; walk: o baixo que anda até o acorde seguinte' }));
       const octDef = kind === 'chord' || kind === 'strum' ? 3 : kind === 'root' || kind === 'walk' ? 2 : 4;
-      box.appendChild(field('oitava', String(it.opts.oct !== undefined ? it.opts.oct : octDef), (v) => setOpt(n, 'oct', Number(v), octDef), { disabled: lk, check: (v) => /^-?\d$/.test(v), width: 3, tip: 'a oitava: 4 é a do meio' }));
+      if (gr) box.appendChild(el('p', 'pNote', `O acorde repartido entre ${listTxt(gr.members.map((m) => m.w))}, cada um na sua faixa (a do midi=): o mais grave na fundamental, a terça uma vez só, e cada voz anda o menos possível.`));
+      else box.appendChild(field('oitava', String(it.opts.oct !== undefined ? it.opts.oct : octDef), (v) => setOpt(n, 'oct', Number(v), octDef), { disabled: lk, check: (v) => /^-?\d$/.test(v), width: 3, tip: 'a oitava: 4 é a do meio' }));
       box.appendChild(field('força', it.opts.vel || '0.8', (v) => setOpt(n, 'vel', v === '0.8' ? null : v), { disabled: lk, check: (v) => /^(0?\.\d+|1(\.0+)?)(\.\.(0?\.\d+|1(\.0+)?))?$/.test(v), tip: 'um número (0.6) ou uma faixa sorteada (0.4..0.7)' }));
       const gateDef = words[1] === 'hold' || (kind === 'chord' && !words[1]) ? 1 : kind === 'chord' && !isRhythm(words[1]) ? 0.8 : 0.85;
       box.appendChild(slider('gate', [0.1, 1, 0.05, gateDef, ''], it.opts.gate !== undefined ? Number(it.opts.gate) : gateDef, (v) => setOpt(n, 'gate', num(v), gateDef), { disabled: lk, tip: 'quanto de cada passo a nota soa' }));
@@ -1041,7 +1046,7 @@
       return;
     }
     if (k.kind === 'set') {
-      head(box, `${k.item.inst} nesta seção (${k.section})`, n);
+      head(box, `${groupOf(k.item.inst) ? 'o grupo ' : ''}${k.item.inst} nesta seção (${k.section})`, n);
       toneInSection(box, n, k.item, lk);
       return;
     }
@@ -1057,6 +1062,8 @@
         ul.appendChild(li);
       }
       box.appendChild(ul);
+      const withs = [{ value: '', label: '(o do pattern)' }].concat(Object.keys(score.insts).filter((x) => !score.insts[x].drum), Object.keys(score.defs.groups || {}).map((x) => ({ value: x, label: `${x} (o grupo)` })));
+      box.appendChild(choice('tocar com', withs, String(k.item.opts.with || ''), (v) => setOpt(n, 'with', v || null), { disabled: lk, tip: 'with=: as notas do pattern tocam neste instrumento, no lugar do escrito nele (a bateria fica de fora). Com outra linha play do mesmo pattern, a melodia sai dobrada' }));
       const up = k.item.opts.up || '0';
       box.appendChild(field('graus acima', up, (v) => setOpt(n, 'up', v === '0' ? null : v), { disabled: lk, check: (v) => /^-?\d+$/.test(v) && Math.abs(Number(v)) <= 21, width: 4, tip: 'o tema mais alto (2: dois graus acima) ou mais baixo (-2), na escala do tom' }));
       return;
@@ -1084,11 +1091,14 @@
   // O timbre só nesta seção: as opções do inst escritas na linha (cut=400>4000 vai de 400 a 4000 ao longo dela).
   // Cada uma é um campo (um número, ou dois com >); "mudar nesta seção" escreve mais uma, com o valor do inst.
   function toneInSection(box, n, it, lk) {
-    const inst = score.insts[it.inst];
+    const gr = groupOf(it.inst), names = gr ? gr.members.map((m) => m.w) : [it.inst];
+    const inst = score.insts[names[0]];
     if (!inst) return;
-    const spec = Object.assign({}, COMMON, { dyn: [0, 1, 0.125, F.lang.DYN_MF, ''], art: [null, null, null, '', ''] }, FX_SECTION_SPEC, SPEC[inst.type] || {});
+    // num grupo, as opções de um timbre só aparecem quando todos são desse timbre
+    const one = new Set(names.map((x) => score.insts[x] && score.insts[x].type)).size === 1;
+    const spec = Object.assign({}, COMMON, { dyn: [0, 1, 0.125, F.lang.DYN_MF, ''], art: [null, null, null, '', ''] }, FX_SECTION_SPEC, one ? SPEC[inst.type] || {} : {});
     const written = Object.keys(spec).filter((key) => it.opts[key] !== undefined);
-    const sub = el('p', 'pNote pSub', `O timbre de ${it.inst} só nesta seção`);
+    const sub = el('p', 'pNote pSub', gr ? `O timbre do grupo ${it.inst} (${listTxt(names)}) só nesta seção` : `O timbre de ${it.inst} só nesta seção`);
     sub.title = 'escrito aqui, vale só nesta seção; com dois números (400>4000), vai de um ao outro ao longo dela';
     box.appendChild(sub);
     const okVal = (v) => /^-?[\d.]+(>-?[\d.]+)?$/.test(v) && v.split('>').every((x) => Number.isFinite(Number(x)));

@@ -54,7 +54,23 @@
     Y.drum = Y.roll + PR + 6;
     // as curvas: uma faixa por opção do timbre escrita numa seção (baixo cut=400>4000)
     // (só as de número: o wave= troca de onda, e não tem curva)
-    const autoKeys = [...new Set((score.autos || []).filter((a) => typeof a.a === 'number').map((a) => `${a.inst}|${a.key}`))];
+    const autoKeys0 = [...new Set((score.autos || []).filter((a) => typeof a.a === 'number').map((a) => `${a.inst}|${a.key}`))];
+    // a opção escrita numa linha de grupo (cordas : dyn=pp>f), igual em todos os instrumentos dele: uma faixa só,
+    // com o nome do grupo
+    const groups = (score.defs && score.defs.groups) || {};
+    const autosOf = (n, k) => score.autos.filter((a) => a.inst === n && a.key === k);
+    const sameAs = (n, m, k) => {
+      const A = autosOf(n, k), B = autosOf(m, k);
+      return A.length === B.length && (insts[n].opts[k] ?? null) === (insts[m].opts[k] ?? null)
+        && A.every((a, i) => a.grp && a.grp === B[i].grp && a.a === B[i].a && a.b === B[i].b && Math.abs(a.t0 - B[i].t0) < 1e-9);
+    };
+    const autoKeys = [], grpDone = new Set();
+    for (const ak of autoKeys0) {
+      const [n, k] = ak.split('|'), a0 = autosOf(n, k)[0], gr = a0.grp && groups[a0.grp];
+      if (gr && gr.members.every((m) => sameAs(n, m.w, k))) {
+        if (!grpDone.has(`${gr.name}|${k}`)) { grpDone.add(`${gr.name}|${k}`); autoKeys.push(`${n}|${k}|${gr.name}`); }
+      } else autoKeys.push(ak);
+    }
     Y.auto = Y.drum + drumNames.length * 22;
     // o duck=: uma faixa por instrumento que abaixa, com o volume dele descendo a cada batida de quem manda
     const duckNames = Object.keys(insts).filter((n) => insts[n].opts.duck && insts[n].opts.duck !== n && insts[insts[n].opts.duck]);
@@ -156,7 +172,7 @@
     });
     // as curvas: o valor de cada opção ao longo da música (forte nas seções que a escrevem; fraco, o do inst)
     autoKeys.forEach((ak, i) => {
-      const [n, k] = ak.split('|'), y0 = Y.auto + i * 22;
+      const [n, k, grp] = ak.split('|'), y0 = Y.auto + i * 22;
       // (a força sem dyn= no inst é o mf: o volume de sempre)
       const list = score.autos.filter((a) => a.inst === n && a.key === k), base = insts[n].opts[k] ?? (k === 'dyn' ? F.lang.DYN_MF : undefined);
       g.rect(left, y0, plotW, 20, LANE);
@@ -175,7 +191,7 @@
       }
       for (const a of list) {
         const fv = k === 'dyn' ? F.lang.dynName : fmtN;
-        const lab = `${n} ${a.a === a.b ? fv(a.a) : `${fv(a.a)}>${fv(a.b)}`}`;
+        const lab = `${grp || n} ${a.a === a.b ? fv(a.a) : `${fv(a.a)}>${fv(a.b)}`}`;
         g.text(lab, Math.round(x(a.t0 * secPerWn)) + 4, y0 + 10, TEXT, S);
       }
     });

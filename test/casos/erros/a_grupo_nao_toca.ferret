@@ -1,0 +1,10 @@
+# espera: a_grupo_nao_toca.ferret:6:7 aviso: o grupo g não toca: nenhuma seção tem uma linha dele (g : chord hold)
+song key=Dm
+inst a strings midi=violins
+inst b strings midi=cellos
+chords c : i iv
+group g : a b
+section s bars=2 chords=c
+  a : chord hold
+  b : root hold
+arrange s

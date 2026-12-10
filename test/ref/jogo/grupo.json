@@ -1,0 +1,17 @@
+{
+ "queue": [
+  "a",
+  "b",
+  "c",
+  "b (2)",
+  "c (2)"
+ ],
+ "sound": {
+  "grupo_a_base.ogg": "985598194bbfff0ca8ccd92eb7aabb1d",
+  "grupo_a_brilho.ogg": "9d6c1c554405e3678606da5672ca72a7",
+  "grupo_b_base.ogg": "438af51e18ab8125446b86df82456af7",
+  "grupo_b_brilho.ogg": "5d623a78c147f8a63ba805b1b4772485",
+  "grupo_c_base.ogg": "9bffdac3ceecce1ffc8213c9a8692962",
+  "grupo_c_brilho.ogg": "07d5a0015ac9184160d52951421eb30e"
+ }
+}

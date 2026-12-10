@@ -1,0 +1,9 @@
+# espera: a_grupo_oct.ferret:8:18 aviso: o grupo g reparte o acorde pela faixa de cada instrumento: o oct= fica de fora. Para mudar a faixa de um deles, troque o midi= dele
+song key=Dm
+inst a strings midi=violins
+inst b strings midi=cellos
+chords c : i iv
+group g : a b
+section s bars=2 chords=c
+  g : chord hold oct=5
+arrange s

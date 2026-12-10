@@ -59,3 +59,4 @@ opcao-stems-check: test/casos/compasso.ferret --check --json --stems
 opcao-mid-efeitos: exemplos/efeitos.ferret -o test/out/efeitos.mid
 midi-orquestra: exemplos/orquestra.ferret -o test/out/comando-orquestra.mid
 orquestra-at2: exemplos/orquestra.ferret --at 2
+grupo-at6: test/casos/grupo.ferret --at 6

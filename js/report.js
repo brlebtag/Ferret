@@ -167,7 +167,7 @@
     return d;
   }
   // o texto de uma linha que toca (do --at e do --notes)
-  const viaText = (l) => (l.play ? `pattern ${l.pattern}, tocado pela linha ${l.play}` : '');
+  const viaText = (l) => (!l.play ? '' : l.play === l.line ? `pattern ${l.pattern}, pelo with=` : `pattern ${l.pattern}, tocado pela linha ${l.play}`);
   const andList = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}` : xs.join(''));
   function at(score, out, where, text) {
     const d = atData(score, out, where, text);
@@ -179,14 +179,21 @@
     if (d.at) R.push(`em ${clock(d.at.sec)} (tempo ${d.at.beat} do compasso) soam: ${d.at.sounding.map((s) => `${s.inst} ${s.notes.join('+')}`).join(', ') || 'nada (pausa)'}`);
     R.push('', 'as linhas que tocam aqui:');
     if (!d.lines.length) R.push('  nenhuma: o compasso é só pausa');
-    for (const l of d.lines) {
-      R.push(`  linha ${l.line}: ${l.src}${l.play ? `   (${viaText(l)})` : ''}`);
-      if (l.drum) { R.push(`    ${l.count} batida${l.count > 1 ? 's' : ''}`); continue; }
-      R.push(`    ${l.count} nota${l.count > 1 ? 's' : ''}: ${l.notes.slice(0, 16).join(' ')}${l.notes.length > 16 ? ` … (mais ${l.notes.length - 16})` : ''}`);
-    }
+    // a linha de um grupo (cordas : chord hold) toca em vários instrumentos: ela sai uma vez, com cada um embaixo
+    const same = (x, y) => x && y && x.line === y.line && x.play === y.play;
+    d.lines.forEach((l, i) => {
+      const many = same(l, d.lines[i - 1]) || same(l, d.lines[i + 1]), who = many ? `${l.inst}, ` : '';
+      if (!same(l, d.lines[i - 1])) R.push(`  linha ${l.line}: ${l.src}${l.play ? `   (${viaText(l)})` : ''}`);
+      if (l.drum) { R.push(`    ${who}${l.count} batida${l.count > 1 ? 's' : ''}`); return; }
+      R.push(`    ${who}${l.count} nota${l.count > 1 ? 's' : ''}: ${l.notes.slice(0, 16).join(' ')}${l.notes.length > 16 ? ` … (mais ${l.notes.length - 16})` : ''}`);
+    });
     if (d.tone) {
       R.push('', 'o timbre que a seção muda aqui:');
-      for (const t of d.tone) R.push(`  linha ${t.line}: ${t.inst} ${t.key}=${t.written}${Math.abs(t.from - t.to) > 1e-9 ? `, neste compasso de ${(t.key === 'dyn' ? dynTxt : numTxt)(t.from)} a ${(t.key === 'dyn' ? dynTxt : numTxt)(t.to)}` : ''}`);
+      // o mesmo timbre numa linha de grupo: os instrumentos juntos
+      const tx = (t) => `${t.key}=${t.written}${Math.abs(t.from - t.to) > 1e-9 ? `, neste compasso de ${(t.key === 'dyn' ? dynTxt : numTxt)(t.from)} a ${(t.key === 'dyn' ? dynTxt : numTxt)(t.to)}` : ''}`;
+      const rows = new Map();
+      for (const t of d.tone) { const k = `${t.line}|${tx(t)}`; if (!rows.has(k)) rows.set(k, { line: t.line, insts: [], text: tx(t) }); rows.get(k).insts.push(t.inst); }
+      for (const r of rows.values()) R.push(`  linha ${r.line}: ${andList(r.insts)} ${r.text}`);
     }
     return { text: R.join('\n') };
   }

@@ -11,6 +11,7 @@ O mesmo arquivo dá sempre o mesmo som, byte a byte, no navegador e na linha de 
 - [chords: os acordes](#chords-os-acordes)
 - [pattern: o que está escrito nota por nota](#pattern-o-que-está-escrito-nota-por-nota)
 - [section: um trecho da música](#section-um-trecho-da-música)
+- [group: o acorde repartido](#group-o-acorde-repartido)
 - [arrange: a ordem e o loop](#arrange-a-ordem-e-o-loop)
 - [layer: as camadas do jogo](#layer-as-camadas-do-jogo)
 - [sfx: os efeitos](#sfx-os-efeitos)
@@ -298,7 +299,7 @@ section nome bars=4 chords=nome
 | `key=` `mode=` | os do `song` | outro tom (ou modo) só nesta seção: os graus dos patterns e os acordes escritos em graus mudam de nota; os escritos com nome (`Dm`, `A4`) ficam. Veja [O tom e o andamento de uma seção](#o-tom-e-o-andamento-de-uma-seção) |
 | `tempo=` | o do `song` | outro andamento só nesta seção (`tempo=96`), ou um que muda ao longo dela (`tempo=96>70`: freia; `tempo=90>120`: acelera) |
 
-Dentro da seção, cada linha recuada é um **gerador** (o Ferret escreve as notas a partir dos acordes), um **`play`** (toca patterns escritos à mão) ou uma linha que só muda o timbre naquela seção (`baixo : cut=400>4000`, em [O timbre numa seção](#o-timbre-numa-seção)).
+Dentro da seção, cada linha recuada é um **gerador** (o Ferret escreve as notas a partir dos acordes), um **`play`** (toca patterns escritos à mão) ou uma linha que só muda o timbre naquela seção (`baixo : cut=400>4000`, em [O timbre numa seção](#o-timbre-numa-seção)). No lugar do instrumento, um grupo (`cordas : chord hold`) reparte o acorde entre os instrumentos dele (em [group](#group-o-acorde-repartido)).
 
 **Os geradores:**
 
@@ -328,11 +329,12 @@ As opções dos geradores, no fim da linha:
 
 O `chord` escolhe, a cada compasso, a inversão que anda menos em relação ao acorde de antes (condução de vozes), então a harmonia soa ligada. O `root` fica numa faixa fixa de uma oitava, para o baixo não pular de oitava entre ré e si bemol. No último compasso da seção, o `walk` chega no primeiro acorde da seção seguinte do `arrange` (no fim da música, no da seção do loop).
 
-**`play`** toca um ou mais patterns ao mesmo tempo; `vel=` multiplica a força de todas as notas deles, e `up=` sobe todas elas alguns graus na escala do tom (`up=2`: o tema uma terça acima; `up=-2`, abaixo), sem copiar o pattern. As notas com nome (`A4`) sobem junto, pela escala; a bateria fica:
+**`play`** toca um ou mais patterns ao mesmo tempo; `vel=` multiplica a força de todas as notas deles, e `up=` sobe todas elas alguns graus na escala do tom (`up=2`: o tema uma terça acima; `up=-2`, abaixo), sem copiar o pattern. As notas com nome (`A4`) sobem junto, pela escala; a bateria fica. **`with=flauta`** toca as notas do pattern na flauta, no lugar do instrumento escrito nele, sem copiar o pattern (a bateria fica de fora); com vírgula, em vários (`with=flauta,oboe`), e um grupo vale todos os instrumentos dele. Com outra linha `play` do mesmo pattern, a melodia sai dobrada:
 
 ```text
   play batida tema vel=0.7
   play tema up=2
+  play tema with=flauta up=7     # o tema na flauta, uma oitava acima
 ```
 
 ### O tom e o andamento de uma seção
@@ -397,6 +399,26 @@ section abertura bars=8 chords=a
   Os números da tabela contam do 1, como as listas do General MIDI; `midi=41` é o violino. Os da bateria só valem num instrumento de bateria (`inst bumbo kick midi=bassdrum`), e os outros só num instrumento de nota.
 - **Para conferir:** com `midi=`, o `--check` avisa da nota fora da faixa do instrumento de verdade ("os celos não descem abaixo de C2"). A folha ganha a curva da força de cada instrumento que escreve `dyn=` numa seção, com os nomes (`celos pp>f`), e o `--at` diz a força de cada compasso.
 
+## group: o acorde repartido
+
+```text
+group cordas : violinos violas celos baixos
+section a bars=8 chords=tema
+  cordas : chord hold dyn=p>mf      # cada um pega uma nota do acorde, na sua faixa
+  cordas : chord x . . x . . x .    # no ritmo, como o chord
+```
+
+O `group` junta dois instrumentos ou mais (com nota; a bateria não entra). Numa seção, a linha do grupo reparte o acorde entre eles, com as regras dos livros de orquestração:
+
+- **cada um na sua faixa:** a do instrumento de verdade (`midi=`, um nome ou o número do General MIDI), ou, sem ela, a faixa boa do timbre. A ordem no grupo não importa: o mais grave é quem tem a faixa mais grave (na mesma faixa, quem vem antes no grupo fica em cima);
+- **o mais grave pega a fundamental;** os outros, a terça, a sétima e as notas de cor do acorde (a nona), e depois a quinta e a fundamental. Quando há mais instrumentos que notas, dobram a fundamental e a quinta, e a terça não dobra; quando faltam, sai a quinta;
+- **as vozes não se cruzam,** ficam a uma oitava ou menos uma da outra (o baixo, a duas), e abaixo do dó 3 as notas não ficam mais perto que uma quinta (o grave embola);
+- **cada voz anda o menos possível** desde o acorde de antes, também de uma seção para a outra, e volta aos poucos para o meio da sua faixa.
+
+O grupo toca o `chord` (`chord hold`, `chord 1/4`, `chord x . . x`), com o `vel=`, o `gate=` e o balanço de sempre. O `oct=` fica de fora: cada um já está na sua faixa. As opções do timbre escritas na linha do grupo (`dyn=p>mf`, `art=`, `vol=`, `cut=`) valem para cada instrumento dele, e uma linha só do timbre (`cordas : dyn=f>p`) também. Um grupo vale no `with=` do `play` e numa camada (`layer`).
+
+O nome do grupo não pode ser o de um instrumento. O `--check` avisa quando o acorde não cabe nas faixas do grupo (dois instrumentos na mesma nota, ou vozes que se cruzam) e quando o grupo não toca.
+
 ## arrange: a ordem e o loop
 
 ```text
@@ -416,7 +438,7 @@ No jogo, toque o `musica.wav` uma vez e emende o `musica_loop.wav` em loop. Na p
 
 `layer perigo : bumbo palma off` junta instrumentos numa camada que o jogo liga e desliga aos poucos (a batida que entra quando o inimigo aparece). Ela só vale na música do jogo (`-o musica.tres`, logo abaixo): o WAV, o OGG e o MP3 saem com tudo, como sempre.
 
-- Cada instrumento fica numa camada só. O que não está em nenhuma vai para a camada `base`.
+- Cada instrumento fica numa camada só. O que não está em nenhuma vai para a camada `base`. Um grupo vale os instrumentos dele (`layer metais : trompas`).
 - `off` faz a camada começar calada no jogo.
 - Na página, o Mixer mostra as camadas: um clique cala ou solta todos os instrumentos de uma camada, para ouvir como no jogo.
 
@@ -627,7 +649,8 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 - um compasso do pattern com passos demais ou de menos (com `|`), ou um pattern que não fecha o compasso;
 - um `-` no começo de uma linha, que não segura nada;
 - uma opção que não existe ali (`brilho=` no lugar de `bright=`; numa linha da seção, uma opção que não é do gerador nem do timbre daquele instrumento);
-- um instrumento, pattern, lista de acordes ou seção que foi escrito e não toca;
+- um instrumento, pattern, lista de acordes, seção ou grupo que foi escrito e não toca;
+- um acorde que não cabe nas faixas de um grupo (dois instrumentos na mesma nota, ou vozes que se cruzam), e um `oct=` numa linha de grupo;
 - uma versão (`pattern tema:c`) que não está em nenhum `choose`, ou um `choose` que nenhuma seção toca;
 - uma nota ou um pedido além do fim da música (o arrange pode ter encolhido);
 - um pattern mais comprido que a seção (o fim dele não toca);
@@ -640,7 +663,7 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 **Avisos do som** (só com `--check` e `--contact`, ou na página, porque precisam calcular o som):
 
 - um instrumento que mal se ouve: sozinho, ele fica mais de 25 LU abaixo da música (o aviso sugere um `vol=`);
-- instrumentos que brigam: na faixa de frequência em que um instrumento soa mais, os outros somados ficam mais de 15 dB acima dele, por dois compassos seguidos ou mais. Ele some. O aviso diz os compassos, a faixa e quem cobre; a saída é mudar a oitava de um deles ou baixar o outro;
+- instrumentos que brigam: na faixa de frequência em que um instrumento soa mais, os outros somados ficam mais de 15 dB acima dele, por dois compassos seguidos ou mais. Ele some. O aviso diz os compassos, a faixa e quem cobre, com a força de cada um quando ela é escrita (a flauta `pp` debaixo das trompas `ff`); a saída é mudar a oitava de um deles ou baixar o outro (o `dyn=`, quando quem cobre usa a força);
 - o limitador apertando mais de 3 dB: alguma batida passa muito do resto, e o aviso diz em que compasso e qual instrumento pesa mais ali;
 - um estalo na emenda do loop.
 
@@ -747,8 +770,8 @@ A aba **Estúdio** mostra a música alinhada pelos compassos, e cada gesto vira 
 - **a música** (quando nada está escolhido): o andamento, o tom, o modo, o compasso, a sala, o volume final e o `seed=`, com o botão **outro**, que sorteia de novo;
 - **um instrumento:** o timbre e cada opção dele, num controle deslizante, e o **▶ nota de teste**, que toca uma nota só dele;
 - **uma seção:** os compassos, a lista de acordes, o tom, o modo e o andamento só dela, e as linhas dela;
-- **uma linha de gerador:** o tipo (`chord hold`, `chord x . . x . . x .`, `strum 1/4`, `arp up 1/8`, `root 1/4`, `walk 1/4`…), a oitava, a força, o `gate=` e o botão **fixar em pattern** (mais abaixo; o `strum` não vira pattern, porque o pattern não tem o dedilhado);
-- **uma linha de `play`:** os patterns dela e os **graus acima** (`up=`);
+- **uma linha de gerador:** o tipo (`chord hold`, `chord x . . x . . x .`, `strum 1/4`, `arp up 1/8`, `root 1/4`, `walk 1/4`…), a oitava, a força, o `gate=` e o botão **fixar em pattern** (mais abaixo; o `strum` não vira pattern, porque o pattern não tem o dedilhado). Numa linha de grupo, só os tipos do `chord`, sem a oitava; o fixar dá uma linha do pattern para cada instrumento;
+- **uma linha de `play`:** os patterns dela, **tocar com** (`with=`: outro instrumento, ou um grupo) e os **graus acima** (`up=`);
 - **uma linha de pattern:** o passo, **os graus** (no tom ou no acorde, o `follow=chord`), a oitava, a força e o `gate=` do pattern (ou os da própria linha, quando ela escreve os seus).
 
 E o quadro **Mixer**: o volume, o pan e a sala de cada instrumento, e a sala da música.

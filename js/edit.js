@@ -223,10 +223,15 @@
     const tw = (e) => (e.mu !== undefined ? e.mu : e.tq !== undefined ? e.tq : e.t);
     const evs = score.events.filter((e) => e.line === line && tw(e) >= t0 - 1e-9 && tw(e) < t1 - 1e-9);
     const n = Math.round((t1 - t0) / rate), spb = Math.round(barWn / rate);
-    const at = []; for (let k = 0; k < n; k++) at.push([]);
-    for (const e of evs) { const k = Math.round((tw(e) - t0) / rate); if (k >= 0 && k < n) at[k].push(e.midi); }
-    for (const a of at) a.sort((x, y) => x - y);
-    const voices = Math.max(1, ...at.map((a) => a.length));
+    // num grupo (cordas : chord hold), cada instrumento ganha a sua linha, do agudo para o grave
+    const gr = !d.insts[it.inst] && d.groups && d.groups[it.inst];
+    const lanes = gr ? gr.voices.slice().reverse().map((v) => v.name) : [it.inst];
+    const atOf = (name) => {
+      const at = []; for (let k = 0; k < n; k++) at.push([]);
+      for (const e of evs) { const k = Math.round((tw(e) - t0) / rate); if (k >= 0 && k < n && e.inst === name) at[k].push(e.midi); }
+      for (const a of at) a.sort((x, y) => x - y);
+      return at;
+    };
     const key = where.key || score.song.key, all = evs.map((e) => e.midi);
     // a oitava que deixa menos ' e , nos graus
     let oct = 4, best = Infinity;
@@ -242,11 +247,14 @@
     if (Math.abs(gate - 1) > 1e-9) extra.push(`gate=${+gate.toFixed(4)}`);
     for (const k of ['swing', 'swing.step', 'loose']) if (it.opts[k] !== undefined) extra.push(`${k}=${it.opts[k]}`);
     const block = [`pattern ${name} step=${F.lang.fmtFrac(rate)} oct=${oct}`];
-    for (let v = 0; v < voices; v++) {
-      const toks = at.map((a, k) => (a.length > v ? degreeToken(key, a[v], oct) : rflat && rflat[k % rflat.length] === '-' ? '-' : '.'));
-      const bars = [];
-      for (let k = 0; k < toks.length; k += spb) bars.push(toks.slice(k, k + spb).join(' '));
-      block.push(`${indent}${it.inst} : ${bars.join(' | ')}${extra.length ? ' ' + extra.join(' ') : ''}`);
+    for (const lane of lanes) {
+      const at = atOf(lane), voices = Math.max(1, ...at.map((a) => a.length));
+      for (let v = 0; v < voices; v++) {
+        const toks = at.map((a, k) => (a.length > v ? degreeToken(key, a[v], oct) : rflat && rflat[k % rflat.length] === '-' ? '-' : '.'));
+        const bars = [];
+        for (let k = 0; k < toks.length; k += spb) bars.push(toks.slice(k, k + spb).join(' '));
+        block.push(`${indent}${lane} : ${bars.join(' | ')}${extra.length ? ' ' + extra.join(' ') : ''}`);
+      }
     }
     // as opções do timbre da linha (cut=400>4000) continuam valendo na seção, numa linha só delas
     const genKeys = ['oct', 'vel', 'gate', 'swing', 'swing.step', 'loose'];
