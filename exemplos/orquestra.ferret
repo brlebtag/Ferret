@@ -1,0 +1,50 @@
+# Orquestra — a abertura de um castelo
+# Ré menor, devagar e grande. O som sai com os timbres de hoje; o midi= dá a cada instrumento o da orquestra de
+# verdade, e o MIDI (-o castelo.mid) leva a força e os jeitos de tocar para o MuseScore Studio.
+song tempo=76 key=Dm meter=4/4 seed=4 target=-16lufs room=3.2
+
+# as cordas, as trompas, a flauta e a celesta (o midi= não muda o som do Ferret: muda o instrumento do MIDI)
+inst violinos strings midi=violins voices=5 detune=10 attack=0.3 release=0.9 cut=3000 reverb=0.45 pan=-0.3
+inst violas   pluck   midi=violas  decay=0.8 bright=0.35 reverb=0.4 pan=0.2 vol=-4
+inst celos    pad     midi=cellos  voices=4 detune=8 attack=0.5 release=1.2 cut=1100 reverb=0.4 pan=0.3 vol=-1
+inst baixos   bass    midi=basses  cut=320 attack=0.06 release=0.5 vol=-7
+inst trompas  organ   midi=horns   art=legato reverb=0.5 pan=-0.1 vol=-7
+inst flauta   lead    midi=flute   art=legato attack=0.05 vibrato=0.25 reverb=0.45 pan=0.05 vol=-3
+inst celesta  bell    midi=celesta dyn=p decay=1.6 bright=0.6 reverb=0.5 pan=0.35 vol=-6
+
+chords escuro : i VI III VII
+chords luz    : iv i V V
+
+# a flauta canta ligada (legato, no inst): uma nota vai até a próxima começar
+pattern tema step=1/8 oct=5
+  flauta : 1 - - 2 3 - 5 - | 6 - 5 - 4 - 3 - | 2 - - 3 4 - 6 - | 5 - - - - - - -
+
+# a abertura: os celos seguram a fundamental e crescem do pianíssimo ao forte
+section abertura bars=4 chords=escuro
+  celos    : root hold oct=3 dyn=pp>f
+  violinos : chord hold oct=4 dyn=pp>mf
+  celesta  : arp up 1/8 oct=6 vel=0.3..0.45
+
+# o tema: os violinos picam (staccato) e as violas beliscam (o pizz vale no MIDI; o som já é uma corda beliscada)
+section tema bars=4 chords=escuro
+  celos    : root 1/2 oct=3 dyn=mf
+  baixos   : root 1/2 dyn=mf
+  violinos : chord 1/8 oct=4 art=staccato dyn=mp
+  violas   : arp up 1/8 oct=4 art=pizz dyn=mp
+  trompas  : chord hold dyn=p
+  play tema
+
+# a ponte: tudo forte, os violinos com o ataque marcado
+section ponte bars=4 chords=luz
+  celos    : root 1/4 oct=3 dyn=f
+  baixos   : root 1/4 dyn=f
+  violinos : chord 1/4 oct=4 art=marcato dyn=f
+  trompas  : chord 1/2 dyn=ff
+  celesta  : arp updown 1/8 oct=5 vel=0.35..0.5 dyn=mf
+
+# o fim: o acorde segura e some
+section fim bars=2 chords=escuro
+  celos    : root hold oct=3 dyn=mf>ppp
+  violinos : chord hold oct=4 dyn=mf>ppp
+
+arrange abertura tema ponte fim

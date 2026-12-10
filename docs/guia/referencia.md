@@ -97,6 +97,14 @@ O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos timbres abaixo. Tudo
 | `pan=` | `0` | de `-1` (todo à esquerda) a `1` (todo à direita) |
 | `reverb=` | `0.2` | quanto do instrumento vai para a sala (o eco), de 0 a 1 |
 
+**Para a orquestra** (também para todos; sem escrever, nada muda; veja [A orquestra](#a-orquestra-a-força-os-jeitos-de-tocar-e-o-midi)):
+
+| opção | padrão | o que faz |
+|---|---|---|
+| `dyn=` | `mf` | a força do músico: `ppp`, `pp`, `p`, `mp`, `mf`, `f`, `ff`, `fff`, ou um número de 0 a 1. Nos timbres de hoje, muda o volume: cada degrau, uns 4 dB, e o `mf` é o volume de sempre. No MIDI, vai na força de cada nota |
+| `art=` | — | o jeito de tocar: `legato`, `staccato`, `marcato`, `tremolo`, `pizz` ou `mute` |
+| `midi=` | o do timbre | o instrumento da trilha no MIDI: um nome da orquestra (`violin`, `cellos`, `flute`, `horns`…) ou o número do General MIDI, de 1 a 128. O som do Ferret não muda; o `--check` passa a conferir a faixa do instrumento de verdade |
+
 **A mesa de efeitos** (também para todos; sem escrever, nada muda):
 
 | opção | padrão | o que faz |
@@ -302,6 +310,7 @@ Dentro da seção, cada linha recuada é um **gerador** (o Ferret escreve as not
 | `arp down 1/16` | descendo | |
 | `arp updown 1/8` | sobe e desce, sem repetir as pontas | |
 | `root 1/4` | a fundamental do acorde, no grave: a linha de baixo | `oct=2`, `gate=0.85` |
+| `root hold` | a fundamental segurada o compasso todo, como o `chord hold` | `oct=2` |
 | `walk 1/4` | o baixo que anda: uma nota por tempo, subindo pelas notas do acorde (a fundamental, a terça, a quinta, a sétima), e a última meio tom ao lado da fundamental do acorde seguinte, para chegar nela | `oct=2`, `gate=0.85` |
 | `strum 1/4` | o acorde dedilhado: as notas uma logo atrás da outra (12 ms, nunca mais que um quarto do passo), de baixo para cima; no contratempo, de cima para baixo e um pouco mais fraco, como a mão que volta | `oct=3`, `gate=0.85` |
 | `chord x . . x . . x .` | o acorde **no ritmo escrito**: `x` toca, `X` toca forte, `-` segura, `.` espera. Os passos de um compasso dão o tamanho do passo (oito num 4/4: colcheias); com <code>&#124;</code>, vários compassos, que se repetem. Vale também no `strum` e no `root` (`root x . . x . . x .`) | `gate=0.85` |
@@ -315,6 +324,7 @@ As opções dos geradores, no fim da linha:
 | `gate=` | quanto de cada passo a nota soa: `1` liga uma na outra, `0.5` é curto (o `release=` do timbre vem depois) |
 | `swing=` `swing.step=` `loose=` | o balanço e o tempo solto só deste gerador (no passo dele); sem eles, valem os do `song` |
 | `cut=400>4000`, `vol=-20>-6`… | as opções do timbre, só nesta seção (veja [O timbre numa seção](#o-timbre-numa-seção)) |
+| `dyn=pp>f`, `art=staccato` | a força e o jeito de tocar, só nesta seção (veja [A orquestra](#a-orquestra-a-força-os-jeitos-de-tocar-e-o-midi)) |
 
 O `chord` escolhe, a cada compasso, a inversão que anda menos em relação ao acorde de antes (condução de vozes), então a harmonia soa ligada. O `root` fica numa faixa fixa de uma oitava, para o baixo não pular de oitava entre ré e si bemol. No último compasso da seção, o `walk` chega no primeiro acorde da seção seguinte do `arrange` (no fim da música, no da seção do loop).
 
@@ -356,6 +366,36 @@ section subida bars=4 chords=c
 - **Cada vez que a seção toca, a curva começa de novo.** Uma opção escrita duas vezes para o mesmo instrumento na mesma seção é erro.
 - **Na música com loop**, o Ferret avisa quando quem soa no fim e no começo do loop volta, de uma vez, para outro timbre: a volta daria um salto que a música inteira não tem.
 - **Para conferir:** a folha de conferência ganha uma faixa para cada opção que muda (com o valor ao longo da música); o `--at 14` diz de quanto a quanto ela vai naquele compasso; o `--diff` diz o que mudou no timbre das seções.
+
+### A orquestra: a força, os jeitos de tocar e o MIDI
+
+```text
+inst celos    pad     midi=cellos              # o instrumento da trilha no MIDI
+inst trompas  organ   midi=horns art=legato    # o jeito de tocar do instrumento inteiro
+section abertura bars=8 chords=a
+  celos    : root hold dyn=pp>f                # do pianíssimo ao forte, ao longo da seção
+  violinos : chord 1/8 art=staccato dyn=mf     # só nesta seção
+  violas   : art=pizz                          # numa linha só do timbre: vale a seção inteira
+```
+
+- **`dyn=`, a força do músico**, de `ppp` a `fff` (`ppp` 0.125, `pp` 0.25, `p` 0.375, `mp` 0.5, `mf` 0.625, `f` 0.75, `ff` 0.875, `fff` 1), ou um número de 0 a 1. No `inst`, vale a música inteira; numa linha da seção, só ali, e `dyn=pp>f` anda ao longo dela: a nota segurada cresce por dentro. O `vol=` é o botão da mistura; o `dyn=` é o músico tocando mais forte.
+- **Nos timbres de hoje, a força muda o volume:** cada degrau, uns 4 dB (do `pp` ao `ff`, 20 dB), e o `mf` é o volume de sempre. Ela anda como o `vol=`, a cada instante. Os timbres da orquestra (nas próximas versões) vão mudar o som também: o forte do trompete mais brilhante.
+- **O `vel=` continua sendo a força de cada nota**, o acento: a nota soa com os dois juntos.
+- **`art=`, o jeito de tocar:** `staccato` toca metade da nota; `marcato` acentua (a força da nota sobe um terço, até 1) e solta um pouco (três quartos da nota); `legato` liga: cada nota vai até a próxima da mesma linha começar (tira o respiro do `gate=`, mas não as pausas escritas). O `tremolo`, o `pizz` e o `mute` ainda não mudam o som dos timbres de hoje: valem no MIDI. O jeito vale o instrumento inteiro (no `inst`) ou a seção inteira (numa linha dela), sem `>`.
+- **`midi=`, o instrumento da trilha no MIDI:** o som do Ferret não muda. Os nomes, com a faixa do instrumento de verdade (a nota que soa) e o número do General MIDI:
+
+| família | nomes | faixa | no MIDI |
+|---|---|---|---|
+| cordas | `violin`, `viola`, `cello`, `contrabass` | G3 a E7, C3 a E6, C2 a A5, E1 a G4 | 41, 42, 43, 44 |
+| o naipe (uma trilha) | `violins`, `violas`, `cellos`, `basses` | as mesmas | 49 (que o MuseScore abre como "Violins (section)"), 42, 43, 44 |
+| harpa | `harp` | C1 a G7 | 47 |
+| madeiras | `piccolo`, `flute`, `oboe`, `clarinet`, `bassoon` | D5 a C8, C4 a C7, Bb3 a G6, D3 a Bb6, Bb1 a Eb5 | 73, 74, 69, 72, 71 |
+| metais | `horn` (`horns`), `trumpet` (`trumpets`), `trombone` (`trombones`), `tuba` | B1 a F5, E3 a C6, E2 a D5, D1 a F4 | 61, 57, 58, 59 |
+| percussão com nota | `timpani`, `celesta`, `glockenspiel`, `chimes` | D2 a C4, C4 a C8, G5 a C8, C4 a F5 | 48, 9, 10, 15 |
+| na bateria | `bassdrum`, `cymbals`, `triangle` | | as notas 35, 49 e 81, no canal 10 |
+
+  Os números da tabela contam do 1, como as listas do General MIDI; `midi=41` é o violino. Os da bateria só valem num instrumento de bateria (`inst bumbo kick midi=bassdrum`), e os outros só num instrumento de nota.
+- **Para conferir:** com `midi=`, o `--check` avisa da nota fora da faixa do instrumento de verdade ("os celos não descem abaixo de C2"). A folha ganha a curva da força de cada instrumento que escreve `dyn=` numa seção, com os nomes (`celos pp>f`), e o `--at` diz a força de cada compasso.
 
 ## arrange: a ordem e o loop
 
@@ -673,11 +713,12 @@ ferret musica.ferret -o musica.mid      as notas em MIDI (não calcula o som)
 - Uma trilha por instrumento, com o nome dele, e uma trilha com o andamento, o compasso, o tom (a armadura) e o nome de cada seção (a do loop leva "(loop)").
 - **O andamento de cada seção** vai junto: `tempo=100` muda no compasso da seção, e `tempo=96>70` muda a cada semicolcheia, no mesmo relógio do Ferret. O tom de cada seção (`key=E`) também. A armadura vai também em cada trilha de notas: o MuseScore lê a de cada trilha e, sem ela, adivinha o tom.
 - Cada nota no instante em que o Ferret toca, com o balanço (`swing=`), o tempo solto (`loose=`) e a força (`vel=`). O `x?` já vem sorteado.
+- **A orquestra:** com `midi=`, a trilha leva o instrumento escrito. Com `dyn=` (no `inst` ou numa seção), a força de cada nota é a do `dyn=` no começo dela, vezes o `vel=` (o `0.8` é o normal): `pp` dá 32, `mf` 79 e `ff` 111, como o MuseScore toca o p e o f da partitura. A força que muda vai também no CC1, a cada semicolcheia: é o controle de força das bibliotecas de orquestra. O legato encosta cada nota ligada 20 ms na seguinte, que é como as bibliotecas reconhecem a nota ligada. Nas cordas, o `pizz` e o `tremolo` trocam o instrumento da trilha (Pizzicato Strings e Tremolo Strings) e voltam na primeira nota sem eles; no trompete, o `mute` troca para o trompete com surdina.
 - A bateria vai no canal 10, cada peça numa nota do General MIDI: `kick` 36, `snare` 38, `clap` 39, `hat` 42 (46 com `decay=` longo), `cymbal` 49, `shaker` 70, `tom` de 41 a 50 (pelo `tune=`), `perc` 56 (o cowbell, `tone=` alto) ou 63 e 64 (a conga). O `riser` não tem nota, e fica de fora.
 - Os outros instrumentos ganham um canal cada e o instrumento do General MIDI mais perto: `pluck` o violão de náilon, `bell` a caixinha de música, `pad` o pad quente, `bass` o baixo de sintetizador, `keys` o piano elétrico, `organ` o órgão, `strings` as cordas, `chip` a onda quadrada. O `vol=` e o `pan=` do `inst` viram o volume e o pan da trilha.
-- **Só as notas:** o timbre, a sala, a mesa de efeitos, o `cut=900>5000` e o `glide=` ficam no Ferret. No outro programa, escolha o instrumento de cada trilha.
+- **Só as notas:** o timbre, a sala, a mesa de efeitos, o `cut=900>5000` e o `glide=` ficam no Ferret. No outro programa, escolha o instrumento de cada trilha (as com `midi=` já vão com o delas).
 - Na página: **Arquivo › Baixar MIDI**, o mesmo arquivo.
-- **No MuseScore** (Arquivo › Abrir, ou `MuseScore4 -o musica.pdf musica.mid` na linha de comando): as trilhas, os nomes, o andamento e o tom vêm certos. O nome das seções não aparece na partitura, porque o MuseScore não lê as marcas do MIDI. O dedilhado (`strum`) vira notas muito curtas, separadas por pausas pequenas: é o instante exato de cada corda.
+- **No MuseScore** (Arquivo › Abrir, ou `MuseScore4 -o musica.pdf musica.mid` na linha de comando): as trilhas, os nomes, o andamento e o tom vêm certos. O nome das seções não aparece na partitura, porque o MuseScore não lê as marcas do MIDI. O dedilhado (`strum`) vira notas muito curtas, separadas por pausas pequenas: é o instante exato de cada corda. O MuseScore escolhe o instrumento de cada pauta pelo número da trilha (com `midi=cellos`, o violoncelo) e lê só a força de cada nota: o CC1 fica de fora, então a nota segurada não cresce lá. `MuseScore4 -o musica.mp3 musica.mid` grava o som dele.
 
 ## Na página
 
@@ -744,7 +785,7 @@ O cursor numa linha do código escolhe o que ela escreve (o instrumento, a seç�
 - **Os menus:** Arquivo (Novo, Abrir, Salvar, os exemplos, Baixar WAV, Baixar o loop e [Baixar MIDI](#para-fora-os-canais-e-o-midi)), Editar (Desfazer, Refazer, Ir para a linha), Tocar, Exibir (as vistas e o tema) e Ajuda (a linguagem em um minuto, os atalhos do teclado, o guia e a referência).
 - **O tema:** Escuro (o padrão), Claro ou Do sistema. A folha e as cores dos instrumentos não mudam com o tema.
 - **A barra de baixo:** se o código está gravado, onde está o cursor, o volume da música e os avisos (clicar leva ao primeiro).
-- **A ajuda:** F1 abre, num painel à direita por cima da página, **a linguagem em um minuto**: um exemplo curto e o resumo de cada parte (os timbres, os estilos, a mesa de efeitos, a harmonia, o som que muda, o MIDI, a conversa com o Claude). Shift+F1 (ou Ctrl+?) abre, no mesmo lugar, **os atalhos do teclado**, com os gestos do mouse e uma busca em cima ("nota" acha tudo o que mexe numa nota). Abrir um fecha o outro, e Esc fecha. O painel não trava a página: a música continua tocando, e dá para escrever no código com ele aberto.
+- **A ajuda:** F1 abre, num painel à direita por cima da página, **a linguagem em um minuto**: um exemplo curto e o resumo de cada parte (os timbres, os estilos, a mesa de efeitos, a harmonia, o som que muda, o MIDI, a orquestra, a conversa com o Claude). Shift+F1 (ou Ctrl+?) abre, no mesmo lugar, **os atalhos do teclado**, com os gestos do mouse e uma busca em cima ("nota" acha tudo o que mexe numa nota). Abrir um fecha o outro, e Esc fecha. O painel não trava a página: a música continua tocando, e dá para escrever no código com ele aberto.
 - **Atalhos:** Ctrl+Enter toca, Esc fecha o painel aberto (sem painel, para o som), Ctrl+S salva, Ctrl+O abre, Ctrl+G vai para uma linha, Tab recua dois espaços, F1 abre a ajuda, Shift+F1 os atalhos. A lista inteira fica em Ajuda › Atalhos do teclado.
 
 A vista, a aba de baixo, o tema e o tamanho das partes ficam guardados neste navegador; nada disso vai para o código.

@@ -1,0 +1,24 @@
+# A força, os jeitos de tocar, o midi= e o root hold (0.15.0)
+song tempo=90 key=Am seed=5
+inst cordas strings midi=violins dyn=mp
+inst grave  pad     midi=cellos art=legato
+inst sopro  lead    midi=72
+inst toque  pluck   art=staccato
+inst bumbo  kick    midi=bassdrum dyn=0.4
+chords c : i VI III VII
+pattern frase step=1/8 oct=4
+  sopro : 1 - 2 . 3 - 5 . | 6 - 5 - 3 - . . | 2 3 4 5 6 5 4 3 | 1 - - - . . . .
+pattern batida
+  bumbo : x . . . x . . . x . . . x . x .
+section a bars=4 chords=c
+  grave  : root hold oct=3 dyn=pp>ff
+  cordas : chord 1/8 oct=4 art=marcato dyn=0.3>fff
+  toque  : arp up 1/16 oct=5
+  play frase batida
+section b bars=2 chords=c
+  grave  : root 1/4 oct=3 art=pizz
+  cordas : chord hold oct=4 art=tremolo dyn=f>p
+  sopro  : dyn=ppp
+  toque  : arp down 1/16 oct=5 art=legato
+  play batida
+arrange a b

@@ -1,0 +1,10 @@
+{
+ "queue": [
+  "a",
+  "b"
+ ],
+ "sound": {
+  "forca_a.ogg": "e3ccb669117645f2ed1544d6d4d01fd8",
+  "forca_b.ogg": "816ed2ff1c52086f0efc1850f654d9c2"
+ }
+}

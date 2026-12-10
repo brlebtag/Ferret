@@ -1,0 +1,7 @@
+# espera: e_forca.ferret:3:12 erro: dyn=forte: a força vai de ppp a fff (ppp, pp, p, mp, mf, f, ff, fff), ou de 0 a 1.
+song key=C
+inst a pad dyn=forte
+chords c : I
+section s chords=c
+  a : chord hold
+arrange s

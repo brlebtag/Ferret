@@ -1,0 +1,15 @@
+# saída: 0
+compasso 2 de 14 · seção abertura · acorde Bb · de 0:03,2 a 0:06,3
+volume ali: -24,2 LUFS; cada um sozinho: violinos -26, celos -30, celesta -41
+
+as linhas que tocam aqui:
+  linha 24: celos    : root hold oct=3 dyn=pp>f
+    1 nota: Bb2
+  linha 25: violinos : chord hold oct=4 dyn=pp>mf
+    3 notas: D5+F5+Bb5
+  linha 26: celesta  : arp up 1/8 oct=6 vel=0.3..0.45
+    8 notas: Bb6 D7 F7 Bb7 Bb6 D7 F7 Bb7
+
+o timbre que a seção muda aqui:
+  linha 24: celos dyn=pp>f, neste compasso de p a mp
+  linha 25: violinos dyn=pp>mf, neste compasso de 0,34 a 0,44

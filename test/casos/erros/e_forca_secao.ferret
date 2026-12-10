@@ -1,0 +1,7 @@
+# espera: e_forca_secao.ferret:6:18 erro: dyn=pp>f>pp: a força vai de ppp a fff (ppp, pp, p, mp, mf, f, ff, fff) ou de
+song key=C
+inst a pad
+chords c : I
+section s chords=c
+  a : chord hold dyn=pp>f>pp
+arrange s

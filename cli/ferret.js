@@ -22,7 +22,8 @@ uso:
   ferret musica.ferret --stems         grava também um arquivo por instrumento, na pasta musica_stems/:
                                        somados, eles dão a música (para mixar em outro programa)
   ferret musica.ferret -o trilha.mid   a música em MIDI: as notas de cada instrumento numa trilha, com o
-                                       andamento e o tom (para levar a outro programa)
+                                       andamento e o tom (para levar a outro programa, como o MuseScore); o
+                                       midi= escolhe o instrumento, e a força (dyn=) vai na força das notas
   ferret musica.ferret -o godot/trilha.tres   a música do jogo, para o Godot 4: um OGG por trecho (um por camada,
                                        com layer), em fila, que o jogo troca no compasso (cada trecho no
                                        andamento da sua seção); e os efeitos, com o
@@ -458,11 +459,14 @@ function writeMidi(text, label, out, { quiet, asJson, doc, finish, failed, say, 
   if (quiet) return finish(0);
   say(`${out}: as notas em MIDI, ${r.tracks.length} trilha${r.tracks.length > 1 ? 's' : ''} e ${notes} nota${notes > 1 ? 's' : ''}, a ${tempo} batidas por minuto${own.length ? ' (e o andamento de cada seção)' : ''}, em ${score.song.meter.join('/')}, no tom de ${score.song.key.name}`);
   const melodic = r.tracks.filter((x) => !x.drum), drums = r.tracks.filter((x) => x.drum);
-  if (melodic.length) say(`  as notas: ${andList(melodic.map((x) => `${x.name} (canal ${x.channel})`))}`);
-  if (drums.length) say(`  a bateria, no canal 10: ${andList(drums.map((x) => x.name))}`);
+  if (melodic.length) say(`  as notas: ${andList(melodic.map((x) => `${x.name} (canal ${x.channel}${x.midi ? `, ${x.midi}` : ''})`))}`);
+  if (drums.length) say(`  a bateria, no canal 10: ${andList(drums.map((x) => (x.midi ? `${x.name} (${x.midi})` : x.name)))}`);
+  const dyn = r.tracks.filter((x) => x.dyn);
+  if (dyn.length) say(`  a força (dyn=) vai na força de cada nota e no CC1: ${andList(dyn.map((x) => x.name))}`);
   if (r.skipped.length) say(`  o riser não tem nota no MIDI: ${andList(r.skipped)} ficou de fora`);
   if (r.shared) say('  AVISO: mais de 15 instrumentos de notas, e o MIDI tem 15 canais para eles: alguns dividem o canal');
-  say('  só as notas: o timbre, a sala e os efeitos ficam no Ferret. No outro programa, escolha o instrumento de cada trilha');
+  const free = melodic.filter((x) => !x.midi).length + drums.filter((x) => !x.midi).length;
+  say(`  só as notas: o timbre, a sala e os efeitos ficam no Ferret.${!free ? '' : ` No outro programa, escolha o instrumento de cada trilha${free < r.tracks.length ? ' (as com midi= já vão com o dele)' : ''}`}`);
   return finish(0);
 }
 

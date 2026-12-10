@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="docs/logo.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <script>try{var p=localStorage.getItem('ferret.theme'),v=localStorage.getItem('ferret.view'),h=document.documentElement;h.dataset.theme=p==='light'||(p==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';h.dataset.view=v==='code'||v==='studio'?v:'split'}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.view='split'}</script>
-<link rel="stylesheet" href="css/style.css?v=0.14.1">
+<link rel="stylesheet" href="css/style.css?v=0.15.0">
 </head>
 <body>
 <header class="top">
@@ -132,6 +132,13 @@
     <section id="helpOut"><h3>Para fora</h3>
       <p><b>Arquivo › Baixar MIDI</b> leva as notas a outro programa (uma trilha por instrumento, com o andamento e o tom). Na linha de comando, <code>--stems</code> grava um arquivo por instrumento, que somados dão a música.</p>
     </section>
+    <section id="helpOrq"><h3>A orquestra</h3>
+      <pre>inst celos pad midi=cellos      # no MIDI, os celos
+section a bars=4 chords=c
+  celos : root hold dyn=pp>f    # do pianíssimo ao forte
+  violinos : chord 1/8 art=staccato</pre>
+      <p><code>midi=</code> dá a cada trilha do MIDI o instrumento de verdade (<code>violins</code>, <code>cellos</code>, <code>flute</code>, <code>horns</code>…), e o <code>--check</code> confere a faixa dele. <code>dyn=</code> é a força do músico, de <code>ppp</code> a <code>fff</code>; com <code>&gt;</code>, cresce ao longo da seção. <code>art=</code> é o jeito de tocar: <code>legato</code>, <code>staccato</code>, <code>marcato</code>; o <code>pizz</code>, o <code>tremolo</code> e o <code>mute</code> valem no MIDI. Veja o exemplo da orquestra.</p>
+    </section>
     <section id="helpClaude"><h3>Junto com o Claude</h3>
       <p><code>npm run web -- --dir pasta</code> abre os <code>.ferret</code> da pasta. O que você muda vai para o disco, e o que o Claude grava lá aparece aqui na hora.</p>
       <p><b>A conversa</b>, no próprio código: <code>note 9..12 "a harpa some"</code> aponta um trecho para o Claude (o <b>+ Nota</b> escreve para você); <code>ask 9..12 "…"</code> é a pergunta dele, que você responde com <b>sim</b> ou <b>não</b>; <code>pattern tema:b</code> e <code>choose tema a b use=b</code> trocam de versão; <code>lock</code> no fim de uma linha trava o que você já aprovou. Nada disso muda o som, menos a versão escolhida.</p>
@@ -153,27 +160,27 @@
   <button id="barWarn" type="button" class="warnBtn" hidden></button>
 </footer>
 
-<script src="js/theory.js?v=0.14.1"></script>
-<script src="js/lang.js?v=0.14.1"></script>
-<script src="js/edit.js?v=0.14.1"></script>
-<script src="js/synth.js?v=0.14.1"></script>
-<script src="js/fx.js?v=0.14.1"></script>
-<script src="js/render.js?v=0.14.1"></script>
-<script src="js/efeitos.js?v=0.14.1"></script>
-<script src="js/jogo.js?v=0.14.1"></script>
-<script src="js/midi.js?v=0.14.1"></script>
-<script src="js/analyze.js?v=0.14.1"></script>
-<script src="js/check.js?v=0.14.1"></script>
-<script src="js/font.js?v=0.14.1"></script>
-<script src="js/raster.js?v=0.14.1"></script>
-<script src="js/sheet.js?v=0.14.1"></script>
-<script src="js/job.js?v=0.14.1"></script>
-<script src="js/examples.js?v=0.14.1"></script>
-<script src="js/theme.js?v=0.14.1"></script>
-<script src="js/menu.js?v=0.14.1"></script>
-<script src="js/atalhos.js?v=0.14.1"></script>
-<script src="js/pasta.js?v=0.14.1"></script>
-<script src="js/studio.js?v=0.14.1"></script>
-<script src="js/app.js?v=0.14.1"></script>
+<script src="js/theory.js?v=0.15.0"></script>
+<script src="js/lang.js?v=0.15.0"></script>
+<script src="js/edit.js?v=0.15.0"></script>
+<script src="js/synth.js?v=0.15.0"></script>
+<script src="js/fx.js?v=0.15.0"></script>
+<script src="js/render.js?v=0.15.0"></script>
+<script src="js/efeitos.js?v=0.15.0"></script>
+<script src="js/jogo.js?v=0.15.0"></script>
+<script src="js/midi.js?v=0.15.0"></script>
+<script src="js/analyze.js?v=0.15.0"></script>
+<script src="js/check.js?v=0.15.0"></script>
+<script src="js/font.js?v=0.15.0"></script>
+<script src="js/raster.js?v=0.15.0"></script>
+<script src="js/sheet.js?v=0.15.0"></script>
+<script src="js/job.js?v=0.15.0"></script>
+<script src="js/examples.js?v=0.15.0"></script>
+<script src="js/theme.js?v=0.15.0"></script>
+<script src="js/menu.js?v=0.15.0"></script>
+<script src="js/atalhos.js?v=0.15.0"></script>
+<script src="js/pasta.js?v=0.15.0"></script>
+<script src="js/studio.js?v=0.15.0"></script>
+<script src="js/app.js?v=0.15.0"></script>
 </body>
 </html>

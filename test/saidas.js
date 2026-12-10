@@ -4,7 +4,9 @@
      o duck e o eco); o md5 de cada um, contra test/ref/saidas/saidas.json;
    - o MIDI, lido de volta: cada nota no instante e na altura em que o Ferret toca (também com o andamento de cada
      seção, o balanço e o tempo solto), a bateria no canal 10, o compasso, a armadura de cada seção (também em cada
-     trilha de notas) e o nome das seções; o md5 de cada arquivo, contra test/ref/saidas/saidas.json.
+     trilha de notas) e o nome das seções; o instrumento de cada trilha (o midi=) e as trocas do pizz e do tremolo;
+     a força de cada nota e o CC1 da força (dyn=); a nota ligada (legato) encostando na seguinte; o md5 de cada
+     arquivo, contra test/ref/saidas/saidas.json.
      node test/saidas.js            confere
      node test/saidas.js --update   regrava as referências (junto com o npm run test:update)
 */
@@ -18,7 +20,7 @@ const ROOT = path.join(__dirname, '..');
 const REF = path.join(__dirname, 'ref', 'saidas', 'saidas.json');
 const UPDATE = process.argv.includes('--update');
 const STEMS = ['test/casos/mesa.ferret'];
-const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
+const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', 'test/casos/forca.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
 const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
 const ref = UPDATE || !fs.existsSync(REF) ? { stems: {}, midi: {} } : JSON.parse(fs.readFileSync(REF, 'utf8'));
 const got = { stems: {}, midi: {} };
@@ -143,6 +145,33 @@ for (const file of MIDI) {
     }
     check(!bad, `${name}.mid: ${info.name} toca ${bad}, e o Ferret não`);
     check(ons.length === wantOn.size, `${name}.mid: ${info.name} tem ${ons.length} notas, e o Ferret toca ${wantOn.size} (contando as que começam juntas uma vez)`);
+    // o instrumento: o do midi= (ou o do timbre) no tique 0; o pizz e o tremolo trocam e voltam
+    const progs = evs.filter((e) => e.kind === 'program');
+    if (!inst.drum) {
+      const p0 = F.midi.programOf(inst);
+      check(progs.length && progs[0].t === 0 && progs[0].a === p0, `${name}.mid: ${info.name} começa no instrumento ${progs[0] && progs[0].a}, e devia ser ${p0}`);
+      // cada nota no instrumento do jeito dela
+      let bad2 = null;
+      for (const e of score.events.filter((x) => x.inst === info.name)) {
+        const tk = Math.round(F.midi.clocks(score).music(e.t) * mid.ppq * 4);
+        const cur = progs.filter((x) => x.t <= tk).pop();
+        if (cur.a !== F.midi.programFor(p0, e.art)) { bad2 = `a nota em ${tk} (${e.art || 'normal'}) no instrumento ${cur.a}`; break; }
+      }
+      check(!bad2, `${name}.mid: ${info.name}: ${bad2}`);
+    }
+    // a força: com dyn=, a força da nota é a do dyn= vezes o vel= (o 0.8 é o normal), e o CC1 começa no tique 0
+    const cc1 = evs.filter((e) => e.kind === 'cc' && e.a === 1);
+    check(info.dyn ? cc1.length && cc1[0].t === 0 : !cc1.length, `${name}.mid: ${info.name} tem ${cc1.length} CC1${info.dyn ? ', e devia começar no tique 0' : ', e não tem dyn='}`);
+    if (info.dyn) {
+      const vels = new Set(score.events.filter((x) => x.inst === info.name).map((x) => Math.max(1, Math.min(127, Math.round((x.dyn ?? F.lang.DYN_MF) * x.vel / 0.8 * 127)))));
+      const odd = ons.find((e) => !vels.has(e.v));
+      check(!odd, `${name}.mid: ${info.name} toca uma nota com a força ${odd && odd.v}, que nenhuma nota do Ferret tem (${[...vels].join(', ')})`);
+    }
+    // o legato: a nota ligada solta depois de a seguinte começar (uns 20 ms)
+    if (score.events.some((x) => x.inst === info.name && x.tie)) {
+      const over = offs.some((o) => ons.some((n) => n.t < o.t && n.t > o.t - mid.ppq / 4 && n.a !== o.a));
+      check(over, `${name}.mid: ${info.name} tem notas ligadas (legato), e nenhuma encosta na seguinte`);
+    }
   });
 }
 

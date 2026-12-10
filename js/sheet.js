@@ -157,7 +157,8 @@
     // as curvas: o valor de cada opção ao longo da música (forte nas seções que a escrevem; fraco, o do inst)
     autoKeys.forEach((ak, i) => {
       const [n, k] = ak.split('|'), y0 = Y.auto + i * 22;
-      const list = score.autos.filter((a) => a.inst === n && a.key === k), base = insts[n].opts[k];
+      // (a força sem dyn= no inst é o mf: o volume de sempre)
+      const list = score.autos.filter((a) => a.inst === n && a.key === k), base = insts[n].opts[k] ?? (k === 'dyn' ? F.lang.DYN_MF : undefined);
       g.rect(left, y0, plotW, 20, LANE);
       g.text(k, 8, y0 + 10, colorOf[n], S);
       const vals = list.flatMap((a) => [a.a, a.b]).concat(base !== undefined ? [base] : []);
@@ -173,7 +174,8 @@
         g.rect(left + px, Math.round(yv(v)), 2, 2, a ? colorOf[n] : DIM);
       }
       for (const a of list) {
-        const lab = `${n} ${a.a === a.b ? fmtN(a.a) : `${fmtN(a.a)}>${fmtN(a.b)}`}`;
+        const fv = k === 'dyn' ? F.lang.dynName : fmtN;
+        const lab = `${n} ${a.a === a.b ? fv(a.a) : `${fv(a.a)}>${fv(a.b)}`}`;
         g.text(lab, Math.round(x(a.t0 * secPerWn)) + 4, y0 + 10, TEXT, S);
       }
     });

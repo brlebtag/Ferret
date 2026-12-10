@@ -1,7 +1,8 @@
 /* Ferret — o MIDI (-o musica.mid, e "Baixar MIDI" na página): as notas de cada instrumento numa trilha, com o
    andamento (também o de cada seção), o compasso, o tom e o nome das seções, para levar a música a um programa com
-   instrumentos de verdade. Só as notas: o timbre, a sala e os efeitos ficam no Ferret. O mesmo arquivo dá sempre
-   o mesmo MIDI, byte a byte. */
+   instrumentos de verdade. O midi= escolhe o instrumento da trilha; a força (dyn=) vai na força de cada nota e no
+   CC1; o legato encosta uma nota na outra, e o pizz e o tremolo trocam o instrumento das cordas. O timbre, a sala e
+   os efeitos ficam no Ferret. O mesmo arquivo dá sempre o mesmo MIDI, byte a byte. */
 (function (F) {
   'use strict';
 
@@ -10,9 +11,26 @@
 
   // o instrumento do General MIDI mais perto de cada timbre (o programa, contado do 0)
   const PROGRAM = { pluck: 24, bell: 10, pad: 89, bass: 38, synth: 81, fm: 5, lead: 81, keys: 4, organ: 16, strings: 48, chip: 80 };
-  // a bateria vai no canal 10, e cada peça é uma nota do General MIDI
+  // o instrumento da trilha: o do midi= (um nome da orquestra, ou o número do General MIDI, de 1 a 128), ou o mais
+  // perto do timbre
+  function programOf(inst) {
+    const m = inst.opts.midi;
+    if (m !== undefined) return /^\d+$/.test(m) ? Number(m) - 1 : F.lang.MIDI_INST[m][0];
+    return PROGRAM[inst.type] ?? 0;
+  }
+  // o jeito de tocar que troca o instrumento: nas cordas (40 a 43, 48 e 49), o pizz (45) e o tremolo (44); no
+  // trompete (56), o mute (59, o trompete com surdina)
+  function programFor(p0, art) {
+    const strings = (p0 >= 40 && p0 <= 43) || p0 === 48 || p0 === 49;
+    if (strings && art === 'pizz') return 45;
+    if (strings && art === 'tremolo') return 44;
+    if (p0 === 56 && art === 'mute') return 59;
+    return p0;
+  }
+  // a bateria vai no canal 10, e cada peça é uma nota do General MIDI (com midi=, a peça da orquestra)
   function drumNote(inst) {
     const o = inst.opts;
+    if (o.midi !== undefined && F.lang.MIDI_DRUM[o.midi]) return F.lang.MIDI_DRUM[o.midi][0];
     switch (inst.type) {
       case 'kick': return 36;
       case 'snare': return 38;
@@ -127,7 +145,7 @@
       const drum = inst.drum, dn = drum ? drumNote(inst) : null;
       if (drum && dn === null) { skipped.push(name); continue; }
       const ch = drum ? 9 : free[next++ % free.length];
-      const program = drum ? null : PROGRAM[inst.type] ?? 0;
+      const program = drum ? null : programOf(inst);
       const o = inst.opts;
       const evs = [[0, 0, meta(0x03, text(name))]];
       if (program !== null) evs.push([0, 1, [0xc0 | ch, program]]);
@@ -136,11 +154,16 @@
       const cc10 = Math.max(0, Math.min(127, Math.round(64 + 63 * Math.max(-1, Math.min(1, o.pan ?? 0)))));
       evs.push([0, 2, [0xb0 | ch, 7, cc7]], [0, 3, [0xb0 | ch, 10, cc10]]);
       if (!drum) for (const [t, , b] of keys) evs.push([t, 4, b]);
+      // a força (dyn=): quem escreve ela, em qualquer lugar, toca no mf onde ela não está escrita. A força da nota é
+      // a do dyn= vezes o vel= (o 0.8 é o normal): pp 32, mf 79, ff 111, como o MuseScore toca o p e o f
+      const dynOn = o.dyn !== undefined || (score.autos || []).some((a) => a.inst === name && a.key === 'dyn');
+      const MF = F.lang.DYN_MF, secPerWn = 240 / song.tempo;
+      const velOf = (e) => (dynOn ? (e.dyn ?? MF) * e.vel / 0.8 : e.vel);
       // a mesma nota não pode soar duas vezes no mesmo canal: a de antes solta quando a nova começa, e duas que
-      // começam juntas viram uma (a mais forte, a mais longa)
+      // começam juntas viram uma (a mais forte, a mais longa). A nota ligada (legato) encosta 20 ms na seguinte
       const all = mine.map((e) => {
         const a = tick(e.t);
-        return { a, b: Math.max(a + 1, tick(e.t + e.dur)), n: drum ? dn : Math.max(0, Math.min(127, Math.round(e.midi))), v: Math.max(1, Math.min(127, Math.round(e.vel * 127))) };
+        return { a, b: Math.max(a + 1, tick(e.t + e.dur + (e.tie ? 0.02 / secPerWn : 0))), n: drum ? dn : Math.max(0, Math.min(127, Math.round(e.midi))), v: Math.max(1, Math.min(127, Math.round(velOf(e) * 127))), art: e.art };
       }).sort((x, y) => x.a - y.a || x.n - y.n || y.v - x.v || y.b - x.b);
       const notes = [], open = new Map();
       for (const x of all) {
@@ -151,13 +174,33 @@
         notes.push(x);
       }
       for (const x of notes) evs.push([x.a, 10, [0x90 | ch, x.n, x.v]], [x.b, 5, [0x80 | ch, x.n, 0]]);
+      // o pizz e o tremolo: o instrumento troca na nota, e volta na primeira nota sem eles
+      if (program !== null) {
+        let cur = program;
+        for (const x of notes) {
+          const p = programFor(program, x.art);
+          if (p !== cur) { evs.push([x.a, 7, [0xc0 | ch, p]]); cur = p; }
+        }
+      }
+      // a força que muda (dyn=pp>f, ou de uma seção para outra) vai no CC1, a cada semicolcheia: é o controle de
+      // força das bibliotecas de orquestra (no MuseScore, que só lê a força da nota, ele fica de fora)
+      if (dynOn) {
+        const endU = ck.music(score.totalWn), stepU = 1 / 16;
+        let prev = -1;
+        for (let k = 0; k * stepU < endU - 1e-9; k++) {
+          const u = k * stepU, d = F.lang.optAt(score, name, 'dyn', ck.wall(u)) ?? MF;
+          const v = Math.max(0, Math.min(127, Math.round(127 * d)));
+          if (v !== prev) evs.push([Math.round(u * WN), 6, [0xb0 | ch, 1, v]]);
+          prev = v;
+        }
+      }
       tracks.push(track(evs));
-      info.push(Object.assign({ name, notes: notes.length, channel: ch + 1 }, drum ? { drum: true } : { program }));
+      info.push(Object.assign({ name, notes: notes.length, channel: ch + 1 }, drum ? { drum: true } : { program }, o.midi !== undefined ? { midi: o.midi } : {}, dynOn ? { dyn: true } : {}));
     }
     const headChunk = [...text('MThd'), ...u32(6), 0, 1, (tracks.length >> 8) & 255, tracks.length & 255, (PPQ >> 8) & 255, PPQ & 255];
     const all = headChunk.concat(...tracks);
     return { bytes: Uint8Array.from(all), tracks: info, skipped, ppq: PPQ, shared: next > free.length };
   }
 
-  F.midi = { encode, keySig, drumNote, clocks, PPQ };
+  F.midi = { encode, keySig, drumNote, programOf, programFor, clocks, PPQ };
 })(globalThis.Ferret = globalThis.Ferret || {});

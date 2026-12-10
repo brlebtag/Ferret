@@ -1,0 +1,7 @@
+# espera: e_midi.ferret:3:12 erro: midi=piano: use um instrumento da orquestra (violin, viola, cello, contrabass, violin
+song key=C
+inst a pad midi=piano
+chords c : I
+section s chords=c
+  a : chord hold
+arrange s

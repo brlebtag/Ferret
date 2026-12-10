@@ -13,7 +13,7 @@
   const SYNTH_OPTS = ['wave', 'voices', 'detune', 'width', 'duty', 'attack', 'decay', 'sustain', 'release', 'cut', 'res', 'env', 'glide', 'vibrato'];
   const FM_OPTS = ['ratio', 'index', 'attack', 'decay', 'sustain', 'release', 'vibrato'];
   const INST_OPTS = {
-    common: ['vol', 'pan', 'reverb'],
+    common: ['vol', 'pan', 'reverb', 'dyn', 'art', 'midi'],
     pluck: ['decay', 'bright'],
     bell: ['decay', 'bright'],
     pad: ['voices', 'detune', 'attack', 'release', 'cut', 'res', 'width'],
@@ -49,8 +49,42 @@
   // as faixas das opções da mesa (o que passa delas é erro)
   const FX_RANGE = { 'echo.mix': [0, 1, 'a parte do som que vai para o eco'], 'echo.feedback': [0, 0.9, 'o quanto cada volta do eco volta de novo'],
     'duck.amount': [0, 1, 'o quanto o volume abaixa'], chorus: [0, 1, 'o chorus'], crush: [2, 16, 'o crush, em bits,'], drive: [0, 10, 'o drive'] };
-  // as opções do timbre numa seção: as da mistura mudam como um botão girando; as do filtro andam dentro da nota
-  const MIX_KEYS = ['vol', 'pan', 'reverb', 'echo.mix'];
+  // a força do músico (dyn=): os nomes da partitura, de ppp a fff, ou um número de 0 a 1. O mf (0.625) é o volume
+  // de sempre; cada degrau muda uns 4 dB no som e 16 na força do MIDI (como o MuseScore toca o p e o f)
+  const DYN = { ppp: 0.125, pp: 0.25, p: 0.375, mp: 0.5, mf: 0.625, f: 0.75, ff: 0.875, fff: 1 };
+  const DYN_MF = DYN.mf;
+  function dynValue(s) {
+    const w = String(s);
+    if (Object.prototype.hasOwnProperty.call(DYN, w)) return DYN[w];
+    const v = /^\d*\.?\d+$/.test(w) ? Number(w) : NaN;
+    return v >= 0 && v <= 1 ? v : NaN;
+  }
+  // o nome de uma força (0.25: pp), ou o número, quando ela fica entre dois nomes
+  function dynName(v) {
+    for (const k in DYN) if (Math.abs(DYN[k] - v) < 1e-9) return k;
+    return String(+Number(v).toFixed(3));
+  }
+  // o volume que a força dá aos timbres de hoje, em dB (o mf é 0)
+  const dynDb = (v) => 32 * (v - DYN_MF);
+  // os jeitos de tocar (art=): o staccato, o marcato e o legato mudam as notas; os outros valem no MIDI (e nos
+  // timbres da orquestra, quando eles chegarem)
+  const ARTS = ['legato', 'staccato', 'marcato', 'tremolo', 'pizz', 'mute'];
+  // os instrumentos de verdade do midi=: o número do General MIDI (contado do 0), a faixa (a nota que soa) e o nome
+  // em português (para os avisos). O plural é o naipe: no MIDI é uma trilha só, e o dos violinos é o 48, que o
+  // MuseScore abre como "Violins (section)". A bateria (canal 10) leva a nota da peça
+  const MIDI_INST = {
+    violin: [40, 55, 100, 'o violino'], viola: [41, 48, 88, 'a viola'], cello: [42, 36, 81, 'o celo'], contrabass: [43, 28, 67, 'o contrabaixo'],
+    violins: [48, 55, 100, 'os violinos'], violas: [41, 48, 88, 'as violas'], cellos: [42, 36, 81, 'os celos'], basses: [43, 28, 67, 'os contrabaixos'],
+    harp: [46, 24, 103, 'a harpa'],
+    piccolo: [72, 74, 108, 'o flautim'], flute: [73, 60, 96, 'a flauta'], oboe: [68, 58, 91, 'o oboé'], clarinet: [71, 50, 94, 'o clarinete'], bassoon: [70, 34, 75, 'o fagote'],
+    horn: [60, 35, 77, 'a trompa'], horns: [60, 35, 77, 'as trompas'], trumpet: [56, 52, 84, 'o trompete'], trumpets: [56, 52, 84, 'os trompetes'],
+    trombone: [57, 40, 74, 'o trombone'], trombones: [57, 40, 74, 'os trombones'], tuba: [58, 26, 65, 'a tuba'],
+    timpani: [47, 38, 60, 'o tímpano'], celesta: [8, 60, 108, 'a celesta'], glockenspiel: [9, 79, 108, 'o glockenspiel'], chimes: [14, 60, 77, 'os sinos'],
+  };
+  const MIDI_DRUM = { bassdrum: [35, 'o bumbo da orquestra'], cymbals: [49, 'os pratos'], triangle: [81, 'o triângulo'] };
+  // as opções do timbre numa seção: as da mistura mudam como um botão girando; as do filtro andam dentro da nota.
+  // A força (dyn=) também é da mistura, nos timbres de hoje: ela muda o volume
+  const MIX_KEYS = ['vol', 'pan', 'reverb', 'echo.mix', 'dyn'];
   const RAMP_KEYS = ['cut', 'res'];
   // o valor de uma opção que vai de a até b, em x (de 0 a 1): a frequência anda por igual em notas (cut, tune)
   function autoValue(au, x) {
@@ -58,6 +92,11 @@
     if (au.a === au.b) return au.a;
     if (au.key === 'voices') return Math.round(au.a + (au.b - au.a) * x);
     return /^(cut|tune)$/.test(au.key) ? au.a * Math.pow(au.b / au.a, x) : au.a + (au.b - au.a) * x;
+  }
+  // o valor de uma opção de um instrumento no tempo t (no relógio da música): a da seção em que t está, ou a do inst
+  function optAt(score, name, key, t) {
+    for (const a of score.autos || []) if (a.inst === name && a.key === key && t >= a.t0 - 1e-9 && t < a.t1 - 1e-9) return autoValue(a, (t - a.t0) / (a.t1 - a.t0));
+    return score.insts[name].opts[key];
   }
   // os efeitos (sfx): as ondas e as opções
   const SFX_WAVES = ['square', 'saw', 'sine', 'triangle', 'noise'];
@@ -113,6 +152,33 @@
   const unquote = (s) => (s.length >= 2 && s[0] === '"' && s[s.length - 1] === '"' ? s.slice(1, -1) : s);
   // um texto pronto para ir entre aspas: sem aspas dentro e numa linha só
   const quote = (s) => `"${String(s).replace(/"/g, "'").replace(/\s*[\r\n]+\s*/g, ' ').trim()}"`;
+
+  // ---------- os jeitos de tocar (art=) ----------
+  // O staccato toca metade da nota; o marcato acentua (a força sobe um terço, até 1) e solta um pouco (três quartos);
+  // o legato tira o respiro entre uma nota e a próxima da mesma linha: a nota vai até a seguinte começar. Uma pausa
+  // escrita fica: só liga quando o respiro é menos da metade do tempo até a nota seguinte. As notas ligadas guardam
+  // e.tie = true (o MIDI encosta uma na outra)
+  function applyArt(events) {
+    const groups = new Map();
+    for (const e of events) {
+      if (e.art === 'staccato') e.dur *= 0.5;
+      else if (e.art === 'marcato') { e.dur *= 0.75; e.vel = Math.min(1, e.vel * 4 / 3); }
+      else if (e.art === 'legato' && e.midi !== null) {
+        const k = `${e.inst}|${e.line}|${e.play || 0}`;
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(e);
+      }
+    }
+    for (const list of groups.values()) {
+      const onsets = [...new Set(list.map((e) => e.t))].sort((a, b) => a - b);
+      for (const e of list) {
+        const i = onsets.findIndex((t) => t > e.t + 1e-9);
+        if (i < 0) continue;
+        const next = onsets[i], gap = next - (e.t + e.dur);
+        if (gap > -1e-9 && gap < 0.5 * (next - e.t)) { e.dur = next - e.t; e.tie = true; }
+      }
+    }
+  }
 
   // ---------- a conversa: note, ask e choose ----------
   // note 9..12 "texto" [done | done="o que mudou"] · ask 9..12 "texto" [answer="sim"] · choose nome a b [use=b]
@@ -421,6 +487,27 @@
             continue;
           }
           if (k === 'duck') { o[k] = String(opts[k]); continue; } // o nome de outro instrumento: conferido no fim
+          if (k === 'dyn') {
+            o[k] = dynValue(opts[k]);
+            if (!Number.isFinite(o[k])) fail(ln, opts['@dyn'], `dyn=${opts[k]}: a força vai de ppp a fff (ppp, pp, p, mp, mf, f, ff, fff), ou de 0 a 1. Ex.: dyn=mf`);
+            continue;
+          }
+          if (k === 'art') {
+            if (!ARTS.includes(String(opts[k]))) fail(ln, opts['@art'], `art=${opts[k]}: os jeitos de tocar são ${ARTS.join(', ')}`);
+            o[k] = String(opts[k]);
+            continue;
+          }
+          if (k === 'midi') {
+            const w = String(opts[k]), drum = DRUMS.has(type);
+            const n = /^\d+$/.test(w) ? Number(w) : NaN;
+            if (drum ? !MIDI_DRUM[w] : !MIDI_INST[w] && !(n >= 1 && n <= 128)) {
+              fail(ln, opts['@midi'], drum ? `midi=${w}: na bateria, o midi= é uma peça da orquestra: ${Object.keys(MIDI_DRUM).join(', ')}`
+                : MIDI_DRUM[w] ? `midi=${w}: ${MIDI_DRUM[w][1]} não ${/^(os|as) /.test(MIDI_DRUM[w][1]) ? 'têm' : 'tem'} nota: vai num instrumento de bateria (inst ${name} kick midi=${w})`
+                  : `midi=${w}: use um instrumento da orquestra (${Object.keys(MIDI_INST).join(', ')}) ou o número do General MIDI, de 1 a 128`);
+            }
+            o[k] = w;
+            continue;
+          }
           if (k !== 'wave') {
             o[k] = num(opts, k, 0, ln);
             const r = FX_RANGE[k];
@@ -867,22 +954,29 @@
         const inst = insts[it.inst];
         if (!inst) fail(it.line, it.instCol, `o instrumento ${it.inst} não existe. Crie com: inst ${it.inst} pad`);
         // as opções do timbre escritas aqui valem só nesta seção; com a>b, vão de a até b ao longo dela
-        const tone = [...new Set(INST_OPTS.common.concat(INST_OPTS[inst.type], FX_SECTION))];
+        const tone = [...new Set(INST_OPTS.common.concat(INST_OPTS[inst.type], FX_SECTION))].filter((k) => k !== 'midi');
         const genOpts = it.kind === 'gen' ? ['oct', 'vel', 'gate'].concat(FEEL) : [];
         for (const k of Object.keys(it.opts)) {
           if (k[0] === '@' || genOpts.includes(k)) continue;
           const col = it.opts['@' + k];
           if (!tone.includes(k)) {
-            if (occ[sx.w] === 1 && FX_OPTS.includes(k)) warn(it.line, col, `a opção ${k}= vale o instrumento inteiro: escreva na linha do inst ${it.inst}. Numa seção, da mesa de efeitos, só o echo.mix=, o drive= e o crush=`);
+            if (occ[sx.w] === 1 && k === 'midi') warn(it.line, col, `o midi= vale o instrumento inteiro: escreva na linha do inst ${it.inst}`);
+            else if (occ[sx.w] === 1 && FX_OPTS.includes(k)) warn(it.line, col, `a opção ${k}= vale o instrumento inteiro: escreva na linha do inst ${it.inst}. Numa seção, da mesa de efeitos, só o echo.mix=, o drive= e o crush=`);
             else if (occ[sx.w] === 1) warn(it.line, col, ['oct', 'vel', 'gate'].concat(FEEL).includes(k) ? `a opção ${k}= só vale numa linha com gerador (chord, arp, root); ela é ignorada` : `a opção ${k}= não existe aqui; ela é ignorada. Use as do gerador (oct, vel, gate, swing, loose) ou as do timbre ${inst.type}: ${tone.join(', ')}`);
             continue;
           }
           const parts = String(it.opts[k]).split('>');
-          let vals = parts.map(Number);
+          let vals = parts.map(k === 'dyn' ? dynValue : Number);
           // a onda troca de uma vez, na seção inteira (não anda de uma à outra)
           if (k === 'wave') {
             if (parts.length > 1 || !waveOk(it.opts[k])) fail(it.line, col, `wave=${it.opts[k]}: a onda vale a seção inteira (sem >): ${WAVES.join(', ')}, ou duas juntas (wave=saw+square)`);
             vals = [String(it.opts[k])];
+          } else if (k === 'art') {
+            // o jeito de tocar também vale a seção inteira
+            if (parts.length > 1 || !ARTS.includes(String(it.opts[k]))) fail(it.line, col, `art=${it.opts[k]}: o jeito de tocar vale a seção inteira (sem >): ${ARTS.join(', ')}`);
+            vals = [String(it.opts[k])];
+          } else if (k === 'dyn' && (parts.length > 2 || vals.some((v) => !Number.isFinite(v)))) {
+            fail(it.line, col, `dyn=${it.opts[k]}: a força vai de ppp a fff (ppp, pp, p, mp, mf, f, ff, fff) ou de 0 a 1; com >, anda ao longo da seção (dyn=pp>f)`);
           } else if (parts.length > 2 || vals.some((v) => !Number.isFinite(v))) fail(it.line, col, `${k}=${it.opts[k]}: use um número (${k}=1200) ou dois, de um ao outro ao longo da seção (${k}=400>4000)`);
           if (/^(cut|tune)$/.test(k) && vals.some((v) => v <= 0)) fail(it.line, col, `${k}=${it.opts[k]}: a frequência precisa ser maior que 0`);
           const dup = autos.find((a) => a.inst === it.inst && a.key === k && a.t0 === t0);
@@ -966,9 +1060,10 @@
           const dir = kind === 'arp' ? g[1] : null;
           const rateTok = kind === 'arp' ? g[2] : g[1];
           if (kind === 'arp' && !['up', 'down', 'updown'].includes(dir)) fail(it.line, (it.gen[1] || it.gen[0]).col, 'arp precisa de direção: up, down ou updown. Ex.: arp up 1/8');
-          const rate = fraction(rateTok || (kind === 'arp' ? '1/8' : '1/4'));
-          if (!(rate > 0)) fail(it.line, it.gen[0].col, `"${rateTok}" não é uma duração. Use 1/4, 1/8, 1/16…`);
-          const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : 0.85;
+          const hold = kind === 'root' && rateTok === 'hold';
+          const rate = hold ? barWn : fraction(rateTok || (kind === 'arp' ? '1/8' : '1/4'));
+          if (!(rate > 0)) fail(it.line, it.gen[0].col, `"${rateTok}" não é uma duração. Use ${kind === 'root' ? 'hold, ' : ''}1/4, 1/8, 1/16…`);
+          const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : hold ? 1 : 0.85;
           const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : (kind === 'root' ? 2 : 4);
           const feel = feelOf(it.opts, rate);
           for (let b = 0; b < nBars; b++) {
@@ -1052,14 +1147,16 @@
     const seen = new Set();
     for (const e of events) {
       if (e.midi === null) continue;
-      const type = insts[e.inst].type, r = RANGE[type];
+      const type = insts[e.inst].type, mi = MIDI_INST[insts[e.inst].opts.midi], r = mi ? [mi[1], mi[2]] : RANGE[type];
       if (!r || (e.midi >= r[0] && e.midi <= r[1])) continue;
       const k = `${e.line}|${e.inst}`;
       if (seen.has(k)) continue;
       seen.add(k);
       const fix = e.midi < r[0] ? 'Suba com oct= maior.' : 'Desça com oct= menor.';
       const bar = Math.floor(e.t / barWn + 1e-9) + 1;
-      warn(e.line, 1, `o instrumento ${e.inst} (${type}) toca ${T.noteName(key, e.midi)} no compasso ${bar}, fora da faixa boa dele (${T.noteName(null, r[0])} a ${T.noteName(null, r[1])}). ${fix}`, { bars: [bar, bar] });
+      const pl = mi && /^(os|as) /.test(mi[3]);
+      if (mi) warn(e.line, 1, `o instrumento ${e.inst} (midi=${insts[e.inst].opts.midi}) toca ${T.noteName(key, e.midi)} no compasso ${bar}, e ${mi[3]} ${e.midi < r[0] ? `não ${pl ? 'descem' : 'desce'} abaixo de ${T.noteName(null, r[0])}` : `não ${pl ? 'sobem' : 'sobe'} acima de ${T.noteName(null, r[1])}`}. ${fix}`, { bars: [bar, bar] });
+      else warn(e.line, 1, `o instrumento ${e.inst} (${type}) toca ${T.noteName(key, e.midi)} no compasso ${bar}, fora da faixa boa dele (${T.noteName(null, r[0])} a ${T.noteName(null, r[1])}). ${fix}`, { bars: [bar, bar] });
     }
 
     // ---------- nota fora do tom e do acorde, longa, num tempo forte (um aviso por passo escrito) ----------
@@ -1081,9 +1178,16 @@
 
     // cada nota leva as opções do timbre da seção em que começa (e, no cut= e no res=, a curva inteira: o filtro
     // anda dentro da nota longa). O vol=, o pan= e o reverb= mudam na mistura, como um botão girando
+    // (a força, no começo da nota, fica em e.dyn: o MIDI leva ela na força da nota)
     for (const e of events) {
+      const io = insts[e.inst].opts;
+      if (io.art) e.art = io.art;
+      if (io.dyn !== undefined) e.dyn = io.dyn;
       for (const a of autos) {
-        if (a.inst !== e.inst || MIX_KEYS.includes(a.key) || e.t < a.t0 - 1e-9 || e.t >= a.t1 - 1e-9) continue;
+        if (a.inst !== e.inst || e.t < a.t0 - 1e-9 || e.t >= a.t1 - 1e-9) continue;
+        if (a.key === 'dyn') { e.dyn = autoValue(a, (e.t - a.t0) / (a.t1 - a.t0)); continue; }
+        if (MIX_KEYS.includes(a.key)) continue;
+        if (a.key === 'art') { e.art = a.a; continue; }
         (e.o || (e.o = {}))[a.key] = autoValue(a, (e.t - a.t0) / (a.t1 - a.t0));
         if (a.a !== a.b && RAMP_KEYS.includes(a.key)) (e.ramp || (e.ramp = {}))[a.key] = [a.a, a.b, a.t0, a.t1];
       }
@@ -1102,7 +1206,7 @@
         // conta só roda na hora de ler a música
         const preset = (F.synth && F.synth.PRESETS[insts[nm].type]) || {};
         const base = insts[nm].opts[k] !== undefined ? insts[nm].opts[k] : preset[k];
-        if (k === 'glide') continue; // o glide= é o jeito de ir de uma nota à outra: não salta
+        if (k === 'glide' || k === 'art') continue; // o glide= e o art= são o jeito de ir de uma nota à outra: não saltam
         if (!sounds(nm, t0 - barWn, t0) || !sounds(nm, loopStart, loopStart + barWn)) continue;
         const inA = list.find((a) => loopStart >= a.t0 - 1e-9 && loopStart < a.t1 - 1e-9);
         const v0 = inA ? autoValue(inA, (loopStart - inA.t0) / (inA.t1 - inA.t0)) : base;
@@ -1161,6 +1265,7 @@
       endWn = M(t0);
     }
     events.sort((a, b) => a.t - b.t || (a.midi || 0) - (b.midi || 0) || (a.inst < b.inst ? -1 : a.inst > b.inst ? 1 : 0));
+    applyArt(events);
     // o glide= (a nota escorrega da anterior): cada nota de um synth (e dos nomes prontos dele) guarda a nota de
     // antes do mesmo instrumento; num acorde, a mais perto dela
     const glides = new Set(Object.keys(insts).filter((n) => (BASE[insts[n].type] || insts[n].type) === 'synth'));
@@ -1243,5 +1348,5 @@
   // onde acaba uma seção
   const secEnd = (score, s) => (score.tempoMap ? s.end : s.start + s.bars * score.barWn);
 
-  F.lang = { parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS };
+  F.lang = { parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS };
 })(globalThis.Ferret = globalThis.Ferret || {});

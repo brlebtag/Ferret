@@ -57,3 +57,5 @@ opcao-stems-tres: test/casos/toque.ferret -o test/out/toque.tres --stems
 opcao-stems-mid: test/casos/toque.ferret -o test/out/toque.mid --stems
 opcao-stems-check: test/casos/compasso.ferret --check --json --stems
 opcao-mid-efeitos: exemplos/efeitos.ferret -o test/out/efeitos.mid
+midi-orquestra: exemplos/orquestra.ferret -o test/out/comando-orquestra.mid
+orquestra-at2: exemplos/orquestra.ferret --at 2

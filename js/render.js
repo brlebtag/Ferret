@@ -13,14 +13,15 @@
   // depende só dela (altura, força, duração), do timbre e da semente (seed=, o nome do instrumento e a posição);
   // a linha e a coluna não entram na conta, então mudar um comentário não recalcula nada. Cada cálculo novo
   // começa com cache.gen++; prune(cache) esquece o que o último cálculo não usou.
-  // (a mesa de efeitos de cada canal também é da mistura: mudar o eco não toca as notas de novo)
-  const MIX_OPTS = new Set(['vol', 'pan', 'reverb', 'echo', 'echo.mix', 'echo.feedback', 'duck', 'duck.amount', 'chorus']);
+  // (a mesa de efeitos de cada canal também é da mistura: mudar o eco não toca as notas de novo; a força, nos
+  // timbres de hoje, é um volume; e o midi= só vale no MIDI)
+  const MIX_OPTS = new Set(['vol', 'pan', 'reverb', 'echo', 'echo.mix', 'echo.feedback', 'duck', 'duck.amount', 'chorus', 'dyn', 'midi']);
   function makeCache() { return { map: new Map(), gen: 0 }; }
   function prune(cache) { for (const [k, v] of cache.map) if (v.gen < cache.gen) cache.map.delete(k); }
   function instKey(score, name, from, N, evs) {
     const inst = score.insts[name];
     const opts = Object.keys(inst.opts).filter((k) => !MIX_OPTS.has(k)).sort().map((k) => [k, inst.opts[k]]);
-    return JSON.stringify([name, inst.type, opts, score.song.tempo, score.song.seed, from, N, evs.map((e) => (e.o || e.prev !== undefined ? [e.t, e.dur, e.midi, e.vel, e.o || 0, e.ramp || 0, e.prev ?? null] : [e.t, e.dur, e.midi, e.vel]))]);
+    return JSON.stringify([name, inst.type, opts, score.song.tempo, score.song.seed, from, N, evs.map((e) => (e.o || e.prev !== undefined || e.art ? [e.t, e.dur, e.midi, e.vel, e.o || 0, e.ramp || 0, e.prev ?? null, e.art || 0] : [e.t, e.dur, e.midi, e.vel]))]);
   }
 
   // O valor de uma opção da mistura (vol, pan, reverb) no tempo t (em semibreves): a da seção em que t está (de a
@@ -154,7 +155,9 @@
       const o = insts[name].opts;
       const fx = o.chorus > 0 || !!o.echo;
       const s = fx ? channelFx(score, name, raw[name], F0, secPerWn) : raw[name];
-      const g = Math.pow(10, (o.vol ?? 0) / 20);
+      // o volume: o vol= e a força (dyn=, o mf é 0 dB)
+      const DB = F.lang.dynDb, gVol = Math.pow(10, (o.vol ?? 0) / 20), gDyn = o.dyn !== undefined ? Math.pow(10, DB(o.dyn) / 20) : 1;
+      const g = gVol * gDyn;
       const p = Math.max(-1, Math.min(1, o.pan ?? 0));
       // pan de potência constante (o centro não fica mais alto que os lados)
       const gl = g * Math.cos((p + 1) * Math.PI / 4) * Math.SQRT2, gr = g * Math.sin((p + 1) * Math.PI / 4) * Math.SQRT2;
@@ -162,16 +165,17 @@
       const d = !cache || fx ? s : wantStems ? { L: new Float32Array(N), R: new Float32Array(N) } : null;
       // o vol=, o pan= ou o reverb= escritos numa seção: o botão gira ao longo da música. A conta é feita a cada 16
       // amostras da música inteira (e não do pedaço): um trecho do jogo dá as mesmas amostras que a música
+      const cd = mixCurve(score, name, 'dyn', o.dyn ?? F.lang.DYN_MF, secPerWn);
       const cv = mixCurve(score, name, 'vol', o.vol ?? 0, secPerWn), cp = mixCurve(score, name, 'pan', o.pan ?? 0, secPerWn), cr = mixCurve(score, name, 'reverb', send, secPerWn);
       const dk = duckGain(score, name, secPerWn, wrapWn);
-      if (cv || cp || cr || dk) {
+      if (cv || cd || cp || cr || dk) {
         let l1 = gl, r1 = gr, s1 = send, qPrev = NaN;
         for (let i = 0; i < N; i++) {
           const q = Math.floor((F0 + i) / 16 + 1e-9) * 16;
           if (q !== qPrev) {
             qPrev = q;
             const tw = q / SR / secPerWn;
-            const g1 = cv ? Math.pow(10, cv(tw) / 20) : g, p1 = cp ? Math.max(-1, Math.min(1, cp(tw))) : p;
+            const g1 = (cv ? Math.pow(10, cv(tw) / 20) : gVol) * (cd ? Math.pow(10, DB(cd(tw)) / 20) : gDyn), p1 = cp ? Math.max(-1, Math.min(1, cp(tw))) : p;
             const g2 = dk ? g1 * dk(q) : g1;
             l1 = g2 * Math.cos((p1 + 1) * Math.PI / 4) * Math.SQRT2; r1 = g2 * Math.sin((p1 + 1) * Math.PI / 4) * Math.SQRT2;
             s1 = cr ? Math.max(0, cr(tw)) : send;

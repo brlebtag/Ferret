@@ -1,0 +1,7 @@
+# espera: e_jeito.ferret:3:12 erro: art=solto: os jeitos de tocar são legato, staccato, marcato, tremolo, pizz, mute
+song key=C
+inst a pad art=solto
+chords c : I
+section s chords=c
+  a : chord hold
+arrange s

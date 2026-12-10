@@ -1,0 +1,7 @@
+# espera: a_midi_secao.ferret:6:18 aviso: o midi= vale o instrumento inteiro: escreva na linha do inst a
+song key=C
+inst a pad
+chords c : I
+section s chords=c
+  a : chord hold midi=violin
+arrange s

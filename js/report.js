@@ -144,10 +144,12 @@
     }
     // o timbre que uma seção muda neste compasso (cut=400>4000): de quanto a quanto ele vai aqui
     const AV = F.lang.autoValue, w0 = F.lang.barStart(score, bi), w1 = F.lang.barStart(score, bi + 1);
-    const tone = (score.autos || []).filter((a) => a.t0 < w1 - 1e-9 && a.t1 > w0 + 1e-9).map((a) => ({
-      line: a.line, inst: a.inst, key: a.key, written: a.a === a.b ? numTxt(a.a) : `${numTxt(a.a)}>${numTxt(a.b)}`,
-      from: AV(a, (w0 - a.t0) / (a.t1 - a.t0)), to: AV(a, (w1 - a.t0) / (a.t1 - a.t0)),
-    }));
+    // (a força vai com os nomes da partitura: dyn=pp>f)
+    const tone = (score.autos || []).filter((a) => a.t0 < w1 - 1e-9 && a.t1 > w0 + 1e-9).map((a) => {
+      const tx = a.key === 'dyn' ? dynTxt : numTxt;
+      return { line: a.line, inst: a.inst, key: a.key, written: a.a === a.b ? tx(a.a) : `${tx(a.a)}>${tx(a.b)}`,
+        from: AV(a, (w0 - a.t0) / (a.t1 - a.t0)), to: AV(a, (w1 - a.t0) / (a.t1 - a.t0)) };
+    });
     if (tone.length) d.tone = tone;
     // as linhas que tocam no compasso: as notas em ordem, as que começam juntas unidas por +
     d.lines = playingLines(score, text, w0, w1).map((g) => {
@@ -184,12 +186,14 @@
     }
     if (d.tone) {
       R.push('', 'o timbre que a seção muda aqui:');
-      for (const t of d.tone) R.push(`  linha ${t.line}: ${t.inst} ${t.key}=${t.written}${Math.abs(t.from - t.to) > 1e-9 ? `, neste compasso de ${numTxt(t.from)} a ${numTxt(t.to)}` : ''}`);
+      for (const t of d.tone) R.push(`  linha ${t.line}: ${t.inst} ${t.key}=${t.written}${Math.abs(t.from - t.to) > 1e-9 ? `, neste compasso de ${(t.key === 'dyn' ? dynTxt : numTxt)(t.from)} a ${(t.key === 'dyn' ? dynTxt : numTxt)(t.to)}` : ''}`);
     }
     return { text: R.join('\n') };
   }
 
   // um número para ler: a frequência sem casas, o resto com até duas
+  // a força: o nome da partitura (pp), ou o número, quando ela fica entre dois nomes
+  const dynTxt = (v) => { const w = F.lang.dynName(v); return /^[a-z]+$/.test(w) ? w : numTxt(v); };
   const numTxt = (v) => (typeof v !== 'number' ? String(v) : String(+v.toFixed(Math.abs(v) >= 100 ? 0 : 2)).replace('.', ','));
 
   // ---------- --diff ----------
@@ -264,7 +268,7 @@
     d.notes = n;
 
     // o timbre que as seções mudam (cut=400>4000): o que entrou, saiu ou mudou
-    const akey = (a) => `${a.inst}|${a.key}|${a.t0.toFixed(6)}`, wr = (a) => (a.a === a.b ? numTxt(a.a) : `${numTxt(a.a)}>${numTxt(a.b)}`);
+    const akey = (a) => `${a.inst}|${a.key}|${a.t0.toFixed(6)}`, tx = (a) => (a.key === 'dyn' ? dynTxt : numTxt), wr = (a) => (a.a === a.b ? tx(a)(a.a) : `${tx(a)(a.a)}>${tx(a)(a.b)}`);
     const aN = new Map((nw.autos || []).map((a) => [akey(a), a])), aO = new Map((old.autos || []).map((a) => [akey(a), a]));
     const tone = [];
     for (const [k, a] of aN) {

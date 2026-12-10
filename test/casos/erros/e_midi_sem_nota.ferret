@@ -1,0 +1,7 @@
+# espera: e_midi_sem_nota.ferret:3:12 erro: midi=cymbals: os pratos não têm nota: vai num instrumento de bateria (inst
+song key=C
+inst a pad midi=cymbals
+chords c : I
+section s chords=c
+  a : chord hold
+arrange s

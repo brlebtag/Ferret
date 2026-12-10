@@ -1,0 +1,10 @@
+# espera: a_faixa_midi.ferret:7:1 aviso: o instrumento flauta (midi=flute) toca D3 no compasso 1, e a flauta não desce
+# o lead aguenta o D3, e a flauta de verdade não: com midi=, vale a faixa dela
+song key=Dm
+inst flauta lead midi=flute
+chords c : i
+pattern p step=1/4 oct=3
+  flauta : 1 3 5 8
+section s chords=c
+  play p
+arrange s

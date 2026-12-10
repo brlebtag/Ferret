@@ -1,0 +1,7 @@
+# espera: e_jeito_secao.ferret:6:18 erro: art=legato>staccato: o jeito de tocar vale a seção inteira (sem >): legato,
+song key=C
+inst a pad
+chords c : I
+section s chords=c
+  a : chord hold art=legato>staccato
+arrange s

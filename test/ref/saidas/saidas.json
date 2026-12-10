@@ -13,6 +13,7 @@
   "midi": {
     "forma": "752854698dbeb592d8ca4a0a0d50f2c8",
     "mesa": "e1e033155e003b79de67211a66639823",
+    "forca": "ae625f53219773f683015d315441b7e3",
     "ambiente": "bee89b674788489874915a88a9734806",
     "bossa": "0b73a59dee52592cd19174d3ae40de4e",
     "chiptune": "4e8cde33ea6a967f61020400904d0870",
@@ -20,6 +21,7 @@
     "floresta": "ff48da3b844e20d4e6708ef0c11c264b",
     "house": "d8280ade501a1a7d067a5768a7750ad7",
     "lofi": "ec42df928d160372785503d2789a6643",
+    "orquestra": "5a1ee086e9c4121876c1a89d24da621f",
     "timbres": "35bdb881c41418b397191254e3db1208"
   }
 }

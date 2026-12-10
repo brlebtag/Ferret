@@ -81,7 +81,7 @@
   const MODE_TIP = 'a escala: dorian (menor com o 6 maior), phrygian (menor com o 2 meio tom abaixo), lydian (maior com o 4 meio tom acima), mixolydian (maior com o 7 meio tom abaixo), locrian, e as menores harmonic e melodic';
   const tempoOk = (v) => v === '' || (/^\d+(\.\d+)?(>\d+(\.\d+)?)?$/.test(v) && v.split('>').every((x) => Number(x) >= 20 && Number(x) <= 400));
   const METERS = ['4/4', '3/4', '2/4', '6/8', '5/4', '7/8', '12/8'];
-  const GENS = ['chord hold', 'chord 1/2', 'chord 1/4', 'chord 1/8', 'chord x . . x . . x .', 'chord x . . x . . x . . . x . x . . .', 'strum 1/2', 'strum 1/4', 'strum 1/8', 'strum x . x x . x . x', 'arp up 1/8', 'arp up 1/16', 'arp down 1/8', 'arp down 1/16', 'arp updown 1/8', 'arp updown 1/16', 'root 1/2', 'root 1/4', 'root 1/8', 'root x . . x . . x .', 'walk 1/4', 'walk 1/8'];
+  const GENS = ['chord hold', 'chord 1/2', 'chord 1/4', 'chord 1/8', 'chord x . . x . . x .', 'chord x . . x . . x . . . x . x . . .', 'strum 1/2', 'strum 1/4', 'strum 1/8', 'strum x . x x . x . x', 'arp up 1/8', 'arp up 1/16', 'arp down 1/8', 'arp down 1/16', 'arp updown 1/8', 'arp updown 1/16', 'root hold', 'root 1/2', 'root 1/4', 'root 1/8', 'root x . . x . . x .', 'walk 1/4', 'walk 1/8'];
   // o gerador com um ritmo escrito (chord x . . x)
   const isRhythm = (w) => /^[xX.|-]$/.test(w || '');
   const STEPS = ['1/2', '1/4', '1/8', '1/16', '1/12', '1/24', '1/32'];
@@ -886,7 +886,23 @@
       }
       box.appendChild(slider(k, s, v, (x) => setOpt(n, k, num(x), s[3]), { disabled: lk, tip: tipOf(inst.type, k) }));
     }
+    playBox(box, inst, n, lk);
     fxBox(box, inst, n, lk);
+  }
+  // a força, o jeito de tocar e o instrumento do MIDI: o caminho para a orquestra
+  const DYN_TIP = 'a força do músico, de ppp a fff: nos timbres de hoje, muda o volume (cada degrau, uns 4 dB; o mf é o volume de sempre); no MIDI, vai na força de cada nota';
+  const ART_TIP = 'o jeito de tocar: legato (as notas ligadas), staccato (curta), marcato (o ataque forte); o tremolo, o pizz e o mute valem no MIDI (nas cordas, trocam o instrumento)';
+  const MIDI_TIP = 'o instrumento desta trilha no MIDI (o som do Ferret não muda); com ele, o --check confere a faixa do instrumento de verdade';
+  function playBox(box, inst, n, lk) {
+    const o = inst.opts;
+    const sub = el('p', 'pNote pSub', 'Para a orquestra');
+    sub.title = 'a força (dyn=), o jeito de tocar (art=) e o instrumento do MIDI (midi=)';
+    box.appendChild(sub);
+    const dv = o.dyn !== undefined ? F.lang.dynName(o.dyn) : '';
+    box.appendChild(choice('dyn', [{ value: '', label: '(mf, a de sempre)' }, ...Object.keys(F.lang.DYN)], dv, (v) => setOpt(n, 'dyn', v || null), { disabled: lk, tip: DYN_TIP }));
+    box.appendChild(choice('art', [{ value: '', label: '(normal)' }, ...F.lang.ARTS], o.art || '', (v) => setOpt(n, 'art', v || null), { disabled: lk, tip: ART_TIP }));
+    const names = Object.keys(inst.drum ? F.lang.MIDI_DRUM : F.lang.MIDI_INST);
+    box.appendChild(choice('midi', [{ value: '', label: '(o do timbre)' }, ...names], o.midi || '', (v) => setOpt(n, 'midi', v || null), { disabled: lk, tip: MIDI_TIP }));
   }
   // a mesa de efeitos do instrumento: o eco, o duck, o chorus, o crush e o drive (o echo.mix e o duck.amount só
   // aparecem com o eco e o duck escritos)
@@ -913,6 +929,7 @@
       const ws = E.parts(l).ws;
       let out = E.replaceAt(l, ws[2].col, ws[2].w, t);
       for (const k of Object.keys(inst.opts)) if (!known.includes(k)) out = F.lang.setOption(out, k, null);
+      if (inst.opts.midi !== undefined && F.lang.DRUMS.has(t) !== inst.drum) out = F.lang.setOption(out, 'midi', null);
       return out;
     });
   }
@@ -1001,7 +1018,7 @@
       const octDef = kind === 'chord' || kind === 'strum' ? 3 : kind === 'root' || kind === 'walk' ? 2 : 4;
       box.appendChild(field('oitava', String(it.opts.oct !== undefined ? it.opts.oct : octDef), (v) => setOpt(n, 'oct', Number(v), octDef), { disabled: lk, check: (v) => /^-?\d$/.test(v), width: 3, tip: 'a oitava: 4 é a do meio' }));
       box.appendChild(field('força', it.opts.vel || '0.8', (v) => setOpt(n, 'vel', v === '0.8' ? null : v), { disabled: lk, check: (v) => /^(0?\.\d+|1(\.0+)?)(\.\.(0?\.\d+|1(\.0+)?))?$/.test(v), tip: 'um número (0.6) ou uma faixa sorteada (0.4..0.7)' }));
-      const gateDef = kind === 'chord' && !isRhythm(words[1]) ? (words[1] === 'hold' || !words[1] ? 1 : 0.8) : 0.85;
+      const gateDef = words[1] === 'hold' || (kind === 'chord' && !words[1]) ? 1 : kind === 'chord' && !isRhythm(words[1]) ? 0.8 : 0.85;
       box.appendChild(slider('gate', [0.1, 1, 0.05, gateDef, ''], it.opts.gate !== undefined ? Number(it.opts.gate) : gateDef, (v) => setOpt(n, 'gate', num(v), gateDef), { disabled: lk, tip: 'quanto de cada passo a nota soa' }));
       feelSliders(box, [n, n], it.opts.swing !== undefined ? Number(it.opts.swing) : score.song.swing, it.opts.loose !== undefined ? looseSecs(it.opts.loose) : score.song.loose, lk, [score.song.swing, score.song.loose], 'o segundo passo de cada par chega atrasado (no passo deste gerador): 0.5 é reto');
       toneInSection(box, n, it, lk);
@@ -1069,7 +1086,7 @@
   function toneInSection(box, n, it, lk) {
     const inst = score.insts[it.inst];
     if (!inst) return;
-    const spec = Object.assign({}, COMMON, FX_SECTION_SPEC, SPEC[inst.type] || {});
+    const spec = Object.assign({}, COMMON, { dyn: [0, 1, 0.125, F.lang.DYN_MF, ''], art: [null, null, null, '', ''] }, FX_SECTION_SPEC, SPEC[inst.type] || {});
     const written = Object.keys(spec).filter((key) => it.opts[key] !== undefined);
     const sub = el('p', 'pNote pSub', `O timbre de ${it.inst} só nesta seção`);
     sub.title = 'escrito aqui, vale só nesta seção; com dois números (400>4000), vai de um ao outro ao longo dela';
@@ -1077,6 +1094,15 @@
     const okVal = (v) => /^-?[\d.]+(>-?[\d.]+)?$/.test(v) && v.split('>').every((x) => Number.isFinite(Number(x)));
     for (const key of written) {
       const sp = spec[key];
+      if (key === 'art') {
+        box.appendChild(choice('art', F.lang.ARTS, String(it.opts.art), (v) => setOpt(n, 'art', v), { disabled: lk, tip: `${ART_TIP}. Vale a seção inteira` }));
+        continue;
+      }
+      if (key === 'dyn') {
+        const okDyn = (v) => v === '' || (v.split('>').length <= 2 && v.split('>').every((x) => Number.isFinite(F.lang.dynValue(x))));
+        box.appendChild(field('dyn', String(it.opts.dyn), (v) => setOpt(n, 'dyn', v === '' ? null : v), { disabled: lk, check: okDyn, tip: `${DYN_TIP}. Uma força (mf), ou duas: dyn=pp>f cresce ao longo da seção, e a nota segurada cresce por dentro. Vazio: volta à do inst` }));
+        continue;
+      }
       if (key === 'wave') {
         const cur = String(it.opts[key]), opts = WAVE_CHOICES.includes(cur) ? WAVE_CHOICES : [cur].concat(WAVE_CHOICES);
         box.appendChild(choice(key, opts, cur, (v) => setOpt(n, key, v), { disabled: lk, tip: `${tipOf(inst.type, key)}. Vale a seção inteira` }));
@@ -1088,6 +1114,8 @@
     if (rest.length && !lk) {
       box.appendChild(choice('mudar nesta seção', [{ value: '', label: '(escolha)' }, ...rest], '', (v) => {
         if (!v) return;
+        if (v === 'dyn') { setOpt(n, 'dyn', inst.opts.dyn !== undefined ? F.lang.dynName(inst.opts.dyn) : 'mf'); return; }
+        if (v === 'art') { setOpt(n, 'art', inst.opts.art || 'legato'); return; }
         const cur = inst.opts[v] !== undefined ? inst.opts[v] : spec[v][3];
         setOpt(n, v, v === 'wave' ? String(cur) : num(cur));
       }, { tip: 'escreve a opção nesta linha, com o valor do inst: depois, mude o número (ou escreva 400>4000)' }));

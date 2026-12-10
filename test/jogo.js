@@ -19,7 +19,7 @@ const G = require('../cli/godot');
 const ROOT = path.join(__dirname, '..');
 const REF = path.join(__dirname, 'ref', 'jogo');
 const UPDATE = process.argv.includes('--update');
-const CASES = ['test/casos/camadas.ferret', 'exemplos/floresta.ferret', 'test/casos/toque.ferret', 'test/casos/subida.ferret', 'test/casos/mesa.ferret', 'test/casos/forma.ferret'];
+const CASES = ['test/casos/camadas.ferret', 'exemplos/floresta.ferret', 'test/casos/toque.ferret', 'test/casos/subida.ferret', 'test/casos/mesa.ferret', 'test/casos/forma.ferret', 'test/casos/forca.ferret'];
 const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
 let fails = 0, checks = 0;
 const check = (ok, what) => { checks++; if (!ok) { fails++; console.log(`FALHOU jogo: ${what}`); } };

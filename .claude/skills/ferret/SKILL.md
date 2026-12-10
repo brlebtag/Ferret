@@ -85,6 +85,7 @@ arrange a loop=a
 | `tom` `cymbal` `shaker` `perc` `riser` | tom, prato, chocalho, conga e cowbell (`perc tone=`), o ruído que sobe (`x - - -` segura) | — |
 
 - **Para fora:** `--stems` grava, além do WAV, um arquivo por instrumento em `musica_stems/` (o `_vinil` é o chiado do disco); a linha "somados, dão a música" é a conferência. `-o musica.mid` grava só as notas (não calcula o som): confira na saída as trilhas, os canais e o que ficou de fora (o `riser`). Não vão com o `.tres`.
+- **A orquestra:** `midi=cellos` dá à trilha do MIDI o instrumento de verdade (o som do Ferret não muda) e faz o `--check` usar a faixa dele ("os celos não descem abaixo de C2"). `dyn=pp>f` (de `ppp` a `fff`, no `inst` ou numa linha da seção) é a força do músico: nos timbres de hoje, uns 4 dB por degrau, com o `mf` no volume de sempre; no MIDI, vai na força de cada nota e no CC1. `art=` é o jeito de tocar: `staccato` (metade), `marcato` (mais forte e curto), `legato` (liga até a próxima nota da linha); `pizz`, `tremolo` e `mute` só no MIDI, por enquanto. `root hold` segura a fundamental. O MuseScore lê só a força de cada nota: a nota longa que cresce chega lá no tamanho do começo.
 - **A mesa de efeitos** (qualquer `inst`): `echo=1/8.` (`echo.mix=`, `echo.feedback=`; o `--check` avisa quando o eco embola), `duck=bumbo` (a folha mostra a faixa do duck), `chorus=`, `crush=`, `drive=`. No `song`: `tape=` e `vinyl=`. Numa seção, só `echo.mix=`, `drive=` e `crush=`.
 - **O volume final é medido:** a música é levada ao `target=` (−16 LUFS, a meta de jogo). O `vol=` de cada instrumento é o equilíbrio entre eles.
 - **Dois instrumentos na mesma faixa brigam:** o `--check` diz os compassos e quem cobre quem. Mude a oitava (`oct=`) de um deles ou baixe o outro.
@@ -149,4 +150,5 @@ Com `--json`, o `--check`, o `--info`, o `--at`, o `--diff` e o `--notes` saem n
 | os avisos e o que fazer | `docs/guia/referencia.md`, "Os avisos" |
 | músicas inteiras | `exemplos/floresta.ferret`, `exemplos/lofi.ferret`, `exemplos/house.ferret`, `exemplos/chiptune.ferret`, `exemplos/ambiente.ferret` e `exemplos/timbres.ferret` |
 | outros estilos (lo-fi, pista, chiptune…) | `docs/guia/07-outros-estilos.md` |
+| a orquestra: `midi=`, `dyn=`, `art=`, o MIDI para o MuseScore | `docs/guia/08-orquestra.md` |
 | o que vem pela frente | `docs/planos/` |

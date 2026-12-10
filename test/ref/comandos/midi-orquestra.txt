@@ -1,0 +1,5 @@
+# saída: 0
+test/out/comando-orquestra.mid: as notas em MIDI, 7 trilhas e 361 notas, a 76 batidas por minuto, em 4/4, no tom de Dm
+  as notas: violinos (canal 1, violins), violas (canal 2, violas), celos (canal 3, cellos), baixos (canal 4, basses), trompas (canal 5, horns), flauta (canal 6, flute) e celesta (canal 7, celesta)
+  a força (dyn=) vai na força de cada nota e no CC1: violinos, violas, celos, baixos, trompas e celesta
+  só as notas: o timbre, a sala e os efeitos ficam no Ferret.

@@ -1,0 +1,56 @@
+[gd_resource type="AudioStreamInteractive" format=3]
+
+[ext_resource type="AudioStream" path="forca_a.ogg" id="1"]
+[ext_resource type="AudioStream" path="forca_b.ogg" id="2"]
+
+[resource]
+clip_count = 2
+clip_0/name = &"a"
+clip_0/stream = ExtResource("1")
+clip_0/auto_advance = 1
+clip_0/next_clip = 1
+clip_1/name = &"b"
+clip_1/stream = ExtResource("2")
+clip_1/auto_advance = 0
+_transitions = {
+Vector2i(-1, -1): {
+"fade_beats": 1.0,
+"fade_mode": 4,
+"from_time": 2,
+"to_time": 1
+},
+Vector2i(0, 1): {
+"fade_beats": 0.0,
+"fade_mode": 0,
+"from_time": 2,
+"to_time": 1
+}
+}
+
+# forca_a.ogg.import
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=90.0
+beat_count=16
+bar_beats=4
+
+# forca_b.ogg.import
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=90.0
+beat_count=8
+bar_beats=4
