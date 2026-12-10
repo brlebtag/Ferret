@@ -1,0 +1,14 @@
+{
+ "queue": [
+  "a",
+  "b",
+  "c",
+  "d"
+ ],
+ "sound": {
+  "sopros_a.ogg": "98d2d0d105f7af570d7bb7cb55ddb3a0",
+  "sopros_b.ogg": "0c6ba6ef6cc7688eeb51dc214c39b25f",
+  "sopros_c.ogg": "c4bf4b74bf192e7fc5d1d1e2c6b7b15c",
+  "sopros_d.ogg": "0cc6da1606a5a6382b62319d3e185233"
+ }
+}

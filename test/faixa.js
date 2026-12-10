@@ -1,4 +1,5 @@
-// Os timbres da orquestra, a faixa inteira, nota por nota (de 2 em 2 semitons), com o arco e com o pizz: a afinação,
+// Os timbres da orquestra, a faixa inteira, nota por nota (de 2 em 2 semitons): as cordas com o arco e com o pizz, os
+// metais abertos e com a surdina, as madeiras. Mede a afinação,
 // a clareza da nota (1 é a nota limpa; perto de 0, ruído) e o volume, com o peso do ouvido (o do LUFS). Uma nota
 // desafinada, que não pega (o silêncio, o chiado) ou que pula de volume perto das vizinhas aparece aqui. No naipe, os
 // músicos, desafinados de leve, batem entre si, e o volume de uma nota muda um pouco com o sorteio (o seed=): ali,
@@ -37,22 +38,23 @@ const problems = [];
 for (const type of Object.keys(F.lang.ORCH)) {
   if (only && type !== only) continue;
   const [lo, hi] = F.lang.RANGE[type];
-  for (const art of [undefined, 'pizz']) {
+  const fam = F.lang.ORCH[type].family;
+  for (const art of fam === 'bowed' ? [undefined, 'pizz'] : fam === 'brass' ? [undefined, 'mute'] : [undefined]) {
     const rows = [];
     for (let m = lo; m <= hi; m += 2) {
-      const runs = !art && F.lang.ORCH[type].players > 1 ? 3 : 1;
+      const runs = art !== 'pizz' && F.lang.ORCH[type].players > 1 ? 3 : 1;
       let p = null, pw = 0;
       for (let k = 0; k < runs; k++) {
         const n = Math.ceil(2.4 * SR), L = new Float32Array(n), R = new Float32Array(n);
         F.synth.playNote({ type, opts: {} }, { midi: m, vel: 0.8, durSec: 1.5, art }, SR, mulberry32(hash(`faixa|${type}|${m}|${k}`)), L, R, 0);
         const x = new Float32Array(n);
         for (let i = 0; i < n; i++) x[i] = (L[i] + R[i]) / 2;
-        if (!p) p = yin(x.subarray(Math.floor((art ? 0.04 : 0.7) * SR)), F.theory.mtof(m));
-        pw += Math.pow(10, (art ? kDb(x, 0, SR / 4) : kDb(x, Math.floor(0.4 * SR), Math.floor(1.4 * SR))) / 10) / runs;
+        if (!p) p = yin(x.subarray(Math.floor((art === 'pizz' ? 0.04 : 0.7) * SR)), F.theory.mtof(m));
+        pw += Math.pow(10, (art === 'pizz' ? kDb(x, 0, SR / 4) : kDb(x, Math.floor(0.4 * SR), Math.floor(1.4 * SR))) / 10) / runs;
       }
       rows.push({ m, cents: 1200 * Math.log2(p.f / F.theory.mtof(m)), clarity: p.clarity, db: 10 * Math.log10(pw) });
     }
-    const mid = median(rows.map((r) => r.db)), label = `${type}${art ? ' (pizz)' : ''}`;
+    const mid = median(rows.map((r) => r.db)), label = `${type}${art ? ` (${art})` : ''}`;
     for (const r of rows) {
       if (Math.abs(r.cents) > LIMIT.cents) problems.push(`${label}: ${name(r.m)} desafinada, ${Math.round(r.cents)} cents`);
       if (r.clarity < LIMIT.clarity) problems.push(`${label}: ${name(r.m)} sem nota clara (clareza ${r.clarity.toFixed(2)})`);

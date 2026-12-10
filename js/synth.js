@@ -41,7 +41,9 @@
   const GAIN = { pluck: 0.5, bell: 0.3, pad: 0.2, bass: 0.26, kick: 0.53, snare: 0.63, clap: 0.95, hat: 0.8,
     synth: 0.28, lead: 0.27, strings: 0.13, chip: 0.17, fm: 0.36, keys: 0.24, organ: 0.09,
     tom: 0.47, cymbal: 0.39, shaker: 0.34, perc: 0.47, riser: 0.42,
-    violin: 1.55, viola: 1.55, cello: 1.55, contrabass: 1.55, violins: 0.78, violas: 0.8, cellos: 0.72, basses: 0.72 };
+    violin: 1.55, viola: 1.55, cello: 1.55, contrabass: 1.55, violins: 0.78, violas: 0.8, cellos: 0.72, basses: 0.72,
+    piccolo: 1.48, flute: 1.47, oboe: 1.51, clarinet: 1.43, bassoon: 1.43, horn: 1.35, horns: 0.65, trumpet: 1.38, trumpets: 0.72,
+    trombone: 1.37, trombones: 0.82, tuba: 0.95 };
 
   // shape: o drive= e o crush= da nota que está tocando (null: o som passa como está)
   let shape = null;
@@ -620,10 +622,173 @@
     }
   }
 
+  // ---------- os sopros da orquestra ----------
+  // Os metais: a FM 1:1 (uma onda mexe na outra, da mesma altura), com o índice que cresce com a força: o piano é
+  // quase redondo, o forte rasga. Os agudos entram uns 25 ms depois do ataque (o lábio acerta a vibração), a nota
+  // sobe de leve até o lugar, e a campana de cada um é um filtro: o trompete brilhante, a trompa escura e redonda.
+  // A surdina (art=mute) tira o grave e deixa o som fanhoso (mute: onde ele fica fanhoso, em Hz)
+  const BRASS = {
+    trumpet: { lo: 300, hi: 1500, q: 0.45, idx: [0.35, 6], mute: 1800 },
+    horn: { lo: 0, hi: 900, q: 0.2, idx: [0.3, 4], mute: 1200 },
+    trombone: { lo: 0, hi: 1400, q: 0.3, idx: [0.35, 5], mute: 1400 },
+    tuba: { lo: 0, hi: 700, q: 0.2, idx: [0.3, 3.6], mute: 900 },
+  };
+  // as palhetas duplas: um som rico por ressonâncias fixas (Hz, Q, ganho), que não andam com a nota: o fanhoso
+  const REED = { oboe: [[1100, 6, 1], [2700, 5, 0.45], [4000, 4, 0.2]], bassoon: [[480, 5, 1], [1150, 5, 0.6], [2400, 4, 0.2]] };
+  const WIND_BASE = { horns: 'horn', trumpets: 'trumpet', trombones: 'trombone' };
+
+  // a altura de um músico: o vibrato (entra devagar; na nota ligada, já está lá) e um fio que anda sozinho. A conta
+  // anda de 8 em 8 amostras (o vibrato é lento), e a nota de um metal ainda sobe de leve até o lugar (slide)
+  function wobble(rng, f, vib, rate, cents, slur, slide = 0) {
+    let j = 0, jt = 0, last = f;
+    const ph = rng() * TAU;
+    return (t, n) => {
+      if ((n & 7) !== 0) return last;
+      if ((n & 255) === 0) jt = (rng() * 2 - 1) * cents;
+      j += (jt - j) * 0.016;
+      const k = vib * Math.sin(ph + TAU * rate * t) * (slur ? 1 : Math.max(0, Math.min(1, (t - 0.18) / 0.35)));
+      return (last = f * Math.pow(2, (k + j / 100 - (slide && t < 0.3 ? slide * Math.exp(-t / 0.03) : 0)) / 12));
+    };
+  }
+  // um metal: a nota de um músico, em mono, em out a partir de off (c: a conta da nota)
+  function brassCore(base, sr, rng, out, off, c) {
+    const B = BRASS[base], f = c.f, flt = new SVF(sr), hp = B.lo ? new SVF(sr) : null;
+    if (hp) hp.set(B.lo, 0);
+    const mhp = c.mute ? new SVF(sr) : null, mbp = c.mute ? new SVF(sr) : null;
+    if (c.mute) { mhp.set(Math.max(400, 1.5 * f), 0.1); mbp.set(B.mute, 0.6); }
+    const pitch = wobble(rng, f, c.vib, 5, 2, c.slur, c.slur ? 0 : 0.35);
+    let ph = 0, ie = 0;
+    for (let n = 0; n < c.total; n++) {
+      const t = n / sr, e = c.env(n, t);
+      if ((n & 15) === 0) flt.set(Math.min(sr * 0.45, Math.max(2 * f, B.hi * (0.4 + 1.4 * c.dynF(t)) * c.bright)), B.q);
+      ie += (e - ie) / (0.025 * sr);
+      const fq = pitch(t, n);
+      const d = c.dynF(t), index = (B.idx[0] + (B.idx[1] - B.idx[0]) * d) * ie;
+      let x = Math.sin(TAU * ph + index * Math.sin(TAU * ph)) * e;
+      ph += fq / sr; if (ph >= 1) ph -= 1;
+      x = flt.run(hp ? (hp.run(x), hp.high) : x) * 0.6 + x * 0.4;
+      if (mhp) { mhp.run(x); const y = mhp.high; mbp.run(y); x = 0.5 * y + 1.5 * mbp.band; }
+      out[off + n] += x;
+    }
+  }
+  // a flauta e o flautim: quase uma onda pura, o sopro em volta da nota, o ar e o "t" curto do começo
+  function fluteCore(base, sr, rng, out, off, c) {
+    const f = c.f, bp = new SVF(sr), hs = new SVF(sr), ch = new SVF(sr);
+    bp.set(f, 0.85); hs.set(Math.min(sr * 0.4, 7000), 0); ch.set(Math.min(sr * 0.4, 2.5 * f + 1500), 0.4);
+    const pitch = wobble(rng, f, c.vib, 5, 3, c.slur);
+    let ph = 0;
+    for (let n = 0; n < c.total; n++) {
+      const t = n / sr, d = c.dynF(t), e = c.env(n, t) * (1 + 0.04 * Math.sin(TAU * 5 * t));
+      // o 2º e o 3º harmônicos a partir do 1º (sen 2x = 2 sen x cos x; sen 3x = sen x (3 − 4 sen² x))
+      const s1 = Math.sin(TAU * ph), c1 = Math.cos(TAU * ph);
+      let s = s1 + (0.44 * s1 * c1 + 0.07 * s1 * (3 - 4 * s1 * s1)) * d * c.bright;
+      ph += pitch(t, n) / sr; if (ph >= 1) ph -= 1;
+      const z = rng() * 2 - 1;
+      bp.run(z); hs.run(z); ch.run(z);
+      // o sopro em volta da nota, e o ar (mais no piano)
+      s += bp.band * 0.35 + hs.low * 0.05 * (1.3 - d);
+      if (!c.slur && t < 0.05) s += ch.band * 0.6 * Math.exp(-t / 0.015);
+      out[off + n] += s * e;
+    }
+  }
+  // as palhetas: o clarinete só com os harmônicos ímpares (o tubo reto: o som oco); o oboé e o fagote, a serra
+  // pelas ressonâncias fixas da palheta dupla
+  function reedCore(base, sr, rng, out, off, c) {
+    const f = c.f, lp = new SVF(sr), fm = REED[base] ? REED[base].map(([hz, q, g]) => { const s = new SVF(sr); s.set(hz, Math.min(0.97, 1 - 1 / q)); return { s, g }; }) : null;
+    const pitch = wobble(rng, f, c.vib, 5.2, 2, c.slur), high = c.midi > 70;
+    let ph = 0;
+    for (let n = 0; n < c.total; n++) {
+      const t = n / sr, e = c.env(n, t), fq = pitch(t, n), dt = fq / sr;
+      let s;
+      if (!fm) {
+        s = (ph < 0.5 ? 1 : -1) + blep(ph, dt) - blep((ph + 0.5) % 1, dt);
+        if (high) s += 0.25 * (2 * ph - 1 - blep(ph, dt));
+        if ((n & 15) === 0) lp.set(Math.min(sr * 0.4, fq * (2.5 + 7 * c.dynF(t)) * c.bright), 0.1);
+        s = lp.run(s);
+      } else {
+        if ((n & 15) === 0) lp.set(Math.min(sr * 0.4, (1500 + 6000 * c.dynF(t)) * c.bright), 0);
+        const x = lp.run(2 * ph - 1 - blep(ph, dt));
+        s = 0.12 * x;
+        for (const b of fm) { b.s.run(x); s += b.s.band * b.g; }
+      }
+      ph += dt; if (ph >= 1) ph -= 1;
+      out[off + n] += s * e;
+    }
+  }
+  const WIND_CORE = { brass: brassCore, wood: (base, ...a) => (base === 'flute' || base === 'piccolo' ? fluteCore : reedCore)(base, ...a) };
+
+  // a conta de uma nota de sopro para um músico: a altura, a força, o ataque e o jeito de tocar
+  function windNote(type, o, ev, sr, rng, dynF, P) {
+    const spec = F.lang.ORCH[type], art = ev.art, slur = !!ev.slur, stac = art === 'staccato', marc = art === 'marcato', trem = art === 'tremolo';
+    const attack = slur ? 0.015 : stac ? Math.min(0.02, o.attack ?? spec.attack) : Math.max(0.005, o.attack ?? spec.attack);
+    const release = ev.tie ? 0.04 : stac ? 0.06 : Math.max(0.02, o.release ?? spec.release);
+    const noteN = Math.max(1, Math.floor(ev.durSec * sr)), atkN = Math.max(1, attack * sr), relK = Math.pow(10, -3 / (release * sr));
+    const brass = spec.family === 'brass';
+    // o tremolo dos sopros é o frulato: a língua que rola, o som tremendo de 18 a 24 vezes por segundo
+    const tRate = 18 + 6 * rng(), tPh = rng() * TAU;
+    let last = 0;
+    const env = (n, t) => {
+      if (n >= noteN) return (last *= relK);
+      const a = Math.min(1, n / atkN);
+      let e = a < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * a) : 1;
+      if (brass && !slur) e *= 0.85 + 0.15 * Math.exp(-t / 0.15);
+      if (marc) e *= 1 + 0.6 * Math.exp(-t / 0.05);
+      if (trem) e *= 1 - 0.45 * (0.5 + 0.5 * Math.sin(tPh + TAU * tRate * t));
+      return (last = e);
+    };
+    return { f: mtof(ev.midi), midi: ev.midi, noteN, total: noteN + Math.ceil(release * sr), dynF, slur, env, mute: art === 'mute' && brass,
+      vib: (o.vibrato ?? spec.vibrato) * (P > 1 ? 0.8 + 0.4 * rng() : 1), bright: Math.pow(2, ((o.bright ?? 0.5) - 0.5) * 2) };
+  }
+  // cada altura de um sopro, medida uma vez: um músico, em mf, com as opções de partida (com o peso do ouvido, o do
+  // LUFS). A nota vai para o mesmo volume em toda a faixa, como nas cordas. A surdina tira o grave: ela é medida à
+  // parte, e fica MUTE_DB abaixo do metal aberto, por igual
+  const WIND_LEVEL = new Map(), MUTE_DB = -4;
+  function windLevel(type, midi, sr, mute) {
+    const key = `${type}|${midi.toFixed(2)}|${sr}|${mute ? 1 : 0}`;
+    if (WIND_LEVEL.has(key)) return WIND_LEVEL.get(key);
+    const spec = F.lang.ORCH[type], base = WIND_BASE[type] || type, mf = () => F.lang.DYN_MF;
+    const c = windNote(type, {}, { midi, durSec: 0.8 }, sr, mulberry(1), mf, 1);
+    c.mute = !!mute;
+    const out = new Float32Array(c.total);
+    WIND_CORE[spec.family](base, sr, mulberry(2), out, 0, c);
+    const g = Math.pow(10, (BODY_REF + (mute ? MUTE_DB : 0) - kRms(out, Math.floor(0.3 * sr), Math.floor(0.8 * sr))) / 20);
+    WIND_LEVEL.set(key, g);
+    return g;
+  }
+  const mulberry = (s) => F.lang.mulberry32(s);
+  function windVoice(type) {
+    const base = WIND_BASE[type] || type;
+    return (o, ev, sr, rng, L, R, at) => {
+      const spec = F.lang.ORCH[type], DB = F.lang.dynDb;
+      const P = Math.max(1, Math.min(16, Math.round(o.players ?? spec.players)));
+      const dynF = param(o, ev, 'dyn', F.lang.DYN_MF), slur = !!ev.slur;
+      const lateMax = P > 1 && !slur ? Math.floor(0.02 * sr) : 0;
+      let n = 0, bL = null, bR = null, one = null;
+      for (let k = 0; k < P; k++) {
+        // o naipe: cada músico com a sua altura (±5 cents), o seu vibrato, um começo até 20 ms depois e o seu lugar
+        const cents = P > 1 ? (rng() * 2 - 1) * 5 : 0, late = lateMax ? Math.floor(rng() * lateMax) : 0;
+        const c = windNote(type, o, ev, sr, rng, dynF, P);
+        c.f *= Math.pow(2, cents / 1200);
+        if (!bL) { n = c.total + lateMax; bL = new Float32Array(n); bR = new Float32Array(n); one = new Float32Array(n); }
+        one.fill(0);
+        WIND_CORE[spec.family](base, sr, rng, one, late, c);
+        const pan = P > 1 ? (k / (P - 1)) * 0.5 - 0.25 : 0, gl = Math.cos((pan + 1) * Math.PI / 4) * Math.SQRT2, gr = Math.sin((pan + 1) * Math.PI / 4) * Math.SQRT2;
+        for (let i = 0; i < n; i++) { bL[i] += one[i] * gl; bR[i] += one[i] * gr; }
+      }
+      const amp = (GAIN[type] || 0.2) * Math.pow(ev.vel, 1.1) / Math.sqrt(P) * windLevel(type, ev.midi, sr, ev.art === 'mute' && spec.family === 'brass');
+      let g = amp;
+      for (let i = 0; i < n; i++) {
+        if ((i & 15) === 0) g = amp * Math.pow(10, DB(dynF(i / sr)) / 20);
+        add(L, at + i, bL[i] * g); add(R, at + i, bR[i] * g);
+      }
+    };
+  }
+
   const VOICES = { pluck, bell, pad, bass, kick, snare, clap, hat, tom, cymbal, shaker, perc, riser,
     synth: synthVoice('synth'), lead: synthVoice('lead'), strings: synthVoice('strings'), chip: synthVoice('chip'),
     fm: fmVoice('fm'), keys: fmVoice('keys'), organ: fmVoice('organ') };
   for (const t of ['violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses']) VOICES[t] = bowed(t);
+  for (const t of ['piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba']) VOICES[t] = windVoice(t);
 
   // ---------- os efeitos (sfx): ondas simples, a altura e o filtro indo de um valor a outro ----------
   // e: { waves, pitch:[de, para] (Hz), time, attack, cut:[de, para] ou null, res, duty }. rng: o sorteio do ruído.

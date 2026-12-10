@@ -1,0 +1,7 @@
+# espera: a_sopro_pizz.ferret:3:15 aviso: o pizz é das cordas: fl (flute) não belisca, e o art=pizz não muda nada nele
+song key=Dm
+inst fl flute art=pizz
+chords c : i
+section s bars=1 chords=c
+  fl : chord hold
+arrange s

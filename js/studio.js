@@ -47,7 +47,8 @@
       sustain: [0, 1, 0.05, d.sustain, ''], release: [0.01, 4, 0.01, d.release, 's'], vibrato: [0, 1, 0.01, d.vibrato, ''] };
   }
   for (const t in F.lang.ORCH) {
-    SPEC[t] = { players: [1, 16, 1, F.lang.ORCH[t].players, ''], vibrato: [0, 1, 0.01, 0.13, ''], attack: [0.005, 1, 0.005, 0.09, 's'], release: [0.02, 3, 0.01, 0.3, 's'], bright: [0, 1, 0.05, 0.5, ''] };
+    const d = F.lang.ORCH[t];
+    SPEC[t] = { players: [1, 16, 1, d.players, ''], vibrato: [0, 1, 0.01, d.vibrato, ''], attack: [0.005, 1, 0.005, d.attack, 's'], release: [0.02, 3, 0.01, d.release, 's'], bright: [0, 1, 0.05, 0.5, ''] };
   }
   // o pan= e o reverb= que valem sem escrever: os da orquestra têm o lugar no palco
   const commonOf = (type) => (F.lang.ORCH[type] ? Object.assign({}, COMMON, { pan: COMMON.pan.slice(0, 3).concat(F.lang.ORCH[type].pan, ''), reverb: COMMON.reverb.slice(0, 3).concat(F.lang.ORCH[type].reverb, '') }) : COMMON);
@@ -71,18 +72,23 @@
     'echo.feedback': 'quantas vezes o eco volta: 0.2 volta pouco; 0.7, muitas vezes', duck: 'abaixa este instrumento quando o outro toca: o bombear da música de pista',
     'duck.amount': 'o quanto abaixa: 0.6 é uns 8 dB', chorus: 'o som ondula e abre para os lados', crush: 'menos bits: o som gasto, de videogame; 0 é sem crush, 4 já é bem sujo',
     tape: 'a fita: a altura oscila de leve e o agudo cai', vinyl: 'o vinil: o chiado e os estalos do disco',
-    players: 'quantos músicos tocam: 1 é o solista; o naipe de violinos tem 6. Menos é mais rápido de calcular',
+    players: 'quantos músicos tocam: 1 é o solista; o naipe de violinos tem 6, o de trompas, 4. Menos é mais rápido de calcular',
   };
   // a dica que muda com o timbre
   const TIP_OF = { perc: { tone: 'de 0 (a pele: conga, bloco de madeira) a 1 (o metal: cowbell)' }, riser: { tone: 'até onde o filtro sobe: 0 para no médio, 1 chega no agudo' },
     cymbal: { decay: 'quanto tempo leva para sumir: 0.3 é curto, 2 é o prato de ataque' }, fm: {}, keys: {}, organ: {} };
-  for (const t in F.lang.ORCH) TIP_OF[t] = { bright: 'o brilho do arco: de 0 (escuro) a 1 (brilhante); a força (dyn=) também abre o brilho', vibrato: 'o quanto a nota balança, em semitons: entra devagar, cada músico no seu' };
+  for (const t in F.lang.ORCH) {
+    const what = { bowed: 'do arco', brass: 'do metal', wood: 'do sopro' }[F.lang.ORCH[t].family];
+    TIP_OF[t] = { bright: `o brilho ${what}: de 0 (escuro) a 1 (brilhante); a força (dyn=) também abre o brilho`, vibrato: 'o quanto a nota balança, em semitons: entra devagar, cada músico no seu' };
+  }
   const DRIVE_TIP = 'a saturação: 0 é limpo, 2 já esquenta, 6 é sujo';
   const tipOf = (type, k) => (TIP_OF[type] && TIP_OF[type][k]) || TIP[k];
   const TYPE_NAME = { pluck: 'corda beliscada', bell: 'caixinha de música', pad: 'tapete de som', bass: 'baixo', kick: 'bumbo', snare: 'caixa', clap: 'palmas', hat: 'chimbal',
     synth: 'sintetizador', fm: 'sintetizador FM', lead: 'melodia de sintetizador', keys: 'piano elétrico', organ: 'órgão', strings: 'cordas', chip: 'videogame',
     tom: 'tom', cymbal: 'prato', shaker: 'chocalho', perc: 'percussão de mão', riser: 'ruído que sobe',
-    violin: 'violino', viola: 'viola', cello: 'violoncelo', contrabass: 'contrabaixo', violins: 'o naipe de violinos', violas: 'o naipe de violas', cellos: 'o naipe de violoncelos', basses: 'o naipe de contrabaixos' };
+    violin: 'violino', viola: 'viola', cello: 'violoncelo', contrabass: 'contrabaixo', violins: 'o naipe de violinos', violas: 'o naipe de violas', cellos: 'o naipe de violoncelos', basses: 'o naipe de contrabaixos',
+    piccolo: 'flautim', flute: 'flauta', oboe: 'oboé', clarinet: 'clarinete', bassoon: 'fagote', horn: 'trompa', horns: 'o naipe de trompas',
+    trumpet: 'trompete', trumpets: 'o naipe de trompetes', trombone: 'trombone', trombones: 'o naipe de trombones', tuba: 'tuba' };
   const KEYS = 'C C# D Eb E F F# G Ab A Bb B Cm C#m Dm Ebm Em Fm F#m Gm G#m Am Bbm Bm'.split(' ');
   // os modos (mode=): a escala do tom
   const MODE_CHOICES = ['dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian', 'harmonic', 'melodic'];
@@ -901,8 +907,8 @@
     fxBox(box, inst, n, lk);
   }
   // a força, o jeito de tocar e o instrumento do MIDI: o caminho para a orquestra
-  const DYN_TIP = 'a força do músico, de ppp a fff: nas cordas da orquestra (violins, cello…), o som fica mais alto e mais brilhante; nos outros timbres, muda o volume (cada degrau, uns 4 dB; o mf é o volume de sempre); no MIDI, vai na força de cada nota';
-  const ART_TIP = 'o jeito de tocar: legato (as notas ligadas), staccato (curta), marcato (o ataque forte); nas cordas da orquestra, também o tremolo (o arco indo e voltando), o pizz (a corda beliscada) e o mute (a surdina, mais escura); nos outros timbres, esses três só valem no MIDI';
+  const DYN_TIP = 'a força do músico, de ppp a fff: nos instrumentos da orquestra (violins, horns, flute…), o som fica mais alto e mais brilhante (nos metais, ele rasga); nos outros timbres, muda o volume (cada degrau, uns 4 dB; o mf é o volume de sempre); no MIDI, vai na força de cada nota';
+  const ART_TIP = 'o jeito de tocar: legato (as notas ligadas), staccato (curta), marcato (o ataque forte); nas cordas da orquestra, também o tremolo (o arco indo e voltando), o pizz (a corda beliscada) e o mute (a surdina, mais escura); nos sopros, o tremolo é o frulato (a língua que rola) e, nos metais, o mute é a surdina fanhosa; nos outros timbres, esses três só valem no MIDI';
   const MIDI_TIP = 'o instrumento desta trilha no MIDI (o som do Ferret não muda); com ele, o --check confere a faixa do instrumento de verdade';
   function playBox(box, inst, n, lk) {
     const o = inst.opts;
@@ -1160,7 +1166,7 @@
       const lab = el('span', 'mxName'); lab.append(sw, nm);
       r.appendChild(lab);
       for (const k of ['vol', 'pan', 'reverb']) {
-        const s = COMMON[k], v = inst.opts[k] !== undefined ? inst.opts[k] : s[3];
+        const s = commonOf(inst.type)[k], v = inst.opts[k] !== undefined ? inst.opts[k] : s[3];
         const inp = el('input');
         inp.type = 'range'; inp.min = s[0]; inp.max = s[1]; inp.step = s[2]; inp.value = v; inp.disabled = lk;
         inp.dataset.k = `m:${name}:${k}`;

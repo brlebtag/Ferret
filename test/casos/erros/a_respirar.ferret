@@ -1,0 +1,14 @@
+# espera: a_respirar.ferret:10:1 aviso: o instrumento tuba (tuba) toca 15 s sem respirar, do compasso 1 ao 4, e a tuba segura uns 8 s. Ponha uma pausa (uma colcheia basta)
+# espera: a_respirar.ferret:12:1 aviso: os instrumentos cl e fl tocam 16 s sem respirar, do compasso 1 ao 4, e eles seguram uns 10 a 12 s. Ponha gate=0.9 na linha
+song tempo=60 key=Bb
+inst tuba tuba
+inst cl   clarinet
+inst fl   flute
+group par : cl fl
+chords c : I IV V I
+pattern longa step=1/4 oct=2
+  tuba : 1 - - - | 4 - - - | 5 - - - | 1 - - .
+section a bars=4 chords=c
+  par : chord hold
+  play longa
+arrange a

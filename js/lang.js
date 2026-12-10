@@ -7,6 +7,7 @@
 
   const INST_TYPES = ['pluck', 'bell', 'pad', 'bass', 'synth', 'fm', 'lead', 'keys', 'organ', 'strings', 'chip',
     'violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses',
+    'piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba',
     'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser'];
   const DRUMS = new Set(['kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser']);
   // as duas máquinas (synth e fm) e os nomes prontos feitos com elas: lead é um synth com as opções já escolhidas
@@ -31,15 +32,32 @@
     perc: ['tune', 'decay', 'tone'],
     riser: ['tone'],
   };
-  // as cordas da orquestra: o timbre com arco (js/synth.js). O plural é o naipe; o singular, o solista. Cada nome
-  // traz o tamanho do corpo (a escala das ressonâncias da madeira), quantos músicos tocam (players=), o lugar no
-  // palco (pan= e reverb=, que a linha pode mudar) e, no MIDI e no --check, o instrumento de verdade (o próprio nome)
+  // os timbres da orquestra (js/synth.js): as cordas com arco (bowed), os metais (brass) e as madeiras (wood). O
+  // plural é o naipe; o singular, o solista. Cada nome traz quantos músicos tocam (players=), o lugar no palco (pan= e
+  // reverb=, que a linha pode mudar), o vibrato, o attack e o release de partida e, no MIDI e no --check, o
+  // instrumento de verdade (o próprio nome). Nas cordas, o tamanho do corpo (a escala das ressonâncias da madeira);
+  // nos sopros, quantos segundos o músico toca sem respirar (breath)
+  const S = (body, players, pan) => ({ family: 'bowed', body, players, pan, reverb: 0.35, vibrato: 0.13, attack: 0.09, release: 0.3 });
+  const W = (family, players, pan, reverb, vibrato, attack, release, breath) => ({ family, players, pan, reverb, vibrato, attack, release, breath });
   const ORCH = {
-    violin: { body: 1, players: 1, pan: -0.4, reverb: 0.35 }, viola: { body: 0.85, players: 1, pan: 0.1, reverb: 0.35 },
-    cello: { body: 0.45, players: 1, pan: 0.35, reverb: 0.35 }, contrabass: { body: 0.3, players: 1, pan: 0.5, reverb: 0.35 },
-    violins: { body: 1, players: 6, pan: -0.4, reverb: 0.35 }, violas: { body: 0.85, players: 4, pan: 0.1, reverb: 0.35 },
-    cellos: { body: 0.45, players: 4, pan: 0.35, reverb: 0.35 }, basses: { body: 0.3, players: 3, pan: 0.5, reverb: 0.35 },
+    violin: S(1, 1, -0.4), viola: S(0.85, 1, 0.1), cello: S(0.45, 1, 0.35), contrabass: S(0.3, 1, 0.5),
+    violins: S(1, 6, -0.4), violas: S(0.85, 4, 0.1), cellos: S(0.45, 4, 0.35), basses: S(0.3, 3, 0.5),
+    piccolo: W('wood', 1, -0.2, 0.4, 0.1, 0.05, 0.1, 10), flute: W('wood', 1, -0.15, 0.4, 0.12, 0.06, 0.1, 10),
+    oboe: W('wood', 1, 0.1, 0.4, 0.1, 0.04, 0.08, 15), clarinet: W('wood', 1, -0.1, 0.4, 0, 0.04, 0.08, 12),
+    bassoon: W('wood', 1, 0.15, 0.4, 0.08, 0.04, 0.08, 12),
+    horn: W('brass', 1, -0.45, 0.5, 0, 0.07, 0.12, 12), horns: W('brass', 4, -0.45, 0.5, 0, 0.07, 0.12, 12),
+    trumpet: W('brass', 1, 0.25, 0.45, 0, 0.035, 0.12, 12), trumpets: W('brass', 3, 0.25, 0.45, 0, 0.035, 0.12, 12),
+    trombone: W('brass', 1, 0.4, 0.45, 0, 0.05, 0.12, 10), trombones: W('brass', 3, 0.4, 0.45, 0, 0.05, 0.12, 10),
+    tuba: W('brass', 1, 0.5, 0.45, 0, 0.07, 0.12, 8),
   };
+  // o jeito de tocar que o instrumento não tem (o pizz na flauta, a surdina no clarinete): não muda o som
+  function artMiss(type, art, name) {
+    const o = ORCH[type];
+    if (!o || o.family === 'bowed') return null;
+    if (art === 'pizz') return `o pizz é das cordas: ${name} (${type}) não belisca, e o art=pizz não muda nada nele`;
+    if (art === 'mute' && o.family === 'wood') return `a surdina (mute) é das cordas e dos metais: ${name} (${type}) não tem, e o art=mute não muda nada nele`;
+    return null;
+  }
   for (const t in ORCH) INST_OPTS[t] = ['players', 'vibrato', 'attack', 'release', 'bright'];
   // a faixa em que cada timbre soa bem (MIDI); fora dela o --check avisa
   const RANGE = { bass: [24, 60], pad: [36, 96], pluck: [36, 96], bell: [55, 108],
@@ -341,7 +359,7 @@
         const eq = x.w.indexOf('=');
         if (eq > 0) {
           const k = x.w.slice(0, eq), v = x.w.slice(eq + 1);
-          if (known && !known.includes(k)) warn(line, x.col, k === 'players' && known.includes('vol') ? `o players= (quantos músicos tocam) só vale nas cordas da orquestra: ${Object.keys(ORCH).join(', ')}; ele é ignorado` : `a opção ${k}= não existe aqui; ela é ignorada. Use: ${known.join(', ')}`);
+          if (known && !known.includes(k)) warn(line, x.col, k === 'players' && known.includes('vol') ? 'o players= (quantos músicos tocam) só vale nos instrumentos da orquestra: as cordas (violins, cello…) e os sopros (horns, flute…); ele é ignorado' : `a opção ${k}= não existe aqui; ela é ignorada. Use: ${known.join(', ')}`);
           opts[k] = v; opts['@' + k] = x.col;
         } else rest.push(x);
       }
@@ -516,6 +534,8 @@
           if (k === 'art') {
             if (!ARTS.includes(String(opts[k]))) fail(ln, opts['@art'], `art=${opts[k]}: os jeitos de tocar são ${ARTS.join(', ')}`);
             o[k] = String(opts[k]);
+            const miss = artMiss(type, o[k], name);
+            if (miss) warn(ln, opts['@art'], miss);
             continue;
           }
           if (k === 'midi') {
@@ -1078,6 +1098,8 @@
             // o jeito de tocar também vale a seção inteira
             if (parts.length > 1 || !ARTS.includes(String(it.opts[k]))) fail(it.line, col, `art=${it.opts[k]}: o jeito de tocar vale a seção inteira (sem >): ${ARTS.join(', ')}`);
             vals = [String(it.opts[k])];
+            const miss = artMiss(inst.type, vals[0], it.inst);
+            if (miss) warn1(it.line, col, miss);
           } else if (k === 'dyn' && (parts.length > 2 || vals.some((v) => !Number.isFinite(v)))) {
             fail(it.line, col, `dyn=${it.opts[k]}: a força vai de ppp a fff (ppp, pp, p, mp, mf, f, ff, fff) ou de 0 a 1; com >, anda ao longo da seção (dyn=pp>f)`);
           } else if (parts.length > 2 || vals.some((v) => !Number.isFinite(v))) fail(it.line, col, `${k}=${it.opts[k]}: use um número (${k}=1200) ou dois, de um ao outro ao longo da seção (${k}=400>4000)`);
@@ -1380,6 +1402,41 @@
     }
     events.sort((a, b) => a.t - b.t || (a.midi || 0) - (b.midi || 0) || (a.inst < b.inst ? -1 : a.inst > b.inst ? 1 : 0));
     applyArt(events);
+    // ---------- o sopro que não respira: a nota, ou as notas emendadas, além do fôlego do músico ----------
+    // (só o solista: o naipe respira em revezamento). Por instrumento, o primeiro trecho; os da mesma linha e do mesmo
+    // trecho (um grupo) num aviso só
+    {
+      const secPerWn = 240 / song.tempo, barOf = (t) => { let i = 0; while (i + 1 < bars.length && bars[i + 1].start <= t + 1e-9) i++; return i + 1; };
+      const found = new Map();
+      for (const name in insts) {
+        const inst = insts[name], spec = ORCH[inst.type];
+        if (!spec || !spec.breath || (inst.opts.players ?? spec.players) > 1) continue;
+        const long = [];
+        let a = null, end = -1, first = null;
+        const close = () => { if (a !== null && (end - a) * secPerWn > spec.breath + 1e-6) long.push({ a, end, e: first }); };
+        for (const e of events) {
+          if (e.inst !== name || e.midi === null) continue;
+          // uma pausa de 100 ms já dá para respirar
+          if (a === null || (e.t - end) * secPerWn >= 0.1 - 1e-6) { close(); a = e.t; first = e; }
+          end = Math.max(end, e.t + e.dur);
+        }
+        close();
+        if (!long.length) continue;
+        const L0 = long[0], k = `${L0.e.line}|${L0.a}|${L0.end}`;
+        if (!found.has(k)) found.set(k, { L0, list: [] });
+        found.get(k).list.push({ name, type: inst.type, breath: spec.breath, more: long.length - 1 });
+      }
+      for (const { L0, list } of found.values()) {
+        const sec = String(+((L0.end - L0.a) * secPerWn).toFixed(1)).replace('.', ','), b0 = barOf(L0.a), b1 = barOf(L0.end - 1e-6);
+        const where = b0 === b1 ? `no compasso ${b0}` : `do compasso ${b0} ao ${b1}`, more = Math.max(...list.map((x) => x.more));
+        const plus = more ? ` (e mais ${more} ${more > 1 ? 'vezes' : 'vez'} na música)` : '';
+        const fix = `${L0.e.kind === 'gen' ? 'Ponha gate=0.9 na linha (a nota solta um pouco antes da seguinte)' : 'Ponha uma pausa (uma colcheia basta)'}, ou mais gente no naipe (players=2): o naipe respira em revezamento.`;
+        const one = list[0], bs = [...new Set(list.map((x) => x.breath))].sort((x, y) => x - y);
+        warn(L0.e.line, 1, list.length === 1
+          ? `o instrumento ${one.name} (${one.type}) toca ${sec} s sem respirar, ${where}${plus}, e ${MIDI_INST[one.type][3]} segura uns ${one.breath} s. ${fix}`
+          : `os instrumentos ${list.map((x) => x.name).join(', ').replace(/, ([^,]*)$/, ' e $1')} tocam ${sec} s sem respirar, ${where}${plus}, e eles seguram uns ${bs.length > 1 ? `${bs[0]} a ${bs[bs.length - 1]}` : bs[0]} s. ${fix}`, { bars: [b0, b1] });
+      }
+    }
     // o glide= (a nota escorrega da anterior): cada nota de um synth (e dos nomes prontos dele) guarda a nota de
     // antes do mesmo instrumento; num acorde, a mais perto dela
     const glides = new Set(Object.keys(insts).filter((n) => (BASE[insts[n].type] || insts[n].type) === 'synth'));

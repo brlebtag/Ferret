@@ -1,0 +1,5 @@
+# saída: 0
+test/out/comando-sopros.mid: as notas em MIDI, 12 trilhas e 193 notas, a 88 batidas por minuto, em 4/4, no tom de Bb
+  as notas: trompas (canal 1, horns), trompetes (canal 2, trumpets), trombones (canal 3, trombones), tuba (canal 4, tuba), trompa1 (canal 5, horn), trompete1 (canal 6, trumpet), trombone1 (canal 7, trombone), flautim (canal 8, piccolo), flauta (canal 9, flute), oboe (canal 11, oboe), clarinete (canal 12, clarinet) e fagote (canal 13, bassoon)
+  a força (dyn=) vai na força de cada nota e no CC1: trompas, trompetes, trombones, tuba, flautim, flauta, oboe, clarinete e fagote
+  só as notas: o timbre, a sala e os efeitos ficam no Ferret.

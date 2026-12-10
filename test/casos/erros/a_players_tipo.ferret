@@ -1,4 +1,4 @@
-# espera: a_players_tipo.ferret:3:12 aviso: o players= (quantos músicos tocam) só vale nas cordas da orquestra: violin, viola, cello, contrabass, violins, violas, cellos, basses; ele é ignorado
+# espera: a_players_tipo.ferret:3:12 aviso: o players= (quantos músicos tocam) só vale nos instrumentos da orquestra: as cordas (violins, cello…) e os sopros (horns, flute…); ele é ignorado
 song key=Dm
 inst p pad players=3
 chords c : i

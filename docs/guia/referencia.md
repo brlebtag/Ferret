@@ -156,6 +156,8 @@ As opções das máquinas:
 
 **As cordas da orquestra** (o arco, o corpo de madeira e o naipe; a força muda o som): `violin`, `viola`, `cello` e `contrabass`, o solista, e `violins`, `violas`, `cellos` e `basses`, o naipe. Opções: `players=` (quantos músicos), `vibrato=`, `attack=`, `release=` e `bright=`. Veja [as cordas da orquestra](#as-cordas-da-orquestra).
 
+**Os sopros da orquestra** (o sopro, a palheta, o lábio no bocal; a força muda o som): as madeiras `piccolo`, `flute`, `oboe`, `clarinet` e `bassoon`, e os metais `horn`, `trumpet`, `trombone` e `tuba`, o solista, e `horns`, `trumpets` e `trombones`, o naipe. As mesmas opções das cordas. Veja [os sopros da orquestra](#os-sopros-da-orquestra).
+
 **A bateria** (toca só em `pattern`, com `x` e `X`):
 
 | tipo | o som | opções (padrão) |
@@ -384,10 +386,10 @@ section abertura bars=8 chords=a
 ```
 
 - **`dyn=`, a força do músico**, de `ppp` a `fff` (`ppp` 0.125, `pp` 0.25, `p` 0.375, `mp` 0.5, `mf` 0.625, `f` 0.75, `ff` 0.875, `fff` 1), ou um número de 0 a 1. No `inst`, vale a música inteira; numa linha da seção, só ali, e `dyn=pp>f` anda ao longo dela: a nota segurada cresce por dentro. O `vol=` é o botão da mistura; o `dyn=` é o músico tocando mais forte.
-- **Nas [cordas da orquestra](#as-cordas-da-orquestra), a força muda o som:** o `pp` é escuro, com o chiado do arco; o `ff`, brilhante. O volume sobe junto, uns 4 dB por degrau. **Nos outros timbres, ela muda o volume:** cada degrau, uns 4 dB (do `pp` ao `ff`, 20 dB), e o `mf` é o volume de sempre. Ela anda como o `vol=`, a cada instante. Os sopros vêm nas próximas versões.
+- **Nas [cordas](#as-cordas-da-orquestra) e nos [sopros](#os-sopros-da-orquestra) da orquestra, a força muda o som:** o `pp` é escuro (com o chiado do arco, ou o ar da flauta); o `ff`, brilhante (o metal rasga). O volume sobe junto, uns 4 dB por degrau. **Nos outros timbres, ela muda o volume:** cada degrau, uns 4 dB (do `pp` ao `ff`, 20 dB), e o `mf` é o volume de sempre. Ela anda como o `vol=`, a cada instante.
 - **O `vel=` continua sendo a força de cada nota**, o acento: a nota soa com os dois juntos.
-- **`art=`, o jeito de tocar:** `staccato` toca metade da nota; `marcato` acentua (a força da nota sobe um terço, até 1) e solta um pouco (três quartos da nota); `legato` liga: cada nota vai até a próxima da mesma linha começar (tira o respiro do `gate=`, mas não as pausas escritas). O `tremolo`, o `pizz` e o `mute` mudam o som das [cordas da orquestra](#as-cordas-da-orquestra); nos outros timbres, valem só no MIDI. O jeito vale o instrumento inteiro (no `inst`) ou a seção inteira (numa linha dela), sem `>`.
-- **`midi=`, o instrumento da trilha no MIDI:** o som do Ferret não muda. Os nomes das cordas também são timbres (`inst violinos violins`): aí o som, a faixa e o MIDI vêm juntos, sem o `midi=`. Os nomes, com a faixa do instrumento de verdade (a nota que soa) e o número do General MIDI:
+- **`art=`, o jeito de tocar:** `staccato` toca metade da nota; `marcato` acentua (a força da nota sobe um terço, até 1) e solta um pouco (três quartos da nota); `legato` liga: cada nota vai até a próxima da mesma linha começar (tira o respiro do `gate=`, mas não as pausas escritas). O `tremolo`, o `pizz` e o `mute` mudam o som das [cordas da orquestra](#as-cordas-da-orquestra); nos [sopros](#os-sopros-da-orquestra), o `tremolo` é o frulato e o `mute`, a surdina dos metais; nos outros timbres, valem só no MIDI. O jeito vale o instrumento inteiro (no `inst`) ou a seção inteira (numa linha dela), sem `>`.
+- **`midi=`, o instrumento da trilha no MIDI:** o som do Ferret não muda. Os nomes das cordas e dos sopros também são timbres (`inst violinos violins`, `inst trompas horns`): aí o som, a faixa e o MIDI vêm juntos, sem o `midi=`. Os nomes, com a faixa do instrumento de verdade (a nota que soa) e o número do General MIDI:
 
 | família | nomes | faixa | no MIDI |
 |---|---|---|---|
@@ -442,6 +444,48 @@ Todos com `reverb=0.35`. O `pan=` e o `reverb=` são o lugar de cada um no palco
 - **A conta:** cada nota de um solista custa uns 7 ms de conta por segundo de som; a de um naipe de 6, uns 11 ms. Um `players=` menor deixa mais rápido.
 - **O MIDI** leva o instrumento de verdade, e o `--check` confere a faixa dele ("os celos não descem abaixo de C2"), sem precisar do `midi=`.
 - O `strings` continua como está: as cordas de sintetizador, que entram devagar.
+
+### Os sopros da orquestra
+
+```ferret
+song tempo=76 key=Bb
+inst trompas  horns                    # o naipe: 4 trompas
+inst metais   trumpets art=mute        # os trompetes com a surdina
+inst flauta   flute    art=legato      # uma flauta, com as notas ligadas
+inst fagote   bassoon
+chords c : I vi IV V
+pattern canto step=1/8 oct=5
+  flauta : 5 - 6 5 3 - . . | 4 - 5 4 2 - . .   # a pausa no fim é o respiro
+section a bars=4 chords=c
+  trompas : chord hold oct=3 dyn=p>f       # cresce e o metal abre
+  metais  : chord 1/4 oct=4 art=staccato dyn=mf
+  fagote  : root 1/2 oct=2
+  play canto
+arrange a
+```
+
+Os sopros, pelo que o ouvido ouve. **Os metais:** uma onda que mexe na outra, da mesma altura; a força faz ela mexer mais, e o forte rasga. O agudo entra uns milissegundos depois do grave (o lábio acertando a vibração), a nota sobe de leve até o lugar, e cada um tem a sua campana: o trompete brilhante, a trompa escura e redonda. **A flauta e o flautim:** quase uma onda pura, o sopro em volta da nota, o ar (mais no piano) e um "t" curto no começo. **O clarinete:** só os harmônicos ímpares, o som oco do tubo reto. **O oboé e o fagote:** a palheta dupla, com ressonâncias fixas, que não andam com a nota: o som fanhoso.
+
+| tipo | o instrumento | faixa (a nota que soa) | no palco | vibrato | no MIDI |
+|---|---|---|---|---|---|
+| `piccolo` | o flautim | D5 a C8 | `pan=-0.2` | `0.1` | 73 |
+| `flute` | a flauta | C4 a C7 | `pan=-0.15` | `0.12` | 74 |
+| `oboe` | o oboé | Bb3 a G6 | `pan=0.1` | `0.1` | 69 |
+| `clarinet` | o clarinete | D3 a Bb6 | `pan=-0.1` | `0` | 72 |
+| `bassoon` | o fagote | Bb1 a Eb5 | `pan=0.15` | `0.08` | 71 |
+| `horn` (`horns`) | a trompa (o naipe, 4) | B1 a F5 | `pan=-0.45` | `0` | 61 |
+| `trumpet` (`trumpets`) | o trompete (o naipe, 3) | E3 a C6 | `pan=0.25` | `0` | 57 (60 com `mute`) |
+| `trombone` (`trombones`) | o trombone (o naipe, 3) | E2 a D5 | `pan=0.4` | `0` | 58 |
+| `tuba` | a tuba | D1 a F4 | `pan=0.5` | `0` | 59 |
+
+As madeiras com `reverb=0.4`, a trompa com `0.5` (ela soa virada para trás) e os outros metais com `0.45`. As opções são as das [cordas](#as-cordas-da-orquestra): `players=` (quantos músicos, de 1 a 16), `vibrato=`, `attack=` (o metal entra em 0.035 a 0.07 s; a madeira, em 0.04 a 0.06), `release=` e `bright=`.
+
+- **A força (`dyn=`) é do músico:** o metal `pp` é quase redondo, e o `ff` rasga; a madeira `pp` é escura (na flauta, com mais ar), e a `ff` abre. O volume sobe junto, uns 4 dB por degrau.
+- **Os jeitos de tocar (`art=`):** `legato`, a nota ligada sem ataque novo (a língua não bate; o vibrato já está lá); `staccato`, curta; `marcato`, o ataque forte; `tremolo`, o frulato (a língua que rola, o som tremendo 18 a 24 vezes por segundo); `mute`, nos metais, a surdina: sem o grave, fanhoso, e um pouco mais baixo. O `pizz` (e o `mute` nas madeiras) não existe: o Ferret avisa, e o som não muda.
+- **O fôlego:** o `--check` avisa quando um solista toca sem respirar mais do que o fôlego dele (a tuba, uns 8 s; a flauta, 10; o oboé, 15), contando as notas emendadas: uma pausa de 100 ms já é um respiro. O aviso sugere uma pausa, o `gate=0.9` (na linha de gerador) ou mais gente no naipe: o naipe respira em revezamento, e não tem aviso.
+- **Cada nota sai no mesmo volume** em toda a faixa, como nas cordas: o Ferret mede cada altura uma vez e acerta (a surdina, medida à parte).
+- **A conta:** cada nota de um solista custa de 3 a 10 ms de conta por segundo de som (o clarinete é o mais leve; o oboé, o mais pesado); a de um naipe de 4 trompas, uns 12 ms.
+- **O MIDI** leva o instrumento de verdade (o trompete com `mute` vira o trompete com surdina), e o `--check` confere a faixa dele, sem o `midi=`.
 
 ## group: o acorde repartido
 
@@ -699,6 +743,7 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 - uma nota ou um pedido além do fim da música (o arrange pode ter encolhido);
 - um pattern mais comprido que a seção (o fim dele não toca);
 - uma nota fora da faixa boa do timbre (um baixo no ré 5, um sino no dó 3);
+- um sopro da orquestra, solista, que toca sem respirar mais do que o fôlego dele (a tuba, uns 8 s), e um jeito de tocar que o instrumento não tem (o `pizz` na flauta);
 - na música com loop, um instrumento que soa no fim e no começo do loop com outro timbre (`cut=`, `vol=`… escritos numa seção): a volta dá um salto;
 - o eco que embola: cada nota volta tantas vezes que passa por cima de umas seis notas diferentes ou mais (o aviso sugere um `echo.feedback=` menor, um `echo.mix=` menor ou um eco mais curto);
 - um `duck=` de um instrumento que não toca nenhuma nota, um `echo.mix=` sem `echo=` e um `duck.amount=` sem `duck=`;
@@ -782,7 +827,7 @@ ferret musica.ferret -o musica.mid      as notas em MIDI (não calcula o som)
 - Cada nota no instante em que o Ferret toca, com o balanço (`swing=`), o tempo solto (`loose=`) e a força (`vel=`). O `x?` já vem sorteado.
 - **A orquestra:** com `midi=`, a trilha leva o instrumento escrito. Com `dyn=` (no `inst` ou numa seção), a força de cada nota é a do `dyn=` no começo dela, vezes o `vel=` (o `0.8` é o normal): `pp` dá 32, `mf` 79 e `ff` 111, como o MuseScore toca o p e o f da partitura. A força que muda vai também no CC1, a cada semicolcheia: é o controle de força das bibliotecas de orquestra. O legato encosta cada nota ligada 20 ms na seguinte, que é como as bibliotecas reconhecem a nota ligada. Nas cordas, o `pizz` e o `tremolo` trocam o instrumento da trilha (Pizzicato Strings e Tremolo Strings) e voltam na primeira nota sem eles; no trompete, o `mute` troca para o trompete com surdina.
 - A bateria vai no canal 10, cada peça numa nota do General MIDI: `kick` 36, `snare` 38, `clap` 39, `hat` 42 (46 com `decay=` longo), `cymbal` 49, `shaker` 70, `tom` de 41 a 50 (pelo `tune=`), `perc` 56 (o cowbell, `tone=` alto) ou 63 e 64 (a conga). O `riser` não tem nota, e fica de fora.
-- Os outros instrumentos ganham um canal cada e o instrumento do General MIDI mais perto: `pluck` o violão de náilon, `bell` a caixinha de música, `pad` o pad quente, `bass` o baixo de sintetizador, `keys` o piano elétrico, `organ` o órgão, `strings` as cordas, `chip` a onda quadrada. As cordas da orquestra levam o instrumento delas (`violin` o 41, `violins` o 49, `cello` o 43). O `vol=` e o `pan=` do `inst` viram o volume e o pan da trilha.
+- Os outros instrumentos ganham um canal cada e o instrumento do General MIDI mais perto: `pluck` o violão de náilon, `bell` a caixinha de música, `pad` o pad quente, `bass` o baixo de sintetizador, `keys` o piano elétrico, `organ` o órgão, `strings` as cordas, `chip` a onda quadrada. Os instrumentos da orquestra levam o deles (`violin` o 41, `violins` o 49, `cello` o 43, `horns` o 61, `flute` o 74). O `vol=` e o `pan=` do `inst` viram o volume e o pan da trilha.
 - **Só as notas:** o timbre, a sala, a mesa de efeitos, o `cut=900>5000` e o `glide=` ficam no Ferret. No outro programa, escolha o instrumento de cada trilha (as com `midi=` já vão com o delas).
 - Na página: **Arquivo › Baixar MIDI**, o mesmo arquivo.
 - **No MuseScore** (Arquivo › Abrir, ou `MuseScore4 -o musica.pdf musica.mid` na linha de comando): as trilhas, os nomes, o andamento e o tom vêm certos. O nome das seções não aparece na partitura, porque o MuseScore não lê as marcas do MIDI. O dedilhado (`strum`) vira notas muito curtas, separadas por pausas pequenas: é o instante exato de cada corda. O MuseScore escolhe o instrumento de cada pauta pelo número da trilha (com `midi=cellos`, o violoncelo) e lê só a força de cada nota: o CC1 fica de fora, então a nota segurada não cresce lá. `MuseScore4 -o musica.mp3 musica.mid` grava o som dele.

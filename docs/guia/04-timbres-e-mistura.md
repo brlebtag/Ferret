@@ -25,6 +25,8 @@ O Ferret não usa gravações: cada som é calculado na hora, a partir de contas
 | `perc` | percussão de mão (conga, bloco, cowbell) | o ritmo da bossa, do latino |
 | `riser` | o ruído que sobe | antes da batida voltar |
 | `violin` `viola` `cello` `contrabass` | as cordas da orquestra, com arco; no plural (`violins`…), o naipe | a trilha de orquestra ([capítulo 8](08-orquestra.md)) |
+| `piccolo` `flute` `oboe` `clarinet` `bassoon` | as madeiras da orquestra: o flautim, a flauta, o oboé, o clarinete e o fagote | a melodia da orquestra, a resposta |
+| `horn` `trumpet` `trombone` `tuba` | os metais da orquestra; no plural (`horns`…), o naipe | a fanfarra, o tema heroico |
 
 O `lead`, o `keys`, o `organ`, o `strings` e o `chip` são **nomes prontos**: cada um é uma das duas máquinas que se ajustam muito, o `synth` (uma ou duas ondas, várias vozes, o filtro) e o `fm` (uma onda que mexe na outra), com as opções já escolhidas. Comece pelo nome pronto e mude só o que quiser:
 

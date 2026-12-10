@@ -61,3 +61,4 @@ midi-orquestra: exemplos/orquestra.ferret -o test/out/comando-orquestra.mid
 orquestra-at2: exemplos/orquestra.ferret --at 2
 grupo-at6: test/casos/grupo.ferret --at 6
 midi-cordas: test/casos/cordas.ferret -o test/out/comando-cordas.mid
+midi-sopros: test/casos/sopros.ferret -o test/out/comando-sopros.mid

@@ -1,0 +1,7 @@
+# espera: a_sopro_mute.ferret:6:18 aviso: a surdina (mute) é das cordas e dos metais: ob (oboe) não tem, e o art=mute não muda nada nele
+song key=Dm
+inst ob oboe
+chords c : i
+section s bars=1 chords=c
+  ob : chord 1/4 art=mute
+arrange s
