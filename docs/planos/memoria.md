@@ -210,3 +210,14 @@ Cada etapa é uma versão. O número sai quando a etapa começar, porque a orque
   Nos 10 minutos, o preço é o tempo: sem a memória das notas, a primeira conta leva 106 s e cada mudança, 86 s. Com ela, seriam 67 s e 24 s, mas com 2.851 MB.
 - **A medida no navegador:** o navegador não diz a memória de verdade de uma aba (o `performance.memory` não conta o som guardado), então a memória foi medida com o mesmo código, no Node. No navegador do Claude, conferi que a página toca, desenha a folha e cala um instrumento (a orquestra), que a música de 159 horas para no erro antes de calcular, e que a floresta de 10 minutos mostra a nota da música longa: o som em 30 s e a folha em mais 17 s; depois de uma mudança, o som em 34 s (com os testes rodando ao lado). No navegador, a conta é mais rápida que no Node.
 
+### 0.24.1: as duas passadas a partir de 512 MB
+
+Você achou 1 GB muito. As conferências passam duas vezes quando os canais passariam de 512 MB (uns 3 minutos e 20 segundos com 7 instrumentos, ou um minuto e meio com 15), e não mais de 1 GB. Os números saem os mesmos (o `--info` inteiro, menos a linha da conta, deu igual).
+
+| `--info`, floresta esticada | 0.24.0 | 0.24.1 |
+|---|---|---|
+| 2,5 minutos | 602 MB, 6,8 s | 604 MB, 6,4 s (uma passada: fica abaixo de 512 MB) |
+| 5 minutos | 1,2 GB, 14,0 s | 409 MB, 21,9 s |
+
+A página ficou com o limite dela, de 1 GB (`CACHE_BYTES`), porque ali o preço é o tempo de cada mudança. Medido com o mesmo trabalho da página, na floresta de 5 minutos, duas vezes Ctrl+Enter: com 1 GB, 1.594 MB, e cada mudança leva 8 s; com 512 MB, seriam 757 MB, e cada mudança levaria 21 s.
+

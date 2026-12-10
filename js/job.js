@@ -54,7 +54,7 @@
       cache.gen++;
       const R = F.render;
       const names = Object.keys(score.insts);
-      const memo = R.longMix(score) ? null : cache;
+      const memo = R.longMix(score, null, R.CACHE_BYTES) ? null : cache;
       if (!memo) cache.map.clear();
       const mix = R.renderMix(score, 0, { cache: memo, stems: false });
       const m = R.master(mix.L, mix.R, score.song.target);

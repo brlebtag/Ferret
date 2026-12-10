@@ -317,10 +317,12 @@
     }
     if (an) out.analysis = an.done();
   }
-  // acima disso, os canais (de todos os instrumentos, do tamanho da música) não ficam guardados: 1 GB
-  const STEMS_BYTES = 1024 * 1024 * 1024;
-  // os canais guardariam mais que STEMS_BYTES? (twoPass: true ou false força um dos caminhos, para os testes)
-  const longMix = (score, twoPass = null) => (twoPass !== null ? twoPass : Object.keys(score.insts).length * sizeOf(score).N * 8 > STEMS_BYTES);
+  // acima disso, os canais (de todos os instrumentos, do tamanho da música) não ficam guardados nas conferências:
+  // 512 MB (uns 3 minutos e 20 com 7 instrumentos). A página guarda a memória das notas até CACHE_BYTES (1 GB)
+  const STEMS_BYTES = 512 * 1024 * 1024, CACHE_BYTES = 1024 * 1024 * 1024;
+  // os canais guardariam mais que o limite? (twoPass: true ou false força um dos caminhos, para os testes;
+  // limit: o limite, STEMS_BYTES nas conferências e CACHE_BYTES na página)
+  const longMix = (score, twoPass = null, limit = STEMS_BYTES) => (twoPass !== null ? twoPass : Object.keys(score.insts).length * sizeOf(score).N * 8 > limit);
 
   // Tudo de uma vez: a música (com a cauda) e, se o arrange tem loop=, o loop. stems: true guarda os canais;
   // cache: a memória das notas (o som sai igual, byte a byte, com ou sem ela).
@@ -387,6 +389,6 @@
 
   F.render = {
     SR, render: guard(render), renderMix: guard(renderMix), master, renderLoop: guard(renderLoop), renderStems: guard(renderStems),
-    stemLoudness, remix: guard(remix), makeCache, prune, mixCurve, duckGain, noRoom, lazyStems, measureStems, longMix, sizeOf, STEMS_BYTES,
+    stemLoudness, remix: guard(remix), makeCache, prune, mixCurve, duckGain, noRoom, lazyStems, measureStems, longMix, sizeOf, STEMS_BYTES, CACHE_BYTES,
   };
 })(globalThis.Ferret = globalThis.Ferret || {});
