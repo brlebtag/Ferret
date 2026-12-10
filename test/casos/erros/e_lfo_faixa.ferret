@@ -1,0 +1,6 @@
+# espera: e_lfo_faixa.ferret:2:17 erro: pan=-2~1@1/4: o pan= vai de -1 (esquerda) a 1 (direita)
+inst tapete pad pan=-2~1@1/4
+chords c : i
+section a bars=2 chords=c
+  tapete : chord hold
+arrange a

@@ -22,7 +22,7 @@
     const inst = score.insts[name];
     // (nas cordas da orquestra, a força é da voz: ela muda as notas)
     const opts = Object.keys(inst.opts).filter((k) => !MIX_OPTS.has(k) || (k === 'dyn' && F.lang.VOICE_DYN.has(inst.type))).sort().map((k) => [k, inst.opts[k]]);
-    return JSON.stringify([name, inst.type, opts, score.song.tempo, score.song.seed, from, N, evs.map((e) => (e.o || e.prev !== undefined || e.art ? [e.t, e.dur, e.midi, e.vel, e.o || 0, e.ramp || 0, e.prev ?? null, e.art || 0, e.tie ? 1 : 0, e.slur ? 1 : 0] : [e.t, e.dur, e.midi, e.vel]))]);
+    return JSON.stringify([name, inst.type, opts, score.song.tempo, score.song.seed, from, N, evs.map((e) => (e.o || e.prev !== undefined || e.art ? [e.t, e.dur, e.midi, e.vel, e.o || 0, e.ramp || 0, e.prev ?? null, e.art || 0, e.tie ? 1 : 0, e.slur ? 1 : 0].concat(e.lfo ? [e.lfo] : []) : [e.t, e.dur, e.midi, e.vel]))]);
   }
 
   // O valor de uma opção da mistura (vol, pan, reverb) no tempo t (em semibreves): a da seção em que t está (de a
@@ -36,7 +36,7 @@
     const last = list.find((a) => Math.abs(a.t1 - end) < 1e-9);
     const raw = (t) => {
       for (const a of list) if (t >= a.t0 - 1e-12 && t < a.t1 - 1e-12) return AV(a, (t - a.t0) / (a.t1 - a.t0));
-      return last && t >= end - 1e-12 ? last.b : base;
+      return last && t >= end - 1e-12 ? (last.lfo ? AV(last, (t - last.t0) / (last.t1 - last.t0)) : last.b) : base;
     };
     const marks = [...new Set(list.flatMap((a) => [a.t0, a.t1]))].filter((x) => x < end - 1e-9);
     const d = 0.01 / secPerWn;
@@ -69,6 +69,37 @@
       while (k < at.length && at[k] <= pos) k++;
       const e = k ? Math.max(env(pos - at[k - 1]), k > 1 ? env(pos - at[k - 2]) : 0) : 0;
       return 1 - amt * e;
+    };
+  }
+  // O chop=: o volume abre e fecha no ritmo das letras (x abre, . fecha, x? abre metade das vezes, sorteado a cada
+  // passo pelo seed=), no compasso da música. A borda leva 5 ms, sem estalo. Depois do fim, o último recorte continua
+  // (a cauda das notas segue o mesmo ritmo). Devolve o ganho na amostra pos (no relógio da música), ou null: sem chop
+  function chopGain(score, name, secPerWn) {
+    const base = score.insts[name].opts.chop;
+    // tudo no tempo escrito (na seção com tempo=140>110, o relógio volta por ele): o recorte segue o compasso
+    const mu = score.tempoInv || ((t) => t), bw = score.barWn;
+    const list = (score.autos || []).filter((a) => a.inst === name && a.key === 'chop').map((a) => ({ v: a.a, u0: mu(a.t0), u1: mu(a.t1) }));
+    if (base === undefined && !list.length) return null;
+    const pats = new Map(), pat = (v) => { if (!pats.has(v)) pats.set(v, F.lang.parseChop(v)); return pats.get(v); };
+    // o fim da música inteira (num trecho do jogo, o totalWn é o fim do trecho, e a cauda dele já toca na seção seguinte)
+    const seed = score.song.seed, edge = 0.005, endU = mu(score.songWn !== undefined ? score.songWn : score.totalWn);
+    // o passo que contém u (em semibreves escritas): o começo dele e se ele abre
+    const step = (u) => {
+      const a = list.find((q) => u >= q.u0 - 1e-9 && u < q.u1 - 1e-9) || (u >= endU - 1e-9 && list.find((q) => Math.abs(q.u1 - endU) < 1e-9));
+      const v = a ? a.v : base;
+      const bi = Math.floor(u / bw + 1e-9), b0 = bi * bw;
+      if (v === undefined) return { start: b0, end: b0 + bw, g: 1 };
+      const p = pat(v), k = Math.max(0, Math.min(p.length - 1, Math.floor(((u - b0) / bw) * p.length + 1e-9)));
+      const g = p[k] === 0.5 ? (mulberry32(hash(`${seed}|${name}|chop|${bi}|${k}`))() < 0.5 ? 1 : 0) : p[k];
+      const start = b0 + (k * bw) / p.length;
+      return { start, end: start + bw / p.length, g };
+    };
+    let cur = null, prev = null;
+    return (pos) => {
+      const u = mu(pos / SR / secPerWn);
+      if (!cur || u < cur.start - 1e-12 || u >= cur.end - 1e-12) { cur = step(u); prev = step(cur.start - 1e-7); }
+      const x = (u - cur.start) * secPerWn;
+      return x < edge && prev.g !== cur.g ? prev.g + (cur.g - prev.g) * (x / edge) : cur.g;
     };
   }
   // o chorus e o eco de um canal (o som das notas, antes do volume): devolvem um canal novo (o guardado fica intacto)
@@ -142,6 +173,7 @@
         const tSec = (ev.t - from) * secPerWn;
         const e = Object.assign({}, ev, { tSec, durSec: ev.dur * secPerWn });
         // a curva do filtro (cut=400>4000 numa seção), em segundos a partir do começo da nota
+        if (ev.lfo) { e.rl = {}; for (const k in ev.lfo) { const L = ev.lfo[k]; e.rl[k] = (ts) => F.lang.lfoValue(L, ev.t + ts / secPerWn); } }
         if (ev.ramp) { e.rs = {}; for (const k in ev.ramp) { const [a, b, w0, w1] = ev.ramp[k]; e.rs[k] = [a, b, (w0 - ev.t) * secPerWn, (w1 - ev.t) * secPerWn, k === 'cut']; } }
         const rng = mulberry32(hash(`${song.seed}|${ev.inst}|${ev.t.toFixed(6)}|${ev.midi}`));
         playNote(inst, e, SR, rng, st.L, st.R, origin === null ? Math.round(tSec * SR) : Math.round(ev.t * secPerWn * SR) - origin);
@@ -184,8 +216,8 @@
       // amostras da música inteira (e não do pedaço): um trecho do jogo dá as mesmas amostras que a música
       const cd = inVoice ? null : mixCurve(score, name, 'dyn', o.dyn ?? F.lang.DYN_MF, secPerWn);
       const cv = mixCurve(score, name, 'vol', o.vol ?? 0, secPerWn), cp = mixCurve(score, name, 'pan', o.pan ?? 0, secPerWn), cr = mixCurve(score, name, 'reverb', send, secPerWn);
-      const dk = duckGain(score, name, secPerWn, wrapWn);
-      if (cv || cd || cp || cr || dk) {
+      const dk = duckGain(score, name, secPerWn, wrapWn), ch = chopGain(score, name, secPerWn);
+      if (cv || cd || cp || cr || dk || ch) {
         let l1 = gl, r1 = gr, s1 = send, qPrev = NaN;
         for (let i = 0; i < N; i++) {
           const q = Math.floor((F0 + i) / 16 + 1e-9) * 16;
@@ -197,7 +229,7 @@
             l1 = g2 * Math.cos((p1 + 1) * Math.PI / 4) * Math.SQRT2; r1 = g2 * Math.sin((p1 + 1) * Math.PI / 4) * Math.SQRT2;
             s1 = cr ? Math.max(0, cr(tw)) : send;
           }
-          const l = s.L[i] * l1, r = s.R[i] * r1;
+          const gc = ch ? ch(F0 + i) : 1, l = s.L[i] * l1 * gc, r = s.R[i] * r1 * gc;
           if (d) { d.L[i] = l; d.R[i] = r; }
           if (!mixing) continue;
           dryL[i] += l; dryR[i] += r;
@@ -389,6 +421,6 @@
 
   F.render = {
     SR, render: guard(render), renderMix: guard(renderMix), master, renderLoop: guard(renderLoop), renderStems: guard(renderStems),
-    stemLoudness, remix: guard(remix), makeCache, prune, mixCurve, duckGain, noRoom, lazyStems, measureStems, longMix, sizeOf, STEMS_BYTES, CACHE_BYTES,
+    stemLoudness, remix: guard(remix), makeCache, prune, mixCurve, duckGain, chopGain, noRoom, lazyStems, measureStems, longMix, sizeOf, STEMS_BYTES, CACHE_BYTES,
   };
 })(globalThis.Ferret = globalThis.Ferret || {});

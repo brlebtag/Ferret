@@ -1,0 +1,6 @@
+# espera: e_lfo_opcao.ferret:2:17 erro: attack=0.1~1@1/4: o balanço (~) vale no cut=, res=, vol=, pan= e echo.mix=
+inst tapete pad attack=0.1~1@1/4
+chords c : i
+section a bars=2 chords=c
+  tapete : chord hold
+arrange a

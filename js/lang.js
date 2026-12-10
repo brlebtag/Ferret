@@ -6,13 +6,15 @@
   const T = F.theory;
 
   const INST_TYPES = ['pluck', 'bell', 'pad', 'bass', 'synth', 'fm', 'lead', 'keys', 'organ', 'strings', 'chip',
+    'supersaw', 'wobble', 'reese', 'acid', 'sub',
     'violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses',
     'piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba',
     'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes',
     'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle'];
   const DRUMS = new Set(['kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle']);
   // as duas máquinas (synth e fm) e os nomes prontos feitos com elas: lead é um synth com as opções já escolhidas
-  const BASE = { lead: 'synth', strings: 'synth', chip: 'synth', keys: 'fm', organ: 'fm' };
+  const BASE = { lead: 'synth', strings: 'synth', chip: 'synth', keys: 'fm', organ: 'fm',
+    supersaw: 'synth', wobble: 'synth', reese: 'synth', acid: 'synth', sub: 'synth' };
   // a música longa: o aviso (acima de 30 min) e o limite do WAV (o tamanho é um número de 32 bits: até 6 h 12 min e
   // uns segundos de som em 48 kHz, 16 bits, estéreo; a sobra fica para a cauda)
   const LONG_SEC = 30 * 60, WAV_SEC = 6 * 3600 + 12 * 60;
@@ -24,12 +26,13 @@
   const SYNTH_OPTS = ['wave', 'voices', 'detune', 'width', 'duty', 'attack', 'decay', 'sustain', 'release', 'cut', 'res', 'env', 'glide', 'vibrato'];
   const FM_OPTS = ['ratio', 'index', 'attack', 'decay', 'sustain', 'release', 'vibrato'];
   const INST_OPTS = {
-    common: ['vol', 'pan', 'reverb', 'dyn', 'art', 'midi'],
+    common: ['vol', 'pan', 'reverb', 'dyn', 'art', 'midi', 'lfo', 'chop'],
     pluck: ['decay', 'bright'],
     bell: ['decay', 'bright'],
     pad: ['voices', 'detune', 'attack', 'release', 'cut', 'res', 'width'],
     bass: ['cut', 'res', 'env', 'attack', 'release', 'sub', 'drive'],
     synth: SYNTH_OPTS, lead: SYNTH_OPTS, strings: SYNTH_OPTS, chip: SYNTH_OPTS,
+    supersaw: SYNTH_OPTS, wobble: SYNTH_OPTS, reese: SYNTH_OPTS, acid: SYNTH_OPTS, sub: SYNTH_OPTS,
     fm: FM_OPTS, keys: FM_OPTS, organ: FM_OPTS,
     kick: ['tune', 'decay'],
     snare: ['tune', 'decay', 'tone'],
@@ -86,7 +89,8 @@
   Object.assign(INST_OPTS, { bassdrum: ['tune', 'decay'], cymbals: ['decay', 'tone'], triangle: ['decay', 'tone'] });
   // a faixa em que cada timbre soa bem (MIDI); fora dela o --check avisa
   const RANGE = { bass: [24, 60], pad: [36, 96], pluck: [36, 96], bell: [55, 108],
-    synth: [24, 108], fm: [24, 108], lead: [48, 96], keys: [36, 96], organ: [36, 96], strings: [36, 96], chip: [36, 108] };
+    synth: [24, 108], fm: [24, 108], lead: [48, 96], keys: [36, 96], organ: [36, 96], strings: [36, 96], chip: [36, 108],
+    supersaw: [36, 96], wobble: [24, 60], reese: [24, 60], acid: [28, 72], sub: [21, 55] };
   // o wave= é a única opção de palavra: uma onda, ou duas juntas (wave=saw+square)
   const WAVES = ['saw', 'square', 'triangle', 'sine', 'noise'];
   const waveOk = (v) => String(v).split('+').every((w) => WAVES.includes(w));
@@ -150,6 +154,8 @@
   const RAMP_KEYS = ['cut', 'res'];
   // o valor de uma opção que vai de a até b, em x (de 0 a 1): a frequência anda por igual em notas (cut, tune)
   function autoValue(au, x) {
+    // o balanço (cut=300~2400@1/8) segue o relógio da música, também depois do fim da seção (a cauda)
+    if (au.lfo) return lfoValue(au.lfo, au.t0 + x * (au.t1 - au.t0));
     x = Math.max(0, Math.min(1, x));
     if (au.a === au.b) return au.a;
     if (au.key === 'voices' || au.key === 'players') return Math.round(au.a + (au.b - au.a) * x);
@@ -160,6 +166,77 @@
     for (const a of score.autos || []) if (a.inst === name && a.key === key && t >= a.t0 - 1e-9 && t < a.t1 - 1e-9) return autoValue(a, (t - a.t0) / (a.t1 - a.t0));
     return score.insts[name].opts[key];
   }
+  // ---------- o som que balança: o LFO e o recorte ----------
+  // O balanço: a opção vai e volta entre a e b, uma volta a cada tempo, no relógio da música (a fase 0 no começo dela):
+  // cut=300~2400@1/8. Numa seção, o tempo pode andar (@1/8>1/32: as voltas aceleram ao longo dela).
+  // Vale nas opções que já mudam aos poucos: o filtro (dentro da nota) e o volume e o pan (na mistura)
+  const LFO_KEYS = ['cut', 'res', 'vol', 'pan', 'echo.mix'];
+  // o jeito da onda (lfo=): sine começa em a e chega em b no meio da volta; tri sobe e desce reto; square fica
+  // metade em a e metade em b; saw sobe de a até b; down desce de b até a; random sorteia um valor a cada volta
+  const LFO_SHAPES = ['sine', 'tri', 'square', 'saw', 'down', 'random'];
+  // os nomes prontos que já balançam: o wobble é o baixo com o filtro indo e voltando a cada colcheia
+  const LFO_PRESET = { wobble: { cut: '250~2400@1/8' } };
+  function parseLfo(s) {
+    const m = /^(-?\d*\.?\d+)~(-?\d*\.?\d+)@([^>]+)(?:>(.+))?$/.exec(String(s));
+    if (!m) return null;
+    const a = Number(m[1]), b = Number(m[2]), p0 = noteLen(m[3]), p1 = m[4] !== undefined ? noteLen(m[4]) : p0;
+    if (![a, b, p0, p1].every(Number.isFinite) || !(p0 >= 1 / 64 && p0 <= 16) || !(p1 >= 1 / 64 && p1 <= 16)) return null;
+    return { a, b, p0, p1, text: String(s) };
+  }
+  // a fase do balanço em voltas, no tempo t (semibreves). Com o tempo que anda (p0 > p1), as voltas aceleram por igual
+  // em oitavas (como o cut= de uma seção), a partir da fase do começo da seção no relógio da música
+  function lfoPhase(L, t) {
+    if (L.mu) t = L.mu(t); // o relógio volta ao tempo escrito (a seção com tempo=140>110)
+    if (L.p0 === L.p1 || L.t1 === undefined) return t / L.p0;
+    const len = L.t1 - L.t0, u = Math.max(0, Math.min(len, t - L.t0)), f0 = 1 / L.p0, r = L.p0 / L.p1;
+    const w = Math.abs(r - 1) < 1e-12 ? f0 * u : (f0 * len / Math.log(r)) * (Math.pow(r, u / len) - 1);
+    return L.t0 / L.p0 + w + (t - L.t0 - u) / L.p1;
+  }
+  function lfoPeriod(L, t) {
+    if (L.mu) t = L.mu(t);
+    if (L.p0 === L.p1 || L.t1 === undefined) return L.p0;
+    const x = Math.max(0, Math.min(1, (t - L.t0) / (L.t1 - L.t0)));
+    return L.p0 * Math.pow(L.p1 / L.p0, x);
+  }
+  // o valor do balanço no tempo t. As voltas que saltam (o square, a volta do saw, o random) passam de um valor ao
+  // outro em uns 4 ms (L.spw: segundos por semibreve), sem estalo
+  function lfoValue(L, t) {
+    const ph = lfoPhase(L, t), cyc = Math.floor(ph + 1e-9), x = Math.max(0, ph - cyc);
+    const e = L.spw ? Math.max(0.002, Math.min(0.25, 0.004 / (lfoPeriod(L, t) * L.spw))) : 0.02;
+    const rnd = (c) => mulberry32(hash(`${L.seed || ''}|${c}`))();
+    let w;
+    switch (L.shape) {
+      case 'tri': w = x < 0.5 ? 2 * x : 2 - 2 * x; break;
+      case 'square': w = x < 0.5 - e ? 0 : x < 0.5 ? (x - 0.5 + e) / e : x < 1 - e ? 1 : (1 - x) / e; break;
+      case 'saw': w = x < 1 - e ? x / (1 - e) : (1 - x) / e; break;
+      case 'down': w = x < 1 - e ? 1 - x / (1 - e) : 1 - (1 - x) / e; break;
+      case 'random': { const v = rnd(cyc); w = x < e ? rnd(cyc - 1) + (v - rnd(cyc - 1)) * (x / e) : v; break; }
+      default: w = 0.5 - 0.5 * Math.cos(2 * Math.PI * x);
+    }
+    return L.key === 'cut' && L.a > 0 && L.b > 0 ? L.a * Math.pow(L.b / L.a, w) : L.a + (L.b - L.a) * w;
+  }
+  // O recorte (chop=): x abre o som, . fecha, um passo por letra, e o compasso se divide pelo número de passos
+  // (16 letras no 4/4: semicolcheias). x? abre metade das vezes, sorteado a cada passo pelo seed=. Devolve a lista
+  // de passos (1 aberto, 0 fechado, 0.5 sorteado), ou null
+  function parseChop(s) {
+    const out = [];
+    for (const c of String(s)) {
+      if (c === 'x' || c === 'X') out.push(1);
+      else if (c === '.') out.push(0);
+      else if (c === '?' && out.length && out[out.length - 1] === 1) out[out.length - 1] = 0.5;
+      else return null;
+    }
+    return out.length >= 1 && out.length <= 64 ? out : null;
+  }
+  // o passo do recorte cai numa batida? Cada passo dura uma nota inteira, de colcheia, de tercina…: 1/16, 1/12
+  function chopFits(n, barWn) {
+    const inv = n / barWn;
+    if (Math.abs(inv - Math.round(inv)) > 1e-9) return false;
+    let k = Math.round(inv);
+    if (k % 3 === 0) k /= 3;
+    return (k & (k - 1)) === 0;
+  }
+
   // os efeitos (sfx): as ondas e as opções
   const SFX_WAVES = ['square', 'saw', 'sine', 'triangle', 'noise'];
   const SFX_OPTS = ['pitch', 'time', 'attack', 'cut', 'res', 'duty', 'vol', 'variations', 'vary'];
@@ -397,6 +474,23 @@
       if (!Number.isFinite(v)) fail(line, opts['@' + k], `${k}=${opts[k]} não é um número`);
       return v;
     };
+    // o balanço escrito (cut=300~2400@1/8): confere e devolve { a, b, p0, p1, key, text }. inSection: o tempo pode andar
+    const lfoOf = (k, v, line, col, inSection, quiet = false) => {
+      const s = String(v);
+      if (!LFO_KEYS.includes(k)) fail(line, col, `${k}=${s}: o balanço (~) vale no ${LFO_KEYS.map((x) => `${x}=`).join(', ').replace(/, ([^,]*)$/, ' e $1')}`);
+      if (!s.includes('@')) fail(line, col, `${k}=${s}: o balanço precisa do tempo de cada volta: ${k}=${s}@1/8 vai e volta a cada colcheia`);
+      const L = parseLfo(s);
+      if (!L) fail(line, col, `${k}=${s}: escreva os dois valores e o tempo de uma volta, de 1/64 a 16/1: ${k}=${k === 'cut' ? '300~2400' : k === 'pan' ? '-0.5~0.5' : k === 'vol' ? '-12~0' : '0.1~0.7'}@1/8 (com . a pontuada, com t a de tercina)`);
+      if (!inSection && L.p1 !== L.p0) fail(line, col, `${k}=${s}: o tempo que anda (@1/8>1/32) vale numa seção, onde ele vai de um ao outro ao longo dela. No inst, escreva um tempo só`);
+      if (k === 'cut' && !(L.a > 0 && L.b > 0)) fail(line, col, `${k}=${s}: a frequência precisa ser maior que 0`);
+      if ((k === 'res' || k === 'echo.mix') && [L.a, L.b].some((x) => x < 0 || x > 1)) fail(line, col, `${k}=${s}: o ${k}= vai de 0 a 1`);
+      if (k === 'pan' && [L.a, L.b].some((x) => x < -1 || x > 1)) fail(line, col, `${k}=${s}: o pan= vai de -1 (esquerda) a 1 (direita)`);
+      if (L.a === L.b && !quiet) warn(line, col, `${k}=${s}: os dois valores são iguais, então nada balança. Escreva dois valores diferentes (${k}=${L.a}~${k === 'cut' ? L.a * 4 : k === 'vol' ? L.a - 12 : k === 'pan' ? (L.a ? -L.a : 0.5) : +(L.a < 0.5 ? L.a + 0.4 : L.a - 0.4).toFixed(2)}@${s.split('@')[1]})`);
+      L.key = k;
+      return L;
+    };
+    const lfoShapeErr = (v) => `lfo=${v}: o jeito do balanço é ${LFO_SHAPES.join(', ')} (o sine é o padrão)`;
+    const chopErr = (v) => `chop=${v}: o recorte é feito de x (abre), . (fecha) e x? (abre metade das vezes, sorteado), um passo por letra, até 64 passos: chop=x.xx.xx.x.xx.xx.`;
     const velOpt = (opts, line, def) => {
       if (opts.vel === undefined) return [def, def];
       const m = /^([\d.]+)\.\.([\d.]+)$/.exec(opts.vel);
@@ -542,9 +636,24 @@
           if (known.includes(r.w)) opts[r.w] = '1';
           else warn(ln, r.col, `"${r.w}" sobrando no inst ${name}; ele é ignorado`);
         }
-        const o = {};
+        const o = {}, lfo = {};
         for (const k of known) {
           if (opts[k] === undefined) continue;
+          if (k === 'lfo') {
+            if (!LFO_SHAPES.includes(String(opts[k]))) fail(ln, opts['@lfo'], lfoShapeErr(opts[k]));
+            o[k] = String(opts[k]);
+            continue;
+          }
+          if (k === 'chop') {
+            if (!parseChop(opts[k])) fail(ln, opts['@chop'], chopErr(opts[k]));
+            o[k] = String(opts[k]);
+            continue;
+          }
+          if (String(opts[k]).includes('~')) {
+            const L = lfoOf(k, opts[k], ln, opts['@' + k], false);
+            o[k] = L.a; lfo[k] = L;
+            continue;
+          }
           if (k === 'echo') {
             const w = noteLen(opts[k]);
             if (!(w >= 1 / 64 && w <= 1)) fail(ln, opts['@echo'], `echo=${opts[k]}: o eco é uma duração da música, de 1/64 a 1/1: echo=1/8, echo=1/8. (pontuada), echo=1/8t (de tercina)`);
@@ -587,7 +696,10 @@
         }
         const cols = Object.fromEntries(Object.keys(o).map((k) => [k, opts['@' + k]]));
         if (STAGE[type]) for (const k of ['pan', 'reverb']) if (o[k] === undefined) o[k] = STAGE[type][k];
+        // o nome pronto que já balança (o wobble), quando a linha não escreve a opção
+        for (const k in LFO_PRESET[type] || {}) if (o[k] === undefined) lfo[k] = Object.assign(parseLfo(LFO_PRESET[type][k]), { key: k, preset: true });
         insts[name] = { name, type, opts: o, line: ln, drum: DRUMS.has(type), index: Object.keys(insts).length, cols };
+        if (Object.keys(lfo).length) insts[name].lfo = lfo;
       } else if (cmd === 'chords') {
         const cs = colonSplit(ws.slice(1));
         if (!cs) fail(ln, ws[0].col, 'chords precisa de nome e dois-pontos. Ex.: chords verso : i VI III VII');
@@ -1136,6 +1248,18 @@
             else if (occ[sx.w] === 1) warn1(it.line, col, ['oct', 'vel', 'gate'].concat(FEEL).includes(k) ? `a opção ${k}= só vale numa linha com gerador (chord, arp, root); ela é ignorada` : `a opção ${k}= não existe aqui; ela é ignorada. Use as do gerador (oct, vel, gate, swing, loose) ou as do timbre ${inst.type}: ${tone.join(', ')}`);
             continue;
           }
+          // o balanço (cut=300~2400@1/8), o jeito dele (lfo=) e o recorte (chop=): valem a seção inteira
+          if (k === 'lfo' || k === 'chop' || String(it.opts[k]).includes('~')) {
+            const v = String(it.opts[k]);
+            let L = null;
+            if (k === 'lfo') { if (!LFO_SHAPES.includes(v)) fail(it.line, col, lfoShapeErr(v)); }
+            else if (k === 'chop') { if (!parseChop(v)) fail(it.line, col, chopErr(v)); }
+            else L = lfoOf(k, v, it.line, col, true, occ[sx.w] !== 1);
+            const dup = autos.find((a) => a.inst === it.inst && a.key === k && a.t0 === t0);
+            if (dup) fail(it.line, col, `o ${k}= de ${it.inst} já está escrito nesta seção, na linha ${dup.line}. Deixe um só`);
+            autos.push(Object.assign({ inst: it.inst, key: k, a: L ? L.a : v, b: L ? L.a : v, t0, t1: t0 + len, line: it.line, col }, L ? { lfo: L } : {}, it.grp ? { grp: it.grp.name } : {}));
+            continue;
+          }
           const parts = String(it.opts[k]).split('>');
           let vals = parts.map(k === 'dyn' ? dynValue : Number);
           // a onda troca de uma vez, na seção inteira (não anda de uma à outra)
@@ -1355,6 +1479,27 @@
       warn(e.line, e.col, `o instrumento ${e.inst} toca ${T.noteName(kk, e.midi)} no compasso ${bi + 1}, num tempo forte, e ela não é do tom (${kk.name}) nem do acorde (${bars[bi].chord}). Se foi sem querer, confira o grau: o # e o b sobem e descem meio tom.`, { bars: [bi + 1, bi + 1] });
     }
 
+    // o balanço escrito no inst vale em toda seção que não escreve a mesma opção (a seção que escreve, manda)
+    for (const n in insts) {
+      for (const k in insts[n].lfo || {}) {
+        for (const s of secList) {
+          const s0 = s.start, s1 = s.start + s.bars * barWn;
+          if (autos.some((a) => a.inst === n && a.key === k && a.t0 < s1 - 1e-9 && a.t1 > s0 + 1e-9)) continue;
+          autos.push({ inst: n, key: k, a: insts[n].lfo[k].a, b: insts[n].lfo[k].a, t0: s0, t1: s1, line: insts[n].line, col: (insts[n].cols || {})[k] || 1, lfo: Object.assign({}, insts[n].lfo[k]), whole: true });
+        }
+      }
+    }
+    // o jeito (lfo=) e o sorteio de cada balanço: o da seção, ou o do inst
+    for (const a of autos) {
+      if (!a.lfo) continue;
+      const sh = autos.find((x) => x.inst === a.inst && x.key === 'lfo' && x.t0 <= a.t0 + 1e-9 && x.t1 > a.t0 + 1e-9);
+      Object.assign(a.lfo, { shape: sh ? sh.a : insts[a.inst].opts.lfo || 'sine', seed: `${song.seed}|${a.inst}|${a.key}`, spw: 240 / song.tempo, t0: a.t0, t1: a.t1 });
+    }
+    // o lfo= sem nada balançando
+    for (const n in insts) {
+      if (insts[n].opts.lfo === undefined || autos.some((a) => a.inst === n && a.lfo)) continue;
+      warn(insts[n].line, insts[n].cols.lfo, `lfo=${insts[n].opts.lfo}: ${n} não balança nada. Escreva o balanço numa opção (cut=300~2400@1/8, vol=-12~0@1/4), ou apague o lfo=`);
+    }
     // cada nota leva as opções do timbre da seção em que começa (e, no cut= e no res=, a curva inteira: o filtro
     // anda dentro da nota longa). O vol=, o pan= e o reverb= mudam na mistura, como um botão girando
     // (a força, no começo da nota, fica em e.dyn: o MIDI leva ela na força da nota)
@@ -1371,6 +1516,9 @@
           continue;
         }
         if (MIX_KEYS.includes(a.key)) continue;
+        if (a.key === 'lfo' || a.key === 'chop') continue;
+        // o balanço do filtro anda dentro da nota (o vol= e o pan= balançam na mistura)
+        if (a.lfo) { (e.o || (e.o = {}))[a.key] = a.lfo.a; (e.lfo || (e.lfo = {}))[a.key] = a.lfo; continue; }
         if (a.key === 'art') { e.art = a.a; continue; }
         (e.o || (e.o = {}))[a.key] = autoValue(a, (e.t - a.t0) / (a.t1 - a.t0));
         if (a.a !== a.b && RAMP_KEYS.includes(a.key)) (e.ramp || (e.ramp = {}))[a.key] = [a.a, a.b, a.t0, a.t1];
@@ -1392,10 +1540,12 @@
         const preset = (F.synth && F.synth.PRESETS[insts[nm].type]) || {};
         const base = insts[nm].opts[k] !== undefined ? insts[nm].opts[k] : preset[k];
         if (k === 'glide' || k === 'art') continue; // o glide= e o art= são o jeito de ir de uma nota à outra: não saltam
+        if (k === 'lfo') continue; // o jeito do balanço: quem avisa é o balanço, logo abaixo
         if (!sounds(nm, t0 - barWn, t0) || !sounds(nm, loopStart, loopStart + barWn)) continue;
         const inA = list.find((a) => loopStart >= a.t0 - 1e-9 && loopStart < a.t1 - 1e-9);
         const v0 = inA ? autoValue(inA, (loopStart - inA.t0) / (inA.t1 - inA.t0)) : base;
         const last = list.find((a) => Math.abs(a.t1 - t0) < 1e-9), v1 = last ? last.b : base;
+        if ((inA && inA.lfo) || (last && last.lfo)) continue; // o balanço tem a conferência dele, logo abaixo
         if (v0 === v1 || (typeof v0 === 'number' && typeof v1 === 'number' && Math.abs(v0 - v1) <= 1e-6 * Math.max(1, Math.abs(v0)))) continue;
         const at = last || inA;
         // numa linha de grupo, o salto é do grupo, e sai uma vez só
@@ -1412,13 +1562,35 @@
           : `com o loop, ${j.nm} salta na volta: no fim da música e no começo do loop, o timbre é outro (${j.list.join('; ')}). Se não é de propósito, termine a última seção no valor do começo do loop${j.ex ? ` (${j.ex})` : ''}, ou escreva o mesmo valor nas seções do loop`);
       }
     }
+    // o balanço na volta do loop: a fase do fim da música precisa ser a do começo do loop, senão a volta dá um salto
+    if (loopStart !== null) {
+      const sounds = (nm, a, b) => events.some((e) => e.inst === nm && e.t < b - 1e-9 && e.t + e.dur > a + 1e-9);
+      for (const ik of new Set(autos.filter((a) => a.lfo).map((a) => `${a.inst}|${a.key}`))) {
+        const [nm, k] = ik.split('|'), list = autos.filter((a) => a.inst === nm && a.key === k);
+        const inA = list.find((a) => loopStart >= a.t0 - 1e-9 && loopStart < a.t1 - 1e-9), last = list.find((a) => Math.abs(a.t1 - t0) < 1e-9);
+        if (!inA || !last || !(inA.lfo || last.lfo)) continue;
+        if (!sounds(nm, t0 - barWn, t0) || !sounds(nm, loopStart, loopStart + barWn)) continue;
+        const A = inA.lfo, B = last.lfo;
+        if (A && B && A.a === B.a && A.b === B.b && A.shape === B.shape) {
+          const d = lfoPhase(A, loopStart) - lfoPhase(B, t0);
+          if (Math.abs(d - Math.round(d)) < 1e-6) continue;
+        }
+        const fx = (v) => String(+Number(v).toFixed(k === 'cut' ? 0 : 2));
+        const v0 = autoValue(inA, (loopStart - inA.t0) / (inA.t1 - inA.t0)), v1 = B ? lfoValue(B, t0) : last.b;
+        // os dois lados da emenda no mesmo valor: o balanço muda de jeito, mas não salta
+        if (k === 'cut' ? Math.abs(Math.log(v0 / v1)) < 0.03 : Math.abs(v0 - v1) < (k === 'vol' ? 0.5 : 0.02)) continue;
+        warn(last.line, last.col, A && B
+          ? `com o loop, o balanço do ${k}= de ${nm} não fecha a volta: no fim da música ele está em ${fx(v1)} e, no começo do loop, em ${fx(v0)}. Use um tempo de volta que caiba nos compassos do loop (@1/8, @1/4, @1/1), ou um loop de mais compassos`
+          : `com o loop, o ${k}= de ${nm} salta na volta: no fim da música ele está em ${fx(v1)} e, no começo do loop, ${A ? 'balança' : 'está'} em ${fx(v0)}. Se não é de propósito, termine a última seção com o mesmo ${A ? `balanço do começo do loop (${k}=${A.text})` : `valor do começo do loop (${k}=${fx(v0)})`}`);
+      }
+    }
     for (const e of events) applyFeel(e);
     for (const st of stingerList) for (const e of st.events) applyFeel(e);
     // ---------- o andamento de cada seção (tempo=96, tempo=96>70) ----------
     // As notas foram escritas no tempo da música; aqui elas vão para o relógio, ainda contado em semibreves do
     // andamento do song: o compasso de uma seção mais lenta ocupa mais. No tempo=a>b, o andamento anda em linha reta
     // ao longo dos tempos escritos. Sem tempo= nas seções, nada muda
-    let tempoMap = null, endWn = t0;
+    let tempoMap = null, tempoInv = null, endWn = t0;
     if (secList.some((x) => x.tempo && (x.tempo[0] !== song.tempo || x.tempo[1] !== song.tempo))) {
       const T0 = song.tempo;
       const span = (x, L, a, b) => (Math.abs(b - a) < 1e-9 ? x * T0 / a : T0 * L / (b - a) * Math.log(1 + (b - a) * x / (a * L)));
@@ -1446,7 +1618,21 @@
       }
       for (const b of bars) { const a = M(b.start); b.mu = b.start; b.len = M(b.start + barWn) - a; b.start = a; }
       for (const x of secList) { x.mu = x.start; x.end = M(x.start + x.bars * barWn); x.start = M(x.start); }
-      for (const a of autos) { a.t0 = M(a.t0); a.t1 = M(a.t1); }
+      // o caminho de volta, do relógio ao tempo escrito: o balanço e o recorte seguem o compasso, também na seção
+      // que freia (o lfo.t0 e o lfo.t1 ficam no tempo escrito)
+      const endW = lastS.w + span(lastS.len, lastS.len, lastS.a, lastS.b);
+      tempoInv = (w) => {
+        if (w >= endW) return lastS.start + lastS.len + (w - endW) * lastS.b / T0;
+        if (w < 0) return segs[0].start + w * segs[0].a / T0;
+        let lo = 0, hi = segs.length - 1;
+        while (lo < hi) { const m = (lo + hi + 1) >> 1; if (segs[m].w <= w + 1e-12) lo = m; else hi = m - 1; }
+        const g = segs[lo], d = w - g.w;
+        return g.start + (Math.abs(g.b - g.a) < 1e-9 ? d * g.a / T0 : (Math.exp(d * (g.b - g.a) / (T0 * g.len)) - 1) * g.a * g.len / (g.b - g.a));
+      };
+      for (const a of autos) {
+        a.t0 = M(a.t0); a.t1 = M(a.t1);
+        if (a.lfo) Object.defineProperty(a.lfo, 'mu', { value: tempoInv, enumerable: false, configurable: true });
+      }
       if (loopStart !== null) loopStart = M(loopStart);
       endWn = M(t0);
     }
@@ -1531,11 +1717,21 @@
       const avg = sum / mine.length;
       if (avg >= 6 && onsets.length > 4) warn(insts[n].line, cols.echo, `o eco de ${n} embola: cada nota volta ${turns} vezes e passa por cima de umas ${Math.round(avg)} notas diferentes. Diminua o echo.feedback= (ex.: 0.3) ou o echo.mix=, ou use um eco mais curto (echo=1/16)`);
     }
+    // o recorte que não cai na batida: cada passo precisa durar uma nota (1/16, 1/8, 1/12…)
+    const chopWarn = (v, line, col) => {
+      const n = parseChop(v).length;
+      if (chopFits(n, barWn)) return;
+      const ok = [4, 8, 16, 32, 3, 6, 12, 24].map((x) => x * barWn).filter((x) => Number.isInteger(Math.round(x * 1e9) / 1e9) && chopFits(Math.round(x), barWn)).map((x) => Math.round(x));
+      warn(line, col, `chop=${v}: são ${n} passos num compasso de ${song.meter ? song.meter.join('/') : '4/4'}, e o recorte não cai nas batidas. Use ${[...new Set(ok)].sort((a, b) => a - b).join(', ')} letras (16, no 4/4, são semicolcheias)`);
+    };
+    for (const n in insts) if (insts[n].opts.chop !== undefined) chopWarn(insts[n].opts.chop, insts[n].line, insts[n].cols.chop);
+    const chopSeen = new Set();
+    for (const a of autos) if (a.key === 'chop' && !chopSeen.has(`${a.line}|${a.col}`)) { chopSeen.add(`${a.line}|${a.col}`); chopWarn(a.a, a.line, a.col); }
     warnings.sort((a, b) => a.line - b.line || a.col - b.col);
     const conversa = { notes, choices: Object.values(chooses), locks: talk(text).locks };
     // o que foi escrito, para o estúdio da página (js/edit.js): as linhas de cada coisa, com as palavras e as colunas
     const defs = { insts, chords, patterns, sections, arrange, chooses, versionOf, sfx, stingers, groups };
-    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: endWn, tempoMap, loopStart, loopLine: arrange ? arrange.line : null, warnings, talk: conversa, defs,
+    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: endWn, tempoMap, tempoInv, loopStart, loopLine: arrange ? arrange.line : null, warnings, talk: conversa, defs,
       music, sfx: Object.values(sfx), stingers: stingerList, autos,
       layers: layers.map((l) => ({ name: l.name, insts: l.insts.map((x) => x.w), off: l.off, line: l.line })) };
   }
@@ -1569,5 +1765,5 @@
   // onde acaba uma seção
   const secEnd = (score, s) => (score.tempoMap ? s.end : s.start + s.bars * score.barWn);
 
-  F.lang = { parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
+  F.lang = { LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
 })(globalThis.Ferret = globalThis.Ferret || {});

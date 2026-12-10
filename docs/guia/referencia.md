@@ -123,6 +123,14 @@ O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos timbres abaixo. Tudo
 
 O `crush=` e o `drive=` agem nota a nota e medem pelo volume do timbre: o mesmo `drive=2` soa igual com qualquer `vol=`. O eco, o duck e o chorus agem no instrumento depois das notas, antes do `vol=` e do `pan=`; o eco vai para a sala junto com o resto. Na folha de conferência, cada instrumento com `duck=` ganha uma faixa com o volume dele descendo a cada batida. Mudar a mesa, na página, não calcula as notas de novo.
 
+**O balanço e o recorte** (também para todos; sem escrever, nada muda; veja [o som que balança](#o-som-que-balança-o-balanço-e-o-recorte)):
+
+| opção | padrão | o que faz |
+|---|---|---|
+| `cut=300~2400@1/8` | — | o balanço: a opção vai de um valor ao outro e volta, uma volta a cada tempo (aqui, a colcheia), no compasso da música. Vale no `cut=`, no `res=`, no `vol=`, no `pan=` e no `echo.mix=` |
+| `lfo=` | `sine` | o jeito do balanço: `sine` (redondo), `tri` (em linha reta), `square` (pula de um valor ao outro), `saw` (sobe e pula de volta), `down` (desce e pula de volta) e `random` (um valor sorteado a cada volta, pelo `seed=`) |
+| `chop=` | — | o recorte: o volume abre e fecha no ritmo das letras, um passo por letra, e o compasso se divide pelo número de letras. `x` abre, `.` fecha e `x?` abre metade das vezes (sorteado a cada passo, pelo `seed=`). `chop=x.xx.xx.x.xx.xx.` são 16 passos, as semicolcheias do 4/4 |
+
 **Os timbres com nota** (tocam graus, nomes de nota e acordes):
 
 | tipo | o som | opções (padrão) |
@@ -140,6 +148,11 @@ O `crush=` e o `drive=` agem nota a nota e medem pelo volume do timbre: o mesmo 
 | `lead` | a melodia de sintetizador: duas serras, o filtro que abre no ataque, um pouco de vibrato e de glide | é um `synth` com `voices=2 detune=7 cut=2800 res=0.25 env=2 decay=0.6 sustain=0.75 release=0.12 glide=0.04 vibrato=0.12` |
 | `strings` | as cordas de sintetizador: cinco serras abertas no estéreo, que entram devagar | é um `synth` com `voices=5 detune=12 width=0.9 attack=0.35 decay=1 sustain=1 release=0.7 cut=3200 res=0.05 vibrato=0.08` |
 | `chip` | o videogame antigo: a onda quadrada crua, sem filtro | é um `synth` com `wave=square voices=1 attack=0.002 decay=0.15 sustain=0.75 release=0.03 cut=20000 res=0` |
+| `supersaw` | sete serras abertas no estéreo: o tapete e a melodia do trance | é um `synth` com `voices=7 detune=22 width=0.9 attack=0.01 decay=0.5 sustain=0.85 release=0.25 cut=9000 res=0.05` |
+| `wobble` | o baixo do dubstep: o filtro vai e volta a cada colcheia | é um `synth` com `wave=saw+square voices=2 detune=9 width=0.2 decay=0.3 sustain=1 release=0.08 cut=250 res=0.45 glide=0.03` e o balanço `cut=250~2400@1/8`. Escrever o `cut=` troca o balanço dele |
+| `reese` | duas serras graves desafinadas, que batem entre si: o baixo do drum and bass | é um `synth` com `voices=2 detune=16 width=0.25 attack=0.008 sustain=1 release=0.12 cut=1100 res=0.15 glide=0.02` |
+| `acid` | o baixo ácido (o 303): a serra, o filtro que canta e o glide. A nota forte abre mais o filtro: é o acento | é um `synth` com `detune=0 width=0 attack=0.002 decay=0.22 sustain=0.35 release=0.05 cut=380 res=0.82 env=5 glide=0.06` |
+| `sub` | o grave longo e afinado do trap (o 808): a onda pura, que escorrega de uma nota para a outra | é um `synth` com `wave=sine detune=0 width=0 attack=0.004 decay=2 sustain=0.85 cut=20000 res=0 glide=0.07` |
 | `fm` | a síntese FM: uma onda mexe na outra. A nota começa brilhante e escurece enquanto cai | `ratio=1`, `index=2`, `attack=0.003`, `decay=1.5`, `sustain=0`, `release=0.3`, `vibrato=0` |
 | `keys` | o piano elétrico | é um `fm` com `ratio=1 index=1.6 decay=2.2 sustain=0 release=0.35` |
 | `organ` | o órgão: a nota fica enquanto segura | é um `fm` com `ratio=2 index=0.9 attack=0.008 decay=0.2 sustain=1 release=0.06 vibrato=0.08` |
@@ -188,6 +201,10 @@ Cada timbre tem uma faixa em que soa bem; uma nota fora dela dá aviso (veja [os
 | `lead` | C3 a C7 |
 | `keys`, `organ`, `strings` | C2 a C7 |
 | `chip` | C2 a C8 |
+| `supersaw` | C2 a C7 |
+| `wobble`, `reese` | C1 a C4 |
+| `acid` | E1 a C5 |
+| `sub` | A0 a G3 |
 | as cordas da orquestra | a do instrumento de verdade: `violin` G3 a E7, `viola` C3 a E6, `cello` C2 a A5, `contrabass` E1 a G4 (o naipe, a mesma) |
 | os sopros e a percussão da orquestra, a harpa | a do instrumento de verdade (veja [os sopros](#os-sopros-da-orquestra) e [a percussão](#a-percussão-da-orquestra-e-a-harpa)) |
 
@@ -376,9 +393,35 @@ section subida bars=4 chords=c
 - **O número escrito é o valor, e não uma soma:** `vol=-22>-8` vai de −22 dB a −8 dB, seja qual for o `vol=` do `inst`. Fora da seção, volta o do `inst`.
 - **Como cada opção anda:** o `vol=`, o `pan=`, o `reverb=` e o `echo.mix=` giram como um botão, a cada instante (e a troca na virada de uma seção leva 10 ms, sem estalo). O `cut=` e o `res=` andam **dentro da nota**: um acorde segurado abre aos poucos. As outras (`decay=`, `bright=`, `drive=`…) valem nota a nota: cada nota pega o valor do momento em que começa.
 - **A frequência anda por igual, em notas:** `cut=400>4000` passa por 1265 Hz no meio da seção (a mesma distância de 400 a 1265 e de 1265 a 4000, como o ouvido sente), e não por 2200. As outras opções andam em linha reta.
+- **O balanço numa seção** (`cut=300~2400@1/16`) vale só ali, e o tempo dele pode andar: `cut=300~2400@1/8>1/32` acelera ao longo da seção. O `lfo=` e o `chop=` também mudam numa seção. Veja [o som que balança](#o-som-que-balança-o-balanço-e-o-recorte).
 - **Cada vez que a seção toca, a curva começa de novo.** Uma opção escrita duas vezes para o mesmo instrumento na mesma seção é erro.
 - **Na música com loop**, o Ferret avisa quando quem soa no fim e no começo do loop volta, de uma vez, para outro timbre: a volta daria um salto que a música inteira não tem.
 - **Para conferir:** a folha de conferência ganha uma faixa para cada opção que muda (com o valor ao longo da música); o `--at 14` diz de quanto a quanto ela vai naquele compasso; o `--diff` diz o que mudou no timbre das seções.
+
+### O som que balança: o balanço e o recorte
+
+Na música eletrônica, o som se mexe no tempo da música: o filtro do baixo vai e volta a cada colcheia (o wobble do dubstep), e o tapete abre e fecha no ritmo (o tapete picado do trance). No Ferret, são o **balanço** (`~`) e o **recorte** (`chop=`):
+
+```text
+inst baixo  synth wave=saw cut=300~2400@1/8 res=0.5   # o filtro vai e volta a cada colcheia
+inst tapete supersaw chop=x.xx.xx.x.xx.xx.             # o volume abre e fecha nesse ritmo
+
+section drop bars=8 chords=pista
+  baixo : root 1/4 cut=300~2400@1/16 lfo=square        # no drop, o balanço dobra e pula
+section subida bars=4 chords=pista
+  baixo : root 1/4 cut=300~2400@1/8>1/32               # na subida, o balanço acelera
+```
+
+- **`a~b@tempo`:** a opção vai de `a` até `b` e volta, uma volta a cada `tempo` (uma duração, como no `step=`: `1/8`, `1/4.`, `1/8t`, `2/1`, de 1/64 a 16/1). O relógio é o da música: as voltas contam desde o começo dela e caem junto com o compasso, também numa seção com o andamento que muda (`tempo=140>110`: o balanço freia junto).
+- **Onde vale:** no `cut=` e no `res=` (o filtro anda dentro da nota: um acorde segurado abre e fecha) e no `vol=`, no `pan=` e no `echo.mix=` (na mistura, como um botão girando). No `cut=`, a frequência anda por igual em notas, como no `cut=400>4000`.
+- **No `inst`,** o balanço vale na música inteira, menos nas seções que escrevem a mesma opção. **Numa seção,** vale só ali, e o tempo pode andar: `@1/8>1/32` acelera ao longo dela, e `@1/16>1/2` freia.
+- **`lfo=`, o jeito:** `sine` (o padrão: redondo, começa em `a`), `tri` (sobe e desce em linha reta), `square` (metade da volta em `a`, metade em `b`), `saw` (sobe de `a` até `b` e pula de volta), `down` (desce de `b` até `a` e pula de volta) e `random` (um valor sorteado a cada volta, pelo `seed=`). Ele vale para todos os balanços do instrumento: o do `inst`, na música inteira; o de uma seção, só ali. Os pulos levam uns 4 ms, sem estalo.
+- **`chop=`, o recorte:** cada letra é um passo, e o compasso se divide pelo número de letras: `x` abre, `.` fecha e `x?` abre metade das vezes (um sorteio a cada passo, pelo `seed=`: o glitch). 16 letras no 4/4 são as semicolcheias; `chop=x` deixa o compasso inteiro aberto (numa seção, para de recortar). A borda leva 5 ms, sem estalo, e o recorte age antes da sala e do eco: a cauda deles continua.
+- **O `wobble` já balança:** `inst baixo wobble` é o `cut=250~2400@1/8`. Escrever o `cut=` (no `inst` ou numa seção) troca o balanço dele.
+- **Na música com loop,** o Ferret avisa quando o balanço não fecha a volta: o loop acaba no meio de uma volta, e a emenda daria um salto. Um tempo de volta que cabe nos compassos do loop (`@1/8`, `@1/4`, `@1/1`) sempre fecha.
+- **Na música do jogo,** cada trecho sai com o balanço e o recorte no lugar: em fila, os trechos emendam como na música inteira.
+- **No MIDI e na partitura,** só as notas saem: o balanço e o recorte ficam no som do Ferret.
+- **Para conferir:** na folha, a faixa da opção desenha a onda, e cada instrumento com `chop=` ganha uma faixa com o volume abrindo e fechando; o `--at` diz quantas voltas o balanço dá no compasso; o `--diff` diz quando o balanço mudou.
 
 ### A orquestra: a força, os jeitos de tocar e o MIDI
 
@@ -798,6 +841,8 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 - uma nota fora da faixa boa do timbre (um baixo no ré 5, um sino no dó 3);
 - um sopro da orquestra, solista, que toca sem respirar mais do que o fôlego dele (a tuba, uns 8 s), e um jeito de tocar que o instrumento não tem (o `pizz` na flauta, o `tremolo` na celesta);
 - na música com loop, um instrumento que soa no fim e no começo do loop com outro timbre (`cut=`, `vol=`… escritos numa seção): a volta dá um salto;
+- na música com loop, um balanço que não fecha a volta (`vol=-6~0@3/8` num loop de dois compassos): no fim da música e no começo do loop, ele está em lugares diferentes;
+- um balanço com os dois valores iguais (`cut=400~400@1/8`), um `lfo=` num instrumento que não balança nada e um `chop=` cujas letras não caem nas batidas (`chop=x.x.x`: 5 letras no 4/4);
 - o eco que embola: cada nota volta tantas vezes que passa por cima de umas seis notas diferentes ou mais (o aviso sugere um `echo.feedback=` menor, um `echo.mix=` menor ou um eco mais curto);
 - um `duck=` de um instrumento que não toca nenhuma nota, um `echo.mix=` sem `echo=` e um `duck.amount=` sem `duck=`;
 - uma nota fora do tom e do acorde, longa (uma semínima ou mais), num tempo forte (o começo do compasso, ou o meio dele em 4/4). Quase sempre é um `#` ou um `b` que escapou. Nota de passagem curta, ou fora do tempo forte, não conta;
@@ -818,11 +863,11 @@ Seis comandos viram o som em texto e imagem. Servem para achar um problema antes
 
 ![A folha de conferência da floresta](../folha.png)
 
-De cima para baixo: as seções; os compassos com o acorde de cada um (um traço vermelho embaixo dos compassos que têm aviso); as notas de cada instrumento, na cor dele (piano roll; quanto mais forte a nota, mais viva a cor); a bateria (a altura do traço é a força); uma faixa para cada opção do timbre que muda numa seção (`cut=400>4000`), com o valor ao longo da música, forte onde a seção escreve e cinza onde vale o do `inst`; uma faixa para cada instrumento com `duck=`, com o volume dele (de 0 a −24 dB) descendo a cada batida; o espectrograma (o grave embaixo, o agudo em cima, o forte em amarelo); a curva de volume com a meta tracejada; a legenda com o volume de cada instrumento sozinho e a faixa em que ele soa; e os avisos por extenso. O tracejado verde marca o começo do loop, e o branco, o fim da música (depois é a cauda).
+De cima para baixo: as seções; os compassos com o acorde de cada um (um traço vermelho embaixo dos compassos que têm aviso); as notas de cada instrumento, na cor dele (piano roll; quanto mais forte a nota, mais viva a cor); a bateria (a altura do traço é a força); uma faixa para cada opção do timbre que muda numa seção (`cut=400>4000`) ou que balança (`cut=300~2400@1/8`, com a onda desenhada), com o valor ao longo da música, forte onde a seção escreve e cinza onde vale o do `inst`; uma faixa para cada instrumento com `duck=`, com o volume dele (de 0 a −24 dB) descendo a cada batida; uma faixa para cada instrumento com `chop=`, com o volume abrindo (em cima) e fechando (embaixo); o espectrograma (o grave embaixo, o agudo em cima, o forte em amarelo); a curva de volume com a meta tracejada; a legenda com o volume de cada instrumento sozinho e a faixa em que ele soa; e os avisos por extenso. O tracejado verde marca o começo do loop, e o branco, o fim da música (depois é a cauda).
 
 **`--info`: a música em números.** Duração, volume, o loop; cada seção com os compassos, os acordes e o volume; cada instrumento com a linha, quantas notas, da mais grave à mais aguda, o volume sozinho e onde ele soa (em Hz). Na linha de comando, ele diz também quanto a conta gastou: `a conta: 12,6 s, pico de memória 390 MB` (no `--json`, em `calc`). A página não diz, porque o navegador não conta a memória de verdade.
 
-**`--at`: um compasso ou um instante.** `--at 9` (ou `--at bar=9`) mostra o compasso 9: a seção, o acorde, o volume ali e de cada instrumento, e **as linhas do arquivo que tocam nele**, com as notas. Quando uma seção muda o timbre ali (`cut=400>4000`), ele diz de quanto a quanto a opção vai naquele compasso. `--at 0:42` (ou `--at 42s`) faz o mesmo para o compasso desse instante e diz o que soa naquele momento.
+**`--at`: um compasso ou um instante.** `--at 9` (ou `--at bar=9`) mostra o compasso 9: a seção, o acorde, o volume ali e de cada instrumento, e **as linhas do arquivo que tocam nele**, com as notas. Quando uma seção muda o timbre ali (`cut=400>4000`), ele diz de quanto a quanto a opção vai naquele compasso; quando ela balança (`cut=300~2400@1/8`), quantas voltas dá ali; o balanço escrito no `inst` vem numa lista à parte, "o balanço escrito no inst". `--at 0:42` (ou `--at 42s`) faz o mesmo para o compasso desse instante e diz o que soa naquele momento.
 
 ```text
 compasso 9 de 10 · seção b · acorde A · de 0:22,9 a 0:25,7
@@ -881,8 +926,8 @@ ferret musica.ferret -o musica.mid      as notas em MIDI (não calcula o som)
 - Cada nota no instante em que o Ferret toca, com o balanço (`swing=`), o tempo solto (`loose=`) e a força (`vel=`). O `x?` já vem sorteado.
 - **A orquestra:** com `midi=`, a trilha leva o instrumento escrito. Com `dyn=` (no `inst` ou numa seção), a força de cada nota é a do `dyn=` no começo dela, vezes o `vel=` (o `0.8` é o normal): `pp` dá 32, `mf` 79 e `ff` 111, como o MuseScore toca o p e o f da partitura. A força que muda vai também no CC1, a cada semicolcheia: é o controle de força das bibliotecas de orquestra. O legato encosta cada nota ligada 20 ms na seguinte, que é como as bibliotecas reconhecem a nota ligada. Nas cordas, o `pizz` e o `tremolo` trocam o instrumento da trilha (Pizzicato Strings e Tremolo Strings) e voltam na primeira nota sem eles; no trompete, o `mute` troca para o trompete com surdina.
 - A bateria vai no canal 10, cada peça numa nota do General MIDI: `kick` 36, `snare` 38, `clap` 39, `hat` 42 (46 com `decay=` longo), `cymbal` 49, `shaker` 70, `tom` de 41 a 50 (pelo `tune=`), `perc` 56 (o cowbell, `tone=` alto) ou 63 e 64 (a conga). O `riser` não tem nota, e fica de fora.
-- Os outros instrumentos ganham um canal cada e o instrumento do General MIDI mais perto: `pluck` o violão de náilon, `bell` a caixinha de música, `pad` o pad quente, `bass` o baixo de sintetizador, `keys` o piano elétrico, `organ` o órgão, `strings` as cordas, `chip` a onda quadrada. Os instrumentos da orquestra levam o deles (`violin` o 41, `violins` o 49, `cello` o 43, `horns` o 61, `flute` o 74, `timpani` o 48), e o `bassdrum`, o `cymbals` e o `triangle` vão na bateria, nas notas 35, 49 e 81. O `vol=` e o `pan=` do `inst` viram o volume e o pan da trilha.
-- **Só as notas:** o timbre, a sala, a mesa de efeitos, o `cut=900>5000` e o `glide=` ficam no Ferret. No outro programa, escolha o instrumento de cada trilha (as com `midi=` já vão com o delas).
+- Os outros instrumentos ganham um canal cada e o instrumento do General MIDI mais perto: `pluck` o violão de náilon, `bell` a caixinha de música, `pad` o pad quente, `bass` o baixo de sintetizador, `keys` o piano elétrico, `organ` o órgão, `strings` as cordas, `chip` a onda quadrada, `supersaw` a serra, e `wobble`, `reese`, `acid` e `sub` o baixo de sintetizador. Os instrumentos da orquestra levam o deles (`violin` o 41, `violins` o 49, `cello` o 43, `horns` o 61, `flute` o 74, `timpani` o 48), e o `bassdrum`, o `cymbals` e o `triangle` vão na bateria, nas notas 35, 49 e 81. O `vol=` e o `pan=` do `inst` viram o volume e o pan da trilha.
+- **Só as notas:** o timbre, a sala, a mesa de efeitos, o `cut=900>5000`, o balanço (`cut=300~2400@1/8`), o `chop=` e o `glide=` ficam no Ferret. No outro programa, escolha o instrumento de cada trilha (as com `midi=` já vão com o delas).
 - Na página: **Arquivo › Baixar MIDI**, o mesmo arquivo.
 - **No MuseScore** (Arquivo › Abrir, ou `MuseScore4 -o musica.pdf musica.mid` na linha de comando): as trilhas, os nomes, o andamento e o tom vêm certos. O nome das seções não aparece na partitura, porque o MuseScore não lê as marcas do MIDI. O dedilhado (`strum`) vira notas muito curtas, separadas por pausas pequenas: é o instante exato de cada corda. O MuseScore escolhe o instrumento de cada pauta pelo número da trilha (com `midi=cellos`, o violoncelo) e lê só a força de cada nota: o CC1 fica de fora, então a nota segurada não cresce lá. `MuseScore4 -o musica.mp3 musica.mid` grava o som dele. Para o MuseScore, a [partitura](#a-partitura-musicxml) leva mais: as marcas de força (que ele toca), os jeitos de tocar e o nome das seções.
 

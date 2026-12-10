@@ -75,7 +75,10 @@
     // o duck=: uma faixa por instrumento que abaixa, com o volume dele descendo a cada batida de quem manda
     const duckNames = Object.keys(insts).filter((n) => insts[n].opts.duck && insts[n].opts.duck !== n && insts[insts[n].opts.duck]);
     Y.duck = Y.auto + autoKeys.length * 22;
-    Y.spec = Y.duck + duckNames.length * 22 + 14;
+    // o chop=: uma faixa por instrumento recortado, com o volume abrindo e fechando
+    const chopNames = Object.keys(insts).filter((n) => insts[n].opts.chop !== undefined || (score.autos || []).some((a) => a.inst === n && a.key === 'chop'));
+    Y.chop = Y.duck + duckNames.length * 22;
+    Y.spec = Y.chop + chopNames.length * 22 + 14;
     const SH = 220;
     Y.loud = Y.spec + SH + 16;
     const LH = 120;
@@ -177,22 +180,30 @@
       const list = score.autos.filter((a) => a.inst === n && a.key === k), base = insts[n].opts[k] ?? (k === 'dyn' ? F.lang.DYN_MF : undefined);
       g.rect(left, y0, plotW, 20, LANE);
       g.text(k, 8, y0 + 10, colorOf[n], S);
-      const vals = list.flatMap((a) => [a.a, a.b]).concat(base !== undefined ? [base] : []);
+      // (o balanço, cut=300~2400@1/8, vai do a ao b: a faixa desenha a onda, ponto a ponto)
+      const vals = list.flatMap((a) => (a.lfo ? [a.lfo.a, a.lfo.b] : [a.a, a.b])).concat(base !== undefined ? [base] : []), wave = list.some((a) => a.lfo);
       const logk = /^(cut|tune)$/.test(k), tr = (v) => (logk ? Math.log(Math.max(1e-6, v)) : v);
       const lo = Math.min(...vals.map(tr)), hi = Math.max(...vals.map(tr));
       const yv = (v) => y0 + 17 - (hi > lo ? (tr(v) - lo) / (hi - lo) : 0.5) * 14;
       const mix = F.lang.MIX_KEYS.includes(k) ? F.render.mixCurve(score, n, k, base ?? ({ reverb: 0.2, 'echo.mix': 0.3 }[k] ?? 0), secPerWn) : null;
-      for (let px = 0; px < plotW; px += 2) {
+      for (let px = 0; px < plotW; px += wave ? 1 : 2) {
         const tw = (px / plotW) * totalSec / secPerWn;
         const a = list.find((q) => tw >= q.t0 - 1e-9 && tw < q.t1 - 1e-9);
         const v = mix ? mix(tw) : a ? F.lang.autoValue(a, (tw - a.t0) / (a.t1 - a.t0)) : base;
         if (v === undefined || tw > score.totalWn + 1e-9) continue;
         g.rect(left + px, Math.round(yv(v)), 2, 2, a ? colorOf[n] : DIM);
       }
-      for (const a of list) {
+      let prev = null;
+      for (const a of [...list].sort((p, q) => p.t0 - q.t0)) {
         const fv = k === 'dyn' ? F.lang.dynName : fmtN;
-        const lab = `${grp || n} ${a.a === a.b ? fv(a.a) : `${fv(a.a)}>${fv(a.b)}`}`;
-        g.text(lab, Math.round(x(a.t0 * secPerWn)) + 4, y0 + 10, TEXT, S);
+        const lab = `${grp || n} ${a.lfo ? `${a.lfo.text}${a.lfo.shape !== 'sine' ? ` ${a.lfo.shape}` : ''}` : a.a === a.b ? fv(a.a) : `${fv(a.a)}>${fv(a.b)}`}`;
+        // o mesmo balanço seguido (o do inst, seção após seção) leva o nome uma vez só
+        if (!(prev && prev.lab === lab && Math.abs(prev.t1 - a.t0) < 1e-9)) {
+          // em cima da onda, o nome leva o fundo da faixa, para ler
+          if (a.lfo) g.rect(Math.round(x(a.t0 * secPerWn)) + 2, y0 + 3, Raster.textWidth(lab, S) + 4, 14, LANE);
+          g.text(lab, Math.round(x(a.t0 * secPerWn)) + 4, y0 + 10, TEXT, S);
+        }
+        prev = { lab, t1: a.t1 };
       }
     });
     duckNames.forEach((n, i) => {
@@ -208,6 +219,23 @@
         g.rect(left + px, Math.round(y0 + 2 - (db / 24) * 15), 1, 2, colorOf[n]);
       }
       g.text(`${n} abaixa no ${insts[n].opts.duck}`, left + 4, y0 + 10, TEXT, S);
+    });
+    chopNames.forEach((n, i) => {
+      const y0 = Y.chop + i * 22, ch = F.render.chopGain(score, n, secPerWn);
+      g.rect(left, y0, plotW, 20, LANE);
+      g.text('chop', 8, y0 + 10, colorOf[n], S);
+      // aberto em cima, fechado embaixo; um ponto por pixel, pegando o mais aberto (um passo curto não some)
+      const songEnd = score.totalWn * secPerWn, spp = totalSec / plotW;
+      for (let px = 0; px < plotW; px++) {
+        const t0 = px * spp;
+        if (t0 > songEnd + 1e-9) break;
+        let gmax = 0, gmin = 1;
+        for (let k = 0; k < 4; k++) { const gg = ch(Math.round((t0 + (k + 0.5) * spp / 4) * F.render.SR)); gmax = Math.max(gmax, gg); gmin = Math.min(gmin, gg); }
+        const y1 = Math.round(y0 + 17 - gmax * 14), y2 = Math.round(y0 + 17 - gmin * 14);
+        g.rect(left + px, y1, 1, Math.max(2, y2 - y1 + 2), colorOf[n]);
+      }
+      g.rect(left + 2, y0 + 3, Raster.textWidth(`${n} recorta`, S) + 4, 14, LANE);
+      g.text(`${n} recorta`, left + 4, y0 + 10, TEXT, S);
     });
     // o começo do loop e o fim da música (o resto é cauda)
     const dashed = (px, color, w) => { for (let y = Y.sec; y < Y.loud + LH; y += 8) g.rect(px, y, w, 4, color); };
@@ -259,7 +287,7 @@
     warnLines.forEach((l, i) => g.text(l.text, left, Y.warn + i * 22, WARN, S));
     // onde ficou cada coisa, para a página saber o que foi clicado (não muda os pixels)
     g.layout = {
-      W, H, left, plotW, totalSec, secPerWn, Y: Object.assign({}, Y), lo, hi, rowH, laneH: 22, drumNames, autoKeys, duckNames,
+      W, H, left, plotW, totalSec, secPerWn, Y: Object.assign({}, Y), lo, hi, rowH, laneH: 22, drumNames, autoKeys, duckNames, chopNames,
       rollBottom: Y.drum + drumNames.length * 22, loudBottom: Y.loud + LH, colors: colorOf,
     };
     return g;

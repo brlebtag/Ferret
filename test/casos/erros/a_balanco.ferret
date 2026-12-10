@@ -1,0 +1,15 @@
+# o balanço com os dois valores iguais, o lfo= sem balanço, o recorte fora da batida e o balanço que não fecha a volta do loop
+# espera: a_balanco.ferret:7:17 aviso: cut=400~400@1/8: os dois valores são iguais, então nada balança
+# espera: a_balanco.ferret:8:17 aviso: lfo=tri: tapete não balança nada
+# espera: a_balanco.ferret:8:25 aviso: chop=x.x.x: são 5 passos num compasso de 4/4, e o recorte não cai nas batidas
+# espera: a_balanco.ferret:9:16 aviso: com o loop, o balanço do vol= de sino não fecha a volta
+song tempo=120 key=Am
+inst baixo bass cut=400~400@1/8
+inst tapete pad lfo=tri chop=x.x.x
+inst sino bell vol=-6~0@3/8
+chords c : i VI
+section a bars=2 chords=c
+  baixo : root 1/4
+  tapete : chord hold
+  sino : arp up 1/8 oct=5
+arrange a loop=a

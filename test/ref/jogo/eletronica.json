@@ -1,0 +1,12 @@
+{
+ "queue": [
+  "a",
+  "drop",
+  "freia"
+ ],
+ "sound": {
+  "eletronica_a.ogg": "3272d9f1f200258e12ad25c1bc91769d",
+  "eletronica_drop.ogg": "b3277a3a006aa46c08173451c49c0d3c",
+  "eletronica_freia.ogg": "a55c1314cdac7d140d5c29fa90631c12"
+ }
+}

@@ -210,4 +210,4 @@ O MuseScore grava `castelo_musescore.wav`, e o Ferret mede os dois sons: o volum
 
 O exemplo inteiro, uma abertura de castelo com as cordas, as trompas, a flauta e a celesta da orquestra, está na página: **Arquivo › Exemplos › orquestra** (`exemplos/orquestra.ferret`).
 
-**Próximo:** a referência tem cada nome e a faixa de cada instrumento, em [A orquestra](referencia.md#a-orquestra-a-força-os-jeitos-de-tocar-e-o-midi), e o que vai no [MIDI](referencia.md#para-fora-os-canais-e-o-midi).
+**Próximo:** a referência tem cada nome e a faixa de cada instrumento, em [A orquestra](referencia.md#a-orquestra-a-força-os-jeitos-de-tocar-e-o-midi), e o que vai no [MIDI](referencia.md#para-fora-os-canais-e-o-midi). Depois, [os estilos do mundo](09-os-estilos-do-mundo.md): a música eletrônica que balança no tempo.

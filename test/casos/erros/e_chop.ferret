@@ -1,0 +1,6 @@
+# espera: e_chop.ferret:5:23 erro: chop=x-x-: o recorte é feito de x (abre), . (fecha) e x?
+inst tapete pad
+chords c : i
+section a bars=2 chords=c
+  tapete : chord hold chop=x-x-
+arrange a

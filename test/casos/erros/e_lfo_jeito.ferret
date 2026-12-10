@@ -1,0 +1,6 @@
+# espera: e_lfo_jeito.ferret:2:34 erro: lfo=zigue: o jeito do balanço é sine, tri, square, saw, down, random
+inst baixo bass cut=300~2400@1/8 lfo=zigue
+chords c : i
+section a bars=2 chords=c
+  baixo : root 1/4
+arrange a

@@ -1,0 +1,42 @@
+# O som que balança: os cinco nomes prontos da eletrônica (o wobble já balança sozinho), o balanço em cada
+# opção (cut, res, vol, pan, echo.mix), os seis jeitos (lfo=), o balanço que acelera numa seção, o recorte
+# (chop=, com x? sorteado) no inst e na seção, e uma seção com o andamento que muda (o balanço segue o compasso)
+song tempo=140 key=Fm seed=5 target=-14
+inst bumbo   kick
+inst baixo   wobble vol=-6 duck=bumbo
+inst tapete  supersaw chop=x.xx.xx.x.xx.xx. vol=-10 pan=-0.4~0.4@2/1 lfo=random
+inst acido   acid vol=-10 res=0.6~0.9@1/2 lfo=saw
+inst grave   sub vol=-6
+inst reese   reese vol=-10
+inst sino    bell echo=1/8. echo.mix=0.1~0.5@1/1 lfo=saw vol=-14
+
+chords pista : i VI III VII
+
+pattern batida
+  bumbo : x . . . x . . . x . . . x . . .
+
+pattern linha step=1/16 oct=3 vel=0.4..1
+  acido : 1 1' . 1 1 . 3 1 . 1 5 . 1 1 . 7,
+
+section a bars=2 chords=pista
+  play batida
+  baixo  : root 1/8 oct=2
+  tapete : chord hold oct=4
+  sino   : arp up 1/8 oct=5
+
+section drop bars=2 chords=pista
+  play batida linha
+  baixo  : root 1/8 oct=2 cut=200~3000@1/8 lfo=square
+  tapete : chord hold oct=4 chop=x?x?x?x?x?x?x?x?
+  grave  : root 1/2 oct=2
+  reese  : root 1/4 oct=2 vol=-14~-6@1/4>1/32 lfo=tri
+  sino   : arp up 1/8 oct=5
+
+section freia bars=2 chords=pista tempo=140>110
+  play batida
+  baixo  : root 1/4 oct=2
+  tapete : chord hold oct=4 cut=1500~9000@1/1
+  grave  : root 1/2 oct=2
+  sino   : arp up 1/8 oct=5
+
+arrange a drop freia loop=a

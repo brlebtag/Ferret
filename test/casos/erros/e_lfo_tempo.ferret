@@ -1,0 +1,6 @@
+# espera: e_lfo_tempo.ferret:5:20 erro: cut=300~2400: o balanço precisa do tempo de cada volta
+inst baixo bass
+chords c : i
+section a bars=2 chords=c
+  baixo : root 1/4 cut=300~2400
+arrange a

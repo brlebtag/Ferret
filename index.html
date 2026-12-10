@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="docs/logo.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <script>try{var p=localStorage.getItem('ferret.theme'),v=localStorage.getItem('ferret.view'),h=document.documentElement;h.dataset.theme=p==='light'||(p==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';h.dataset.view=v==='code'||v==='studio'?v:'split'}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.view='split'}</script>
-<link rel="stylesheet" href="css/style.css?v=0.24.1">
+<link rel="stylesheet" href="css/style.css?v=0.25.0">
 </head>
 <body>
 <header class="top">
@@ -119,7 +119,7 @@
       <p>Em <b>Exibir</b>: as vistas Código, Dividido e Estúdio, e o tema. No Dividido, o cursor numa linha acende as notas dela na folha. As divisórias entre as partes se arrastam, e dois cliques numa delas voltam ao tamanho padrão.</p>
     </section>
     <section id="helpTimbres"><h3>Os timbres</h3>
-      <p><code>pluck</code> <code>bell</code> <code>pad</code> <code>bass</code> · as máquinas <code>synth</code> (<code>wave=saw</code>, <code>square</code>, <code>triangle</code>, <code>sine</code>, <code>noise</code>) e <code>fm</code> · os nomes prontos <code>lead</code> <code>keys</code> <code>organ</code> <code>strings</code> <code>chip</code> · a bateria <code>kick</code> <code>snare</code> <code>clap</code> <code>hat</code> <code>tom</code> <code>cymbal</code> <code>shaker</code> <code>perc</code> <code>riser</code> · as cordas da orquestra <code>violin</code> <code>viola</code> <code>cello</code> <code>contrabass</code> (o naipe: <code>violins</code> <code>violas</code> <code>cellos</code> <code>basses</code>) · os sopros <code>piccolo</code> <code>flute</code> <code>oboe</code> <code>clarinet</code> <code>bassoon</code> <code>horn</code> <code>trumpet</code> <code>trombone</code> <code>tuba</code> (o naipe: <code>horns</code> <code>trumpets</code> <code>trombones</code>) · a percussão <code>timpani</code> <code>harp</code> <code>celesta</code> <code>glockenspiel</code> <code>chimes</code> (e na bateria <code>bassdrum</code> <code>cymbals</code> <code>triangle</code>). Ondas do <code>sfx</code>: <code>square</code> <code>saw</code> <code>sine</code> <code>triangle</code> <code>noise</code> (cada efeito toca no estúdio, na linha dos efeitos). Tudo é calculado na hora, sem amostras: o mesmo código dá sempre o mesmo som.</p>
+      <p><code>pluck</code> <code>bell</code> <code>pad</code> <code>bass</code> · as máquinas <code>synth</code> (<code>wave=saw</code>, <code>square</code>, <code>triangle</code>, <code>sine</code>, <code>noise</code>) e <code>fm</code> · os nomes prontos <code>lead</code> <code>keys</code> <code>organ</code> <code>strings</code> <code>chip</code> · os da eletrônica <code>supersaw</code> <code>wobble</code> <code>reese</code> <code>acid</code> <code>sub</code> · a bateria <code>kick</code> <code>snare</code> <code>clap</code> <code>hat</code> <code>tom</code> <code>cymbal</code> <code>shaker</code> <code>perc</code> <code>riser</code> · as cordas da orquestra <code>violin</code> <code>viola</code> <code>cello</code> <code>contrabass</code> (o naipe: <code>violins</code> <code>violas</code> <code>cellos</code> <code>basses</code>) · os sopros <code>piccolo</code> <code>flute</code> <code>oboe</code> <code>clarinet</code> <code>bassoon</code> <code>horn</code> <code>trumpet</code> <code>trombone</code> <code>tuba</code> (o naipe: <code>horns</code> <code>trumpets</code> <code>trombones</code>) · a percussão <code>timpani</code> <code>harp</code> <code>celesta</code> <code>glockenspiel</code> <code>chimes</code> (e na bateria <code>bassdrum</code> <code>cymbals</code> <code>triangle</code>). Ondas do <code>sfx</code>: <code>square</code> <code>saw</code> <code>sine</code> <code>triangle</code> <code>noise</code> (cada efeito toca no estúdio, na linha dos efeitos). Tudo é calculado na hora, sem amostras: o mesmo código dá sempre o mesmo som.</p>
     </section>
     <section id="helpStyles"><h3>Outros estilos</h3>
       <p><code>swing=0.6</code> no song, num pattern ou numa linha (o balanço: o segundo passo de cada par chega atrasado) · <code>x3</code> três batidas num passo · <code>x?</code> toca às vezes (<code>x?0.3</code>, três vezes em dez) · <code>euclid 3 8</code> três batidas espalhadas em oito passos · <code>loose=8ms</code> o tempo um pouco solto, como de gente.</p>
@@ -131,7 +131,7 @@
       <p><code>song key=D mode=dorian</code> (os modos: <code>dorian</code>, <code>lydian</code>, <code>mixolydian</code>…) · os acordes do jazz <code>V13</code> <code>ii11</code> <code>VI7b9</code> <code>iiø</code> · <code>chord x . . x . . x .</code> o acorde num ritmo (<code>-</code> segura) · <code>strum 1/4</code> dedilhado · <code>walk 1/4</code> o baixo que anda · <code>pattern baixo follow=chord</code> os graus contam do acorde · <code>play tema up=2</code> dois graus acima · <code>section fim key=E tempo=96&gt;70</code> outro tom e o andamento que freia.</p>
     </section>
     <section id="helpTone"><h3>O som que muda</h3>
-      <p>uma opção do timbre numa linha da seção vale só ali, e <code>a&gt;b</code> vai de um ao outro ao longo dela: <code>tapete : chord hold cut=900&gt;5000</code> abre o filtro na subida; <code>caixa : vol=-24&gt;-8</code> (sem gerador) faz a caixa crescer.</p>
+      <p>uma opção do timbre numa linha da seção vale só ali, e <code>a&gt;b</code> vai de um ao outro ao longo dela: <code>tapete : chord hold cut=900&gt;5000</code> abre o filtro na subida; <code>caixa : vol=-24&gt;-8</code> (sem gerador) faz a caixa crescer. O balanço: <code>cut=300~2400@1/8</code> vai e volta a cada colcheia, no compasso (também no <code>res=</code>, <code>vol=</code>, <code>pan=</code> e <code>echo.mix=</code>), com o jeito no <code>lfo=</code> (<code>sine</code> <code>tri</code> <code>square</code> <code>saw</code> <code>down</code> <code>random</code>); numa seção, <code>@1/8&gt;1/32</code> acelera. O recorte: <code>chop=x.xx.xx.x.xx.xx.</code> abre e fecha o volume nesse ritmo (<code>x?</code> sorteia).</p>
     </section>
     <section id="helpOut"><h3>Para fora</h3>
       <p><b>Arquivo › Baixar MIDI</b> leva as notas a outro programa (uma trilha por instrumento, com o andamento e o tom). <b>Arquivo › Baixar a partitura</b> grava o MusicXML: cada instrumento na sua pauta, com a força e os jeitos de tocar, para o MuseScore Studio tocar com os Muse Sounds e imprimir. Na linha de comando, <code>--stems</code> grava um arquivo por instrumento, que somados dão a música.</p>
@@ -167,30 +167,30 @@ section a bars=4 chords=c
   <button id="barWarn" type="button" class="warnBtn" hidden></button>
 </footer>
 
-<script src="js/theory.js?v=0.24.1"></script>
-<script src="js/lang.js?v=0.24.1"></script>
-<script src="js/edit.js?v=0.24.1"></script>
-<script src="js/synth.js?v=0.24.1"></script>
-<script src="js/fx.js?v=0.24.1"></script>
-<script src="js/render.js?v=0.24.1"></script>
-<script src="js/efeitos.js?v=0.24.1"></script>
-<script src="js/jogo.js?v=0.24.1"></script>
-<script src="js/midi.js?v=0.24.1"></script>
-<script src="js/partitura.js?v=0.24.1"></script>
-<script src="js/analyze.js?v=0.24.1"></script>
-<script src="js/check.js?v=0.24.1"></script>
-<script src="js/font.js?v=0.24.1"></script>
-<script src="js/raster.js?v=0.24.1"></script>
-<script src="js/sheet.js?v=0.24.1"></script>
-<script src="js/job.js?v=0.24.1"></script>
-<script src="js/examples.js?v=0.24.1"></script>
-<script src="js/theme.js?v=0.24.1"></script>
-<script src="js/menu.js?v=0.24.1"></script>
-<script src="js/atalhos.js?v=0.24.1"></script>
-<script src="js/pasta.js?v=0.24.1"></script>
-<script src="js/studio.js?v=0.24.1"></script>
-<script src="js/zip.js?v=0.24.1"></script>
-<script src="js/musicas.js?v=0.24.1"></script>
-<script src="js/app.js?v=0.24.1"></script>
+<script src="js/theory.js?v=0.25.0"></script>
+<script src="js/lang.js?v=0.25.0"></script>
+<script src="js/edit.js?v=0.25.0"></script>
+<script src="js/synth.js?v=0.25.0"></script>
+<script src="js/fx.js?v=0.25.0"></script>
+<script src="js/render.js?v=0.25.0"></script>
+<script src="js/efeitos.js?v=0.25.0"></script>
+<script src="js/jogo.js?v=0.25.0"></script>
+<script src="js/midi.js?v=0.25.0"></script>
+<script src="js/partitura.js?v=0.25.0"></script>
+<script src="js/analyze.js?v=0.25.0"></script>
+<script src="js/check.js?v=0.25.0"></script>
+<script src="js/font.js?v=0.25.0"></script>
+<script src="js/raster.js?v=0.25.0"></script>
+<script src="js/sheet.js?v=0.25.0"></script>
+<script src="js/job.js?v=0.25.0"></script>
+<script src="js/examples.js?v=0.25.0"></script>
+<script src="js/theme.js?v=0.25.0"></script>
+<script src="js/menu.js?v=0.25.0"></script>
+<script src="js/atalhos.js?v=0.25.0"></script>
+<script src="js/pasta.js?v=0.25.0"></script>
+<script src="js/studio.js?v=0.25.0"></script>
+<script src="js/zip.js?v=0.25.0"></script>
+<script src="js/musicas.js?v=0.25.0"></script>
+<script src="js/app.js?v=0.25.0"></script>
 </body>
 </html>

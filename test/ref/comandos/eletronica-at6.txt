@@ -1,0 +1,24 @@
+# saída: 0
+compasso 6 de 6 · seção freia · acorde Db · de 0:08,7 a 0:10,7
+volume ali: -14,5 LUFS; cada um sozinho: bumbo -16, grave -22, baixo -26, tapete -28, sino -29
+
+as linhas que tocam aqui:
+  linha 16: bumbo : x . . . x . . . x . . . x . . .   (pattern batida, tocado pela linha 36)
+    4 batidas
+  linha 37: baixo  : root 1/4 oct=2
+    4 notas: Db2 Db2 Db2 Db2
+  linha 38: tapete : chord hold oct=4 cut=1500~9000@1/1
+    3 notas: Db5+F5+Ab5
+  linha 39: grave  : root 1/2 oct=2
+    2 notas: Db2 Db2
+  linha 40: sino   : arp up 1/8 oct=5
+    8 notas: Db5 F5 Ab5 Db6 Db5 F5 Ab5 Db6
+
+o timbre que a seção muda aqui:
+  linha 38: tapete cut=1500~9000@1/1 random, neste compasso 1 volta
+
+o balanço escrito no inst, aqui:
+  linha 6: baixo cut=250~2400@1/8 (o do wobble), neste compasso 8 voltas
+  linha 7: tapete pan=-0.4~0.4@2/1 random, neste compasso 0,5 voltas
+  linha 8: acido res=0.6~0.9@1/2 down, neste compasso 2 voltas
+  linha 11: sino echo.mix=0.1~0.5@1/1 saw, neste compasso 1 volta

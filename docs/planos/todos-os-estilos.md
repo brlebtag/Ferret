@@ -1,6 +1,6 @@
 # O máximo de estilos, em código ou pelos Muse Sounds
 
-**Situação:** em andamento. A etapa 0 foi feita em 10/12/2026 (seção 9): ela não muda a ordem, e muda alguns detalhes da etapa 2. Seguem as etapas, uma versão por vez.
+**Situação:** em andamento. A etapa 0 foi feita em 10/12/2026 (seção 9): ela não muda a ordem, e muda alguns detalhes da etapa 2. A etapa 1, o som que balança, saiu na 0.25.0 (seção 10): o balanço `cut=300~2400@1/8`, o `lfo=`, o `chop=` e os nomes prontos da eletrônica; o som espera o seu ouvido. Seguem as etapas, uma versão por vez.
 
 **O pedido.** Você perguntou se o Ferret faz EDM e trance, e depois quais estilos ele não faria. A resposta teve três grupos: o que pede a voz, o que pede um instrumento que o Ferret não tem (a guitarra com o amplificador, o piano, o pandeiro, a sanfona) e o que a linguagem não diz (o filtro que balança no tempo, o compasso que muda, a nota que se curva, as notas entre as notas). Então você pediu: "escreva um plano que abrange o máximo de estilos musicais mas que continue sendo feita via código ou usando o Muse Sounds".
 
@@ -395,3 +395,26 @@ As vogais se separam como devem: no começo da nota, o centro do espectro vai de
 - **A etapa 6** começa conferindo a partitura de uma parte só feita pelo Ferret, a sala do MuseScore e o aviso da licença no `--stems`.
 - **A etapa 11** pode ir ao MuseScore: os quartos de tom tocam.
 - **A etapa 7** traz uma conta nova para a ponte do sitar; a guitarra e o piano das etapas 7 e 8 esperam o seu ouvido.
+
+## 10. A etapa 1: o som que balança (0.25.0, 10/12/2026)
+
+### Como ficou
+
+- **O balanço, `a~b@tempo`,** no `inst` e numa linha da seção: a opção vai de `a` até `b` e volta, uma volta a cada `tempo` (de 1/64 a 16/1, com o `.` e o `t` do `step=`). Vale no `cut=` e no `res=` (dentro da nota: um acorde segurado abre e fecha) e no `vol=`, no `pan=` e no `echo.mix=` (na mistura). Numa seção, o tempo anda (`@1/8>1/32`): a fase acelera aos poucos, sem pular. O do `inst` vale em toda seção que não escreve a mesma opção.
+- **O relógio é o tempo escrito:** as voltas contam desde o começo da música e caem no compasso. Numa seção com `tempo=140>110`, o balanço e o recorte voltam do relógio ao tempo escrito pelo mapa do andamento (o caminho de volta, `tempoInv`), e freiam junto: duas voltas em dois compassos, mesmo com 2,25 semibreves de relógio.
+- **`lfo=`, o jeito:** `sine`, `tri`, `square`, `saw`, `down` e `random` (um valor por volta, do `seed=`, do instrumento e da opção). Os pulos levam uns 4 ms. É um jeito por instrumento: o do `inst` vale na música inteira, e o de uma seção vale ali para todos os balanços do instrumento. Mediu-se o sorteio: em 2000 voltas, a média é 0,503, e uma volta não puxa a outra.
+- **`chop=`, o recorte,** no `inst` e na seção: `x`, `.` e `x?` (sorteado por compasso e passo), até 64 passos, a borda de 5 ms, antes da sala e do eco. Depois do fim, o último recorte continua (a cauda segue o ritmo). Medido no tapete do esboço: o passo aberto fica em −27 dB, o fechado em −120.
+- **Os nomes prontos:** `supersaw`, `wobble` (com o balanço `cut=250~2400@1/8`, que some quando o `cut=` é escrito), `reese`, `acid` (o acento: a nota forte abre mais o filtro) e `sub`. O volume de cada um, sozinho, foi medido e acertado em −18 LUFS, como os outros nomes prontos. As faixas do `--check` vão de A0 (o `sub`) a C7 (o `supersaw`).
+- **Os avisos:** o balanço que não fecha a volta do loop (pela fase, no fim e no começo do loop); o salto na emenda quando um lado balança e o outro não (se o valor dos dois lados é o mesmo, não avisa: o balanço só muda de jeito); os dois valores iguais; o `lfo=` sem nada balançando; o `chop=` cujas letras não caem nas batidas. Cada erro diz o conserto, com um exemplo; sete casos novos conferem as mensagens, e um caso de aviso confere os quatro avisos.
+- **Para conferir:** na folha, a faixa da opção desenha a onda, um ponto por pixel, com o nome por cima num fundo; o `chop=` ganha uma faixa com o volume. O `--at` diz quantas voltas o balanço dá no compasso (o do `inst` numa lista à parte, e o do `wobble` com o nome dele), e o `--diff` compara o balanço escrito (o tempo e o jeito também).
+- **No estúdio:** o quadro "O balanço e o recorte" (o `lfo=` e o `chop=`) no instrumento; a opção que balança vira um campo de texto; o `lfo=` e o `chop=` mudam também numa seção; o campo da seção aceita o `~`.
+- **No jogo:** cada trecho do `.tres` sai com o balanço e o recorte no relógio da música; o caso `eletronica` entrou no `test/jogo.js`, e os trechos somam a música.
+- **Na memória das notas da página:** a chave leva o balanço. Um teste novo muda só o jeito e o tempo de dois balanços e confere que só aqueles dois instrumentos são calculados de novo, e que o som sai igual ao calculado do zero.
+- **No MIDI e na partitura,** só as notas: o `supersaw` vai como a serra (82) e os outros quatro como o baixo de sintetizador (39).
+- **O exemplo `trance`** (`exemplos/trance.ferret`) é o da etapa 0 reescrito: o tapete picado pelo `chop=` (antes, escrito à mão em cada seção), o arpejo com o filtro que balança a cada compasso e a quebra em que o balanço acelera (`cut=500~6000@1/2>1/16`). O guia ganhou o capítulo 9, "Os estilos do mundo", com o trance, o dubstep, o drum and bass, o acid e o trap.
+- **Ficou de fora da 3.1:** o balanço no `width=` e no `drive=`. Os dois valem nota a nota, dentro da conta de cada voz; balançar pede mexer nela. Entram se fizerem falta.
+
+### O que ouvir
+
+- **O exemplo `trance`,** e os cinco exemplos do capítulo 9 (copie na página): se o `supersaw` é largo demais, se o recorte de 5 ms estala, se a quebra acelera bem.
+- **Os cinco nomes prontos:** o `wobble` (o balanço redondo a cada colcheia é o certo?), o `reese` (bate o bastante?), o `acid` (o acento e o glide soam como o 303?) e o `sub` (o escorregão de 70 ms).

@@ -1,0 +1,31 @@
+# saída: 0
+compasso 4 de 6 · seção drop · acorde Db · de 0:05,1 a 0:06,9
+volume ali: -13,7 LUFS; cada um sozinho: bumbo -15, grave -22, baixo -26, reese -26, acido -28, sino -28, tapete -29
+
+as linhas que tocam aqui:
+  linha 16: bumbo : x . . . x . . . x . . . x . . .   (pattern batida, tocado pela linha 28)
+    4 batidas
+  linha 19: acido : 1 1' . 1 1 . 3 1 . 1 5 . 1 1 . 7,   (pattern linha, tocado pela linha 28)
+    11 notas: F3 F4 F3 F3 Ab3 F3 F3 C4 F3 F3 Eb3
+  linha 29: baixo  : root 1/8 oct=2 cut=200~3000@1/16 lfo=square
+    8 notas: Db2 Db2 Db2 Db2 Db2 Db2 Db2 Db2
+  linha 30: tapete : chord hold oct=4 chop=x?x?x?x?x?x?x?x?
+    3 notas: Db5+F5+Ab5
+  linha 31: grave  : root 1/2 oct=2
+    2 notas: Db2 Db2
+  linha 32: reese  : root 1/4 oct=2 vol=-14~-6@1/4>1/32 lfo=tri
+    4 notas: Db2 Db2 Db2 Db2
+  linha 33: sino   : arp up 1/8 oct=5
+    8 notas: Db5 F5 Ab5 Db6 Db5 F5 Ab5 Db6
+
+o timbre que a seção muda aqui:
+  linha 29: baixo cut=200~3000@1/16 square, neste compasso 16 voltas
+  linha 29: baixo lfo=square
+  linha 30: tapete chop=x?x?x?x?x?x?x?x?
+  linha 32: reese vol=-14~-6@1/4>1/32 tri, neste compasso 19,9 voltas
+  linha 32: reese lfo=tri
+
+o balanço escrito no inst, aqui:
+  linha 7: tapete pan=-0.4~0.4@2/1 random, neste compasso 0,5 voltas
+  linha 8: acido res=0.6~0.9@1/2 down, neste compasso 2 voltas
+  linha 11: sino echo.mix=0.1~0.5@1/1 saw, neste compasso 1 volta

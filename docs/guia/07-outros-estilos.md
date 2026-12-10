@@ -240,3 +240,5 @@ ferret bossa.ferret -o bossa.mid     as notas em MIDI
 - **`-o bossa.mid`** grava as notas: uma trilha por instrumento, com o andamento (também o de cada seção), o tom e o nome das seções. A bateria vai no canal 10, como todo programa espera. O timbre, a sala e os efeitos ficam no Ferret: lá, escolha o instrumento de cada trilha (ou escolha aqui, com o `midi=` do [capítulo 8](08-orquestra.md)). Na página, é **Arquivo › Baixar MIDI**.
 
 **Próximo:** [a orquestra](08-orquestra.md): o instrumento de verdade de cada trilha, a força do músico e os jeitos de tocar. E a referência tem cada opção do [balanço e do ritmo](referencia.md#o-balanço-e-o-ritmo), do [timbre numa seção](referencia.md#o-timbre-numa-seção), do [tom e do andamento de uma seção](referencia.md#o-tom-e-o-andamento-de-uma-seção) e dos [instrumentos](referencia.md#inst-os-instrumentos), com a mesa de efeitos, e o que vai [para fora](referencia.md#para-fora-os-canais-e-o-midi).
+
+A música eletrônica que balança no tempo (o trance, o dubstep, o drum and bass, o acid e o trap) está no [capítulo 9, Os estilos do mundo](09-os-estilos-do-mundo.md).

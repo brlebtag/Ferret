@@ -10,7 +10,7 @@
   const WN = PPQ * 4; // tiques por semibreve
 
   // o instrumento do General MIDI mais perto de cada timbre (o programa, contado do 0)
-  const PROGRAM = { pluck: 24, bell: 10, pad: 89, bass: 38, synth: 81, fm: 5, lead: 81, keys: 4, organ: 16, strings: 48, chip: 80 };
+  const PROGRAM = { pluck: 24, bell: 10, pad: 89, bass: 38, synth: 81, fm: 5, lead: 81, keys: 4, organ: 16, strings: 48, chip: 80, supersaw: 81, wobble: 38, reese: 38, acid: 38, sub: 38 };
   // o instrumento da trilha: o do midi= (um nome da orquestra, ou o número do General MIDI, de 1 a 128), ou o mais
   // perto do timbre
   function programOf(inst) {

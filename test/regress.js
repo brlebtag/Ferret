@@ -235,6 +235,27 @@ function runCache() {
   if (problems.length) return fail(name, problems.join('\n'));
   pass(name);
 }
+// O balanço também: só o jeito (lfo=) e o tempo de uma volta mudam, e as notas do baixo e do ácido são calculadas de
+// novo (a chave da memória leva o balanço); as outras vêm da memória
+function runCacheLfo() {
+  const name = 'memória das notas (o balanço)';
+  const read = (f) => F.lang.parse(fs.readFileSync(path.join(__dirname, 'casos', f), 'utf8'), path.basename(f));
+  const wavMd5 = (o) => md5(F.fx.encodeWav(o.L, o.R, F.render.SR));
+  const a = read('diff/eletronica_antes.ferret'), b = read('eletronica.ferret');
+  const fresh = F.render.render(b, { loop: true });
+  const cache = F.render.makeCache();
+  cache.gen++; F.render.render(a, { loop: true, cache }); F.render.prune(cache);
+  const keptKeys = new Set(cache.map.keys());
+  cache.gen++; const viaCache = F.render.render(b, { loop: true, cache }); F.render.prune(cache);
+  const problems = [];
+  if (wavMd5(viaCache) !== wavMd5(fresh)) problems.push('a música saiu diferente da calculada do zero');
+  if (wavMd5(viaCache.loop) !== wavMd5(fresh.loop)) problems.push('o loop saiu diferente do calculado do zero');
+  const changed = [...cache.map.keys()].filter((key) => !keptKeys.has(key)).map((key) => JSON.parse(key)[0]);
+  if (!changed.includes('baixo') || !changed.includes('acido')) problems.push(`o baixo e o ácido deviam ser calculados de novo; foram: ${[...new Set(changed)].join(', ') || 'nenhum'}`);
+  if (changed.some((n) => n !== 'baixo' && n !== 'acido')) problems.push(`só o baixo e o ácido deviam ser calculados de novo; foram: ${[...new Set(changed)].join(', ')}`);
+  if (problems.length) return fail(name, problems.join('\n'));
+  pass(name);
+}
 
 // ---------- o --diff HEAD: um repositório git de verdade, numa pasta temporária ----------
 // grava o antes.ferret num commit, troca pelo depois.ferret e compara: tem que dar o mesmo que o --diff entre os dois
@@ -325,6 +346,7 @@ async function commands() {
   for (const f of normal.filter(pick)) runNormal(f);
   for (const f of errors.filter(pick)) runError(f);
   if (!only.length || only.some((o) => 'memória das notas cache'.includes(o))) runCache();
+  if (!only.length || only.some((o) => 'memória das notas cache balanço lfo'.includes(o))) runCacheLfo();
   await commands();
   if (!only.length || only.some((o) => 'diff-head git'.includes(o))) runGit();
   // referências que sobraram (caso apagado ou renomeado)

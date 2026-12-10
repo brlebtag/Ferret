@@ -43,7 +43,7 @@
   };
   // as duas máquinas e os nomes prontos: o padrão de cada opção é o do nome pronto (js/synth.js, PRESETS).
   // O wave= é uma escolha, e não um controle de arrastar (o mínimo e o máximo dele ficam null)
-  for (const t of ['synth', 'lead', 'strings', 'chip']) {
+  for (const t of ['synth', 'lead', 'strings', 'chip', 'supersaw', 'wobble', 'reese', 'acid', 'sub']) {
     const d = F.synth.PRESETS[t];
     SPEC[t] = { wave: [null, null, null, d.wave, ''], voices: [1, 9, 1, d.voices, ''], detune: [0, 50, 1, d.detune, ''], width: [0, 1, 0.05, d.width, ''],
       duty: [0.05, 0.95, 0.05, d.duty, ''], attack: [0.001, 2, 0.001, d.attack, 's'], decay: [0.02, 6, 0.01, d.decay, 's'], sustain: [0, 1, 0.05, d.sustain, ''],
@@ -81,6 +81,8 @@
     'echo.feedback': 'quantas vezes o eco volta: 0.2 volta pouco; 0.7, muitas vezes', duck: 'abaixa este instrumento quando o outro toca: o bombear da música de pista',
     'duck.amount': 'o quanto abaixa: 0.6 é uns 8 dB', chorus: 'o som ondula e abre para os lados', crush: 'menos bits: o som gasto, de videogame; 0 é sem crush, 4 já é bem sujo',
     tape: 'a fita: a altura oscila de leve e o agudo cai', vinyl: 'o vinil: o chiado e os estalos do disco',
+    lfo: 'o jeito do balanço (cut=300~2400@1/8): sine (redondo), tri (em linha reta), square (pula de um ao outro), saw (sobe e cai), down (cai e sobe), random (um valor sorteado a cada volta)',
+    chop: 'o recorte: o volume abre e fecha no ritmo das letras, uma por passo do compasso (x abre, . fecha, x? abre metade das vezes, sorteado pelo seed=). 16 letras no 4/4 são semicolcheias',
     players: 'quantos músicos tocam: 1 é o solista; o naipe de violinos tem 6, o de trompas, 4. Menos é mais rápido de calcular',
   };
   // a dica que muda com o timbre
@@ -97,6 +99,7 @@
   const tipOf = (type, k) => (TIP_OF[type] && TIP_OF[type][k]) || TIP[k];
   const TYPE_NAME = { pluck: 'corda beliscada', bell: 'caixinha de música', pad: 'tapete de som', bass: 'baixo', kick: 'bumbo', snare: 'caixa', clap: 'palmas', hat: 'chimbal',
     synth: 'sintetizador', fm: 'sintetizador FM', lead: 'melodia de sintetizador', keys: 'piano elétrico', organ: 'órgão', strings: 'cordas', chip: 'videogame',
+    supersaw: 'serras abertas (o trance)', wobble: 'baixo que balança (o dubstep)', reese: 'baixo grave desafinado (o drum and bass)', acid: 'baixo ácido (o 303)', sub: 'grave longo (o 808 do trap)',
     tom: 'tom', cymbal: 'prato', shaker: 'chocalho', perc: 'percussão de mão', riser: 'ruído que sobe',
     violin: 'violino', viola: 'viola', cello: 'violoncelo', contrabass: 'contrabaixo', violins: 'o naipe de violinos', violas: 'o naipe de violas', cellos: 'o naipe de violoncelos', basses: 'o naipe de contrabaixos',
     piccolo: 'flautim', flute: 'flauta', oboe: 'oboé', clarinet: 'clarinete', bassoon: 'fagote', horn: 'trompa', horns: 'o naipe de trompas',
@@ -910,6 +913,11 @@
     const all = Object.assign({}, commonOf(inst.type), SPEC[inst.type]);
     for (const k in all) {
       const s = all[k], v = inst.opts[k] !== undefined ? inst.opts[k] : s[3];
+      const L = inst.lfo && inst.lfo[k];
+      if (L && !L.preset) {
+        box.appendChild(field(k, L.text, (x) => setOpt(n, k, x === '' ? null : x), { disabled: lk, check: (x) => x === '' || Number.isFinite(Number(x)) || !!F.lang.parseLfo(x), tip: `${tipOf(inst.type, k)}. Balançando: ${L.text} vai de ${num(L.a)} a ${num(L.b)} e volta, a cada ${L.text.split('@')[1]} (o tempo de uma volta). Um número só para de balançar` }));
+        continue;
+      }
       if (k === 'wave') {
         const opts = WAVE_CHOICES.includes(String(v)) ? WAVE_CHOICES : [String(v)].concat(WAVE_CHOICES);
         box.appendChild(choice(k, opts, String(v), (x) => setOpt(n, k, x === s[3] ? null : x), { disabled: lk, tip: tipOf(inst.type, k) }));
@@ -917,8 +925,18 @@
       }
       box.appendChild(slider(k, s, v, (x) => setOpt(n, k, num(x), s[3]), { disabled: lk, tip: tipOf(inst.type, k) }));
     }
+    swayBox(box, inst, n, lk);
     playBox(box, inst, n, lk);
     fxBox(box, inst, n, lk);
+  }
+  // o balanço e o recorte: o lfo= (o jeito do balanço, só quando alguma opção balança) e o chop=
+  function swayBox(box, inst, n, lk) {
+    const o = inst.opts, sways = Object.keys(inst.lfo || {}).length > 0;
+    const sub = el('p', 'pNote pSub', 'O balanço e o recorte');
+    sub.title = 'uma opção balança com dois números e o tempo de uma volta (cut=300~2400@1/8); o chop= recorta o volume no ritmo';
+    box.appendChild(sub);
+    if (sways || o.lfo !== undefined) box.appendChild(choice('lfo', [{ value: '', label: '(sine, o redondo)' }, ...F.lang.LFO_SHAPES.filter((x) => x !== 'sine')], o.lfo || '', (v) => setOpt(n, 'lfo', v || null), { disabled: lk, tip: TIP.lfo }));
+    box.appendChild(field('chop', o.chop || '', (v) => setOpt(n, 'chop', v || null), { disabled: lk, width: 16, check: (v) => v === '' || !!F.lang.parseChop(v), tip: `${TIP.chop}. Vazio: sem recorte` }));
   }
   // a força, o jeito de tocar e o instrumento do MIDI: o caminho para a orquestra
   const DYN_TIP = 'a força do músico, de ppp a fff: nas cordas, nos sopros e no tímpano da orquestra (violins, horns, flute, timpani…), o som fica mais alto e mais brilhante (nos metais, ele rasga); nos outros timbres, muda o volume (cada degrau, uns 4 dB; o mf é o volume de sempre); no MIDI, vai na força de cada nota';
@@ -1125,14 +1143,22 @@
     if (!inst) return;
     // num grupo, as opções de um timbre só aparecem quando todos são desse timbre
     const one = new Set(names.map((x) => score.insts[x] && score.insts[x].type)).size === 1;
-    const spec = Object.assign({}, COMMON, { dyn: [0, 1, 0.125, F.lang.DYN_MF, ''], art: [null, null, null, '', ''] }, FX_SECTION_SPEC, one ? SPEC[inst.type] || {} : {});
+    const spec = Object.assign({}, COMMON, { dyn: [0, 1, 0.125, F.lang.DYN_MF, ''], art: [null, null, null, '', ''], lfo: [null, null, null, '', ''], chop: [null, null, null, '', ''] }, FX_SECTION_SPEC, one ? SPEC[inst.type] || {} : {});
     const written = Object.keys(spec).filter((key) => it.opts[key] !== undefined);
     const sub = el('p', 'pNote pSub', gr ? `O timbre do grupo ${it.inst} (${listTxt(names)}) só nesta seção` : `O timbre de ${it.inst} só nesta seção`);
     sub.title = 'escrito aqui, vale só nesta seção; com dois números (400>4000), vai de um ao outro ao longo dela';
     box.appendChild(sub);
-    const okVal = (v) => /^-?[\d.]+(>-?[\d.]+)?$/.test(v) && v.split('>').every((x) => Number.isFinite(Number(x)));
+    const okVal = (v) => (/^-?[\d.]+(>-?[\d.]+)?$/.test(v) && v.split('>').every((x) => Number.isFinite(Number(x)))) || (v.includes('~') && !!F.lang.parseLfo(v));
     for (const key of written) {
       const sp = spec[key];
+      if (key === 'lfo') {
+        box.appendChild(choice('lfo', F.lang.LFO_SHAPES, String(it.opts.lfo), (v) => setOpt(n, 'lfo', v), { disabled: lk, tip: `${TIP.lfo}. Vale a seção inteira` }));
+        continue;
+      }
+      if (key === 'chop') {
+        box.appendChild(field('chop', String(it.opts.chop), (v) => setOpt(n, 'chop', v === '' ? null : v), { disabled: lk, width: 16, check: (v) => v === '' || !!F.lang.parseChop(v), tip: `${TIP.chop}. Vale a seção inteira. Vazio: volta ao do inst` }));
+        continue;
+      }
       if (key === 'art') {
         box.appendChild(choice('art', F.lang.ARTS, String(it.opts.art), (v) => setOpt(n, 'art', v), { disabled: lk, tip: `${ART_TIP}. Vale a seção inteira` }));
         continue;
@@ -1147,7 +1173,7 @@
         box.appendChild(choice(key, opts, cur, (v) => setOpt(n, key, v), { disabled: lk, tip: `${tipOf(inst.type, key)}. Vale a seção inteira` }));
         continue;
       }
-      box.appendChild(field(key, String(it.opts[key]), (v) => setOpt(n, key, v === '' ? null : v), { disabled: lk, check: (v) => v === '' || okVal(v), tip: `${(key === 'drive' && !(SPEC[inst.type] || {}).drive ? DRIVE_TIP : tipOf(inst.type, key)) || ''}${sp[4] ? ` (${sp[4]})` : ''}. Um número, ou dois: ${key}=${num(sp[0])}>${num(sp[1])} vai de um ao outro ao longo da seção. Vazio: volta ao do inst` }));
+      box.appendChild(field(key, String(it.opts[key]), (v) => setOpt(n, key, v === '' ? null : v), { disabled: lk, check: (v) => v === '' || okVal(v), tip: `${(key === 'drive' && !(SPEC[inst.type] || {}).drive ? DRIVE_TIP : tipOf(inst.type, key)) || ''}${sp[4] ? ` (${sp[4]})` : ''}. Um número, ou dois: ${key}=${num(sp[0])}>${num(sp[1])} vai de um ao outro ao longo da seção; com ~ e @, balança (${key}=${num(sp[0])}~${num(sp[1])}@1/4: vai e volta a cada semínima). Vazio: volta ao do inst` }));
     }
     const rest = Object.keys(spec).filter((key) => !written.includes(key));
     if (rest.length && !lk) {
@@ -1155,6 +1181,8 @@
         if (!v) return;
         if (v === 'dyn') { setOpt(n, 'dyn', inst.opts.dyn !== undefined ? F.lang.dynName(inst.opts.dyn) : 'mf'); return; }
         if (v === 'art') { setOpt(n, 'art', inst.opts.art || 'legato'); return; }
+        if (v === 'lfo') { setOpt(n, 'lfo', inst.opts.lfo || 'tri'); return; }
+        if (v === 'chop') { setOpt(n, 'chop', inst.opts.chop || 'x.x.x.x.x.x.x.x.'); return; }
         const cur = inst.opts[v] !== undefined ? inst.opts[v] : spec[v][3];
         setOpt(n, v, v === 'wave' ? String(cur) : num(cur));
       }, { tip: 'escreve a opção nesta linha, com o valor do inst: depois, mude o número (ou escreva 400>4000)' }));

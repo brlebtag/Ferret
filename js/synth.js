@@ -39,7 +39,7 @@
   // numa mistura). Os novos foram medidos com a mesma frase (arp updown 1/8; os de acorde, o pad, o strings, o
   // organ e o keys, com o acorde: chord hold, e chord 1/2 no keys)
   const GAIN = { pluck: 0.5, bell: 0.3, pad: 0.2, bass: 0.26, kick: 0.53, snare: 0.63, clap: 0.95, hat: 0.8,
-    synth: 0.28, lead: 0.27, strings: 0.13, chip: 0.17, fm: 0.36, keys: 0.24, organ: 0.09,
+    synth: 0.28, lead: 0.27, strings: 0.13, chip: 0.17, supersaw: 0.13, wobble: 0.32, reese: 0.25, acid: 0.43, sub: 0.28, fm: 0.36, keys: 0.24, organ: 0.09,
     tom: 0.47, cymbal: 0.39, shaker: 0.34, perc: 0.47, riser: 0.42,
     violin: 1.55, viola: 1.55, cello: 1.55, contrabass: 1.55, violins: 0.78, violas: 0.8, cellos: 0.72, basses: 0.72,
     piccolo: 1.48, flute: 1.47, oboe: 1.51, clarinet: 1.43, bassoon: 1.43, horn: 1.35, horns: 0.65, trumpet: 1.38, trumpets: 0.72,
@@ -53,6 +53,8 @@
   // uma opção que pode andar dentro da nota (cut=400>4000 numa seção): devolve o valor em t segundos depois do
   // começo da nota. Sem curva, é o número de sempre
   function param(o, ev, k, def) {
+    // o balanço (cut=300~2400@1/8): a conta do relógio da música, feita no render.js
+    if (ev.rl && ev.rl[k]) return ev.rl[k];
     const v = o[k] ?? def, r = ev.rs && ev.rs[k];
     if (!r) return () => v;
     const [a, b, s0, s1, exp] = r;
@@ -319,6 +321,14 @@
     lead: { wave: 'saw', voices: 2, detune: 7, width: 0.3, duty: 0.5, attack: 0.004, decay: 0.6, sustain: 0.75, release: 0.12, cut: 2800, res: 0.25, env: 2, glide: 0.04, vibrato: 0.12 },
     strings: { wave: 'saw', voices: 5, detune: 12, width: 0.9, duty: 0.5, attack: 0.35, decay: 1, sustain: 1, release: 0.7, cut: 3200, res: 0.05, env: 0, glide: 0, vibrato: 0.08 },
     chip: { wave: 'square', voices: 1, detune: 0, width: 0, duty: 0.5, attack: 0.002, decay: 0.15, sustain: 0.75, release: 0.03, cut: 20000, res: 0, env: 0, glide: 0, vibrato: 0 },
+    // os nomes prontos da eletrônica: o supersaw (sete serras abertas, o trance), o wobble (o baixo com o filtro que
+    // balança: o balanço dele está no lang.js, LFO_PRESET), o reese (duas serras graves desafinadas, o drum and bass),
+    // o acid (o 303: a serra, o filtro que canta, o acento na força e o glide) e o sub (o grave longo do trap, o 808)
+    supersaw: { wave: 'saw', voices: 7, detune: 22, width: 0.9, duty: 0.5, attack: 0.01, decay: 0.5, sustain: 0.85, release: 0.25, cut: 9000, res: 0.05, env: 0, glide: 0, vibrato: 0 },
+    wobble: { wave: 'saw+square', voices: 2, detune: 9, width: 0.2, duty: 0.5, attack: 0.005, decay: 0.3, sustain: 1, release: 0.08, cut: 250, res: 0.45, env: 0, glide: 0.03, vibrato: 0 },
+    reese: { wave: 'saw', voices: 2, detune: 16, width: 0.25, duty: 0.5, attack: 0.008, decay: 0.4, sustain: 1, release: 0.12, cut: 1100, res: 0.15, env: 0, glide: 0.02, vibrato: 0 },
+    acid: { wave: 'saw', voices: 1, detune: 0, width: 0, duty: 0.5, attack: 0.002, decay: 0.22, sustain: 0.35, release: 0.05, cut: 380, res: 0.82, env: 5, glide: 0.06, vibrato: 0 },
+    sub: { wave: 'sine', voices: 1, detune: 0, width: 0, duty: 0.5, attack: 0.004, decay: 2, sustain: 0.85, release: 0.15, cut: 20000, res: 0, env: 0, glide: 0.07, vibrato: 0 },
     fm: { ratio: 1, index: 2, attack: 0.003, decay: 1.5, sustain: 0, release: 0.3, vibrato: 0 },
     keys: { ratio: 1, index: 1.6, attack: 0.002, decay: 2.2, sustain: 0, release: 0.35, vibrato: 0 },
     organ: { ratio: 2, index: 0.9, attack: 0.008, decay: 0.2, sustain: 1, release: 0.06, vibrato: 0.08 },
@@ -330,7 +340,8 @@
       const V = Math.max(1, Math.min(16, Math.round(o.voices))), det = o.detune, width = V > 1 ? o.width : 0;
       const duty = Math.max(0.05, Math.min(0.95, o.duty)), dc = 2 * duty - 1;
       const env = adsr(o, sr, ev, def), pitch = pitchOf(o, ev, def);
-      const cutF = param(o, ev, 'cut', def.cut), resF = param(o, ev, 'res', def.res), envAmt = o.env, envT = env.decay / 3;
+      // no acid, o acento (a nota forte, X) abre mais o filtro, como no 303
+      const cutF = param(o, ev, 'cut', def.cut), resF = param(o, ev, 'res', def.res), envAmt = type === 'acid' ? o.env * (0.35 + 0.9 * ev.vel * ev.vel) : o.env, envT = env.decay / 3;
       const voices = [];
       for (let v = 0; v < V; v++) {
         const spread = V > 1 ? (v / (V - 1)) * 2 - 1 : 0;
@@ -959,6 +970,7 @@
 
   const VOICES = { pluck, bell, pad, bass, kick, snare, clap, hat, tom, cymbal, shaker, perc, riser, bassdrum, cymbals, triangle,
     synth: synthVoice('synth'), lead: synthVoice('lead'), strings: synthVoice('strings'), chip: synthVoice('chip'),
+    supersaw: synthVoice('supersaw'), wobble: synthVoice('wobble'), reese: synthVoice('reese'), acid: synthVoice('acid'), sub: synthVoice('sub'),
     fm: fmVoice('fm'), keys: fmVoice('keys'), organ: fmVoice('organ') };
   for (const t of ['violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses']) VOICES[t] = bowed(t);
   for (const t of ['piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba']) VOICES[t] = windVoice(t);

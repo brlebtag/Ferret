@@ -1,0 +1,14 @@
+# saída: 0
+eletronica.ferret comparado com eletronica_antes.ferret
+
+as notas: as mesmas
+
+o timbre nas seções:
+  compasso 1, acido res=: 0.6~0.9@1/2 saw → 0.6~0.9@1/2 down (linha 8)
+  compasso 3, acido res=: 0.6~0.9@1/2 saw → 0.6~0.9@1/2 down (linha 8)
+  compasso 3, baixo cut=: 200~3000@1/8 square → 200~3000@1/16 square (linha 29)
+  compasso 5, acido res=: 0.6~0.9@1/2 saw → 0.6~0.9@1/2 down (linha 8)
+
+o som: volume -14,0 → -14,0 LUFS, pico -2,2 → -1,9 dBFS, limitador 0,0 → 0,0 dB, 10,7 → 10,7 s
+os instrumentos: o volume e a faixa de cada um não mudaram (menos de 0,5 dB)
+nenhum compasso mudou de volume em 1 LU ou mais

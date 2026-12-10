@@ -155,6 +155,9 @@
     // (a força vai com os nomes da partitura: dyn=pp>f)
     const tone = (score.autos || []).filter((a) => a.t0 < w1 - 1e-9 && a.t1 > w0 + 1e-9).map((a) => {
       const tx = a.key === 'dyn' ? dynTxt : numTxt;
+      // o balanço (cut=300~2400@1/8): quantas voltas ele dá neste compasso
+      // (o do inst vale em toda seção que não escreve a mesma opção: wholeSong)
+      if (a.lfo) return Object.assign({ line: a.line, inst: a.inst, key: a.key, written: lfoTxt(a.lfo) + (a.lfo.preset ? ` (o do ${score.insts[a.inst].type})` : ''), turns: +(F.lang.lfoPhase(a.lfo, Math.min(w1, a.t1)) - F.lang.lfoPhase(a.lfo, Math.max(w0, a.t0))).toFixed(2) }, a.whole ? { wholeSong: true } : {});
       return { line: a.line, inst: a.inst, key: a.key, written: a.a === a.b ? tx(a.a) : `${tx(a.a)}>${tx(a.b)}`,
         from: AV(a, (w0 - a.t0) / (a.t1 - a.t0)), to: AV(a, (w1 - a.t0) / (a.t1 - a.t0)) };
     });
@@ -196,12 +199,21 @@
       R.push(`    ${who}${l.count} nota${l.count > 1 ? 's' : ''}: ${l.notes.slice(0, 16).join(' ')}${l.notes.length > 16 ? ` … (mais ${l.notes.length - 16})` : ''}`);
     });
     if (d.tone) {
-      R.push('', 'o timbre que a seção muda aqui:');
       // o mesmo timbre numa linha de grupo: os instrumentos juntos
-      const tx = (t) => `${t.key}=${t.written}${Math.abs(t.from - t.to) > 1e-9 ? `, neste compasso de ${(t.key === 'dyn' ? dynTxt : numTxt)(t.from)} a ${(t.key === 'dyn' ? dynTxt : numTxt)(t.to)}` : ''}`;
-      const rows = new Map();
-      for (const t of d.tone) { const k = `${t.line}|${tx(t)}`; if (!rows.has(k)) rows.set(k, { line: t.line, insts: [], text: tx(t) }); rows.get(k).insts.push(t.inst); }
-      for (const r of rows.values()) R.push(`  linha ${r.line}: ${andList(r.insts)} ${r.text}`);
+      const tx = (t) => `${t.key}=${t.written}${t.turns !== undefined ? `, neste compasso ${numTxt(t.turns)} ${t.turns === 1 ? 'volta' : 'voltas'}` : ''}${Math.abs(t.from - t.to) > 1e-9 ? `, neste compasso de ${(t.key === 'dyn' ? dynTxt : numTxt)(t.from)} a ${(t.key === 'dyn' ? dynTxt : numTxt)(t.to)}` : ''}`;
+      // primeiro o que a seção muda; depois o balanço escrito no inst, que vale na música inteira
+      for (const [whole, title] of [[false, 'o timbre que a seção muda aqui:'], [true, 'o balanço escrito no inst, aqui:']]) {
+        const rows = new Map();
+        for (const t of d.tone) {
+          if (!!t.wholeSong !== whole) continue;
+          const k = `${t.line}|${tx(t)}`;
+          if (!rows.has(k)) rows.set(k, { line: t.line, insts: [], text: tx(t) });
+          rows.get(k).insts.push(t.inst);
+        }
+        if (!rows.size) continue;
+        R.push('', title);
+        for (const r of rows.values()) R.push(`  linha ${r.line}: ${andList(r.insts)} ${r.text}`);
+      }
     }
     return { text: R.join('\n') };
   }
@@ -210,6 +222,8 @@
   // a força: o nome da partitura (pp), ou o número, quando ela fica entre dois nomes
   const dynTxt = (v) => { const w = F.lang.dynName(v); return /^[a-z]+$/.test(w) ? w : numTxt(v); };
   const numTxt = (v) => (typeof v !== 'number' ? String(v) : String(+v.toFixed(Math.abs(v) >= 100 ? 0 : 2)).replace('.', ','));
+  // o balanço como foi escrito, com o jeito quando não é o sine: cut=300~2400@1/8 tri
+  const lfoTxt = (L) => `${L.text}${L.shape && L.shape !== 'sine' ? ` ${L.shape}` : ''}`;
 
   // ---------- --diff ----------
   // o que estava travado (lock) na versão de antes e não está igual na de agora: cada bloco travado procurado,
@@ -283,12 +297,12 @@
     d.notes = n;
 
     // o timbre que as seções mudam (cut=400>4000): o que entrou, saiu ou mudou
-    const akey = (a) => `${a.inst}|${a.key}|${a.t0.toFixed(6)}`, tx = (a) => (a.key === 'dyn' ? dynTxt : numTxt), wr = (a) => (a.a === a.b ? tx(a)(a.a) : `${tx(a)(a.a)}>${tx(a)(a.b)}`);
+    const akey = (a) => `${a.inst}|${a.key}|${a.t0.toFixed(6)}`, tx = (a) => (a.key === 'dyn' ? dynTxt : numTxt), wr = (a) => (a.lfo ? lfoTxt(a.lfo) : a.a === a.b ? tx(a)(a.a) : `${tx(a)(a.a)}>${tx(a)(a.b)}`);
     const aN = new Map((nw.autos || []).map((a) => [akey(a), a])), aO = new Map((old.autos || []).map((a) => [akey(a), a]));
     const tone = [];
     for (const [k, a] of aN) {
       const o = aO.get(k);
-      if (!o || o.a !== a.a || o.b !== a.b) tone.push({ bar: F.lang.barAt(nw, a.t0) + 1, inst: a.inst, key: a.key, line: a.line, was: o ? wr(o) : null, now: wr(a) });
+      if (!o || o.a !== a.a || o.b !== a.b || wr(o) !== wr(a)) tone.push({ bar: F.lang.barAt(nw, a.t0) + 1, inst: a.inst, key: a.key, line: a.line, was: o ? wr(o) : null, now: wr(a) });
     }
     for (const [k, o] of aO) if (!aN.has(k)) tone.push({ bar: F.lang.barAt(old, o.t0) + 1, inst: o.inst, key: o.key, line: null, was: wr(o), now: null });
     tone.sort((x, y) => x.bar - y.bar || (x.inst < y.inst ? -1 : 1));

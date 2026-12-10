@@ -1,0 +1,6 @@
+# espera: e_lfo_escrita.ferret:2:17 erro: cut=300~@1/8: escreva os dois valores e o tempo de uma volta
+inst baixo bass cut=300~@1/8
+chords c : i
+section a bars=2 chords=c
+  baixo : root 1/4
+arrange a
