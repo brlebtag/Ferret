@@ -1,0 +1,156 @@
+# Músicas longas, com menos memória
+
+**Situação:** ideia de 10/12/2026, de uma pergunta do usuário: "o Ferret não tem limite de tamanho da música?". Nada mudou no Ferret ainda. Um protótipo, feito fora do projeto, já mostrou a primeira etapa: o som sai igual, byte a byte, com um terço da memória. O plano espera o "pode fazer", e cada etapa espera o seu.
+
+A linguagem não tem limite de tamanho. Uma seção aceita qualquer número de compassos, e o `arrange` repete as seções quantas vezes você quiser. O limite é a memória do computador, e hoje o Ferret gasta bem mais do que precisa.
+
+Na trilha de jogo isso quase não pesa, porque o loop faz a música durar o que o jogo quiser. Mas uma abertura de 10 minutos, uma música de fundo longa ou a orquestra, com 15 instrumentos, chegam perto do limite. Na página, chegam antes.
+
+## 1. O que acontece hoje
+
+Medi em 10/12/2026, pela linha de comando (Node 26, numa máquina de 32 GB). Usei a floresta, com os 7 instrumentos dela, esticada no `arrange` (`arrange intro a b a b a b …`). O "pico" é a maior memória que a conta usou.
+
+| o caminho | quem usa | pico por minuto de música | 5 minutos | 10 minutos |
+|---|---|---|---|---|
+| gravar o som | `-o` | 250 MB | 1,3 GB | 2,5 GB |
+| conferir | `--check`, `--contact`, `--info`, `--at`, `--diff` | 300 MB | 1,5 GB | — |
+| a página | ouvir e mudar | 450 MB | 2,3 GB | 4,5 GB |
+
+A linha da página foi feita no Node, com a mesma conta que a página faz: a memória das notas, os canais e o loop. O navegador ainda soma o som que toca. Quanto o navegador aceita numa aba, eu não medi.
+
+A memória cresce em linha reta com o tamanho da música, e também com o número de instrumentos. Pela conta, uma hora de orquestra (15 instrumentos) pediria uns 27 GB só para gravar.
+
+### Para onde a memória vai
+
+1. **Cada instrumento tem um canal:** a música inteira dele, em estéreo, com 23 MB por minuto. A conta calcula as notas de todos os instrumentos e só depois mistura. Então, com 7 instrumentos, são 7 canais guardados ao mesmo tempo.
+   - Sem a memória das notas, cada canal ainda fica na lista dos canais, mesmo quando ninguém pediu os canais. Isso está no `renderMix`, em `js/render.js`, nas linhas `d = s` e `stems[name] = d`.
+2. **A medida do volume guarda cópias da música inteira.** O LUFS (`loudness`, em `js/fx.js`) filtra a música inteira em números de 64 bits e guarda a soma de cada amostra. São umas 4 cópias da música, só para dar um número. O limitador (`limit`) guarda outras 3,5.
+3. **A conferência e a página guardam os canais até o fim.** As medidas de cada instrumento usam o canal dele: o volume, quem some no espectro, quem pesa no limitador. Essas medidas pedem o ganho final, e o ganho final só se sabe no fim da mistura.
+   - A página guarda ainda as notas, que é a memória que deixa a mudança tocar na hora. E guarda uma cópia de cada canal já com o volume.
+
+### Quando não cabe
+
+Um `bars=200000` escrito por engano dá 159 horas de música. O Ferret não avisa nada antes. Ele tenta fazer a conta e para assim:
+
+```text
+RangeError: Array buffer allocation failed
+    at new Float32Array (<anonymous>)
+    at renderMix (…\js\render.js:130:47)
+```
+
+A mensagem está em inglês, mostra o caminho do código e não diz o que fazer.
+
+Há também um limite do próprio WAV: o cabeçalho guarda o tamanho em 4 GB, e isso dá 6 h 12 min de som. Pelo código (`dv.setUint32`, em `js/fx.js`), uma música mais longa sairia com o tamanho errado no cabeçalho, sem nenhum aviso. Não testei, porque a memória acaba antes.
+
+## 2. O protótipo
+
+Fiz duas mudanças numa cópia do `js/render.js` e da medida do volume, fora do projeto:
+
+- **A mistura, um instrumento por vez:** as notas de um instrumento são calculadas logo antes de ele entrar na mistura. Quando ninguém pediu os canais, o canal dele vai embora logo depois.
+- **A medida do volume sem as cópias:** o filtro passa amostra por amostra, e a soma só fica guardada a cada 100 ms, que é onde a medida olha.
+
+As duas fazem a mesma conta, na mesma ordem. Por isso o resultado sai igual, byte a byte. Conferi pelo md5, nos 25 arquivos com música de `exemplos/` e de `test/casos/`:
+
+- a música, o loop, os canais e o ganho do limitador;
+- as medidas: o LUFS, o volume a cada instante e o volume de cada instrumento;
+- o caminho da página: a memória das notas, o mudo e o loop, calculados duas vezes (a segunda vem da memória).
+
+Com 5 minutos da floresta:
+
+| o caminho | hoje | o protótipo |
+|---|---|---|
+| gravar o som | 1,3 GB (256 MB por minuto) | 0,4 GB (78 MB por minuto) |
+| conferir | 1,5 GB (298 MB por minuto) | 1,2 GB (241 MB por minuto) |
+| a página | 2,3 GB (452 MB por minuto) | 2,0 GB (395 MB por minuto) |
+
+Com 10 minutos, gravar o som caiu de 2,5 GB para 0,7 GB. O tempo da conta não mudou (12,8 s antes, 12,6 s depois).
+
+No gravar, quase toda a economia vem da mistura: ela sozinha leva de 256 para 98 MB por minuto. A medida do volume tira mais 20.
+
+Agora, gravar o som não cresce mais com o número de instrumentos, porque só existe um canal de cada vez. A conferência e a página quase não mudaram, porque ainda guardam os canais para as medidas. Isso fica para a etapa 2.
+
+## 3. O que muda no Ferret
+
+As escolhas que fiz sozinho estão marcadas com *, para você confirmar.
+
+### 3.1 A mistura, um instrumento por vez
+
+É o protótipo, no `renderMix`. O loop, os trechos do jogo (`.tres`) e o `--stems` passam pelo mesmo `renderMix`, então ganham junto. O som não muda: o `npm test` passa sem o `test:update`, e essa é a prova.
+
+### 3.2 O volume final sem cópias
+
+- **A medida do volume:** é a do protótipo.
+- **O limitador:** ele olha só 1,5 ms para cada lado. Então basta uma janela de umas 150 amostras, no lugar de 4 listas do tamanho da música. A soma continua sendo a mesma, na mesma ordem. O limitador não entrou no protótipo.
+
+### 3.3 As conferências sem guardar os canais
+
+As medidas de cada instrumento pedem o ganho final, e ele só se sabe no fim. Há dois caminhos:
+
+- **(a) Duas passadas.** A primeira mistura a música e acha o ganho. A segunda calcula cada instrumento de novo, mede e joga o canal fora.
+  - Os números saem iguais, byte a byte.
+  - Custa tempo, porque as notas são calculadas duas vezes. Pela conta, o `--check` de 5 minutos da floresta iria de 16 s para uns 28 s.
+  - Na página, a segunda passada vem da memória das notas, então quase não custa.
+- **(b) Medir sem o ganho e corrigir no fim.** É uma passada só, mas as medidas mudam nas últimas casas. O som não muda.
+
+**Recomendo (a), e só nas músicas longas*.** Abaixo de um tamanho (por exemplo, quando os canais somam menos de 1 GB), tudo fica como hoje. Acima dele, a conta faz as duas passadas. O resultado é o mesmo nos dois caminhos, e um teste confere isso, forçando as duas passadas em todos os casos.
+
+### 3.4 A página
+
+A memória das notas é o que faz a página tocar a mudança na hora: você muda uma linha, e só aquele instrumento é calculado de novo. Ela custa 23 MB por minuto, por instrumento, e continua.
+
+Com 3.1 a 3.3, a página deixa de guardar a cópia de cada canal com o volume e os canais da mistura. Antes de mudar a página, meço no navegador:
+
+- abro a floresta de 5, 10 e 20 minutos;
+- vejo onde a aba trava, e quanto ela gasta antes e depois.
+
+### 3.5 Um aviso antes, e um erro em português
+
+- **A música muito longa ganha um aviso** no `--check` e na página. Ele aparece acima de 30 minutos*:
+
+  ```text
+  musica.ferret:32:1 aviso: a música tem 159 horas (200.008 compassos). Confira o bars= da seção intro e o arrange.
+  ```
+
+  Nenhuma trilha de jogo chega perto disso, e um `bars=` errado passa disso fácil. Nenhum exemplo de hoje passa de 2 minutos.
+- **Acima de 6 h 12 min, é erro, antes da conta:** "o WAV só guarda até 6 h 12 min de som". Esse limite é o mesmo em qualquer máquina, então dá para testar.
+- **Quando a memória acaba,** o Ferret pega o `RangeError` e diz o que fazer, na linha de comando e na página:
+
+  ```text
+  ferret: a música não coube na memória: são 2 h de som com 12 instrumentos, e a conta precisou de mais do que a máquina tem. Confira o bars= e o arrange, ou grave a música em trechos.
+  ```
+
+- **O `--info` ganha a memória da conta:** "a conta: 12,6 s, pico de memória 0,4 GB", e o mesmo no `--info --json`. Para fazer este plano, escrevi à parte três programinhas de medida; com essa linha, eles não seriam precisos. Ela vale só na linha de comando, porque o navegador não diz a memória de verdade.
+
+## 4. O que muda no guia
+
+- **`docs/guia/referencia.md`:** uma parte "Quanto cabe", com o limite do WAV, o aviso da música longa e a linha da memória no `--info`.
+- **A ajuda da linha de comando:** a linha do `--info`.
+- **O README:** uma frase sobre músicas longas, perto do loop.
+
+## 5. O que fica de fora
+
+- **Calcular a música em pedaços** (de 30 em 30 segundos) e gravar o WAV aos poucos. Gastaria quase nada de memória, mas mexe na conta inteira: as notas que passam de um pedaço para o outro, a sala, o eco, e o volume, que é medido só no fim. Manter o som igual, byte a byte, ficaria difícil. Com 3.1 e 3.2, uma hora de música cabe em uns 5 GB, e isso basta.
+- **Guardar os canais em 16 bits:** muda o som.
+- **Uma thread separada na página:** a página calcula nela mesma (é a regra do Ferret), e uma thread não diminui a memória.
+
+## 6. As etapas
+
+Cada etapa é uma versão. O número sai quando a etapa começar, porque a orquestra já usa as próximas versões.
+
+1. **A mistura e o volume (3.1, 3.2 e 3.5).** O som fica igual: o `npm test` passa sem o `test:update`. O `--info` mostra a memória antes e depois.
+2. **As conferências (3.3).**
+3. **A página (3.4).** Primeiro a medida no navegador, depois a mudança.
+
+## 7. Como conferir
+
+- **O som:** as referências de `test/ref/` (o md5 de cada WAV) não mudam.
+- **O aviso e o erro:** uma linha em `test/comandos.txt` com um `bars=` enorme. O aviso sai sem fazer a conta, e o erro do WAV também.
+- **As duas passadas:** um teste roda as conferências de todos os casos pelos dois caminhos e compara os avisos e as medidas.
+- **A memória:** o `--info` de uma música longa, antes e depois. A medida não entra nos testes, porque muda de máquina para máquina.
+
+## 8. O que falta decidir
+
+1. **As conferências:** duas passadas só nas músicas longas (recomendo), duas passadas sempre, ou medir sem o ganho, com as medidas mudando nas últimas casas?
+2. **O aviso da música longa:** acima de 30 minutos?
+3. **A página com música longa:** acima de um tamanho, calcular sem a memória das notas? Assim, cada mudança calcula tudo de novo, mais devagar. A outra saída é só avisar. Decido com você depois da medida no navegador.
+4. **A memória no `--info`,** só na linha de comando: pode ser?
