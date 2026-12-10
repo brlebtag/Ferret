@@ -11,8 +11,8 @@
     { title: 'Tocar e arquivo', items: [
       { k: 'Ctrl+Enter', d: 'calcula o som e toca (do compasso escolhido na folha, ou do começo)', w: ANY },
       { k: 'Esc', d: 'fecha a ajuda e esta folha; com elas fechadas, para o som', w: ANY },
-      { k: 'Ctrl+S', d: 'salva: baixa o .ferret (no modo pasta, grava no disco na hora)', w: ANY },
-      { k: 'Ctrl+O', d: 'abre um .ferret (no modo pasta, os arquivos da pasta)', w: ANY },
+      { k: 'Ctrl+S', d: 'salva: baixa o .ferret aberto (no modo pasta, grava no disco na hora)', w: ANY },
+      { k: 'Ctrl+O', d: 'abre .ferret do computador, ao lado das suas músicas (no modo pasta, os arquivos da pasta)', w: ANY },
       { k: 'F1', d: 'abre e fecha a ajuda: a linguagem em um minuto', w: ANY },
       { k: ['Shift+F1', 'Ctrl+?'], d: 'abre e fecha esta folha de atalhos', w: ANY },
     ] },

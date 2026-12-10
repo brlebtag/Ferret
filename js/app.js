@@ -13,9 +13,9 @@
   const posEl = $('pos'), pickEl = $('pick'), pickText = $('pickText'), statusEl = $('status'), msgs = $('msgs'), dl = $('dl'), dlLoop = $('dlLoop');
   const sheetBox = $('sheetBox'), sheetWrap = $('sheetWrap'), canvas = $('sheet'), marksEl = $('marks'), headEl = $('head'), selEl = $('sel');
   const mixEl = $('mix'), emptyEl = $('sheetEmpty'), splitEl = $('split');
-  const fileName = $('fileName'), fileSel = $('fileSel'), openFile = $('openFile');
+  const fileSel = $('fileSel'), openFile = $('openFile');
   const barSave = $('barSave'), barCursor = $('barCursor'), barLufs = $('barLufs'), barWarn = $('barWarn');
-  const KEY = 'ferret.code', KEY_EX = 'ferret.example', KEY_H = 'ferret.sheetH', KEY_VIEW = 'ferret.view';
+  const KEY_H = 'ferret.sheetH', KEY_VIEW = 'ferret.view';
   const KEY_CW = 'ferret.codeW', KEY_SW = 'ferret.sideW';
   const REF_URL = 'https://github.com/brlebtag/Ferret/blob/master/docs/guia/referencia.md';
   const me = document.querySelector('script[src*="app.js"]');
@@ -24,7 +24,8 @@
 
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sem onde guardar: tudo bem */ } },
+    // false: não coube (ou o navegador não deixa guardar)
+    set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
   };
   const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',').replace('-', '−');
   const clock = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0').replace('.', ',')}`;
@@ -46,19 +47,18 @@ section a bars=4 chords=roda
 arrange a loop=a
 `;
 
-  // ---------- o código: guardado no navegador, ou um arquivo da pasta ----------
-  // current: o nome da música (os arquivos baixados levam ele); clean: o texto como foi aberto ou salvo
-  let current = store.get(KEY_EX) || F.examples[0].name, clean = null;
+  // ---------- o código: as músicas guardadas no navegador, ou um arquivo da pasta ----------
+  // songs: as músicas deste navegador, como os desenhos do Weasel (js/musicas.js): files, o nome com o .ferret e
+  // o texto de cada uma. Na primeira vez, a música guardada antes (uma só) vira a primeira da lista.
+  // current: o nome da música aberta, sem o .ferret (os arquivos baixados levam ele); clean: o texto como foi aberto
+  const M = F.musicas;
+  const songs = M.load(store, F.examples);
+  let current = M.baseName(songs.current), clean = null, songsFull = false;
   let pasta = null, curPath = null; // o modo pasta: a conexão e o arquivo aberto (o caminho dentro da pasta)
-  const saved = store.get(KEY);
-  if (saved && saved.trim()) code.value = saved;
-  else {
-    const ex = F.examples.find((e) => e.name === current) || F.examples[0];
-    code.value = ex.text; current = ex.name;
-  }
-  const fileLabel = () => (pasta ? curPath || '(nenhum arquivo)' : `${current}.ferret`);
-  // o que se perde ao trocar o código: nada, se ele é um exemplo ou está como foi aberto ou salvo
-  const untouched = () => !code.value.trim() || code.value === clean || F.examples.some((e) => e.text === code.value);
+  code.value = songs.files.get(songs.current);
+  if (songs.migrated) M.save(store, songs.files, songs.current);
+  const curFile = () => `${current}.ferret`;
+  const fileLabel = () => (pasta ? curPath || '(nenhum arquivo)' : curFile());
 
   // troca o texto do código; com undo, a troca entra no Ctrl+Z (um Ctrl+Z traz de volta o que estava). Só o
   // pedaço que mudou é trocado: escolher tudo e trocar faz o Chrome perder a primeira linha no Ctrl+Y.
@@ -89,7 +89,7 @@ arrange a loop=a
   let saveTimer = 0;
   function codeChanged() {
     if (pasta) { if (curPath) pasta.schedule(curPath, code.value); }
-    else { clearTimeout(saveTimer); saveTimer = setTimeout(() => store.set(KEY, code.value), 300); }
+    else { songs.files.set(curFile(), code.value); clearTimeout(saveTimer); saveTimer = setTimeout(saveSongs, 300); }
     buildGutter();
     markStale();
     cursorMoved();
@@ -116,15 +116,128 @@ arrange a loop=a
     status(msg);
   }
 
+  // ---------- as músicas do navegador ----------
+  // grava a lista; se não coube, a barra de baixo diz o que fazer
+  function saveSongs() {
+    clearTimeout(saveTimer);
+    songsFull = !M.save(store, songs.files, curFile());
+    if (!pasta) showSaveLocal();
+  }
+  function showSaveLocal() {
+    barSave.textContent = songsFull ? 'não coube neste navegador: baixe todas (.zip) e exclua as velhas' : 'guardado neste navegador';
+    barSave.className = songsFull ? 'save err' : 'save';
+    barSave.title = songsFull ? 'O navegador dá uns 5 MB para a página. O ícone da caixa baixa todas num .zip; a lixeira exclui a aberta.' : 'As músicas ficam neste navegador. Arquivo › Salvar baixa o .ferret aberto.';
+  }
+  // a lista no alto, em ordem alfabética
+  function fillSongs() {
+    if (pasta) return;
+    fileSel.textContent = '';
+    for (const n of M.sorted(songs.files)) {
+      const o = document.createElement('option');
+      o.value = n; o.textContent = n;
+      fileSel.appendChild(o);
+    }
+    fileSel.value = curFile();
+    $('fileZip').hidden = songs.files.size < 2;
+  }
+  // abre uma música da lista (text: ela entra na lista com esse texto). A que sai fica guardada como está
+  // (leaving: false, quando ela acabou de sair da lista). O mudo, o solo e o som calculado zeram
+  function openSong(name, text, { leaving = true } = {}) {
+    if (leaving) songs.files.set(curFile(), code.value);
+    if (text !== undefined) songs.files.set(name, text);
+    current = M.baseName(name);
+    setCode(songs.files.get(name), { undo: false }); // trocar de música não entra no Ctrl+Z
+    clean = code.value;
+    saveSongs();
+    fillSongs();
+    resetMusic();
+  }
+  // Arquivo › Exemplos: o exemplo abre ao lado das suas músicas, com o nome dele. Se você já abriu e mudou, a página
+  // pergunta se troca pelo original; se não, abre o seu
   function openExample(name) {
     const ex = F.examples.find((e) => e.name === name);
     if (!ex) return;
-    if (!untouched() && !confirm('Trocar o código pelo exemplo? O que você escreveu aqui some (um Ctrl+Z traz de volta).')) return;
-    setCode(ex.text);
-    current = ex.name; clean = ex.text;
-    store.set(KEY, code.value); store.set(KEY_EX, current);
-    resetMusic();
+    const file = M.withExt(ex.name), mine = file === curFile() ? code.value : songs.files.get(file);
+    if (mine !== undefined && mine !== ex.text && !confirm(`Você já abriu "${file}" e mudou. Trocar pelo exemplo original? (Cancelar abre o seu.)`)) {
+      if (file !== curFile()) openSong(file);
+      return;
+    }
+    openSong(file, ex.text);
+    status(`Exemplo aberto em ${file}, ao lado das suas músicas. Aperte Ctrl+Enter para ouvir.`);
   }
+  // Abrir… e arrastar: os .ferret entram na lista (um nome que já existe pergunta se troca), e o primeiro abre
+  async function addSongs(list) {
+    const ok = list.filter((f) => /\.(ferret|txt)$/i.test(f.name));
+    if (!ok.length) { status(`Solte músicas .ferret ("${list[0].name}" não é uma).`); return; }
+    songs.files.set(curFile(), code.value);
+    let first = null, n = 0;
+    for (const f of ok) {
+      const text = (await f.text()).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+      const name = M.withExt(f.name.replace(/\.txt$/i, ''));
+      const had = name === curFile() ? code.value : songs.files.get(name);
+      if (had !== undefined && had !== text && !confirm(`Já existe "${name}" neste navegador. Trocar pela do arquivo?`)) continue;
+      songs.files.set(name, text);
+      if (!first) first = name;
+      n++;
+    }
+    if (!first) return;
+    openSong(first, undefined, { leaving: false });
+    const skipped = list.length - ok.length;
+    status(`${n > 1 ? `${n} músicas abertas: estão na lista, no alto` : `${first} aberta`}${skipped ? ` (${skipped} ${skipped > 1 ? 'arquivos ficaram' : 'arquivo ficou'} de fora: só .ferret)` : ''}.`);
+  }
+  function renameSong() {
+    if (pasta) { status(`No modo pasta, renomeie o arquivo na própria pasta (${pasta.name}): a lista mostra o nome novo sozinha.`); return; }
+    const t = prompt('O nome novo da música:', curFile());
+    if (t === null) return;
+    const r = M.cleanName(t);
+    if (r.error) { status(`Não renomeei: ${r.error}.`); return; }
+    if (r.name === curFile()) return;
+    if (songs.files.has(r.name)) { status(`Já existe "${r.name}" neste navegador: escolha outro nome.`); return; }
+    songs.files.delete(curFile());
+    current = M.baseName(r.name);
+    songs.files.set(r.name, code.value);
+    saveSongs();
+    fillSongs();
+    showName();
+    status(`A música agora se chama ${r.name}.`);
+  }
+  function deleteSong() {
+    if (pasta) { status(`No modo pasta, apague o arquivo na própria pasta (${pasta.name}): a lista tira ele sozinha.`); return; }
+    if (songs.files.size < 2) { status('Esta é a única música, e ela não sai. Para começar outra, use a Nova música.'); return; }
+    if (!confirm(`Excluir "${curFile()}" deste navegador? (o arquivo baixado, se houver, continua no seu computador)`)) return;
+    const gone = curFile();
+    songs.files.delete(gone);
+    openSong(M.sorted(songs.files)[0], undefined, { leaving: false });
+    status(`"${gone}" saiu deste navegador.`);
+  }
+  function zipSongs() {
+    if (pasta) { status(`No modo pasta, as músicas já estão na pasta ${pasta.name}.`); return; }
+    songs.files.set(curFile(), code.value);
+    const enc = new TextEncoder();
+    downloadBlob(F.zip(M.sorted(songs.files).map((n) => ({ name: n, data: enc.encode(songs.files.get(n)) }))), 'ferret_musicas.zip');
+  }
+  $('fileAdd').addEventListener('click', () => newFile());
+  $('fileRen').addEventListener('click', renameSong);
+  $('fileDel').addEventListener('click', deleteSong);
+  $('fileZip').addEventListener('click', zipSongs);
+  // arrastar músicas para a janela: elas entram na lista. Soltar nunca deixa o navegador trocar a página pelo arquivo
+  const hasFiles = (e) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  let dropOff = 0;
+  window.addEventListener('dragover', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = pasta ? 'none' : 'copy';
+    if (!pasta) document.documentElement.classList.add('drop-on');
+    clearTimeout(dropOff);
+    dropOff = setTimeout(() => document.documentElement.classList.remove('drop-on'), 150);
+  });
+  window.addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    document.documentElement.classList.remove('drop-on');
+    if (pasta) { status(`No modo pasta, ponha o arquivo na própria pasta (${pasta.name}): a lista mostra ele sozinha.`); return; }
+    addSongs([...e.dataTransfer.files]);
+  });
 
   // Arquivo › Novo: no navegador, troca o código; na pasta, cria um arquivo
   async function newFile() {
@@ -142,14 +255,12 @@ arrange a loop=a
       openPath(name);
       return;
     }
-    if (!untouched() && !confirm('Começar uma música nova? O que você escreveu aqui some (um Ctrl+Z traz de volta).')) return;
-    setCode(TEMPLATE);
-    current = 'musica'; clean = TEMPLATE;
-    store.set(KEY, code.value); store.set(KEY_EX, current);
-    resetMusic();
+    // no navegador: uma música nova na lista (musica.ferret, musica2.ferret…), ao lado das outras
+    openSong(M.uniqueName(songs.files), TEMPLATE);
+    status(`${curFile()}: uma música nova, ao lado das outras. Aperte Ctrl+Enter para ouvir.`);
   }
 
-  // Arquivo › Abrir: na pasta, a lista de arquivos; no navegador, um .ferret do computador
+  // Arquivo › Abrir: na pasta, a lista de arquivos; no navegador, .ferret do computador (vários de uma vez)
   function openDialog() {
     if (pasta) {
       fileSel.focus();
@@ -160,16 +271,8 @@ arrange a loop=a
     openFile.click();
   }
   openFile.addEventListener('change', () => {
-    const f = openFile.files && openFile.files[0];
-    if (!f) return;
-    f.text().then((text) => {
-      text = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
-      if (!untouched() && !confirm(`Abrir "${f.name}" no lugar do código? O que você escreveu aqui some (um Ctrl+Z traz de volta).`)) return;
-      setCode(text);
-      current = f.name.replace(/\.[^.]*$/, '') || 'musica'; clean = text;
-      store.set(KEY, code.value); store.set(KEY_EX, current);
-      resetMusic();
-    });
+    const list = [...(openFile.files || [])];
+    if (list.length) addSongs(list);
   });
 
   // Arquivo › Salvar (Ctrl+S): na pasta, grava agora; no navegador, baixa o .ferret
@@ -185,13 +288,10 @@ arrange a loop=a
   }
 
   function showName() {
-    fileName.textContent = `${current}.ferret`;
-    fileName.title = 'Guardado neste navegador. Arquivo › Salvar baixa o .ferret.';
-    fileName.hidden = !!pasta;
-    fileSel.hidden = !pasta;
-    if (pasta) fileSel.value = curPath || '';
-    document.title = `${pasta ? curPath || pasta.name : `${current}.ferret`} — Ferret`;
-    if (!pasta) { barSave.textContent = 'guardado neste navegador'; barSave.className = 'save'; }
+    fileSel.title = pasta ? `Os arquivos .ferret da pasta ${pasta.name} (Ctrl+O)` : 'As músicas guardadas neste navegador (Arquivo › Salvar baixa a aberta)';
+    fileSel.value = pasta ? curPath || '' : curFile();
+    document.title = `${pasta ? curPath || pasta.name : curFile()} — Ferret`;
+    if (!pasta) showSaveLocal();
   }
 
   // ---------- o modo pasta ----------
@@ -210,7 +310,11 @@ arrange a loop=a
     }
     fileSel.value = curPath || '';
   }
-  fileSel.addEventListener('change', () => { if (fileSel.value) openPath(fileSel.value); });
+  fileSel.addEventListener('change', () => {
+    const v = fileSel.value;
+    if (!v) return;
+    if (pasta) openPath(v); else if (v !== curFile()) openSong(v);
+  });
 
   // abre um arquivo da pasta: o que estava aberto já foi (ou está indo) para o disco
   function openPath(p) {
@@ -262,6 +366,13 @@ arrange a loop=a
       if (!p) return;
       pasta = p;
       document.documentElement.classList.add('folder');
+      // os ícones: Novo cria na pasta; renomear e excluir, na própria pasta
+      // no modo pasta, os ícones dizem (também para o leitor de tela) o que fazem ali
+      const tip = (id, t) => { $(id).title = t; $(id).setAttribute('aria-label', t); };
+      tip('fileAdd', `Novo arquivo na pasta ${pasta.name}`);
+      tip('fileRen', 'No modo pasta, renomeie o arquivo na própria pasta');
+      tip('fileDel', 'No modo pasta, apague o arquivo na própria pasta');
+      $('fileZip').hidden = true;
       fillFiles();
       const list = pasta.list();
       let want = '';
@@ -1304,6 +1415,9 @@ arrange a loop=a
       { label: pasta ? 'Novo…' : 'Novo', run: newFile },
       { label: pasta ? 'Abrir da pasta' : 'Abrir…', key: 'Ctrl+O', run: openDialog },
       { label: pasta ? 'Gravar agora' : 'Salvar (baixa o .ferret)', key: 'Ctrl+S', run: saveNow, enabled: !pasta || !!curPath },
+      { label: 'Baixar todas (.zip)', visible: !pasta, enabled: songs.files.size > 1, run: zipSongs },
+      { label: 'Renomear esta música…', visible: !pasta, run: renameSong },
+      { label: 'Excluir esta música…', visible: !pasta, enabled: songs.files.size > 1, run: deleteSong },
       '-',
       { label: 'Exemplos', visible: !pasta, sub: () => F.examples.map((ex) => ({ label: ex.title, radio: true, on: current === ex.name, run: () => openExample(ex.name) })) },
       { head: pasta ? `Na pasta ${pasta.name}` : '', visible: !!pasta },
@@ -1347,6 +1461,7 @@ arrange a loop=a
   talkChanged(true);
   buildGutter(true);
   showSheet();
+  fillSongs();
   showName();
   showMessages([]);
   setView(view);

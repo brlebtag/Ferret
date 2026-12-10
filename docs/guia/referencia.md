@@ -1022,7 +1022,16 @@ Com `--dir`, o código da página é um arquivo da pasta, e não o guardado no n
 - **Os dois ao mesmo tempo:** se você mexeu e a sua mudança ainda não estava no disco, a página pergunta qual versão fica.
 - **Os arquivos:** a lista fica no alto (e no menu Arquivo). Arquivo › Novo cria um `.ferret` na pasta. O endereço leva o nome do arquivo (`http://localhost:5318/#temas/chefe.ferret`), então dá para abrir um arquivo direto por um link.
 
-Sem `--dir` (no GitHub Pages, ou com o `index.html` aberto direto do disco), o código fica guardado no navegador: Arquivo › Abrir lê um `.ferret` do computador, e Salvar baixa o `.ferret`.
+Sem `--dir` (no GitHub Pages, ou com o `index.html` aberto direto do disco), as músicas ficam guardadas no navegador, como os desenhos do Weasel:
+
+- **A lista no alto** tem todas, em ordem alfabética. Escolher uma abre ela; a que sai fica guardada como está. O mudo e o solo zeram na troca.
+- **Os quatro ícones ao lado:** a folha com um + cria `musica.ferret` (ou `musica2.ferret`), o lápis renomeia a aberta, a lixeira exclui ela deste navegador (depois de perguntar; a última não sai) e a caixa baixa todas num `ferret_musicas.zip` (com duas ou mais). O menu Arquivo tem os mesmos.
+- **Arquivo › Exemplos** abre o exemplo ao lado das suas, com o nome dele (`floresta.ferret`). Se você já abriu aquele exemplo e mudou, a página pergunta se troca pelo original; se não, abre o seu.
+- **Arquivo › Abrir** (Ctrl+O) põe na lista os `.ferret` do computador, vários de uma vez, e **arrastar** `.ferret` para a janela faz o mesmo. Um nome que já existe pergunta se troca.
+- **Arquivo › Salvar** (Ctrl+S) baixa o `.ferret` aberto.
+- **O espaço:** o navegador dá uns 5 MB para a página, e uma música tem de 1 a 5 KB. Se encher, a barra de baixo diz que não guardou: baixe todas e exclua as velhas.
+
+No modo pasta, a lista é a dos arquivos da pasta. Ali, o Novo cria um arquivo na pasta; renomear e excluir se fazem na própria pasta, e a lista acompanha sozinha.
 
 ## Quanto cabe
 

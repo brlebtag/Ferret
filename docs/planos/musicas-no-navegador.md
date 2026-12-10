@@ -1,6 +1,6 @@
 # Várias músicas no navegador
 
-**Situação:** ideia de 10/12/2026. Você pediu: "No weasel eu posso ter vários projetos weasel tudo no browser. Eu posso abrir vários exemplos que já vem com o weasel. E tudo fica guardado no browser. Traga esse mesmo comportamento para o Ferret. Use icones como no weasel." Espera o "pode fazer".
+**Situação:** ideia de 10/12/2026. Você pediu: "No weasel eu posso ter vários projetos weasel tudo no browser. Eu posso abrir vários exemplos que já vem com o weasel. E tudo fica guardado no browser. Traga esse mesmo comportamento para o Ferret. Use icones como no weasel." O "pode fazer" veio em 10/12/2026, com as recomendações; saiu na 0.24.0. Veja "Como ficou", no fim.
 
 A página do Ferret passa a guardar várias músicas, como o Weasel guarda vários desenhos: uma lista com as suas músicas e os exemplos que você abriu, os ícones do Weasel para criar, renomear, excluir e baixar todas, e tudo guardado neste navegador.
 
@@ -78,3 +78,19 @@ A página do Ferret passa a guardar várias músicas, como o Weasel guarda vári
 3. **O `zip.js` copiado do Weasel** para o "Baixar todas"? Recomendo que sim: é pequeno, e o Weasel não muda.
 4. **Excluir com a pergunta, e a última música não sai,** como no Weasel? Recomendo que sim.
 5. **É uma etapa só,** na próxima versão livre? Recomendo que sim.
+
+## 8. Como ficou (0.24.0)
+
+As cinco decisões ficaram como as recomendações: a barra no cabeçalho, os exemplos ao lado das suas músicas, o `zip.js` copiado do Weasel, excluir com a pergunta (a última não sai) e uma etapa só.
+
+- **`js/musicas.js`** guarda a lista: `ferret.files` e `ferret.current`, os nomes (`musica2.ferret`), a ordem alfabética e a troca do guardado de antes (`ferret.code` vira a primeira música, com o nome de `ferret.example`). As chaves velhas ficam no navegador, sem uso, como cópia.
+- **`js/zip.js`** é o do Weasel, copiado (o Weasel não mudou). O `.zip` não comprime: as músicas são texto pequeno.
+- **No cabeçalho:** a lista e os quatro ícones do Weasel (o mesmo desenho, 16 por 16). O ícone do `.zip` aparece com duas músicas ou mais. O menu Arquivo ganhou Baixar todas, Renomear e Excluir.
+- **Os exemplos** abrem ao lado das suas músicas. O que você já abriu e mudou pergunta antes; Cancelar abre o seu.
+- **Abrir… e arrastar** aceitam vários `.ferret` (ou `.txt`) de uma vez; o resto fica de fora, com uma dica. O fim de linha do Windows vira o de sempre.
+- **O espaço:** se o navegador não guardar (mais de uns 5 MB), a barra de baixo diz e manda baixar todas e excluir as velhas.
+- **No modo pasta,** a lista é a da pasta, como antes. O Novo cria o arquivo na pasta; renomear e excluir dizem para fazer na própria pasta (também para o leitor de tela). Nada vai para o guardado do navegador.
+- **O som não mudou:** as referências de `test/ref/` ficaram iguais.
+- **O teste:** `test/musicas.js` (no `npm test`) confere sem o navegador a troca do guardado de antes, os nomes novos, os nomes que não valem e o `.zip`, lido de volta.
+- **No navegador do Claude,** numa página nova: dois exemplos e uma música nova, cada um mudado, recarregar (tudo lá); abrir de novo o exemplo mudado (a pergunta, e o seu fica); renomear para um nome que existe (recusa) e para um novo; excluir até a última (que não sai); o `.zip` (as duas músicas, iguais ao guardado); arrastar três arquivos (o novo entra, o que já existe pergunta, a imagem fica de fora); a troca do guardado de antes; e o modo pasta.
+
