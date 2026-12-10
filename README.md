@@ -3,9 +3,11 @@
 # Ferret
 Composing Procedural Music with code for Claude
 
-O Ferret é uma linguagem para escrever música em texto: o tom, os acordes, o ritmo e a melodia, uma linha de cada vez. Ele calcula o som na hora, sem amostras, e grava um WAV pronto para o jogo, com a parte que repete num arquivo à parte, sem emenda nem estalo. É irmão do [Weasel](https://github.com/brlebtag/Weasel), que faz o mesmo para desenho.
+**[Abrir a página →](https://brlebtag.github.io/Ferret/)** Roda direto no navegador, sem instalar nada: escreva, aperte Ctrl+Enter e ouça.
 
-**[Abrir a página](https://brlebtag.github.io/Ferret/)**: escreva, aperte Ctrl+Enter e ouça.
+**[O guia, passo a passo →](docs/guia/README.md)** Da primeira música à música do jogo, sem pedir que você saiba música, com exemplos para copiar na página e tocar.
+
+O Ferret é uma linguagem para escrever música em texto: o tom, os acordes, o ritmo e a melodia, uma linha de cada vez. Ele calcula o som na hora, sem amostras, e grava um WAV pronto para o jogo, com a parte que repete num arquivo à parte, sem emenda nem estalo. É irmão do [Weasel](https://github.com/brlebtag/Weasel), que faz o mesmo para desenho.
 
 ```ferret
 # Floresta, em quatro compassos
@@ -34,28 +36,30 @@ section a bars=4 chords=verso
 arrange a loop=a
 ```
 
-- **Graus em vez de notas:** `5 - 4 3` é a melodia na escala do tom; trocar `key=Dm` por `key=Em` muda tudo junto.
-- **Acordes que se escrevem sozinhos:** `chord hold` segura a harmonia com as vozes ligadas, `arp up 1/8` faz o arpejo e `root 1/4` a linha de baixo.
+- **Graus em vez de notas:** `5 - 4 3` é a melodia na escala do tom; trocar `key=Dm` por `key=Em` muda tudo junto ([guia, cap. 2](docs/guia/02-acordes.md#os-graus)).
+- **Acordes que se escrevem sozinhos:** `chord hold` segura a harmonia com as vozes ligadas, `arp up 1/8` faz o arpejo e `root 1/4` a linha de baixo ([guia, cap. 2](docs/guia/02-acordes.md#os-geradores)).
 - **Sempre o mesmo som:** o mesmo arquivo dá o mesmo WAV, byte a byte, na página e na linha de comando.
-- **Pronto para o jogo:** o volume final é medido (−16 LUFS por padrão), os picos ficam abaixo de −1 dBFS e o `loop=` gera o `_loop.wav`, que emenda em si mesmo sem estalo. Com o ffmpeg, sai também em OGG e MP3.
-- **Música que muda com o jogo:** `-o musica.tres` grava a música para o Godot 4, um trecho por seção, em fila, que o jogo troca no compasso; `layer` faz camadas que o jogo liga e desliga aos poucos. O `--godot-check --ouvir` toca no Godot e compara com o que o Ferret calculou.
-- **Efeitos de jogo:** `sfx moeda square pitch=B5>E6 time=0.14 variations=4` faz a moeda, o pulo, a explosão (ondas simples, a altura e o filtro indo de um valor a outro), com versões que o jogo sorteia; `stinger achou : sino 1 3 5 8` é um toque curto da música, que o jogo toca por cima dela. O [exemplo dos efeitos](exemplos/efeitos.ferret) é um arquivo só de efeitos.
-- **Avisos que ajudam:** compasso com passos de menos, nota fora da faixa do instrumento, nota fora do tom e do acorde num tempo forte, um instrumento que mal se ouve, instrumentos que brigam na mesma faixa, o limitador apertando demais. Todos com linha e coluna e o que fazer.
-- **Conferir sem ouvir:** a folha de conferência (`--contact`) mostra a música inteira numa imagem; `--at 9` diz que linhas tocam no compasso 9; `--diff` diz o que mudou de uma versão para outra. Assim o Claude confere uma música antes de você ouvir, e você aponta um problema pelo número do compasso.
+- **Pronto para o jogo:** o volume final é medido (−16 LUFS por padrão), os picos ficam abaixo de −1 dBFS e o `loop=` gera o `_loop.wav`, que emenda em si mesmo sem estalo. Com o ffmpeg, sai também em OGG e MP3 ([guia, cap. 5](docs/guia/05-musica-do-jogo.md#seções-e-loop)).
+- **Música que muda com o jogo:** `-o musica.tres` grava a música para o Godot 4, um trecho por seção, em fila, que o jogo troca no compasso; `layer` faz camadas que o jogo liga e desliga aos poucos. O `--godot-check --ouvir` toca no Godot e compara com o que o Ferret calculou ([guia, cap. 5](docs/guia/05-musica-do-jogo.md#no-godot)).
+- **Efeitos de jogo:** `sfx moeda square pitch=B5>E6 time=0.14 variations=4` faz a moeda, o pulo, a explosão (ondas simples, a altura e o filtro indo de um valor a outro), com versões que o jogo sorteia; `stinger achou : sino 1 3 5 8` é um toque curto da música, que o jogo toca por cima dela. O [exemplo dos efeitos](exemplos/efeitos.ferret) é um arquivo só de efeitos ([referência](docs/guia/referencia.md#sfx-os-efeitos)).
+- **Avisos que ajudam:** compasso com passos de menos, nota fora da faixa do instrumento, nota fora do tom e do acorde num tempo forte, um instrumento que mal se ouve, instrumentos que brigam na mesma faixa, o limitador apertando demais. Todos com linha e coluna e o que fazer ([referência](docs/guia/referencia.md#os-avisos)).
+- **Conferir sem ouvir:** a folha de conferência (`--contact`) mostra a música inteira numa imagem; `--at 9` diz que linhas tocam no compasso 9; `--diff` diz o que mudou de uma versão para outra. Assim o Claude confere uma música antes de você ouvir, e você aponta um problema pelo número do compasso ([guia, cap. 6](docs/guia/06-conferir-e-conversar.md)).
+
+**Aprendendo a linguagem?** Comece pelo [guia](docs/guia/README.md): seis capítulos em ordem, da [primeira música](docs/guia/01-primeira-musica.md) (cinco linhas que tocam) aos [acordes](docs/guia/02-acordes.md), à [melodia e à bateria](docs/guia/03-melodia-e-bateria.md), aos [timbres e à mistura](docs/guia/04-timbres-e-mistura.md), à [música do jogo](docs/guia/05-musica-do-jogo.md) e a [conferir e conversar com o Claude](docs/guia/06-conferir-e-conversar.md). Cada capítulo tem exemplos para copiar na página e tocar. Para consultar, a [referência](docs/guia/referencia.md) tem cada comando, com todas as opções e os padrões, e também [os avisos](docs/guia/referencia.md#os-avisos), [a página](docs/guia/referencia.md#na-página) e [a linha de comando](docs/guia/referencia.md#a-linha-de-comando).
 
 ![A folha de conferência da floresta: seções, acordes, notas, bateria, espectrograma e volume](docs/folha.png)
 
 ## Como usar
 
-**Na página:** abra [brlebtag.github.io/Ferret](https://brlebtag.github.io/Ferret/), ou o `index.html` direto do disco. Escolha um exemplo (no menu Arquivo › Exemplos), mude o código e aperte **Tocar** (Ctrl+Enter). Os avisos aparecem ao lado; clicar num deles leva à linha. **Baixar WAV** grava a música; **Baixar o loop** grava só a parte que repete.
+**Na página:** abra [brlebtag.github.io/Ferret](https://brlebtag.github.io/Ferret/), ou o `index.html` direto do disco. Escolha um exemplo (no menu Arquivo › Exemplos), mude o código e aperte **Tocar** (Ctrl+Enter). Os avisos aparecem ao lado; clicar num deles leva à linha. **Baixar WAV** grava a música; **Baixar o loop** grava só a parte que repete. O [primeiro capítulo do guia](docs/guia/01-primeira-musica.md) começa por aqui.
 
-Embaixo há duas abas. O **Estúdio** mostra as seções, os acordes e uma faixa por instrumento: arrastar uma seção muda a ordem, clicar num acorde troca ele, e à direita as **Propriedades** e o **Mixer** mudam o timbre, o volume e as opções com o mouse. Uma linha de pattern abre o editor de notas (o piano roll, ou a grade da bateria), e um gerador (`arp`, `chord`) pode virar um pattern escrito nota por nota, para mexer uma a uma. Cada gesto é uma troca pequena no código, com o Ctrl+Z. A **Folha** é a folha de conferência, a mesma do `--contact`. Clicar num compasso toca dali; arrastar por vários repete o trecho; clicar numa nota leva à linha (e à coluna) que a escreveu, e o cursor numa linha acende as notas dela na folha. Enquanto a música toca, os números das linhas que estão soando acendem no editor. **M** cala um instrumento e **S** deixa só ele: os outros continuam no mesmo volume, como na música de verdade, e o WAV baixado sai sempre inteiro. O que não mudou no código não é calculado de novo, então uma mudança pequena toca em menos de um segundo.
+Embaixo há duas abas. O **Estúdio** mostra as seções, os acordes e uma faixa por instrumento: arrastar uma seção muda a ordem, clicar num acorde troca ele, e à direita as **Propriedades** e o **Mixer** mudam o timbre, o volume e as opções com o mouse. Uma linha de pattern abre o editor de notas (o piano roll, ou a grade da bateria), e um gerador (`arp`, `chord`) pode virar um pattern escrito nota por nota, para mexer uma a uma. Cada gesto é uma troca pequena no código, com o Ctrl+Z. A **Folha** é a folha de conferência, a mesma do `--contact`. Clicar num compasso toca dali; arrastar por vários repete o trecho; clicar numa nota leva à linha (e à coluna) que a escreveu, e o cursor numa linha acende as notas dela na folha. Enquanto a música toca, os números das linhas que estão soando acendem no editor. **M** cala um instrumento e **S** deixa só ele: os outros continuam no mesmo volume, como na música de verdade, e o WAV baixado sai sempre inteiro. O que não mudou no código não é calculado de novo, então uma mudança pequena toca em menos de um segundo. A [referência](docs/guia/referencia.md#o-estúdio) explica cada gesto do estúdio.
 
-A página tem menus (Arquivo, Editar, Tocar, Exibir, Ajuda), três vistas (**Código**, **Dividido** e **Estúdio**, sem o código) com divisórias que se arrastam, os temas Escuro, Claro e Do sistema, e uma barra embaixo com o cursor, o volume e os avisos.
+A página tem menus (Arquivo, Editar, Tocar, Exibir, Ajuda), três vistas (**Código**, **Dividido** e **Estúdio**, sem o código) com divisórias que se arrastam, os temas Escuro, Claro e Do sistema, e uma barra embaixo com o cursor, o volume e os avisos ([referência](docs/guia/referencia.md#as-vistas-os-menus-e-o-tema)).
 
 **Junto com o Claude:** `npm run web -- --dir musicas/` abre a página com os `.ferret` da pasta. O que você muda na página vai para o disco, e o que o Claude grava lá aparece na página na hora, tocando do mesmo compasso. O Claude escreve e confere pelo código; você ouve e corrige pela página.
 
-Os dois conversam no próprio arquivo. Você aponta um trecho com `note 9..12 "a harpa some"` (o botão **+ Nota** da página escreve para você), e o Claude lê com `--notes`, corrige e marca `done="o que mudou"`. Quando a decisão é de ouvido, ele pergunta com `ask`, e você responde com **sim** ou **não** na página. Para escolher entre versões de um trecho, ele escreve `pattern tema:b` e `choose tema a b`, e você troca na página tocando. `lock` trava o que você já aprovou. Depois que você mexe, `--diff HEAD` mostra ao Claude o que mudou, em notas e em som. A skill `ferret` (em `.claude/skills/`) ensina tudo isso ao Claude.
+Os dois conversam no próprio arquivo. Você aponta um trecho com `note 9..12 "a harpa some"` (o botão **+ Nota** da página escreve para você), e o Claude lê com `--notes`, corrige e marca `done="o que mudou"`. Quando a decisão é de ouvido, ele pergunta com `ask`, e você responde com **sim** ou **não** na página. Para escolher entre versões de um trecho, ele escreve `pattern tema:b` e `choose tema a b`, e você troca na página tocando. `lock` trava o que você já aprovou. Depois que você mexe, `--diff HEAD` mostra ao Claude o que mudou, em notas e em som. A skill `ferret` (em `.claude/skills/`) ensina tudo isso ao Claude. O [capítulo 6 do guia](docs/guia/06-conferir-e-conversar.md#a-conversa-no-arquivo) mostra uma conversa inteira, e a [referência](docs/guia/referencia.md#a-conversa-note-ask-choose-e-lock) tem cada comando dela.
 
 **Na linha de comando** (Node 18 ou mais novo, sem nada para instalar):
 
@@ -73,7 +77,7 @@ npm run web                                            a página em http://local
 npm run web -- --dir musicas/                          a página com os .ferret da pasta, lidos e gravados no disco
 ```
 
-Para começar, o [guia](docs/guia/README.md) vai passo a passo, da primeira música à música do jogo. A [referência](docs/guia/referencia.md) explica cada comando e cada opção.
+Todos os comandos e as opções estão na [referência](docs/guia/referencia.md#a-linha-de-comando); `node cli/ferret.js --help` mostra o resumo.
 
 ## Os instrumentos
 
@@ -87,7 +91,7 @@ Oito timbres, todos calculados a partir de contas (osciladores, filtros, uma cor
 | `bass` | baixo de sintetizador |
 | `kick` `snare` `clap` `hat` | bumbo, caixa, palmas e chimbal |
 
-O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho.
+O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho. O [capítulo 4 do guia](docs/guia/04-timbres-e-mistura.md) mostra cada um, com o volume, o lado e a sala, e a [referência](docs/guia/referencia.md#inst-os-instrumentos) tem as opções de cada timbre.
 
 ## Estrutura do projeto
 
@@ -132,7 +136,7 @@ Confere a versão, os exemplos da página e o guia, e compara a música de cada 
 
 ## Os planos
 
-O caminho do Ferret está em [docs/planos](docs/planos/README.md): a [viabilidade](docs/planos/viabilidade.md) conta a ideia, o protótipo e as próximas etapas (variações sorteadas, camadas que entram e saem com o jogo, a exportação para o Godot).
+O caminho do Ferret está em [docs/planos](docs/planos/README.md). Cada plano conta a ideia, as decisões e, no fim de cada etapa, como ficou. A [viabilidade](docs/planos/viabilidade.md) conta o começo (a ideia, o protótipo e as primeiras etapas), e o [estúdio](docs/planos/estudio.md) conta o resto, até a música do jogo e o guia.
 
 ## Licença
 
