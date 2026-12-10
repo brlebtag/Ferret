@@ -1,4 +1,4 @@
-# espera: e_midi_bateria.ferret:3:13 erro: midi=violin: na bateria, o midi= é uma peça da orquestra: bassdrum, cymbals
+# espera: e_midi_bateria.ferret:3:13 erro: midi=violin: na bateria, o midi= é uma peça da orquestra (bassdrum, cymbals, triangle), da bateria (ride, rim)
 song key=C
 inst b kick midi=violin
 pattern p

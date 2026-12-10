@@ -98,7 +98,7 @@ arrange rufo entrada
 
 Os nomes da orquestra já trazem o instrumento do MIDI. O **`midi=`** troca o instrumento de uma trilha no MIDI sem mudar o som do Ferret: `inst solo flute midi=oboe` toca a flauta, e no MIDI é o oboé; `inst caixinha bell midi=celesta` toca o sino de sempre, e no MIDI é a celesta. O `--check` passa a conferir a faixa do instrumento do `midi=`.
 
-Os nomes são os da orquestra, em inglês, como as outras palavras do Ferret: as cordas (`violin`, `viola`, `cello`, `contrabass`), a harpa (`harp`), as madeiras (`piccolo`, `flute`, `oboe`, `clarinet`, `bassoon`), os metais (`horn`, `trumpet`, `trombone`, `tuba`) e a percussão (`timpani`, `celesta`, `glockenspiel`, `chimes`; e, num instrumento de bateria, `bassdrum`, `cymbals` e `triangle`). A [referência](referencia.md#a-orquestra-a-força-os-jeitos-de-tocar-e-o-midi) tem a faixa de cada um.
+Os nomes são os da orquestra, em inglês, como as outras palavras do Ferret: as cordas (`violin`, `viola`, `cello`, `contrabass`), a harpa (`harp`), as madeiras (`piccolo`, `flute`, `oboe`, `clarinet`, `bassoon`), os metais (`horn`, `trumpet`, `trombone`, `tuba`) e a percussão (`timpani`, `celesta`, `glockenspiel`, `chimes`; e, num instrumento de bateria, `bassdrum`, `cymbals` e `triangle`). A [referência](referencia.md#a-orquestra-a-força-os-jeitos-de-tocar-e-o-midi) tem a faixa de cada um. Fora da orquestra, o `midi=` também escreve os instrumentos dos Muse Sounds: o piano, a guitarra, o sax, o coro, a percussão (o [capítulo 9](09-os-estilos-do-mundo.md#os-muse-sounds-o-jazz-no-musescore) toca um jazz com eles).
 
 ## A força do músico: `dyn=`
 
@@ -195,7 +195,7 @@ Para ouvir o MuseScore tocar sem abrir o programa, e comparar com o Ferret:
 ferret castelo.ferret -o castelo.musicxml --musescore-check
 ```
 
-O MuseScore grava `castelo_musescore.wav`, e o Ferret mede os dois sons: o volume, e cada seção em relação à música inteira. Uma seção que muda 2 dB ou mais aponta onde ouvir. No castelo, a abertura fica uns 6 dB mais fraca no MuseScore: o crescendo chega lá, mas o `pp` dele é mais baixo que o do Ferret.
+O MuseScore grava `castelo_musescore.wav`, e o Ferret mede os dois sons: o volume, e cada seção em relação à música inteira. Uma seção que muda 2 dB ou mais aponta onde ouvir. No castelo, a abertura fica uns 6 dB mais fraca no MuseScore: o crescendo chega lá, mas o `pp` dele é mais baixo que o do Ferret. Ele diz também se cada parte tocou com os Muse Sounds e, se não, o conserto: o contrabaixo sozinho, por exemplo, só existe no naipe (`midi=basses`).
 
 - **A partitura vai na grade:** o balanço (`swing=`) sai reto, com "Swing" em cima, e o dedilhado vira o sinal do arpejo. O `tempo=96>72` vira "rit.", e o MuseScore freia junto.
 - **O MIDI continua:** `-o castelo.mid` leva as notas no instante em que o Ferret toca (com o balanço e o tempo solto) e a força que muda no CC1, para os programas com bibliotecas de orquestra. O MuseScore lê do MIDI só a força de cada nota; da partitura, ele toca também as marcas e o crescendo.

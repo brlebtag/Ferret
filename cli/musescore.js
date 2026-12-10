@@ -1,7 +1,7 @@
 /* Ferret — o MuseScore Studio toca a partitura (--musescore-check). Ele grava o som da partitura, com os Muse Sounds
    quando eles estão instalados. O Ferret mede esse som ao lado do dele: o volume, o pico e o volume de cada seção
    em relação à música inteira (o crescendo que chegou, a seção que ficou forte demais). O registro do MuseScore
-   diz quantas partes tocaram com os Muse Sounds. */
+   diz o som de cada parte: os Muse Sounds ou o som básico dele, com o conserto. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -75,23 +75,73 @@ function to48k(x, sr) {
   return y;
 }
 
-// ---------- o registro do MuseScore ----------
-// quantas partes tocaram com os Muse Sounds: o MuseScore conta as trilhas que ele deu aos Muse Sounds
-// (MuseSamplerWrapper::addTrack) no registro da vez. null: não achei o registro
-function museSoundsTracks(since) {
-  const dirs = process.platform === 'win32' ? [path.join(process.env.LOCALAPPDATA || '', 'MuseScore', 'MuseScore4', 'logs')]
+// ---------- o som de cada parte ----------
+// O registro do MuseScore não diz o nome da parte, e numera as faixas numa ordem que muda de uma vez para outra.
+// Então, na mesma rodada (a lista de trabalhos, -j), o MuseScore toca também cada parte sozinha, no primeiro
+// compasso (ele escolhe o som pelo instrumento, e não pelas notas): é coisa de meio segundo por parte.
+
+// a partitura de cada parte sozinha, no primeiro compasso, a partir do MusicXML que o Ferret gravou
+function soloScores(xml) {
+  const top = xml.slice(0, xml.indexOf('  <part-list>'));
+  const bodies = Object.fromEntries([...xml.matchAll(/^ {2}<part id="(P\d+)">[\s\S]*?^ {2}<\/part>$/gm)].map((m) => [m[1], m[0]]));
+  return [...xml.matchAll(/^ {4}<score-part id="(P\d+)">.*<\/score-part>$/gm)].map((m) => {
+    const body = bodies[m[1]] || '', i = body.indexOf('    <measure number="2"');
+    const get = (tag) => { const x = new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(m[0]); return x ? x[1] : null; };
+    return {
+      name: get('part-name'), instrument: get('instrument-name'), sound: get('instrument-sound'),
+      xml: `${top}  <part-list>\n${m[0]}\n  </part-list>\n${i > 0 ? `${body.slice(0, i)}  </part>` : body}\n</score-partwise>\n`,
+    };
+  });
+}
+
+// as pastas dos registros do MuseScore 4, e o registro da vez: o mais novo depois de since que fala do arquivo
+function logDirs() {
+  return process.platform === 'win32' ? [path.join(process.env.LOCALAPPDATA || '', 'MuseScore', 'MuseScore4', 'logs')]
     : process.platform === 'darwin' ? [path.join(os.homedir(), 'Library', 'Application Support', 'MuseScore', 'MuseScore4', 'logs')]
       : [path.join(os.homedir(), '.local', 'share', 'MuseScore', 'MuseScore4', 'logs')];
-  for (const dir of dirs) {
+}
+function findLog(since, mark) {
+  for (const dir of logDirs()) {
     let files;
     try { files = fs.readdirSync(dir).filter((f) => /\.log$/i.test(f)).map((f) => path.join(dir, f)); } catch (e) { continue; }
     const fresh = files.map((f) => ({ f, t: fs.statSync(f).mtimeMs })).filter((x) => x.t >= since - 2000).sort((a, b) => b.t - a.t);
-    if (!fresh.length) continue;
-    const text = fs.readFileSync(fresh[0].f, 'utf8');
-    const m = /MuseSamplerWrapper::addTrack\s+[\d.]+\s*ms\s+(\d+)/.exec(text);
-    return m ? Number(m[1]) : 0;
+    for (const x of fresh) {
+      const text = fs.readFileSync(x.f, 'utf8');
+      if (text.includes(mark)) return text;
+    }
   }
   return null;
+}
+
+// O som de cada trabalho da lista, pelo registro: cada um começa numa linha "convertFile | in: arquivo". Numa
+// partitura de uma parte só, a parte tocou com os Muse Sounds quando o MuseScore abriu o sampler dele
+// (MuseSamplerWrapper::initSampler); com o som básico, ele diz "invalid audio source params" uma vez a mais (uma
+// vez é sempre: a faixa do metrônomo, que não é parte nenhuma). Devolve { arquivo: true (Muse Sounds) ou false }
+function partSounds(log) {
+  const out = {};
+  for (const block of log.split(/^.*ConverterController::convertFile \| in: /m).slice(1)) {
+    const file = block.slice(0, block.search(/, out: |\r?\n/)).trim();
+    const invalid = (block.match(/invalid audio source params/g) || []).length;
+    out[path.basename(file)] = /MuseSamplerWrapper::initSampler/.test(block) && invalid <= 1;
+  }
+  return out;
+}
+
+// a coleção dos Muse Sounds de cada instrumento da partitura, pelo som dele (o instrument-sound do MusicXML), e o
+// conserto da parte que tocou com o som básico
+const COLLECTIONS = [
+  [/^pluck\.harp/, 'Muse Harp'], [/^strings\./, 'Muse Strings'], [/^wind\./, 'Muse Woodwinds'], [/^brass\./, 'Muse Brass'],
+  [/^keyboard\./, 'Muse Keys'], [/^pluck\./, 'Muse Guitars Vol 1'], [/^voice\./, 'Muse Choir'],
+  [/^(drum|metal|wood|effect|rattle|pitched-percussion)\./, 'Muse Percussion'],
+];
+// (kit: as peças da música que podem ir na pauta da bateria, para o exemplo do grupo)
+function advice(p, kit) {
+  if (p.sound === 'strings.contrabass') return 'os Muse Sounds não têm o contrabaixo sozinho, só o naipe: use midi=basses';
+  const onlyKit = { 'metal.hi-hat': 'o chimbal', 'metal.cymbal.ride': 'o prato de condução' }[p.sound];
+  if (onlyKit) return `os Muse Sounds não têm ${onlyKit} sozinho, só dentro da bateria: junte as peças num grupo (group bateria : ${kit && kit.length > 1 ? kit.join(' ') : `bumbo caixa ${p.name}`}), que vira a pauta do Drum Kit`;
+  const c = p.sound && COLLECTIONS.find(([re]) => re.test(p.sound));
+  if (c) return `confira no Muse Hub se a coleção ${c[1]} está instalada`;
+  return 'o timbre não tem um instrumento de verdade: escreva um com midi= (piano, guitar, sax, choir, os da orquestra… a lista está na referência)';
 }
 
 // ---------- a conferência ----------
@@ -107,10 +157,26 @@ function sectionLevels(L, R, spans) {
 }
 
 // O MuseScore grava o som da partitura (xml) em wav, e o Ferret compara com o som dele (res, o do render).
-// Devolve { exe, wav, sec, museSounds, parts, lufs, peak, sections: [{ name, from, to, ferret, musescore }] }
-function check(xml, wav, score, res, { musescore }) {
+// Na mesma rodada, ele toca cada parte sozinha (soloScores), e o registro diz o som de cada uma.
+// Devolve { exe, wav, sec, museSounds, parts: [{ name, instrument, muse, advice }], lufs, peak,
+// sections: [{ name, from, to, ferret, musescore }] }; museSounds e o muse de cada parte são null sem o registro
+function check(xml, wav, score, res, { musescore, kit }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ferret-musescore-'));
+  try { return checkIn(dir, xml, wav, score, res, musescore, kit); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+function checkIn(dir, xml, wav, score, res, musescore, kit) {
+  const slash = (f) => path.resolve(f).split(path.sep).join('/');
+  const solos = soloScores(fs.readFileSync(xml, 'utf8'));
+  const jobs = [{ in: slash(xml), out: slash(wav) }];
+  solos.forEach((s, i) => {
+    s.file = `ferret_parte_${i + 1}.musicxml`;
+    fs.writeFileSync(path.join(dir, s.file), s.xml);
+    jobs.push({ in: slash(path.join(dir, s.file)), out: slash(path.join(dir, `ferret_parte_${i + 1}.wav`)) });
+  });
+  const job = path.join(dir, 'trabalhos.json');
+  fs.writeFileSync(job, JSON.stringify(jobs));
   const since = Date.now();
-  const tries = [['--sound-profile', 'MuseSounds', '-o', wav, xml], ['-o', wav, xml]];
+  const tries = [['-d', '--sound-profile', 'MuseSounds', '-j', job], ['-d', '-j', job]];
   let r = null;
   for (const args of tries) {
     try { fs.unlinkSync(wav); } catch (e) { /* ainda não existe */ }
@@ -130,7 +196,15 @@ function check(xml, wav, score, res, { musescore }) {
   const fl = sectionLevels(res.L, res.R, spans), ml = sectionLevels(L, R, spans);
   let bar = 1;
   const sections = score.sections.map((s, i) => { const x = { name: s.name, from: bar, to: bar + s.bars - 1, ferret: fl[i], musescore: ml[i] }; bar += s.bars; return x; });
-  return { exe: musescore, wav, sec: L.length / SR, museSounds: museSoundsTracks(since), lufs, peak, sections };
+  // o som de cada parte, pelo registro da rodada
+  // (o registro da vez: o que fala da pasta desta rodada, que tem um nome só dela)
+  const log = solos.length ? findLog(since, slash(path.join(dir, solos[0].file))) : null, got = log ? partSounds(log) : {};
+  const parts = solos.map((s) => {
+    const muse = got[s.file] === undefined ? null : got[s.file];
+    return Object.assign({ name: s.name, instrument: s.instrument, muse }, muse === false ? { advice: advice(s, kit) } : {});
+  });
+  const museSounds = parts.some((p) => p.muse === null) ? null : parts.filter((p) => p.muse).length;
+  return { exe: musescore, wav, sec: L.length / SR, museSounds, parts, lufs, peak, sections };
 }
 
-module.exports = { findMuseScore, check, readWav, to48k, HELP };
+module.exports = { findMuseScore, check, readWav, to48k, soloScores, partSounds, advice, HELP };

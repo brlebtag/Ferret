@@ -106,7 +106,8 @@ O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos timbres abaixo. Tudo
 |---|---|---|
 | `dyn=` | `mf` | a força do músico: `ppp`, `pp`, `p`, `mp`, `mf`, `f`, `ff`, `fff`, ou um número de 0 a 1. Nas [cordas da orquestra](#as-cordas-da-orquestra), muda o som: o forte é mais alto e mais brilhante. Nos outros timbres, muda o volume: cada degrau, uns 4 dB, e o `mf` é o volume de sempre. No MIDI, vai na força de cada nota |
 | `art=` | — | o jeito de tocar: `legato`, `staccato`, `marcato`, `tremolo`, `pizz` ou `mute`. O `tremolo`, o `pizz` e o `mute` soam nas [cordas da orquestra](#as-cordas-da-orquestra); nos outros timbres, valem no MIDI |
-| `midi=` | o do timbre | o instrumento da trilha no MIDI: um nome da orquestra (`violin`, `cellos`, `flute`, `horns`…) ou o número do General MIDI, de 1 a 128. O som do Ferret não muda; o `--check` passa a conferir a faixa do instrumento de verdade |
+| `midi=` | o do timbre | o instrumento de verdade, no MIDI e na partitura: um nome da orquestra (`violin`, `cellos`, `flute`, `horns`…), um dos [Muse Sounds](#os-instrumentos-dos-muse-sounds) (`piano`, `guitar`, `sax`, `choir`, `marimba`, `conga`…) ou o número do General MIDI, de 1 a 128. O som do Ferret não muda; o `--check` passa a conferir a faixa do instrumento de verdade |
+| `voice=` | — | o naipe do `midi=sax` (`soprano`, `alto`, `tenor`, `baritone`; sem ele, o alto) e do `midi=choir` (`soprano`, `alto`, `tenor`, `bass`, `women`, `men`; o coro pede o naipe): o instrumento da partitura, a faixa do `--check` e o programa do MIDI ([os Muse Sounds](#os-instrumentos-dos-muse-sounds)) |
 
 **A mesa de efeitos** (também para todos; sem escrever, nada muda):
 
@@ -583,6 +584,34 @@ O `reverb=` de partida é `0.4` na harpa, `0.45` na celesta e no glockenspiel e 
 - **Cada nota sai no mesmo volume** em toda a faixa: o Ferret mede cada altura uma vez (na harpa, cada nota, porque o dedo sorteado muda o som).
 - **O `strings`, o `pluck` e o `bell` continuam como estão.** O `midi=celesta` num `bell` também continua valendo: o som é o do `bell`, e o MIDI, o da celesta.
 
+### Os instrumentos dos Muse Sounds
+
+```text
+inst piano    keys      midi=piano                # no Ferret, o keys; na partitura, o piano dos Muse Keys
+inst sax      clarinet  midi=sax voice=tenor      # o sax tenor dos Muse Woodwinds
+inst sopranos pad       midi=choir voice=soprano  # um naipe do coro (o coro inteiro é um grupo)
+inst conga    perc      midi=conga                # a conga dos Muse Percussion, na pauta dela
+inst prato    cymbal    midi=ride                 # o prato de condução, uma peça da bateria
+group bateria : bumbo caixa chimbal prato         # a bateria numa pauta só: o Drum Kit dos Muse Sounds
+```
+
+Os Muse Sounds são as gravações que o MuseScore Studio toca, de graça pelo Muse Hub. Com estes nomes no `midi=`, a [partitura](#a-partitura-musicxml) leva o instrumento de verdade, com o nome que o MuseScore reconhece, e ele toca com o som gravado; o MIDI leva o programa do General MIDI, e o `--check` confere a faixa. **O som do Ferret não muda:** o `inst` continua tocando o timbre escrito na página e no WAV (o `keys`, o `clarinet`). Para ouvir o som gravado, o [`--musescore-check`](#a-partitura-musicxml) grava o som do MuseScore ao lado.
+
+| família | nomes | faixa | no MIDI |
+|---|---|---|---|
+| teclados | `piano` (o de cauda), `upright` (o de armário), `harpsichord` (o cravo), `wurly` (o piano elétrico), `hammond` (o órgão) | A0 a C8, A0 a C8, F1 a F6, A1 a C7, C2 a C7 | 1, 1, 7, 5, 17 |
+| guitarras | `guitar` (a elétrica), `nylon` (o violão de náilon), `steel` (o violão de aço), `ebass` (o baixo elétrico) | E2 a D6, E2 a B5, E2 a B5, E1 a G4 | 28, 25, 26, 34 |
+| sax | `sax` com `voice=soprano`, `alto` (o de sempre), `tenor` ou `baritone` | Ab3 a Eb6, C#3 a Ab5, Ab2 a Eb5, C2 a Ab4 | 65, 66, 67, 68 |
+| coro | `choir` com `voice=soprano`, `alto`, `tenor`, `bass`, `women` ou `men` | C4 a A5, F3 a F5, C3 a A4, E2 a E4, F3 a A5, E2 a A4 | 53 |
+| teclados de percussão | `marimba`, `vibraphone`, `xylophone` | A2 a C7, F3 a F6, F4 a C8 | 13, 12, 14 |
+| sopros | `englishhorn` (o corne inglês), `bassclarinet` (o clarone) | E3 a A5, C#2 a Eb5 | 70, 72 |
+| percussão (numa pauta cada) | `conga`, `bongo`, `timbales`, `cuica`, `claves`, `guiro`, `maracas`, `cabasa`, `tambourine`, `castanets`, `cowbell`, `woodblock`, `taiko`, `tamtam` | | as notas 63, 60, 65, 79, 75, 73, 70, 69, 54, 85, 56, 76, 87 e 52, no canal 10 |
+| peças da bateria | `ride` (o prato de condução), `rim` (o aro da caixa) | | as notas 51 e 37, no canal 10 |
+
+- **O naipe (`voice=`):** o sax sem `voice=` é o alto. O coro pede o naipe, e o coro inteiro é um [grupo](#group-o-acorde-repartido), com um `inst` para cada naipe (`group coro : sopranos contraltos tenores baixos`): o acorde se reparte pelas faixas. O `voice=` vale o instrumento inteiro, como o `midi=`.
+- **A percussão e a bateria** valem num instrumento de bateria (`inst conga perc midi=conga`). Cada peça da percussão ganha uma pauta na partitura. As peças da bateria (o `kick`, o `snare`, o `clap`, o `hat`, o `tom`, o `cymbal`, o `shaker`, o `perc`, e o `ride` e o `rim`) vão juntas numa pauta com o [grupo de bateria](#group-o-acorde-repartido): `group bateria : bumbo caixa chimbal`. O grupo de bateria não toca numa seção (cada peça continua com a linha dela, ou num `pattern`) e não muda o som do Ferret.
+- **O que o MuseScore toca sozinho e o que não toca:** medido no MuseScore 4.7.8 com todas as coleções, cada nome desta tabela e da orquestra toca com os Muse Sounds, menos dois, que só existem no naipe ou dentro da bateria: o contrabaixo sozinho (`contrabass`; o naipe, `basses`, toca) e o chimbal sozinho (o `hat` fora de um grupo de bateria; o `ride` também). O `--musescore-check` diz, parte por parte, quem tocou com o som básico, e o conserto.
+
 ## group: o acorde repartido
 
 ```text
@@ -592,7 +621,7 @@ section a bars=8 chords=tema
   cordas : chord x . . x . . x .    # no ritmo, como o chord
 ```
 
-O `group` junta dois instrumentos ou mais (com nota; a bateria não entra). Numa seção, a linha do grupo reparte o acorde entre eles, com as regras dos livros de orquestração:
+O `group` junta dois instrumentos ou mais, com nota. Numa seção, a linha do grupo reparte o acorde entre eles, com as regras dos livros de orquestração:
 
 - **cada um na sua faixa:** a do instrumento de verdade (`midi=`, um nome ou o número do General MIDI), ou, sem ela, a faixa boa do timbre. A ordem no grupo não importa: o mais grave é quem tem a faixa mais grave (na mesma faixa, quem vem antes no grupo fica em cima);
 - **o mais grave pega a fundamental;** os outros, a terça, a sétima e as notas de cor do acorde (a nona), e depois a quinta e a fundamental. Quando há mais instrumentos que notas, dobram a fundamental e a quinta, e a terça não dobra; quando faltam, sai a quinta;
@@ -602,6 +631,17 @@ O `group` junta dois instrumentos ou mais (com nota; a bateria não entra). Numa
 O grupo toca o `chord` (`chord hold`, `chord 1/4`, `chord x . . x`), com o `vel=`, o `gate=` e o balanço de sempre. O `oct=` fica de fora: cada um já está na sua faixa. As opções do timbre escritas na linha do grupo (`dyn=p>mf`, `art=`, `vol=`, `cut=`) valem para cada instrumento dele, e uma linha só do timbre (`cordas : dyn=f>p`) também. Um grupo vale no `with=` do `play` e numa camada (`layer`).
 
 O nome do grupo não pode ser o de um instrumento. O `--check` avisa quando o acorde não cabe nas faixas do grupo (dois instrumentos na mesma nota, ou vozes que se cruzam) e quando o grupo não toca.
+
+**O grupo de bateria** (o primeiro do grupo é bateria) junta as peças numa pauta só da [partitura](#a-partitura-musicxml), o "Drumset", que o MuseScore toca com o Drum Kit dos Muse Sounds:
+
+```text
+inst bumbo   kick
+inst caixa   snare
+inst chimbal hat  decay=0.05
+group bateria : bumbo caixa chimbal
+```
+
+Ele não toca numa seção (cada peça continua com a linha dela, ou num `pattern`), não muda o som do Ferret, e o `--check` não avisa que ele "não toca". Só entram as peças da bateria: um instrumento com nota, a percussão com pauta própria (`midi=conga`, `bassdrum`, `cymbals`, `triangle`) e o `riser` dão erro, com o conserto. No MIDI, cada peça continua na trilha dela.
 
 ## arrange: a ordem e o loop
 
@@ -941,8 +981,9 @@ ferret musica.ferret -o musica.musicxml --musescore-check   e o MuseScore Studio
 **A partitura (`-o musica.musicxml`)** leva a música escrita para um programa de partitura, como o MuseScore Studio. Ele toca a partitura com os sons dele (os Muse Sounds, as gravações de orquestra) e imprime:
 
 - **Cada instrumento na sua pauta,** na ordem da orquestra: as madeiras em cima, os metais, a percussão, a harpa e a celesta, os outros instrumentos, e as cordas embaixo, com a chave de cada família. A pauta leva o nome do `inst` e o instrumento de verdade (o da orquestra, ou o do `midi=`), que o MuseScore usa para escolher o som.
-- **A clave** vem do instrumento (o violino em sol, a viola em dó, o celo e a tuba em fá) ou, nos outros, de onde as notas caem. A harpa, a celesta, o `keys`, o `organ` e o `pad` ganham duas pautas (a nota a partir do dó central vai na de cima). Cada peça da bateria ganha uma linha só.
-- **A nota que o músico lê:** o clarinete e o trompete saem escritos um tom acima do som, a trompa uma quinta acima, o flautim e a celesta uma oitava abaixo, o glockenspiel duas, e o contrabaixo uma oitava acima, como nas partituras de verdade. A armadura de cada um acompanha (a trompa em Fá, numa música em Si bemol, leva um bemol só).
+- **A clave** vem do instrumento (o violino em sol, a viola em dó, o celo e a tuba em fá) ou, nos outros, de onde as notas caem. A harpa, a celesta, o piano, o `keys`, o `organ` e o `pad` ganham duas pautas (a nota a partir do dó central vai na de cima). Cada peça da bateria ganha uma linha só, a não ser num [grupo de bateria](#group-o-acorde-repartido): aí as peças vão juntas numa pauta de cinco linhas, o "Drumset", cada uma na sua altura e com a sua cabeça (o `x` dos pratos), com o nome do General MIDI ("Ride Cymbal 1", "Closed Hi-Hat"), que o MuseScore reconhece.
+- **Os instrumentos dos Muse Sounds** (`midi=piano`, `sax`, `choir`, `conga`…, [a lista](#os-instrumentos-dos-muse-sounds)) vão com o nome e a identidade que o MuseScore reconhece ("Tenor Saxophone", `wind.reed.saxophone.tenor`). O nome decide: com outro nome, ele cai no som básico.
+- **A nota que o músico lê:** o clarinete e o trompete saem escritos um tom acima do som, a trompa uma quinta acima, o flautim e a celesta uma oitava abaixo, o glockenspiel duas, e o contrabaixo uma oitava acima, como nas partituras de verdade. Nos dos Muse Sounds, o sax soprano um tom acima, o alto uma sexta, o tenor uma nona, o barítono uma oitava e uma sexta; a guitarra, o violão, o baixo elétrico e o tenor do coro, uma oitava acima; o corne inglês uma quinta, o clarone uma nona, e o xilofone uma oitava abaixo. A armadura de cada um acompanha (a trompa em Fá, numa música em Si bemol, leva um bemol só).
 - **O compasso, o tom e o andamento** de cada seção, e o nome da seção em cima, como letra de ensaio (a do loop leva "(loop)"). O `tempo=96>72` vira "rit." (ou "accel."), e cada tempo leva um andamento escondido, que o MuseScore toca: a partitura dura o mesmo que o Ferret.
 - **As figuras:** cada nota no tempo escrito, com a ligadura quando passa da barra; o `step=1/12` vira tercinas. Notas do mesmo instrumento que começam juntas e acabam em tempos diferentes vão em vozes separadas (até quatro por pauta). Na bateria, cada toque vai até o seguinte, sem passar do tempo dele (uma colcheia, e não uma semicolcheia com pausas).
 - **A força** (`dyn=`): as marcas de `ppp` a `fff` onde a força muda, e o sinal de crescendo (ou diminuendo) do `dyn=pp>f`, que o MuseScore toca. Quem não tem `dyn=` não ganha marca.
@@ -954,7 +995,7 @@ ferret musica.ferret -o musica.musicxml --musescore-check   e o MuseScore Studio
 **O MuseScore toca, e o Ferret mede (`--musescore-check`).** Com o `-o musica.musicxml`, o MuseScore Studio 4 grava o som da partitura em `musica_musescore.wav` (sem abrir janela), e o Ferret mede esse som ao lado do dele:
 
 ```text
-o MuseScore Studio tocou a partitura (castelo_musescore.wav, 47,2 s), com os Muse Sounds em 7 das 7 partes
+o MuseScore Studio tocou a partitura (castelo_musescore.wav, 47,2 s), com os Muse Sounds nas 7 partes
   o volume: -18,3 LUFS, pico -5,5 dBFS; o do Ferret: -16,1 LUFS, pico -1,0 dBFS (…)
   cada seção, em relação à música inteira (dB):
                       Ferret  MuseScore
@@ -966,7 +1007,15 @@ o MuseScore Studio tocou a partitura (castelo_musescore.wav, 47,2 s), com os Mus
 ```
 
 - **Cada seção, em relação à música inteira,** diz se a forma chegou lá: o crescendo, a seção forte e a fraca. Uma diferença de 2 dB ou mais aponta onde ouvir. Aqui, a abertura cresce do `pp`, e o `pp` do MuseScore é mais baixo que o do Ferret.
-- **Os Muse Sounds:** o Ferret lê no registro do MuseScore quantas partes tocaram com eles; as outras tocam com o som básico dele. Eles são de graça, pelo MuseHub.
+- **Os Muse Sounds, parte por parte:** na mesma vez, o MuseScore toca também cada parte sozinha, no primeiro compasso (ele escolhe o som pelo instrumento, não pelas notas; é coisa de meio segundo por parte), e o Ferret lê no registro dele quem tocou com os Muse Sounds. Cada parte que tocou com o som básico ganha uma linha, com o conserto; as partes com o mesmo conserto vão juntas:
+
+  ```text
+  o MuseScore Studio tocou a partitura (house_musescore.wav, 49,5 s), com os Muse Sounds em 3 das 8 partes; as outras tocaram com o som básico dele
+    chimbal (Hi-hat) e aberto (Hi-hat), com o som básico: os Muse Sounds não têm o chimbal sozinho, só dentro da bateria: junte as peças num grupo (group bateria : bumbo palma caixa chimbal aberto), que vira a pauta do Drum Kit
+    baixo, tapete e lead, com o som básico: o timbre não tem um instrumento de verdade: escreva um com midi= (piano, guitar, sax, choir, os da orquestra… a lista está na referência)
+  ```
+
+  Um instrumento que devia tocar e não tocou pede a coleção dele no Muse Hub ("confira no Muse Hub se a coleção Muse Woodwinds está instalada"). Os Muse Sounds são de graça. No `--json`, o `musescore.parts` traz cada parte, com o `muse` (verdadeiro ou falso) e o conserto.
 - **Onde está o MuseScore:** `--musescore caminho` (o programa ou a pasta dele), a variável `FERRET_MUSESCORE` ou o lugar de sempre (no Windows, `C:\Program Files\MuseScore 4\bin\MuseScore4.exe`).
 - O MuseScore leva uns segundos para abrir e gravar; o castelo, de 47 s, leva uns 10 s.
 
@@ -1133,7 +1182,7 @@ ferret - < musica.ferret             lê da entrada padrão
 | `--godot-check` | o Godot 4 abre o `.tres` (o do `-o`, ou o arquivo dado) e diz os trechos, a fila e as camadas |
 | `--ouvir` | com o `--godot-check`: o Godot toca a fila, e o Ferret compara com os trechos e mede cada troca |
 | `--godot caminho` | onde está o Godot 4 (ou a variável `FERRET_GODOT`; a `WEASEL_GODOT` também vale) |
-| `--musescore-check` | com o `-o musica.musicxml`: o MuseScore Studio toca a partitura e grava `musica_musescore.wav`; o Ferret mede o volume dele e o de cada seção, ao lado do som do Ferret ([a partitura](#a-partitura-musicxml)) |
+| `--musescore-check` | com o `-o musica.musicxml`: o MuseScore Studio toca a partitura e grava `musica_musescore.wav`; o Ferret mede o volume dele e o de cada seção, ao lado do som do Ferret, e diz quais partes tocaram com os Muse Sounds e quais com o som básico, com o conserto ([a partitura](#a-partitura-musicxml)) |
 | `--musescore caminho` | onde está o MuseScore Studio 4 (ou a variável `FERRET_MUSESCORE`; sem elas, o do lugar de sempre) |
 | `--check` | conferir sem gravar: os avisos da escrita e os do som |
 | `--contact` | a folha de conferência em PNG; `--contact folha.png` escolhe o nome (logo depois, terminando em `.png`) |

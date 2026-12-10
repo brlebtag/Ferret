@@ -941,17 +941,31 @@
   // a força, o jeito de tocar e o instrumento do MIDI: o caminho para a orquestra
   const DYN_TIP = 'a força do músico, de ppp a fff: nas cordas, nos sopros e no tímpano da orquestra (violins, horns, flute, timpani…), o som fica mais alto e mais brilhante (nos metais, ele rasga); nos outros timbres, muda o volume (cada degrau, uns 4 dB; o mf é o volume de sempre); no MIDI, vai na força de cada nota';
   const ART_TIP = 'o jeito de tocar: legato (as notas ligadas), staccato (curta), marcato (o ataque forte); nas cordas da orquestra, também o tremolo (o arco indo e voltando), o pizz (a corda beliscada) e o mute (a surdina, mais escura); nos sopros, o tremolo é o frulato (a língua que rola) e, nos metais, o mute é a surdina fanhosa; no tímpano, o tremolo é o rufo, e o staccato abafa a pele; nos outros timbres, esses três só valem no MIDI';
-  const MIDI_TIP = 'o instrumento desta trilha no MIDI (o som do Ferret não muda); com ele, o --check confere a faixa do instrumento de verdade';
+  const MIDI_TIP = 'o instrumento de verdade desta trilha, no MIDI e na partitura (o som do Ferret não muda): os da orquestra e os dos Muse Sounds (piano, guitar, sax, choir, marimba, a percussão…), que o MuseScore toca; com ele, o --check confere a faixa do instrumento de verdade';
+  const VOICE_TIP = 'o naipe do sax (soprano, alto, tenor, baritone) e do coro (soprano, alto, tenor, bass, women, men): o instrumento da partitura, a faixa do --check e o programa do MIDI';
   function playBox(box, inst, n, lk) {
     const o = inst.opts;
-    const sub = el('p', 'pNote pSub', 'Para a orquestra');
-    sub.title = 'a força (dyn=), o jeito de tocar (art=) e o instrumento do MIDI (midi=)';
+    const sub = el('p', 'pNote pSub', 'Para a orquestra e o MuseScore');
+    sub.title = 'a força (dyn=), o jeito de tocar (art=) e o instrumento de verdade, no MIDI e na partitura (midi=, voice=)';
     box.appendChild(sub);
     const dv = o.dyn !== undefined ? F.lang.dynName(o.dyn) : '';
     box.appendChild(choice('dyn', [{ value: '', label: '(mf, a de sempre)' }, ...Object.keys(F.lang.DYN)], dv, (v) => setOpt(n, 'dyn', v || null), { disabled: lk, tip: DYN_TIP }));
     box.appendChild(choice('art', [{ value: '', label: '(normal)' }, ...F.lang.ARTS], o.art || '', (v) => setOpt(n, 'art', v || null), { disabled: lk, tip: ART_TIP }));
     const names = Object.keys(inst.drum ? F.lang.MIDI_DRUM : F.lang.MIDI_INST);
-    box.appendChild(choice('midi', [{ value: '', label: '(o do timbre)' }, ...names], o.midi || '', (v) => setOpt(n, 'midi', v || null), { disabled: lk, tip: MIDI_TIP }));
+    // (o naipe vale só no sax e no coro: trocar o midi= tira o voice= que não vale mais, e o coro já começa num naipe)
+    const setMidi = (v) => edit(n, (l) => {
+      const vs = F.lang.VOICES[v];
+      let x = F.lang.setOption(l, 'midi', v || null);
+      if (!vs) x = F.lang.setOption(x, 'voice', null);
+      else if (!vs[o.voice]) x = F.lang.setOption(x, 'voice', F.lang.VOICE_DEFAULT[v] ? null : Object.keys(vs)[0]);
+      return x;
+    });
+    box.appendChild(choice('midi', [{ value: '', label: '(o do timbre)' }, ...names], o.midi || '', setMidi, { disabled: lk, tip: MIDI_TIP }));
+    const vs = F.lang.VOICES[o.midi];
+    if (vs) {
+      const def = F.lang.VOICE_DEFAULT[o.midi];
+      box.appendChild(choice('voice', [...(def ? [{ value: '', label: `(${def}, o de sempre)` }] : []), ...Object.keys(vs)], o.voice || '', (v) => setOpt(n, 'voice', v || null), { disabled: lk, tip: VOICE_TIP }));
+    }
   }
   // a mesa de efeitos do instrumento: o eco, o duck, o chorus, o crush e o drive (o echo.mix e o duck.amount só
   // aparecem com o eco e o duck escritos)

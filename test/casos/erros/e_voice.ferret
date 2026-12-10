@@ -1,0 +1,7 @@
+# espera: e_voice.ferret:3:24 erro: voice=bass: o naipe do sax é soprano, alto, tenor, baritone
+song key=C
+inst sax lead midi=sax voice=bass
+chords c : I
+section s bars=1 chords=c
+  sax : chord hold
+arrange s

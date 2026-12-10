@@ -1,0 +1,10 @@
+# espera: e_grupo_kit.ferret:7:23 erro: conga é a conga, que tem uma pauta só dela na partitura
+song key=C
+inst bumbo kick
+inst caixa snare
+inst conga perc midi=conga
+inst baixo bass
+group bateria : bumbo conga baixo caixa
+section s bars=1
+  bumbo : x . x .
+arrange s

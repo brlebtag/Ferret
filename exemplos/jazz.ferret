@@ -1,0 +1,34 @@
+# Jazz: o swing, o contrabaixo que anda, o piano no contratempo, a bateria e o sax tenor com o tema
+# O swing vai nas colcheias; o contrabaixo em pizzicato anda de semínima em semínima (walk); o prato de condução
+# e o chimbal no 2 e no 4.
+# No Ferret, o piano é o keys e o sax é o clarinete com vibrato. Na partitura (-o jazz.musicxml), o midi= escreve
+# o instrumento de verdade: o piano dos Muse Keys, o sax tenor dos Muse Woodwinds e a bateria numa pauta só (o
+# group bateria), que o MuseScore toca com o Drum Kit. O contrabaixo vai como o naipe (midi=basses): os Muse
+# Sounds não têm o contrabaixo sozinho.
+song tempo=150 key=Bb seed=7 room=1.3 swing=0.64 swing.step=1/8 target=-16
+
+inst baixo    contrabass art=pizz midi=basses vol=-1
+inst piano    keys     midi=piano decay=1.6 vol=-9
+inst sax      clarinet midi=sax voice=tenor vibrato=0.18 reverb=0.3 vol=-4
+inst conducao cymbal   midi=ride decay=0.9 tone=0.75 pan=0.35 vol=-15
+inst chimbal  hat      decay=0.05 pan=0.35 vol=-15
+inst bumbo    kick     decay=0.3 vol=-5
+
+group bateria : conducao chimbal bumbo
+
+chords standard : ii7 V7 Imaj7 VI7 | ii7 V7 Imaj7 -
+
+pattern prato step=1/8
+  conducao : x - x x x - x x  vel=0.45..0.65
+  chimbal  : . . x . . . x .
+  bumbo    : x . . . . . . .  vel=0.5
+
+pattern tema step=1/8 oct=3
+  sax : . 5 6 7 8 - 6 - | 4 - 2 3 4 5 6 4 | 3 - - - . 2 3 5 | 7 - - 6 5 - 3 - | 2 3 4 5 6 - 8 - | 7 - 5 4 3 - 2 - | 1 - - - . . . . | . . . . . . . .
+
+section a bars=16 chords=standard
+  baixo : walk 1/4 oct=2
+  piano : chord . . . x . . x . oct=4 gate=0.55 vel=0.35..0.55
+  play prato tema
+
+arrange a loop=a

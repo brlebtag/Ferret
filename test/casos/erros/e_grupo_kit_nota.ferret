@@ -1,0 +1,9 @@
+# espera: e_grupo_kit_nota.ferret:6:23 erro: baixo tem nota, e bumbo é bateria: o grupo de bateria junta só as peças da bateria
+song key=C
+inst bumbo kick
+inst caixa snare
+inst baixo bass
+group bateria : bumbo baixo caixa
+section s bars=1
+  bumbo : x . x .
+arrange s

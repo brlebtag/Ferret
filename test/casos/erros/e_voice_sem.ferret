@@ -1,0 +1,7 @@
+# espera: e_voice_sem.ferret:3:15 erro: midi=choir: diga o naipe com voice= (soprano, alto, tenor, bass, women, men)
+song key=C
+inst coro pad midi=choir
+chords c : I
+section s bars=1 chords=c
+  coro : chord hold
+arrange s

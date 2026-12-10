@@ -1,0 +1,7 @@
+# saída: 0
+test/out/comando-muse.musicxml: a partitura, 12 partes e 220 notas, 4 compassos de 4/4, no tom de F, a 110 batidas por minuto
+  as pautas: piano (Piano, em duas pautas), guitarra (Electric Guitar, a escrita uma oitava acima), baixo (Electric Bass, a escrita uma oitava acima), sax (Tenor Saxophone, a escrita uma nona acima), marimba (Marimba, em duas pautas), sopranos (Soprano), altos (Alto), tenores (Tenor, a escrita uma oitava acima) e baixos (Bass)
+  a bateria numa pauta (o Drumset, que o MuseScore toca com o Drum Kit dos Muse Sounds): bateria, com bumbo, caixa e chimbal
+  a percussão, numa linha cada: conga (Congas) e cowbell (Cowbell)
+  as notas vão na grade: o balanço (swing=) e o tempo solto (loose=) saem retos, e a partitura diz "Swing" em cima
+  o timbre, a sala e os efeitos ficam no Ferret: o programa de partitura toca com os sons dele

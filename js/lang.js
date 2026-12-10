@@ -26,7 +26,7 @@
   const SYNTH_OPTS = ['wave', 'voices', 'detune', 'width', 'duty', 'attack', 'decay', 'sustain', 'release', 'cut', 'res', 'env', 'glide', 'vibrato'];
   const FM_OPTS = ['ratio', 'index', 'attack', 'decay', 'sustain', 'release', 'vibrato'];
   const INST_OPTS = {
-    common: ['vol', 'pan', 'reverb', 'dyn', 'art', 'midi', 'lfo', 'chop'],
+    common: ['vol', 'pan', 'reverb', 'dyn', 'art', 'midi', 'voice', 'lfo', 'chop'],
     pluck: ['decay', 'bright'],
     bell: ['decay', 'bright'],
     pad: ['voices', 'detune', 'attack', 'release', 'cut', 'res', 'width'],
@@ -139,15 +139,52 @@
     trombone: [57, 40, 74, 'o trombone'], trombones: [57, 40, 74, 'os trombones'], tuba: [58, 26, 65, 'a tuba'],
     timpani: [47, 38, 60, 'o tímpano'], celesta: [8, 60, 108, 'a celesta'], glockenspiel: [9, 79, 108, 'o glockenspiel'], chimes: [14, 60, 77, 'os sinos'],
   };
+  // os instrumentos dos Muse Sounds (o plano todos-os-estilos, etapa 2): no Ferret, o som é o do timbre escrito; na
+  // partitura, o MuseScore toca o instrumento de verdade. [programa do General MIDI (0 a 127), a faixa, o nome]
+  const ORCH_MIDI = Object.keys(MIDI_INST);
+  Object.assign(MIDI_INST, {
+    piano: [0, 21, 108, 'o piano'], upright: [0, 21, 108, 'o piano de armário'], harpsichord: [6, 29, 89, 'o cravo'],
+    wurly: [4, 33, 96, 'o piano elétrico'], hammond: [16, 36, 96, 'o órgão Hammond'],
+    guitar: [27, 40, 86, 'a guitarra'], nylon: [24, 40, 83, 'o violão de náilon'], steel: [25, 40, 83, 'o violão de aço'], ebass: [33, 28, 67, 'o baixo elétrico'],
+    sax: [65, 49, 80, 'o sax alto'], choir: [52, 40, 81, 'o coro'],
+    marimba: [12, 45, 96, 'a marimba'], vibraphone: [11, 53, 89, 'o vibrafone'], xylophone: [13, 65, 108, 'o xilofone'],
+    englishhorn: [69, 52, 81, 'o corne inglês'], bassclarinet: [71, 37, 75, 'o clarone'],
+  });
+  // o naipe (voice=) do sax e do coro: o programa, a faixa e o nome de cada um. O sax sem voice= é o alto; o coro
+  // pede o naipe (o MuseScore não tem o coro inteiro numa pauta: ele escolhe um naipe sozinho)
+  const VOICES = {
+    sax: { soprano: [64, 56, 87, 'o sax soprano'], alto: [65, 49, 80, 'o sax alto'], tenor: [66, 44, 75, 'o sax tenor'], baritone: [67, 36, 68, 'o sax barítono'] },
+    choir: { soprano: [52, 60, 81, 'as sopranos'], alto: [52, 53, 77, 'as contraltos'], tenor: [52, 48, 69, 'os tenores'], bass: [52, 40, 64, 'os baixos do coro'],
+      women: [52, 53, 81, 'as vozes femininas'], men: [52, 40, 69, 'as vozes masculinas'] },
+  };
+  const VOICE_DEFAULT = { sax: 'alto' };
+  // o instrumento de verdade de um inst: o do midi= com nome (com o naipe), ou o do tipo da orquestra. null: nenhum
+  function realInst(inst) {
+    const m = inst.opts.midi;
+    if (VOICES[m]) return VOICES[m][inst.opts.voice || VOICE_DEFAULT[m]] || null;
+    return MIDI_INST[m] || (m === undefined ? MIDI_INST[inst.type] : null) || null;
+  }
   // a faixa de um instrumento: a do instrumento de verdade (o nome no midi=, ou o número do mesmo programa), ou a boa do timbre
   function rangeOf(inst) {
     const m = inst.opts.midi;
-    const mi = MIDI_INST[m] || (/^\d+$/.test(String(m)) ? Object.values(MIDI_INST).find((x) => x[0] === Number(m) - 1) : null) || (m === undefined ? MIDI_INST[inst.type] : null);
+    // (o número do General MIDI vale a faixa de um instrumento da orquestra com o mesmo programa)
+    const mi = realInst(inst) || (/^\d+$/.test(String(m)) ? ORCH_MIDI.map((k) => MIDI_INST[k]).find((x) => x[0] === Number(m) - 1) : null);
     return mi ? [mi[1], mi[2]] : RANGE[inst.type];
   }
   for (const t in ORCH) RANGE[t] = MIDI_INST[t].slice(1, 3);
   for (const t of ['timpani', 'harp', 'celesta', 'glockenspiel', 'chimes']) RANGE[t] = MIDI_INST[t].slice(1, 3);
   const MIDI_DRUM = { bassdrum: [35, 'o bumbo da orquestra'], cymbals: [49, 'os pratos'], triangle: [81, 'o triângulo'] };
+  const ORCH_DRUMS = Object.keys(MIDI_DRUM);
+  // a percussão dos Muse Sounds: cada uma é um instrumento na partitura (e a nota dela no canal 10 do MIDI)
+  const PERC_MUSE = {
+    conga: [63, 'a conga'], bongo: [60, 'o bongô'], timbales: [65, 'os timbales'], cuica: [79, 'a cuíca'], claves: [75, 'as claves'],
+    guiro: [73, 'o güiro'], maracas: [70, 'as maracas'], cabasa: [69, 'a cabaça'], tambourine: [54, 'a pandeirola'], castanets: [85, 'as castanholas'],
+    cowbell: [56, 'o cowbell'], woodblock: [76, 'o bloco de madeira'], taiko: [87, 'o taiko'], tamtam: [52, 'o tam-tam'],
+  };
+  // as peças da bateria que o timbre não escolhe sozinho: elas vão na pauta da bateria (o grupo), e o timbre de
+  // cada uma é o do exemplo do erro
+  const KIT_MIDI = { ride: [51, 'o prato de condução', 'cymbal'], rim: [37, 'o aro da caixa', 'snare'] };
+  Object.assign(MIDI_DRUM, PERC_MUSE, KIT_MIDI);
   // as opções do timbre numa seção: as da mistura mudam como um botão girando; as do filtro andam dentro da nota.
   // A força (dyn=) também é da mistura, nos timbres de hoje: ela muda o volume
   const MIX_KEYS = ['vol', 'pan', 'reverb', 'echo.mix', 'dyn'];
@@ -673,13 +710,14 @@
             if (miss) warn(ln, opts['@art'], miss);
             continue;
           }
+          if (k === 'voice') { o[k] = String(opts[k]); continue; }
           if (k === 'midi') {
             const w = String(opts[k]), drum = DRUMS.has(type);
             const n = /^\d+$/.test(w) ? Number(w) : NaN;
             if (drum ? !MIDI_DRUM[w] : !MIDI_INST[w] && !(n >= 1 && n <= 128)) {
-              fail(ln, opts['@midi'], drum ? `midi=${w}: na bateria, o midi= é uma peça da orquestra: ${Object.keys(MIDI_DRUM).join(', ')}`
-                : MIDI_DRUM[w] ? `midi=${w}: ${MIDI_DRUM[w][1]} não ${/^(os|as) /.test(MIDI_DRUM[w][1]) ? 'têm' : 'tem'} nota: vai num instrumento de bateria (inst ${name} kick midi=${w})`
-                  : `midi=${w}: use um instrumento da orquestra (${Object.keys(MIDI_INST).join(', ')}) ou o número do General MIDI, de 1 a 128`);
+              fail(ln, opts['@midi'], drum ? `midi=${w}: na bateria, o midi= é uma peça da orquestra (${ORCH_DRUMS.join(', ')}), da bateria (${Object.keys(KIT_MIDI).join(', ')}) ou da percussão dos Muse Sounds (${Object.keys(PERC_MUSE).join(', ')})`
+                : MIDI_DRUM[w] ? `midi=${w}: ${MIDI_DRUM[w][1]} não ${/^(os|as) /.test(MIDI_DRUM[w][1]) ? 'têm' : 'tem'} nota: vai num instrumento de bateria (inst ${name} ${PERC_MUSE[w] ? 'perc' : KIT_MIDI[w] ? KIT_MIDI[w][2] : 'kick'} midi=${w})`
+                  : `midi=${w}: use um instrumento da orquestra (${ORCH_MIDI.join(', ')}), um dos Muse Sounds (${Object.keys(MIDI_INST).filter((x) => !ORCH_MIDI.includes(x)).join(', ')}) ou o número do General MIDI, de 1 a 128`);
             }
             o[k] = w;
             continue;
@@ -693,6 +731,16 @@
           }
           if (!waveOk(opts[k])) fail(ln, opts['@wave'] || ws[2].col, `wave=${opts[k]}: as ondas são ${WAVES.join(', ')}; duas juntas com + (wave=saw+square)`);
           o[k] = String(opts[k]);
+        }
+        // o naipe (voice=): só no sax e no coro dos Muse Sounds; o coro pede o naipe
+        if (o.voice !== undefined || o.midi === 'choir') {
+          const vs = VOICES[o.midi];
+          if (o.voice !== undefined && !vs) {
+            fail(ln, opts['@voice'], /^\d+$/.test(o.voice) ? `voice=${o.voice}: o número de vozes do timbre é voices= (voices=${o.voice}). O voice= é o naipe do sax e do coro: midi=sax voice=tenor`
+              : `voice=${o.voice}: o naipe vale com midi=sax (${Object.keys(VOICES.sax).join(', ')}) e com midi=choir (${Object.keys(VOICES.choir).join(', ')})`);
+          }
+          if (o.voice !== undefined && !vs[o.voice]) fail(ln, opts['@voice'], `voice=${o.voice}: o naipe ${o.midi === 'sax' ? 'do sax' : 'do coro'} é ${Object.keys(vs).join(', ')}`);
+          if (o.midi === 'choir' && o.voice === undefined) fail(ln, opts['@midi'], `midi=choir: diga o naipe com voice= (${Object.keys(VOICES.choir).join(', ')}). O coro inteiro é um grupo, com um inst para cada naipe: group coro : sopranos contraltos tenores baixos`);
         }
         const cols = Object.fromEntries(Object.keys(o).map((k) => [k, opts['@' + k]]));
         if (STAGE[type]) for (const k of ['pan', 'reverb']) if (o[k] === undefined) o[k] = STAGE[type][k];
@@ -851,6 +899,22 @@
     for (const name in groups) {
       const gr = groups[name];
       if (insts[name]) fail(gr.line, gr.col, `o grupo ${name} tem o nome de um instrumento (linha ${insts[name].line}): dê outro nome a um dos dois`);
+      // o grupo de bateria (o primeiro do grupo é bateria): as peças juntas numa pauta da partitura (o Drum Kit dos
+      // Muse Sounds). O som não muda
+      const first = insts[gr.members[0].w];
+      if (first && first.drum) {
+        for (const x of gr.members) {
+          const inst = insts[x.w];
+          if (!inst) fail(gr.line, x.col, `o instrumento ${x.w} não existe. Crie com: inst ${x.w} kick`);
+          if (!inst.drum) fail(gr.line, x.col, `${x.w} tem nota, e ${gr.members[0].w} é bateria: o grupo de bateria junta só as peças da bateria, numa pauta da partitura. Tire ${x.w} do grupo ${name}`);
+          const own = inst.opts.midi !== undefined && !KIT_MIDI[inst.opts.midi] ? inst.opts.midi : MIDI_DRUM[inst.type] ? inst.type : null;
+          const nm = MIDI_DRUM[own] && MIDI_DRUM[own][1], art = nm && nm.split(' ')[0];
+          if (own) fail(gr.line, x.col, `${x.w} é ${nm}, que ${/s$/.test(art) ? 'têm' : 'tem'} uma pauta só ${{ o: 'dele', a: 'dela', os: 'deles', as: 'delas' }[art] || 'dele'} na partitura. O grupo de bateria junta as peças da bateria (kick, snare, clap, hat, tom, cymbal, shaker, perc): tire ${x.w} do grupo ${name}`);
+          if (inst.type === 'riser') fail(gr.line, x.col, `${x.w} é um riser, que não tem nota na partitura: tire ele do grupo ${name}`);
+        }
+        gr.kit = true;
+        continue;
+      }
       gr.voices = gr.members.map((x, i) => {
         const inst = insts[x.w];
         if (!inst) fail(gr.line, x.col, `o instrumento ${x.w} não existe. Crie com: inst ${x.w} strings midi=violins`);
@@ -911,6 +975,7 @@
     const expandGroups = (items) => items.flatMap((it) => {
       const gr = it.kind !== 'play' && !insts[it.inst] && groups[it.inst];
       if (!gr) return [it];
+      if (gr.kit) fail(it.line, it.instCol, `o grupo ${gr.name} é de bateria: ele junta as peças numa pauta da partitura, e não toca numa seção. Escreva a linha de cada peça (${gr.members[0].w} : x . x .), ou um pattern`);
       used.groups.add(gr.name);
       return gr.voices.map((v, idx) => Object.assign({}, it, { inst: v.name, grp: gr, idx }));
     });
@@ -1236,14 +1301,14 @@
         const inst = insts[it.inst];
         if (!inst) fail(it.line, it.instCol, `o instrumento ${it.inst} não existe. Crie com: inst ${it.inst} pad`);
         // as opções do timbre escritas aqui valem só nesta seção; com a>b, vão de a até b ao longo dela
-        const tone = [...new Set(INST_OPTS.common.concat(INST_OPTS[inst.type], FX_SECTION))].filter((k) => k !== 'midi');
+        const tone = [...new Set(INST_OPTS.common.concat(INST_OPTS[inst.type], FX_SECTION))].filter((k) => k !== 'midi' && k !== 'voice');
         const genOpts = it.kind === 'gen' ? ['oct', 'vel', 'gate'].concat(FEEL) : [];
         for (const k of Object.keys(it.opts)) {
           if (k[0] === '@' || genOpts.includes(k)) continue;
           const col = it.opts['@' + k];
           if (!tone.includes(k)) {
             const where = it.grp ? `de cada instrumento do grupo ${it.grp.name}` : `do inst ${it.inst}`;
-            if (occ[sx.w] === 1 && k === 'midi') warn1(it.line, col, `o midi= vale o instrumento inteiro: escreva na linha ${where}`);
+            if (occ[sx.w] === 1 && (k === 'midi' || k === 'voice')) warn1(it.line, col, `o ${k}= vale o instrumento inteiro: escreva na linha ${where}`);
             else if (occ[sx.w] === 1 && FX_OPTS.includes(k)) warn1(it.line, col, `a opção ${k}= vale o instrumento inteiro: escreva na linha ${where}. Numa seção, da mesa de efeitos, só o echo.mix=, o drive= e o crush=`);
             else if (occ[sx.w] === 1) warn1(it.line, col, ['oct', 'vel', 'gate'].concat(FEEL).includes(k) ? `a opção ${k}= só vale numa linha com gerador (chord, arp, root); ela é ignorada` : `a opção ${k}= não existe aqui; ela é ignorada. Use as do gerador (oct, vel, gate, swing, loose) ou as do timbre ${inst.type}: ${tone.join(', ')}`);
             continue;
@@ -1435,7 +1500,7 @@
       const why = !m ? `nenhuma seção tem play ${n}` : c ? `a escolha da linha ${c.line} não tem a versão ${m[2]}` : `falta escolher a versão: choose ${m[1]} a ${m[2]}`;
       warn(patterns[n].line, patterns[n].col, `o pattern ${n} não toca: ${why}`);
     }
-    for (const n in groups) if (!used.groups.has(n)) warn(groups[n].line, groups[n].col, `o grupo ${n} não toca: nenhuma seção tem uma linha dele (${n} : chord hold)`);
+    for (const n in groups) if (!used.groups.has(n) && !groups[n].kit) warn(groups[n].line, groups[n].col, `o grupo ${n} não toca: nenhuma seção tem uma linha dele (${n} : chord hold)`);
     for (const n in chooses) if (!used.chooses.has(n)) warn(chooses[n].line, chooses[n].col, `a escolha ${n} não toca: nenhuma seção tem play ${n}`);
     // as notas e os pedidos além do fim (o arrange pode ter encolhido)
     for (const t of notes) {
@@ -1450,7 +1515,7 @@
     const seen = new Set();
     for (const e of events) {
       if (e.midi === null) continue;
-      const type = insts[e.inst].type, mi = MIDI_INST[insts[e.inst].opts.midi] || (insts[e.inst].opts.midi === undefined ? MIDI_INST[type] : null), r = mi ? [mi[1], mi[2]] : RANGE[type];
+      const type = insts[e.inst].type, mi = realInst(insts[e.inst]), r = mi ? [mi[1], mi[2]] : RANGE[type];
       if (!r || (e.midi >= r[0] && e.midi <= r[1])) continue;
       const k = `${e.line}|${e.inst}`;
       if (seen.has(k)) continue;
@@ -1765,5 +1830,5 @@
   // onde acaba uma seção
   const secEnd = (score, s) => (score.tempoMap ? s.end : s.start + s.bars * score.barWn);
 
-  F.lang = { LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
+  F.lang = { LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
 })(globalThis.Ferret = globalThis.Ferret || {});

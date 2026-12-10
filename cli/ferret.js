@@ -32,7 +32,9 @@ uso:
   ferret godot/trilha.tres --godot-check   o Godot abre a música e diz como entendeu; com --ouvir, toca e compara
   ferret musica.ferret -o musica.musicxml   a partitura: cada instrumento na sua pauta, com a clave, o tom, a força
                                        (p, f, os crescendos) e os jeitos de tocar, para o MuseScore Studio tocar e
-                                       imprimir; com --musescore-check, o MuseScore toca e o Ferret mede o som dele
+                                       imprimir; o midi= escreve o instrumento de verdade (os da orquestra e os dos
+                                       Muse Sounds: piano, guitar, sax, choir…), e o group de bateria junta as
+                                       peças numa pauta; com --musescore-check, o MuseScore toca e o Ferret mede
   ferret musica.ferret --check         só confere: lê, calcula o som e mostra os avisos (não grava nada)
   ferret musica.ferret --contact       a folha de conferência, musica.png (e os avisos)
   ferret musica.ferret --info          a música em números: seções, volume, cada instrumento e onde ele soa
@@ -59,7 +61,8 @@ opções:
   --godot caminho  onde está o Godot 4 (ou a variável FERRET_GODOT; a WEASEL_GODOT também vale)
   --musescore-check  com o -o .musicxml: o MuseScore Studio toca a partitura (com os Muse Sounds, se estiverem
                    instalados) e grava musica_musescore.wav; o Ferret mede o volume dele e o de cada seção, ao lado
-                   do som do Ferret, e diz quantas partes tocaram com os Muse Sounds
+                   do som do Ferret, e diz quais partes tocaram com os Muse Sounds e quais com o som básico
+                   dele, cada uma com o conserto (a coleção que falta, o instrumento de verdade no midi=)
   --musescore caminho  onde está o MuseScore Studio 4 (ou a variável FERRET_MUSESCORE; sem elas, o do lugar de sempre)
   --check          conferir sem gravar: os avisos do código e os do som (instrumento que mal se ouve,
                    instrumentos que brigam, limitador apertando, estalo na emenda do loop)
@@ -510,15 +513,17 @@ function writeScore(text, label, out, { quiet, asJson, doc, finish, failed, say,
   try { fs.writeFileSync(out, r.text); } catch (e) { console.error(`ferret: não consegui gravar ${out}: ${e.message}`); return 1; }
   const notes = r.parts.reduce((s, x) => s + x.notes, 0), song = score.song;
   doc.partitura = { path: out, bars: r.bars, parts: r.parts, skipped: r.skipped };
-  const TR = { '-2': 'a escrita um tom acima', '-7': 'a escrita uma quinta acima', '12': 'a escrita uma oitava abaixo', '-12': 'a escrita uma oitava acima', '24': 'a escrita duas oitavas abaixo' };
+  const TR = { '-2': 'a escrita um tom acima', '-7': 'a escrita uma quinta acima', '-9': 'a escrita uma sexta acima', '12': 'a escrita uma oitava abaixo', '-12': 'a escrita uma oitava acima',
+    '-14': 'a escrita uma nona acima', '-21': 'a escrita uma oitava e uma sexta acima', '24': 'a escrita duas oitavas abaixo' };
   if (!quiet) {
     say(`${out}: a partitura, ${r.parts.length} parte${r.parts.length > 1 ? 's' : ''} e ${notes} nota${notes > 1 ? 's' : ''}, ${r.bars} compasso${r.bars > 1 ? 's' : ''} de ${song.meter.join('/')}, no tom de ${song.key.name}, a ${song.tempo} batidas por minuto${score.sections.some((s) => s.tempo) ? ' (e o andamento de cada seção)' : ''}`);
     const desc = (p) => {
       const what = [p.instrument !== p.name ? p.instrument : null, p.clef === 'GF' ? 'em duas pautas' : null, p.transpose ? TR[String(p.transpose[1] + 12 * p.transpose[2])] : null].filter(Boolean);
       return what.length ? `${p.name} (${what.join(', ')})` : p.name;
     };
-    const melodic = r.parts.filter((p) => !p.drum), drums = r.parts.filter((p) => p.drum);
+    const melodic = r.parts.filter((p) => !p.drum), drums = r.parts.filter((p) => p.drum && !p.kit), kits = r.parts.filter((p) => p.kit);
     if (melodic.length) say(`  as pautas: ${andList(melodic.map(desc))}`);
+    for (const p of kits) say(`  a bateria numa pauta (o Drumset, que o MuseScore toca com o Drum Kit dos Muse Sounds): ${p.name}, com ${andList(p.kit)}`);
     if (drums.length) say(`  a percussão, numa linha cada: ${andList(drums.map(desc))}`);
     const dyn = r.parts.filter((p) => p.dyn);
     if (dyn.length) say(`  a força (dyn=) vira as marcas (p, f) e os sinais de crescendo: ${andList(dyn.map((p) => p.name))}`);
@@ -531,13 +536,21 @@ function writeScore(text, label, out, { quiet, asJson, doc, finish, failed, say,
   const res = F.render.render(score, { loop: false });
   const wav = path.join(path.dirname(out), `${name}_musescore.wav`);
   let c;
-  try { c = MS.check(out, wav, score, res, { musescore: exe }); } catch (e) { console.error(`ferret: --musescore-check: ${e.message}`); return 1; }
+  // (as peças que podem ir na pauta da bateria: as da bateria sem pauta própria)
+  const kit = Object.values(score.insts).filter((i) => i.drum && i.type !== 'riser' && i.opts.midi === undefined && !F.lang.MIDI_DRUM[i.type]).map((i) => i.name);
+  try { c = MS.check(out, wav, score, res, { musescore: exe, kit }); } catch (e) { console.error(`ferret: --musescore-check: ${e.message}`); return 1; }
   const m = res.master, fmt1 = (v) => (v === null || !Number.isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${fmt(v)}`);
-  doc.musescore = { wav, sec: c.sec, museSounds: c.museSounds, parts: r.parts.length, lufs: c.lufs, peak: c.peak, ferret: { lufs: m.lufs, peak: m.peak }, sections: c.sections };
-  const ms = c.museSounds === null ? 'sem saber quantas partes usaram os Muse Sounds (não achei o registro do MuseScore)'
-    : c.museSounds === 0 ? 'com o som básico dele: os Muse Sounds não tocaram (instale pelo MuseHub, de graça, e confira de novo)'
-      : `com os Muse Sounds em ${Math.min(c.museSounds, r.parts.length)} das ${r.parts.length} partes${c.museSounds < r.parts.length ? ' (as outras, com o som básico dele)' : ''}`;
+  doc.musescore = { wav, sec: c.sec, museSounds: c.museSounds, parts: c.parts, lufs: c.lufs, peak: c.peak, ferret: { lufs: m.lufs, peak: m.peak }, sections: c.sections };
+  const n = c.parts.length, basic = c.parts.filter((p) => p.muse === false);
+  const ms = c.museSounds === null ? 'sem saber quais partes usaram os Muse Sounds (não achei o registro do MuseScore)'
+    : c.museSounds === 0 ? 'com o som básico dele: os Muse Sounds não tocaram (instale pelo Muse Hub, de graça, e confira de novo)'
+      : c.museSounds === n ? `com os Muse Sounds ${n > 1 ? `nas ${n} partes` : 'na parte'}`
+        : `com os Muse Sounds em ${c.museSounds} das ${n} partes; ${basic.length > 1 ? 'as outras tocaram' : 'a outra tocou'} com o som básico dele`;
   say(`o MuseScore Studio tocou a partitura (${wav}, ${fmt(c.sec)} s), ${ms}`);
+  // as partes do som básico, juntas pelo conserto
+  const byFix = new Map();
+  for (const p of basic) byFix.set(p.advice, (byFix.get(p.advice) || []).concat(p));
+  if (c.museSounds) for (const [fix, ps] of byFix) say(`  ${andList(ps.map((p) => `${p.name}${p.instrument && p.instrument !== p.name ? ` (${p.instrument})` : ''}`))}, com o som básico: ${fix}`);
   const gain = m.lufs - c.lufs;
   say(`  o volume: ${fmt(c.lufs)} LUFS, pico ${fmt(c.peak)} dBFS; o do Ferret: ${fmt(m.lufs)} LUFS, pico ${fmt(m.peak)} dBFS${Math.abs(gain) >= 1 ? ` (no volume do Ferret, o som do MuseScore precisa de ${gain > 0 ? '+' : ''}${fmt(gain)} dB)` : ''}`);
   say('  cada seção, em relação à música inteira (dB):');

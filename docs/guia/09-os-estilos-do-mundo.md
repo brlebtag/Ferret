@@ -1,6 +1,6 @@
 # 9. Os estilos do mundo
 
-O [capítulo 7](07-outros-estilos.md) fez o lo-fi, a pista, o chiptune e a bossa com o que o Ferret sempre teve. Este capítulo vai mais longe, e cresce a cada versão: cada estilo novo traz o que ele pede de diferente. Começa pela música eletrônica, em que o som se mexe no tempo da música.
+O [capítulo 7](07-outros-estilos.md) fez o lo-fi, a pista, o chiptune e a bossa com o que o Ferret sempre teve. Este capítulo vai mais longe, e cresce a cada versão: cada estilo novo traz o que ele pede de diferente. Começa pela música eletrônica, em que o som se mexe no tempo da música, e depois vai ao MuseScore, com os instrumentos gravados dos Muse Sounds: o jazz.
 
 ## O som que balança: o trance
 
@@ -179,3 +179,55 @@ O recorte age antes da sala e do eco: o som fecha, e a cauda deles continua.
 - **O `--at 9`** diz quantas voltas cada balanço dá no compasso 9: "baixo cut=250~2400@1/8, neste compasso 8 voltas".
 - **O `--diff`** diz quando um balanço mudou: "baixo cut=: 200~3000@1/16 square → 200~3000@1/8 square".
 - **No estúdio**, o instrumento ganha o quadro "O balanço e o recorte" (o `lfo=` e o `chop=`); a opção que balança vira um campo de texto, onde se escreve o balanço inteiro.
+
+## Os Muse Sounds: o jazz no MuseScore
+
+O piano, o sax e a bateria de jazz ainda não têm uma conta no Ferret: aqui, o piano é o `keys` e o sax é o clarinete com vibrato. Mas o MuseScore Studio tem os dois gravados, nos Muse Sounds (de graça, pelo Muse Hub). O `midi=` escreve na [partitura](08-orquestra.md#para-o-musescore) o instrumento de verdade, e o MuseScore toca com o som gravado:
+
+```ferret
+# Jazz: o swing, o contrabaixo que anda, o piano no contratempo, a bateria e o sax tenor com o tema
+song tempo=150 key=Bb seed=7 room=1.3 swing=0.64 swing.step=1/8 target=-16
+
+inst baixo    contrabass art=pizz midi=basses vol=-1
+inst piano    keys     midi=piano decay=1.6 vol=-9
+inst sax      clarinet midi=sax voice=tenor vibrato=0.18 reverb=0.3 vol=-4
+inst conducao cymbal   midi=ride decay=0.9 tone=0.75 pan=0.35 vol=-15
+inst chimbal  hat      decay=0.05 pan=0.35 vol=-15
+inst bumbo    kick     decay=0.3 vol=-5
+
+group bateria : conducao chimbal bumbo
+
+chords standard : ii7 V7 Imaj7 VI7 | ii7 V7 Imaj7 -
+
+pattern prato step=1/8
+  conducao : x - x x x - x x  vel=0.45..0.65
+  chimbal  : . . x . . . x .
+  bumbo    : x . . . . . . .  vel=0.5
+
+pattern tema step=1/8 oct=3
+  sax : . 5 6 7 8 - 6 - | 4 - 2 3 4 5 6 4 | 3 - - - . 2 3 5 | 7 - - 6 5 - 3 - | 2 3 4 5 6 - 8 - | 7 - 5 4 3 - 2 - | 1 - - - . . . . | . . . . . . . .
+
+section a bars=16 chords=standard
+  baixo : walk 1/4 oct=2
+  piano : chord . . . x . . x . oct=4 gate=0.55 vel=0.35..0.55
+  play prato tema
+
+arrange a loop=a
+```
+
+- **`midi=piano` e `midi=sax voice=tenor`:** na partitura, o piano dos Muse Keys e o sax tenor dos Muse Woodwinds, escrito uma nona acima, como o músico lê. O `voice=` é o naipe: o sax `soprano`, `alto` (o de sempre), `tenor` ou `baritone`, e o coro (`midi=choir`), que pede o naipe. No Ferret, o som não muda.
+- **`group bateria : conducao chimbal bumbo`:** o grupo de bateria junta as peças numa pauta só, o "Drumset", que o MuseScore toca com o Drum Kit. Ele não toca numa seção: cada peça continua no `pattern`. O `midi=ride` faz do prato o de condução (o de sempre é o de ataque).
+- **`midi=basses`:** os Muse Sounds não têm o contrabaixo sozinho, só o naipe; com o `contrabass` sem o `midi=`, o MuseScore tocaria o baixo com o som básico dele.
+- **Os outros nomes:** os teclados (`upright`, `harpsichord`, `wurly`, `hammond`), as guitarras (`guitar`, `nylon`, `steel`, `ebass`), a marimba, o vibrafone e o xilofone, o corne inglês e o clarone, e a percussão de cada pauta (`conga`, `bongo`, `timbales`, `cuica`, `claves`, `guiro`, `maracas`, `tambourine`, `cowbell`…). A [referência](referencia.md#os-instrumentos-dos-muse-sounds) tem a lista, com a faixa de cada um, que o `--check` confere.
+
+Para ouvir o MuseScore tocar e saber se cada parte usou os Muse Sounds:
+
+```text
+ferret jazz.ferret -o jazz.musicxml --musescore-check
+```
+
+```text
+o MuseScore Studio tocou a partitura (jazz_musescore.wav, 28,6 s), com os Muse Sounds nas 4 partes
+```
+
+Quando uma parte toca com o som básico, o Ferret diz qual e o conserto: o timbre sem instrumento de verdade pede um `midi=`; o chimbal sozinho pede o grupo de bateria; o instrumento que devia tocar e não tocou pede a coleção dele no Muse Hub.

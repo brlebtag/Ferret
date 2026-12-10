@@ -1,0 +1,7 @@
+# espera: e_voice_onde.ferret:3:29 erro: voice=tenor: o naipe vale com midi=sax (soprano, alto, tenor, baritone) e com midi=choir
+song key=C
+inst flauta lead midi=flute voice=tenor
+chords c : I
+section s bars=1 chords=c
+  flauta : chord hold
+arrange s

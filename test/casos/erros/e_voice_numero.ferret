@@ -1,0 +1,7 @@
+# espera: e_voice_numero.ferret:3:30 erro: voice=3: o número de vozes do timbre é voices= (voices=3)
+song key=C
+inst tapete pad midi=violins voice=3
+chords c : I
+section s bars=1 chords=c
+  tapete : chord hold
+arrange s

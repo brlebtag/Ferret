@@ -24,7 +24,7 @@ const ROOT = path.join(__dirname, '..');
 const REF = path.join(__dirname, 'ref', 'saidas', 'saidas.json');
 const UPDATE = process.argv.includes('--update');
 const STEMS = ['test/casos/mesa.ferret', 'test/casos/eletronica.ferret'];
-const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', 'test/casos/eletronica.ferret', 'test/casos/forca.ferret', 'test/casos/grupo.ferret', 'test/casos/cordas.ferret', 'test/casos/sopros.ferret', 'test/casos/percussao.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
+const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', 'test/casos/eletronica.ferret', 'test/casos/forca.ferret', 'test/casos/grupo.ferret', 'test/casos/cordas.ferret', 'test/casos/sopros.ferret', 'test/casos/percussao.ferret', 'test/casos/muse.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
 const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
 const ref = UPDATE || !fs.existsSync(REF) ? { stems: {}, midi: {}, musicxml: {} } : JSON.parse(fs.readFileSync(REF, 'utf8'));
 const got = { stems: {}, midi: {}, musicxml: {} };
@@ -212,7 +212,8 @@ for (const file of MIDI) {
   check(marks.length === score.sections.length && marks.every((m, i) => m.startsWith(score.sections[i].name)), `${name}.musicxml: as seções em cima são ${marks.join(', ')}`);
   const tempos = []; // o andamento escrito: { u (divisões), q (semínimas por minuto) }
   x.parts.forEach((p, k) => {
-    const info = r.parts[k], inst = score.insts[info.name];
+    // (a pauta da bateria de um grupo: as notas das peças, cada uma com o instrumento dela, o da nota do General MIDI)
+    const info = r.parts[k], inst = info.kit ? { drum: true } : score.insts[info.name];
     check(x.list[k].name === info.name, `${name}.musicxml: a parte ${p.id} chama ${x.list[k].name}, e devia ser ${info.name}`);
     check(p.measures.length === score.bars.length, `${name}.musicxml: ${info.name} tem ${p.measures.length} compassos, e a música ${score.bars.length}`);
     const tr = info.transpose ? info.transpose[1] + 12 * info.transpose[2] : 0;
@@ -236,7 +237,8 @@ for (const file of MIDI) {
         if (/<tie type="stop"\/>/.test(it.body)) continue;
         const u = (m.number - 1) * BAR + at;
         let midi = null;
-        if (!inst.drum) {
+        if (info.kit) midi = Number((/<instrument id="P\d+-I(\d+)"/.exec(it.body) || [])[1]) - 1;
+        else if (!inst.drum) {
           const step = x.tag(it.body, 'step'), alter = Number(x.tag(it.body, 'alter') || 0), oct = Number(x.tag(it.body, 'octave'));
           midi = (oct + 1) * 12 + STEP[step] + alter + tr;
         }
@@ -248,9 +250,9 @@ for (const file of MIDI) {
     // o Ferret: o começo escrito de cada nota (sem o balanço, o tempo solto e o dedilhado), e a altura
     const want = new Set();
     for (const e of score.events) {
-      if (e.inst !== info.name || (!inst.drum && e.midi === null)) continue;
+      if (info.kit ? !info.kit.includes(e.inst) : e.inst !== info.name || (!inst.drum && e.midi === null)) continue;
       const w = e.w0 !== undefined ? e.w0 : score.tempoMap ? e.mu : e.tq !== undefined ? e.tq : e.t;
-      want.add(`${Math.round(w * F.partitura.D)}|${inst.drum ? null : Math.round(e.midi)}`);
+      want.add(`${Math.round(w * F.partitura.D)}|${info.kit ? F.midi.drumNote(score.insts[e.inst]) : inst.drum ? null : Math.round(e.midi)}`);
     }
     const extra = [...ons.keys()].find((k2) => !want.has(k2)), miss = [...want].find((k2) => !ons.has(k2));
     check(!extra && !miss, `${name}.musicxml: ${info.name}: ${extra ? `a nota ${extra} (divisão|midi) não está no Ferret` : `falta a nota ${miss} (divisão|midi)`}`);
@@ -272,6 +274,34 @@ for (const file of MIDI) {
       check(Math.abs(got2 - want2) < 0.005, `${name}.musicxml: na partitura, a seção ${sct.name} passa por ${got2.toFixed(3)} s, e no Ferret por ${want2.toFixed(3)} s`);
     }
   }
+}
+
+// ---------- o --musescore-check, sem o MuseScore: as partes sozinhas, o registro e o conserto ----------
+{
+  const MS = require('../cli/musescore');
+  const r = F.partitura.encode(parse('test/casos/muse.ferret'), 'muse'), solos = MS.soloScores(r.text);
+  check(solos.length === r.parts.length, `musescore: ${solos.length} partes sozinhas, e a partitura tem ${r.parts.length}`);
+  solos.forEach((x, i) => {
+    const one = readScore(x.xml);
+    check(x.name === r.parts[i].name && one.parts.length === 1 && one.parts[0].measures.length === 1, `musescore: a parte ${r.parts[i].name} sozinha não é uma parte de um compasso`);
+  });
+  check(solos.find((x) => x.name === 'bateria').sound === 'drum.group.set', 'musescore: a bateria do grupo não leva o som do Drumset');
+  const line = (who, what) => `2026-12-10T18:17:55.514 | INFO  | main_thread     | ${who} | ${what}`;
+  const log = [
+    line('ConverterController::convertFile', 'in: C:/x/muse.musicxml, out: C:/x/muse_musescore.wav'),
+    line('SynthResolver::resolveSynth', 'invalid audio source params for trackId: 2'), line('MuseSamplerWrapper::initSampler', 'Successfully initialized sampler'),
+    line('ConverterController::convertFile', 'in: C:/t/ferret_parte_1.musicxml, out: C:/t/ferret_parte_1.wav'),
+    line('SynthResolver::resolveSynth', 'invalid audio source params for trackId: 0'), line('FluidSynth::init', 'synth inited'), line('MuseSamplerWrapper::initSampler', 'Successfully initialized sampler'),
+    line('ConverterController::convertFile', 'in: C:/t/ferret_parte_2.musicxml, out: C:/t/ferret_parte_2.wav'),
+    line('SynthResolver::resolveSynth', 'invalid audio source params for trackId: 0'), line('FluidSynth::init', 'synth inited'),
+    line('SynthResolver::resolveSynth', 'invalid audio source params for trackId: 1'), line('FluidSynth::init', 'synth inited'),
+  ].join('\r\n');
+  const got2 = MS.partSounds(log);
+  check(got2['ferret_parte_1.musicxml'] === true && got2['ferret_parte_2.musicxml'] === false, `musescore: o registro leu ${JSON.stringify(got2)}`);
+  check(MS.advice({ name: 'chimbal', sound: 'metal.hi-hat' }, ['bumbo', 'caixa', 'chimbal']).includes('group bateria : bumbo caixa chimbal'), 'musescore: o conserto do chimbal sozinho');
+  check(MS.advice({ name: 'sax', sound: 'wind.reed.saxophone.tenor' }).includes('Muse Woodwinds'), 'musescore: o conserto do sax');
+  check(MS.advice({ name: 'baixo', sound: null }).includes('midi='), 'musescore: o conserto do timbre sem instrumento');
+  check(MS.advice({ name: 'cb', sound: 'strings.contrabass' }).includes('midi=basses'), 'musescore: o conserto do contrabaixo sozinho');
 }
 
 if (UPDATE) {

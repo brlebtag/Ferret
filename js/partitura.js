@@ -26,6 +26,20 @@
     trombone: ['Trombone', 'Tbn.', 'brass.trombone', 'F'], trombones: ['Trombones', 'Tbns.', 'brass.trombone', 'F'], tuba: ['Tuba', 'Tba.', 'brass.tuba', 'F'],
     timpani: ['Timpani', 'Timp.', 'drum.timpani', 'F'], celesta: ['Celesta', 'Cel.', 'keyboard.celesta', 'GF', [0, 0, 1]],
     glockenspiel: ['Glockenspiel', 'Glk.', 'pitched-percussion.glockenspiel', 'G', [0, 0, 2]], chimes: ['Tubular Bells', 'T.B.', 'pitched-percussion.tubular-bells', 'G'],
+    // os Muse Sounds (o midi= com nome): o nome decide o instrumento, no MuseScore (medido na etapa 0 do plano
+    // todos-os-estilos); o sax e o coro, um por naipe (o voice=)
+    piano: ['Piano', 'Pno.', 'keyboard.piano', 'GF'], upright: ['Upright Piano', 'Pno.', 'keyboard.piano.upright', 'GF'],
+    harpsichord: ['Harpsichord', 'Hpschd.', 'keyboard.harpsichord', 'GF'], wurly: ['Electric Piano', 'E.Pno.', 'keyboard.piano.electric', 'GF'],
+    hammond: ['Hammond Organ', 'Org.', 'keyboard.organ.drawbar', 'GF'],
+    guitar: ['Electric Guitar', 'E.Gtr.', 'pluck.guitar.electric', 'G', [0, 0, -1]], nylon: ['Classical Guitar', 'Guit.', 'pluck.guitar.nylon-string', 'G', [0, 0, -1]],
+    steel: ['Acoustic Guitar', 'Guit.', 'pluck.guitar.acoustic', 'G', [0, 0, -1]], ebass: ['Electric Bass', 'El. B.', 'pluck.bass.electric', 'F', [0, 0, -1]],
+    'sax.soprano': ['Soprano Saxophone', 'S. Sax.', 'wind.reed.saxophone.soprano', 'G', [-1, -2, 0]], 'sax.alto': ['Alto Saxophone', 'A. Sax.', 'wind.reed.saxophone.alto', 'G', [-5, -9, 0]],
+    'sax.tenor': ['Tenor Saxophone', 'T. Sax.', 'wind.reed.saxophone.tenor', 'G', [-1, -2, -1]], 'sax.baritone': ['Baritone Saxophone', 'B. Sax.', 'wind.reed.saxophone.baritone', 'G', [-5, -9, -1]],
+    'choir.soprano': ['Soprano', 'S.', 'voice.soprano', 'G'], 'choir.alto': ['Alto', 'A.', 'voice.alto', 'G'], 'choir.tenor': ['Tenor', 'T.', 'voice.tenor', 'G', [0, 0, -1]],
+    'choir.bass': ['Bass', 'B.', 'voice.bass', 'F'], 'choir.women': ['Women', 'W.', 'voice.female', 'G'], 'choir.men': ['Men', 'M.', 'voice.male', 'F'],
+    marimba: ['Marimba', 'Mar.', 'pitched-percussion.marimba', 'GF'], vibraphone: ['Vibraphone', 'Vib.', 'pitched-percussion.vibraphone', 'G'],
+    xylophone: ['Xylophone', 'Xyl.', 'pitched-percussion.xylophone', 'G', [0, 0, 1]],
+    englishhorn: ['English Horn', 'E.H.', 'wind.reed.english-horn', 'G', [-4, -7, 0]], bassclarinet: ['Bass Clarinet', 'B. Cl.', 'wind.reed.clarinet.bass', 'G', [-1, -2, -1]],
   };
   // a bateria: uma pauta de uma linha por instrumento
   const DRUM = {
@@ -33,11 +47,36 @@
     kick: ['Kick', 'K.', 'drum.bass-drum'], snare: ['Snare Drum', 'S.D.', 'drum.snare-drum'], hat: ['Hi-hat', 'H.H.', 'metal.hi-hat'],
     cymbal: ['Crash Cymbal', 'Cym.', 'metal.cymbal.crash'], tom: ['Tom-tom', 'T.', 'drum.tom-tom'], clap: ['Hand Clap', 'Cl.', 'effect.hand-clap'],
     shaker: ['Shaker', 'Sh.', 'rattle.shaker'], perc: ['Percussion', 'Perc.', 'drum.conga'],
+    // a percussão dos Muse Sounds (midi=conga…), e a bateria numa pauta (o grupo de bateria)
+    conga: ['Congas', 'Cga.', 'drum.conga'], bongo: ['Bongos', 'Bgo.', 'drum.bongo'], timbales: ['Timbales', 'Timb.', 'drum.timbale'],
+    cuica: ['Cuíca', 'Cui.', 'drum.cuica'], claves: ['Claves', 'Clv.', 'wood.claves'], guiro: ['Güiro', 'Gui.', 'wood.guiro'],
+    maracas: ['Maracas', 'Mrcs.', 'rattle.maraca'], cabasa: ['Cabasa', 'Cab.', 'rattle.cabasa'], tambourine: ['Tambourine', 'Tamb.', 'drum.tambourine'],
+    castanets: ['Castanets', 'Cast.', 'wood.castanets'], cowbell: ['Cowbell', 'Cowb.', 'metal.bells.cowbell'], woodblock: ['Wood Blocks', 'W.B.', 'wood.wood-block'],
+    taiko: ['Taiko', 'Tai.', 'drum.taiko'], tamtam: ['Tam-tam', 'T.T.', 'metal.tamtam'],
+    ride: ['Ride Cymbal', 'Ride', 'metal.cymbal.ride'], rim: ['Snare Drum', 'S.D.', 'drum.snare-drum'],
+    drumset: ['Drumset', 'D. Set', 'drum.group.set'],
   };
+  // na bateria numa pauta, o lugar de cada peça (a nota do General MIDI): a altura escrita e a cabeça da nota
+  const KIT_POS = {
+    35: ['E', 4], 36: ['F', 4], 37: ['C', 5, 'x'], 38: ['C', 5], 39: ['B', 4, 'x'], 40: ['C', 5], 41: ['G', 4], 42: ['G', 5, 'x'], 43: ['A', 4],
+    44: ['D', 4, 'x'], 45: ['D', 5], 46: ['G', 5, 'circle-x'], 47: ['D', 5], 48: ['E', 5], 49: ['A', 5, 'x'], 50: ['E', 5], 51: ['F', 5, 'x'],
+    52: ['B', 5, 'x'], 53: ['F', 5, 'diamond'], 54: ['B', 5, 'x'], 55: ['B', 5, 'x'], 56: ['E', 5, 'triangle'], 57: ['A', 5, 'x'], 59: ['F', 5, 'x'],
+  };
+  const kitPos = (dn) => KIT_POS[dn] || ['B', 5, 'x'];
+  // o nome de cada peça da bateria, o do General MIDI (35 a 81). O MuseScore reconhece a bateria por eles: com os
+  // nomes do Ferret (conducao, chimbal), a pauta com o prato de condução na frente caiu no som básico
+  const GM_DRUMS = ['Acoustic Bass Drum', 'Bass Drum 1', 'Side Stick', 'Acoustic Snare', 'Hand Clap', 'Electric Snare', 'Low Floor Tom',
+    'Closed Hi-Hat', 'High Floor Tom', 'Pedal Hi-Hat', 'Low Tom', 'Open Hi-Hat', 'Low-Mid Tom', 'Hi-Mid Tom', 'Crash Cymbal 1', 'High Tom',
+    'Ride Cymbal 1', 'Chinese Cymbal', 'Ride Bell', 'Tambourine', 'Splash Cymbal', 'Cowbell', 'Crash Cymbal 2', 'Vibraslap', 'Ride Cymbal 2',
+    'Hi Bongo', 'Low Bongo', 'Mute Hi Conga', 'Open Hi Conga', 'Low Conga', 'High Timbale', 'Low Timbale', 'High Agogo', 'Low Agogo', 'Cabasa',
+    'Maracas', 'Short Whistle', 'Long Whistle', 'Short Guiro', 'Long Guiro', 'Claves', 'Hi Wood Block', 'Low Wood Block', 'Mute Cuica',
+    'Open Cuica', 'Mute Triangle', 'Open Triangle'];
+  const gmDrum = (dn) => GM_DRUMS[dn - 35] || 'Drum';
   // a ordem da partitura: as madeiras, os metais, a percussão, a harpa e a celesta, os outros e as cordas embaixo
   const ORDER = ['piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba',
     'timpani', 'bassdrum', 'cymbals', 'triangle', 'glockenspiel', 'chimes', 'harp', 'celesta', '*', 'violin', 'violins', 'viola', 'violas', 'cello', 'cellos', 'contrabass', 'basses'];
-  const FAMILY = (r) => (ORDER.indexOf(r) < 5 ? 'wood' : ORDER.indexOf(r) < 12 ? 'brass' : ORDER.indexOf(r) < 18 ? 'perc' : ORDER.indexOf(r) > 20 ? 'strings' : null);
+  // (fora da orquestra, só a bateria ganha a chave: as peças juntas)
+  const FAMILY = (r) => (ORDER.indexOf(r) < 0 ? (DRUM[r] ? 'perc' : null) : ORDER.indexOf(r) < 5 ? 'wood' : ORDER.indexOf(r) < 12 ? 'brass' : ORDER.indexOf(r) < 18 ? 'perc' : ORDER.indexOf(r) > 20 ? 'strings' : null);
   // os timbres de sempre que pedem duas pautas
   const GRAND = new Set(['keys', 'organ', 'pad']);
 
@@ -126,22 +165,41 @@
 
     const parts = [], skipped = [];
     const names = Object.keys(insts).filter((n) => score.events.some((e) => e.inst === n));
-    const realOf = (inst) => (inst.opts.midi !== undefined && !/^\d+$/.test(inst.opts.midi) ? inst.opts.midi : inst.type);
-    const rank = (n) => { const i = ORDER.indexOf(realOf(insts[n])); return i < 0 ? ORDER.indexOf('*') : i; };
+    // o instrumento de verdade: o midi= com nome (o sax e o coro com o naipe: sax.tenor), ou o tipo
+    const realOf = (inst) => {
+      const m = inst.opts.midi;
+      if (m === undefined || /^\d+$/.test(m)) return inst.type;
+      return F.lang.VOICES[m] ? `${m}.${inst.opts.voice || F.lang.VOICE_DEFAULT[m]}` : m;
+    };
+    // as partes: cada instrumento, ou a bateria numa pauta (um grupo de bateria vira uma parte só, no lugar do
+    // primeiro dele que toca)
+    const kitOf = {};
+    for (const g of Object.values((score.defs && score.defs.groups) || {})) if (g.kit) for (const m of g.members) kitOf[m.w] = g;
+    const rank = (n) => { const i = kitOf[n] ? -1 : ORDER.indexOf(realOf(insts[n])); return i < 0 ? ORDER.indexOf('*') : i; };
     names.sort((a, b) => rank(a) - rank(b) || names.indexOf(a) - names.indexOf(b));
+    const units = [];
+    for (const n of names) {
+      const g = kitOf[n];
+      if (!g) units.push({ name: n });
+      else if (!units.some((u) => u.kit === g)) units.push({ name: g.name, kit: g, members: g.members.map((m) => m.w).filter((w) => names.includes(w)) });
+    }
 
     const body = [], list = [];
     let pid = 0;
-    for (const name of names) {
-      const inst = insts[name], real = realOf(inst), drum = !!inst.drum;
+    for (const unit of units) {
+      const name = unit.name, kit = unit.kit ? unit : null;
+      // (na bateria numa pauta, o inst é o primeiro da pauta: o volume e o pan de cada peça vão em cada uma)
+      const inst = kit ? insts[kit.members[0]] : insts[name], real = kit ? 'drumset' : realOf(inst), drum = !!inst.drum;
       const dn = drum ? F.midi.drumNote(inst) : null;
       if (drum && dn === null) { skipped.push(name); continue; }
       const spec = drum ? DRUM[real] || DRUM[inst.type] : INST[real] || null;
       const id = `P${++pid}`;
-      // as notas na grade
-      let notes = score.events.filter((e) => e.inst === name && (drum || e.midi !== null)).map((e) => {
+      // as notas na grade (na bateria numa pauta, cada peça com a nota dela)
+      const members = kit ? kit.members : [name];
+      const noteOf = (e) => (kit ? F.midi.drumNote(insts[e.inst]) : drum ? dn : Math.round(e.midi));
+      let notes = score.events.filter((e) => members.includes(e.inst) && (drum || e.midi !== null)).map((e) => {
         const on = wOn(e) * D;
-        return { on, endRaw: on + wLen(e) * D, midi: drum ? dn : Math.round(e.midi), e };
+        return { on, endRaw: on + wLen(e) * D, midi: noteOf(e), e };
       });
       // a grade: a maior figura que acerta o começo de todas as notas
       const G = [48, 24, 16, 12, 8, 6, 4, 3, 2].find((g) => notes.every((n) => Math.abs(n.on / g - Math.round(n.on / g)) < 1e-6)) || 3;
@@ -167,7 +225,7 @@
       const tr = !drum && spec ? spec[4] || null : null;
       const shift = tr ? tr[1] + 12 * tr[2] : 0; // o som menos o escrito
       const staves = clef === 'GF' ? 2 : 1;
-      const dynOn = inst.opts.dyn !== undefined || (score.autos || []).some((a) => a.inst === name && a.key === 'dyn');
+      const dynOn = !kit && (inst.opts.dyn !== undefined || (score.autos || []).some((a) => a.inst === name && a.key === 'dyn'));
 
       // os acordes de cada pauta (as notas com o mesmo começo e o mesmo fim), e as vozes: o acorde vai na primeira voz
       // livre; mais de quatro ao mesmo tempo, a mais antiga solta antes
@@ -271,7 +329,7 @@
           attrs.push(`<divisions>${D / 4}</divisions>`, keyXml(0), `<time><beats>${song.meter[0]}</beats><beat-type>${song.meter[1]}</beat-type></time>`);
           if (staves > 1) attrs.push('<staves>2</staves>', clefXml('G', 1), clefXml('F', 2));
           else attrs.push(clefXml(clef));
-          if (drum) attrs.push('<staff-details><staff-lines>1</staff-lines></staff-details>');
+          if (drum && !kit) attrs.push('<staff-details><staff-lines>1</staff-lines></staff-details>');
           if (tr) attrs.push(`<transpose><diatonic>${tr[0]}</diatonic><chromatic>${tr[1]}</chromatic>${tr[2] ? `<octave-change>${tr[2]}</octave-change>` : ''}</transpose>`);
         } else if (!drum && keyAt[b] !== keyAt[b - 1] && keyAt[b].name !== keyAt[b - 1].name) attrs.push(keyXml(b));
         if (attrs.length) W(`      <attributes>${attrs.join('')}</attributes>`);
@@ -350,13 +408,17 @@
                 if (ev.art === 'tremolo') nt += '<ornaments><tremolo type="single">3</tremolo></ornaments>';
               }
               if (strum && startOfChord) nt += '<arpeggiate/>';
-              let head;
-              if (drum) head = '<unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched>';
+              let head, nh = '';
+              if (kit) {
+                const [st, oc, h] = kitPos(n.midi);
+                head = `<unpitched><display-step>${st}</display-step><display-octave>${oc}</display-octave></unpitched>`;
+                if (h) nh = `<notehead>${h}</notehead>`;
+              } else if (drum) head = '<unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched>';
               else {
                 const sp = spell(n.midi - shift, fifths, minor);
                 head = `<pitch><step>${sp.step}</step>${sp.alter ? `<alter>${sp.alter}</alter>` : ''}<octave>${sp.octave}</octave></pitch>`;
               }
-              W(`      <note>${j ? '<chord/>' : ''}${head}<duration>${f.len}</duration>${ties}${drum ? `<instrument id="${id}-I1"/>` : ''}${tail}${nt ? `<notations>${nt}</notations>` : ''}</note>`);
+              W(`      <note>${j ? '<chord/>' : ''}${head}<duration>${f.len}</duration>${ties}${drum ? `<instrument id="${id}-I${kit ? n.midi + 1 : 1}"/>` : ''}${tail}${nh}${nt ? `<notations>${nt}</notations>` : ''}</note>`);
               if (startOfChord && f.first) noteCount++;
             });
           }
@@ -372,8 +434,11 @@
       body.push(out.join('\n'));
       const instName = spec ? spec[0] : name;
       const program = drum ? null : F.midi.programOf(inst);
-      list.push({ id, name, real, spec, drum, dn, program, instName, abbr: spec ? spec[1] : name.slice(0, 4) + '.', vol: inst.opts.vol ?? 0, pan: inst.opts.pan ?? 0,
-        info: Object.assign({ name, instrument: instName, clef, notes: noteCount }, tr ? { transpose: tr } : {}, drum ? { drum: true } : {}, dynOn ? { dyn: true } : {}) });
+      // as peças da bateria numa pauta: uma por nota do General MIDI (a primeira peça com a nota dá o nome e o volume)
+      const pieces = [];
+      if (kit) for (const m of members) { const d = F.midi.drumNote(insts[m]); if (!pieces.some((p) => p.dn === d)) pieces.push({ dn: d, name: m, vol: insts[m].opts.vol ?? 0, pan: insts[m].opts.pan ?? 0 }); }
+      list.push({ id, name, real, spec, drum, dn, program, instName, pieces: kit ? pieces : null, abbr: spec ? spec[1] : name.slice(0, 4) + '.', vol: inst.opts.vol ?? 0, pan: inst.opts.pan ?? 0,
+        info: Object.assign({ name, instrument: instName, clef, notes: noteCount }, tr ? { transpose: tr } : {}, drum ? { drum: true } : {}, kit ? { kit: members } : {}, dynOn ? { dyn: true } : {}) });
     }
 
     // a lista das partes, com as chaves das famílias da orquestra
@@ -382,11 +447,18 @@
     let ch = 0;
     list.forEach((p, i) => {
       if (fam[i] && fam[i] !== fam[i - 1] && fam[i] === fam[i + 1]) head.push(`    <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>`);
-      const vol = Math.max(0, Math.min(100, Math.round(80 * Math.pow(10, p.vol / 40)))), pan = Math.round(90 * Math.max(-1, Math.min(1, p.pan)));
-      const midi = p.drum
+      const volOf = (v) => Math.max(0, Math.min(100, Math.round(80 * Math.pow(10, v / 40)))), panOf = (v) => Math.round(90 * Math.max(-1, Math.min(1, v)));
+      const vol = volOf(p.vol), pan = panOf(p.pan);
+      if (p.pieces) {
+        // a bateria numa pauta: um instrumento por peça (o som do Drumset vai no primeiro), todos no canal 10
+        const si = p.pieces.map((q, k) => `<score-instrument id="${p.id}-I${q.dn + 1}"><instrument-name>${gmDrum(q.dn)}</instrument-name>${k === 0 ? `<instrument-sound>${p.spec[2]}</instrument-sound>` : ''}</score-instrument>`).join('');
+        const mi = p.pieces.map((q) => `<midi-instrument id="${p.id}-I${q.dn + 1}"><midi-channel>10</midi-channel><midi-unpitched>${q.dn + 1}</midi-unpitched><volume>${volOf(q.vol)}</volume><pan>${panOf(q.pan)}</pan></midi-instrument>`).join('');
+        head.push(`    <score-part id="${p.id}"><part-name>${esc(p.name)}</part-name><part-abbreviation>${esc(p.abbr)}</part-abbreviation>${si}${mi}</score-part>`);
+      }
+      const midi = p.pieces ? '' : p.drum
         ? `<midi-instrument id="${p.id}-I1"><midi-channel>10</midi-channel><midi-unpitched>${p.dn + 1}</midi-unpitched><volume>${vol}</volume><pan>${pan}</pan></midi-instrument>`
         : `<midi-instrument id="${p.id}-I1"><midi-channel>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16][ch++ % 15]}</midi-channel><midi-program>${p.program + 1}</midi-program><volume>${vol}</volume><pan>${pan}</pan></midi-instrument>`;
-      head.push(`    <score-part id="${p.id}"><part-name>${esc(p.name)}</part-name><part-abbreviation>${esc(p.abbr)}</part-abbreviation><score-instrument id="${p.id}-I1"><instrument-name>${esc(p.instName)}</instrument-name>${p.spec ? `<instrument-sound>${p.spec[2]}</instrument-sound>` : ''}</score-instrument>${midi}</score-part>`);
+      if (!p.pieces) head.push(`    <score-part id="${p.id}"><part-name>${esc(p.name)}</part-name><part-abbreviation>${esc(p.abbr)}</part-abbreviation><score-instrument id="${p.id}-I1"><instrument-name>${esc(p.instName)}</instrument-name>${p.spec ? `<instrument-sound>${p.spec[2]}</instrument-sound>` : ''}</score-instrument>${midi}</score-part>`);
       if (fam[i] && fam[i] === fam[i - 1] && fam[i] !== fam[i + 1]) head.push(`    <part-group type="stop" number="1"/>`);
     });
     const text = ['<?xml version="1.0" encoding="UTF-8"?>',

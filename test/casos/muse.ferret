@@ -1,0 +1,44 @@
+# Os instrumentos dos Muse Sounds (o midi= com nome): o som do Ferret é o do timbre escrito; a partitura leva o
+# instrumento de verdade (o nome e a identidade), o MIDI leva o programa, e o --check usa a faixa de cada um.
+# O sax e o coro com o naipe (voice=), a percussão com nome e a bateria numa pauta (o grupo de bateria).
+song tempo=110 key=F seed=11 swing=0.6 swing.step=1/8
+
+inst piano    keys   midi=piano decay=1.2 vol=-12
+inst guitarra pluck  midi=guitar vol=-9 pan=-0.3
+inst baixo    bass   midi=ebass vol=-8
+inst sax      lead   midi=sax voice=tenor vol=-6
+inst marimba  bell   midi=marimba vol=-14 pan=0.3
+inst sopranos pad    midi=choir voice=soprano vol=-7
+inst altos    pad    midi=choir voice=alto vol=-7
+inst tenores  pad    midi=choir voice=tenor vol=-7
+inst baixos   pad    midi=choir voice=bass vol=-7
+inst bumbo    kick   vol=-2
+inst caixa    snare  vol=-8
+inst chimbal  hat    decay=0.05 vol=-14
+inst conga    perc   midi=conga vol=-10 pan=0.4
+inst cowbell  perc   tone=0.7 midi=cowbell vol=-16
+
+group coro    : sopranos altos tenores baixos
+group bateria : bumbo caixa chimbal
+
+chords roda : ii7 V7 Imaj7 vi7
+
+pattern batida step=1/8
+  bumbo   : x . . . x . . .
+  caixa   : . . x . . . x .
+  chimbal : x x x x x x x x
+  conga   : . x . x x . x .
+  cowbell : x . . x . . x .
+
+pattern tema step=1/8 oct=3
+  sax : 5 - 6 5 3 - 2 1 | 2 - - - . 3 5 6 | 8 - 7 6 5 - 3 - | 2 - - - . . . .
+
+section a bars=4 chords=roda
+  piano    : chord . . . x . . x . oct=3 gate=0.6
+  guitarra : strum . x . x oct=3
+  baixo    : walk 1/4 oct=2
+  marimba  : arp up 1/8 oct=4
+  coro     : chord hold
+  play batida tema
+
+arrange a

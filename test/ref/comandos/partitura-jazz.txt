@@ -1,0 +1,6 @@
+# saída: 0
+test/out/comando-jazz.musicxml: a partitura, 4 partes e 400 notas, 16 compassos de 4/4, no tom de Bb, a 150 batidas por minuto
+  as pautas: piano (Piano, em duas pautas), sax (Tenor Saxophone, a escrita uma nona acima) e baixo (Contrabasses, a escrita uma oitava acima)
+  a bateria numa pauta (o Drumset, que o MuseScore toca com o Drum Kit dos Muse Sounds): bateria, com conducao, chimbal e bumbo
+  as notas vão na grade: o balanço (swing=) e o tempo solto (loose=) saem retos, e a partitura diz "Swing" em cima
+  o timbre, a sala e os efeitos ficam no Ferret: o programa de partitura toca com os sons dele

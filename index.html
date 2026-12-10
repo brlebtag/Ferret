@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="docs/logo.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <script>try{var p=localStorage.getItem('ferret.theme'),v=localStorage.getItem('ferret.view'),h=document.documentElement;h.dataset.theme=p==='light'||(p==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';h.dataset.view=v==='code'||v==='studio'?v:'split'}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.view='split'}</script>
-<link rel="stylesheet" href="css/style.css?v=0.25.0">
+<link rel="stylesheet" href="css/style.css?v=0.26.0">
 </head>
 <body>
 <header class="top">
@@ -134,7 +134,7 @@
       <p>uma opção do timbre numa linha da seção vale só ali, e <code>a&gt;b</code> vai de um ao outro ao longo dela: <code>tapete : chord hold cut=900&gt;5000</code> abre o filtro na subida; <code>caixa : vol=-24&gt;-8</code> (sem gerador) faz a caixa crescer. O balanço: <code>cut=300~2400@1/8</code> vai e volta a cada colcheia, no compasso (também no <code>res=</code>, <code>vol=</code>, <code>pan=</code> e <code>echo.mix=</code>), com o jeito no <code>lfo=</code> (<code>sine</code> <code>tri</code> <code>square</code> <code>saw</code> <code>down</code> <code>random</code>); numa seção, <code>@1/8&gt;1/32</code> acelera. O recorte: <code>chop=x.xx.xx.x.xx.xx.</code> abre e fecha o volume nesse ritmo (<code>x?</code> sorteia).</p>
     </section>
     <section id="helpOut"><h3>Para fora</h3>
-      <p><b>Arquivo › Baixar MIDI</b> leva as notas a outro programa (uma trilha por instrumento, com o andamento e o tom). <b>Arquivo › Baixar a partitura</b> grava o MusicXML: cada instrumento na sua pauta, com a força e os jeitos de tocar, para o MuseScore Studio tocar com os Muse Sounds e imprimir. Na linha de comando, <code>--stems</code> grava um arquivo por instrumento, que somados dão a música.</p>
+      <p><b>Arquivo › Baixar MIDI</b> leva as notas a outro programa (uma trilha por instrumento, com o andamento e o tom). <b>Arquivo › Baixar a partitura</b> grava o MusicXML: cada instrumento na sua pauta, com a força e os jeitos de tocar, para o MuseScore Studio tocar com os Muse Sounds e imprimir. O <code>midi=</code> escreve o instrumento de verdade: os da orquestra e os dos Muse Sounds (<code>piano</code>, <code>guitar</code>, <code>sax</code> e <code>choir</code> com o naipe no <code>voice=</code>, <code>marimba</code>, <code>conga</code>…); <code>group bateria : bumbo caixa chimbal</code> junta a bateria numa pauta. O som do Ferret não muda. Veja o exemplo do jazz. Na linha de comando, <code>--stems</code> grava um arquivo por instrumento, que somados dão a música.</p>
     </section>
     <section id="helpOrq"><h3>A orquestra</h3>
       <pre>inst violinos violins           # o naipe de violinos (6)
@@ -167,30 +167,30 @@ section a bars=4 chords=c
   <button id="barWarn" type="button" class="warnBtn" hidden></button>
 </footer>
 
-<script src="js/theory.js?v=0.25.0"></script>
-<script src="js/lang.js?v=0.25.0"></script>
-<script src="js/edit.js?v=0.25.0"></script>
-<script src="js/synth.js?v=0.25.0"></script>
-<script src="js/fx.js?v=0.25.0"></script>
-<script src="js/render.js?v=0.25.0"></script>
-<script src="js/efeitos.js?v=0.25.0"></script>
-<script src="js/jogo.js?v=0.25.0"></script>
-<script src="js/midi.js?v=0.25.0"></script>
-<script src="js/partitura.js?v=0.25.0"></script>
-<script src="js/analyze.js?v=0.25.0"></script>
-<script src="js/check.js?v=0.25.0"></script>
-<script src="js/font.js?v=0.25.0"></script>
-<script src="js/raster.js?v=0.25.0"></script>
-<script src="js/sheet.js?v=0.25.0"></script>
-<script src="js/job.js?v=0.25.0"></script>
-<script src="js/examples.js?v=0.25.0"></script>
-<script src="js/theme.js?v=0.25.0"></script>
-<script src="js/menu.js?v=0.25.0"></script>
-<script src="js/atalhos.js?v=0.25.0"></script>
-<script src="js/pasta.js?v=0.25.0"></script>
-<script src="js/studio.js?v=0.25.0"></script>
-<script src="js/zip.js?v=0.25.0"></script>
-<script src="js/musicas.js?v=0.25.0"></script>
-<script src="js/app.js?v=0.25.0"></script>
+<script src="js/theory.js?v=0.26.0"></script>
+<script src="js/lang.js?v=0.26.0"></script>
+<script src="js/edit.js?v=0.26.0"></script>
+<script src="js/synth.js?v=0.26.0"></script>
+<script src="js/fx.js?v=0.26.0"></script>
+<script src="js/render.js?v=0.26.0"></script>
+<script src="js/efeitos.js?v=0.26.0"></script>
+<script src="js/jogo.js?v=0.26.0"></script>
+<script src="js/midi.js?v=0.26.0"></script>
+<script src="js/partitura.js?v=0.26.0"></script>
+<script src="js/analyze.js?v=0.26.0"></script>
+<script src="js/check.js?v=0.26.0"></script>
+<script src="js/font.js?v=0.26.0"></script>
+<script src="js/raster.js?v=0.26.0"></script>
+<script src="js/sheet.js?v=0.26.0"></script>
+<script src="js/job.js?v=0.26.0"></script>
+<script src="js/examples.js?v=0.26.0"></script>
+<script src="js/theme.js?v=0.26.0"></script>
+<script src="js/menu.js?v=0.26.0"></script>
+<script src="js/atalhos.js?v=0.26.0"></script>
+<script src="js/pasta.js?v=0.26.0"></script>
+<script src="js/studio.js?v=0.26.0"></script>
+<script src="js/zip.js?v=0.26.0"></script>
+<script src="js/musicas.js?v=0.26.0"></script>
+<script src="js/app.js?v=0.26.0"></script>
 </body>
 </html>

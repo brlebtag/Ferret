@@ -1,0 +1,8 @@
+# espera: e_grupo_kit_secao.ferret:7:3 erro: o grupo bateria é de bateria: ele junta as peças numa pauta da partitura, e não toca numa seção
+song key=C
+inst bumbo kick
+inst caixa snare
+group bateria : bumbo caixa
+section s bars=1
+  bateria : x . x .
+arrange s

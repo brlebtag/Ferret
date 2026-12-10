@@ -68,6 +68,8 @@ partitura-orquestra: exemplos/orquestra.ferret -o test/out/comando-orquestra.mus
 partitura-sopros: test/casos/sopros.ferret -o test/out/comando-sopros.musicxml
 partitura-lofi: exemplos/lofi.ferret -o test/out/comando-lofi.musicxml --json
 partitura-forma: test/casos/forma.ferret -o test/out/comando-forma.musicxml
+partitura-muse: test/casos/muse.ferret -o test/out/comando-muse.musicxml
+partitura-jazz: exemplos/jazz.ferret -o test/out/comando-jazz.musicxml
 opcao-stems-musicxml: test/casos/toque.ferret -o test/out/toque.musicxml --stems
 opcao-musicxml-efeitos: exemplos/efeitos.ferret -o test/out/efeitos.musicxml
 musescore-sem: test/casos/toque.ferret -o test/out/toque.musicxml --musescore-check --musescore nao/existe/musescore
