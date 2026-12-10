@@ -195,7 +195,15 @@
     d.lines.forEach((l, i) => {
       const many = same(l, d.lines[i - 1]) || same(l, d.lines[i + 1]), who = many ? `${l.inst}, ` : '';
       if (!same(l, d.lines[i - 1])) R.push(`  linha ${l.line}: ${l.src}${l.play ? `   (${viaText(l)})` : ''}`);
-      if (l.drum) { R.push(`    ${who}${l.count} batida${l.count > 1 ? 's' : ''}`); return; }
+      if (l.drum) {
+        R.push(`    ${who}${l.count} batida${l.count > 1 ? 's' : ''}`);
+        // o rhythm samba: a parte deste instrumento, em x e ., para copiar num pattern e mudar à mão
+        const m = /:\s*rhythm\s+(.*)$/.exec(F.lang.stripComment ? F.lang.stripComment(l.src) : l.src);
+        const inst = score.insts[l.inst];
+        const rp = m && inst ? F.lang.rhythmPart(m[1].trim().split(/\s+/), inst.type, l.inst) : null;
+        if (rp && !rp.error) R.push(`    a parte ${rp.part} do rhythm ${rp.name}${rp.side ? ` (o lado ${rp.side})` : ''}, ${rp.r.parts[rp.part].what}: ${rp.grid.join(' ')}`);
+        return;
+      }
       R.push(`    ${who}${l.count} nota${l.count > 1 ? 's' : ''}: ${l.notes.slice(0, 16).join(' ')}${l.notes.length > 16 ? ` … (mais ${l.notes.length - 16})` : ''}`);
     });
     if (d.tone) {

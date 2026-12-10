@@ -1,0 +1,8 @@
+# espera: e_rhythm_vazio.ferret:5:7 erro: diga o ritmo: samba, partido, baiao, son, rumba, tresillo, bossa, onedrop, dembow ou bulerias. Ex.: s : rhythm samba
+song key=C
+inst s surdo
+pattern p
+  s : rhythm
+section a
+  play p
+arrange a

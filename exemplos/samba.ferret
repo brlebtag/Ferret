@@ -1,0 +1,41 @@
+# Samba: a bateria inteira pelo rhythm samba (o surdo, o tamborim, o pandeiro, o agogô, a cuíca) e o violão que anda
+# Cada instrumento toca a parte dele no samba: o rhythm escolhe pelo timbre (surdo, tamborim…) ou pelo nome da
+# parte (rhythm samba segunda). Um compasso de 4/4 aqui são dois de 2/4. O --at mostra a parte de cada um em x e .,
+# para copiar num pattern e mudar à mão.
+song tempo=98 key=D seed=11 room=1.0
+
+inst surdo     surdo    vol=-6
+inst segunda   surdo    tune=70 vol=-9
+inst tamborim  tamborim pan=0.3 vol=-13
+inst pandeiro  pandeiro pan=-0.25 vol=-14
+inst agogo     agogo    pan=0.5 vol=-14
+inst cuica     cuica    pan=-0.45 vol=-13
+inst ganza     shaker   pan=0.15 vol=-16
+inst cavaco    pluck    decay=0.5 bright=0.8 pan=0.2 vol=-7
+inst violao    pluck    decay=1.4 bright=0.4 pan=-0.15 vol=-4
+
+chords roda : I VI7 ii7 V7
+
+pattern bateria
+  surdo    : rhythm samba
+  segunda  : rhythm samba segunda
+  tamborim : rhythm samba
+  pandeiro : rhythm samba
+  agogo    : rhythm samba
+  ganza    : rhythm samba
+
+pattern cuica
+  cuica : rhythm samba
+
+section a bars=8 chords=roda
+  cavaco : chord x . x x . x . x x . x x . x . x oct=4 gate=0.45 vel=0.4..0.6
+  violao : walk 1/4 oct=3
+  play bateria
+
+section b bars=8 chords=roda
+  cavaco : chord x . x x . x . x x . x x . x . x oct=4 gate=0.45 vel=0.4..0.6
+  violao : walk 1/4 oct=3
+  play bateria
+  play cuica
+
+arrange a b loop=a

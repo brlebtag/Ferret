@@ -1,0 +1,44 @@
+# a percussão do Brasil e do mundo: os dois toques (X e x) de cada uma, e o tune=, o decay= e o tone=
+song tempo=96 key=C seed=4 target=-18
+
+inst surdo surdo vol=-6
+inst zabumba zabumba vol=-6
+inst alfaia alfaia tune=95 vol=-6
+inst tamborim tamborim tone=0.7 pan=0.3 vol=-8
+inst pandeiro pandeiro pan=-0.3 vol=-8
+inst cuica cuica tune=300 pan=-0.4 vol=-8
+inst agogo agogo pan=0.4 vol=-10
+inst conga conga decay=0.7 pan=0.2 vol=-6
+inst bongo bongo pan=-0.2 vol=-6
+inst cajon cajon vol=-6
+inst djembe djembe tone=0.3 vol=-6
+inst tabla tabla tune=100 vol=-6
+inst darbuka darbuka vol=-6
+inst bodhran bodhran vol=-6
+inst taiko taiko vol=-6
+
+pattern brasil
+  surdo : X . . . x . . . X . . . x . x .
+  zabumba : X . . X . . x . X . . X . . x .
+  alfaia : X . . X . . X . x x . X . . X .
+  tamborim : x . x . . X . x . x . . X . x .
+  pandeiro : X x x x X x x X x x x X X x x x
+  cuica : . . x - X - . x . . x . X - - .
+  agogo : X . x . X x . x X . x . X x . x
+
+pattern mundo
+  conga : x . X X x . X . x . X X x . X X
+  bongo : x x x X x x x X x x x X x x X X
+  cajon : X . . x . . X . . . x . X . x .
+  djembe : X . x x X . x . X . x x X x x .
+  tabla : x x X x x X x x x x X x x X x X
+  darbuka : X . . x . . x . X . . x . x x .
+  bodhran : X x x X x x X x x X x x X x x x
+  taiko : X . . . x . X . X . x x X . . .
+
+section a bars=2
+  play brasil
+section b bars=2
+  play mundo
+
+arrange a b

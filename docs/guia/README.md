@@ -12,7 +12,7 @@ Leia na ordem. Cada capítulo tem exemplos para copiar na página e tocar.
 6. [Conferir e conversar com o Claude](06-conferir-e-conversar.md): a folha, os comandos de conferir e a conversa no arquivo.
 7. [Outros estilos](07-outros-estilos.md): o balanço do lo-fi, os ritmos que se espalham sozinhos (`euclid`), o som que muda aos poucos, os timbres e a mesa de efeitos de cada estilo, a bossa e o jazz, e os canais e o MIDI para levar a música a outro programa.
 8. [A orquestra](08-orquestra.md): o instrumento de verdade de cada trilha (`midi=`), a força do músico (`dyn=pp>f`), os jeitos de tocar (`art=staccato`, `legato`, `pizz`) e a música levada ao MuseScore Studio.
-9. [Os estilos do mundo](09-os-estilos-do-mundo.md): o som que balança no tempo da música (`cut=300~2400@1/8`, `lfo=`), o recorte (`chop=x.xx.`) e os nomes prontos da eletrônica: o trance, o dubstep, o drum and bass, o acid e o trap. Cresce a cada versão.
+9. [Os estilos do mundo](09-os-estilos-do-mundo.md): o som que balança no tempo da música (`cut=300~2400@1/8`, `lfo=`), o recorte (`chop=x.xx.`) e os nomes prontos da eletrônica: o trance, o dubstep, o drum and bass, o acid e o trap; os Muse Sounds no MuseScore (o jazz); os tambores do Brasil e do mundo e os ritmos com nome (`rhythm samba`). Cresce a cada versão.
 
 Depois do guia, a [referência](referencia.md) tem tudo o que o Ferret entende: cada comando, cada opção e os padrões.
 

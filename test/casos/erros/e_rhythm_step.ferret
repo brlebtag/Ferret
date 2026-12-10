@@ -1,0 +1,8 @@
+# espera: e_rhythm_step.ferret:5:7 erro: o rhythm escreve em semicolcheias, e o pattern p tem step=1/8 (linha 4): ponha o rhythm num pattern sem o step=
+song key=C
+inst s surdo
+pattern p step=1/8
+  s : rhythm samba
+section a
+  play p
+arrange a

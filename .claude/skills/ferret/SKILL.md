@@ -65,7 +65,7 @@ arrange a loop=a
 - **Graus** (`5`, `7#`, `3'` uma oitava acima, `7,` abaixo) ou nomes (`A4`); `-` segura, `.` espera, `|` separa os compassos.
 - **Geradores** na `section`: `chord hold`, `chord 1/4`, `arp up 1/8` (`down`, `updown`), `root 1/4`, `walk 1/4` (o baixo que anda até o acorde seguinte), `strum 1/4` (dedilhado). Com um ritmo: `chord x . . x . . x .` (`-` segura; também `strum` e `root`).
 - **A harmonia e a forma:** `song key=D mode=dorian` (`phrygian`, `lydian`, `mixolydian`, `locrian`, `harmonic`, `melodic`); os acordes `11`, `13`, `7b9`, `7#9`, `m7b5` (`ø`); `pattern … follow=chord` (os graus contam do acorde do compasso: uma linha de baixo serve para todos); `play tema up=2` (o tema dois graus acima, sem copiar); `section b key=E tempo=96` (ou `tempo=96>70`, que freia; no `-o .tres`, o Ferret avisa que a troca no meio desse trecho não cai no compasso). Com andamento nas seções, conte os compassos pelo `--at` e pela folha, não pela conta de segundos.
-- **O ritmo:** `swing=0.6` no `song` (ou num pattern, numa linha) dá o balanço; `x3` é o rufo, `x?` toca às vezes (`x?0.3`), `euclid 3 8` é uma linha de bateria inteira e `loose=8ms` solta o tempo. A folha mostra as notas onde elas soam.
+- **O ritmo:** `swing=0.6` no `song` (ou num pattern, numa linha) dá o balanço; `x3` é o rufo, `x?` toca às vezes (`x?0.3`), `euclid 3 8` é uma linha de bateria inteira, `rhythm samba` também (a parte do instrumento no ritmo: `samba`, `partido`, `baiao`, `son 2-3`, `rumba`, `tresillo`, `bossa`, `onedrop`, `dembow`, `bulerias`; `rhythm samba segunda` escolhe a parte; o `--at` mostra a parte em `x` e `.`) e `loose=8ms` solta o tempo. A folha mostra as notas onde elas soam.
 - **O timbre numa seção:** `baixo : root 1/8 cut=500>2500` (ou uma linha só do timbre, `caixa : vol=-24>-8`) vale só naquela seção, e `a>b` vai de um ao outro ao longo dela. O número é o valor, não uma soma. A folha ganha uma faixa por curva, e o `--at N` diz de quanto a quanto ela vai no compasso. Com loop, o Ferret avisa se a volta salta de timbre.
 - **`#` é comentário** só no começo ou depois de um espaço (`7#` é sustenido).
 - A referência completa: `docs/guia/referencia.md`.
@@ -88,6 +88,7 @@ arrange a loop=a
 | `sub` | o grave longo do trap (o 808), que escorrega de uma nota à outra | A0 a G3 |
 | `kick` `snare` `clap` `hat` | a bateria, só em pattern (`x`, `X` forte) | — |
 | `tom` `cymbal` `shaker` `perc` `riser` | tom, prato, chocalho, conga e cowbell (`perc tone=`), o ruído que sobe (`x - - -` segura) | — |
+| `surdo` `zabumba` `alfaia` `tamborim` `pandeiro` `cuica` `agogo` `conga` `bongo` `cajon` `djembe` `tabla` `darbuka` `bodhran` `taiko` | a percussão do Brasil e do mundo: o `X` é o toque aberto (o grave, o centro), o `x` o abafado (o agudo, a borda); a cuíca soa o tamanho da nota (`x - -`) | `tune=`, `decay=`, `tone=` |
 | `violin` `viola` `cello` `contrabass` | as cordas da orquestra, com arco; no plural (`violins` `violas` `cellos` `basses`), o naipe de 6, 4, 4 e 3 (`players=`) | a do instrumento: G3 a E7, C3 a E6, C2 a A5, E1 a G4 |
 | `piccolo` `flute` `oboe` `clarinet` `bassoon` | as madeiras da orquestra (solistas; `players=` faz o naipe) | D5 a C8, C4 a C7, Bb3 a G6, D3 a Bb6, Bb1 a Eb5 |
 | `horn` `trumpet` `trombone` `tuba` | os metais da orquestra; no plural (`horns` `trumpets` `trombones`), o naipe de 4, 3 e 3 | B1 a F5, E3 a C6, E2 a D5, D1 a F4 |
@@ -161,8 +162,8 @@ Com `--json`, o `--check`, o `--info`, o `--at`, o `--diff` e o `--notes` saem n
 | todo comando, com as opções e os padrões | `docs/guia/referencia.md` |
 | a conversa (`note`, `ask`, `choose`, `lock`) | `docs/guia/referencia.md`, "A conversa" |
 | os avisos e o que fazer | `docs/guia/referencia.md`, "Os avisos" |
-| músicas inteiras | `exemplos/floresta.ferret`, `exemplos/lofi.ferret`, `exemplos/house.ferret`, `exemplos/chiptune.ferret`, `exemplos/ambiente.ferret`, `exemplos/trance.ferret`, `exemplos/jazz.ferret` e `exemplos/timbres.ferret` |
+| músicas inteiras | `exemplos/floresta.ferret`, `exemplos/lofi.ferret`, `exemplos/house.ferret`, `exemplos/chiptune.ferret`, `exemplos/ambiente.ferret`, `exemplos/trance.ferret`, `exemplos/jazz.ferret`, `exemplos/samba.ferret` e `exemplos/timbres.ferret` |
 | outros estilos (lo-fi, pista, chiptune…) | `docs/guia/07-outros-estilos.md` |
-| a eletrônica: o balanço (`cut=300~2400@1/8`, `lfo=`), o recorte (`chop=`), o trance, o dubstep, o drum and bass, o acid e o trap; os Muse Sounds (`midi=piano`, `voice=`, o grupo de bateria) e o jazz | `docs/guia/09-os-estilos-do-mundo.md` |
+| a eletrônica: o balanço (`cut=300~2400@1/8`, `lfo=`), o recorte (`chop=`), o trance, o dubstep, o drum and bass, o acid e o trap; os Muse Sounds (`midi=piano`, `voice=`, o grupo de bateria) e o jazz; os tambores do mundo (`surdo`, `pandeiro`, `conga`…, com o `X` aberto e o `x` abafado) e os ritmos com nome (`rhythm samba`) | `docs/guia/09-os-estilos-do-mundo.md` |
 | a orquestra: as cordas (`violins`, `players=`), os sopros (`horns`, `flute`, o fôlego), a percussão e a harpa (`timpani`, o rufo), `midi=`, `dyn=`, `art=`, a partitura e o MIDI para o MuseScore | `docs/guia/08-orquestra.md` |
 | o que vem pela frente | `docs/planos/` |

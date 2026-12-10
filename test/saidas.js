@@ -24,7 +24,7 @@ const ROOT = path.join(__dirname, '..');
 const REF = path.join(__dirname, 'ref', 'saidas', 'saidas.json');
 const UPDATE = process.argv.includes('--update');
 const STEMS = ['test/casos/mesa.ferret', 'test/casos/eletronica.ferret'];
-const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', 'test/casos/eletronica.ferret', 'test/casos/forca.ferret', 'test/casos/grupo.ferret', 'test/casos/cordas.ferret', 'test/casos/sopros.ferret', 'test/casos/percussao.ferret', 'test/casos/muse.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
+const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', 'test/casos/eletronica.ferret', 'test/casos/forca.ferret', 'test/casos/grupo.ferret', 'test/casos/cordas.ferret', 'test/casos/sopros.ferret', 'test/casos/percussao.ferret', 'test/casos/muse.ferret', 'test/casos/percussao_mundo.ferret', 'test/casos/ritmos.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
 const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
 const ref = UPDATE || !fs.existsSync(REF) ? { stems: {}, midi: {}, musicxml: {} } : JSON.parse(fs.readFileSync(REF, 'utf8'));
 const got = { stems: {}, midi: {}, musicxml: {} };
@@ -136,7 +136,7 @@ for (const file of MIDI) {
     const wantOn = new Map();
     for (const e of score.events) {
       if (e.inst !== info.name) continue;
-      const n = inst.drum ? F.midi.drumNote(inst) : Math.round(e.midi);
+      const n = inst.drum ? F.midi.drumNote(inst, e) : Math.round(e.midi);
       const key = `${n}|${Math.round(e.t * spw * 1000)}`;
       wantOn.set(key, { n, s: e.t * spw });
     }
@@ -302,6 +302,7 @@ for (const file of MIDI) {
   check(MS.advice({ name: 'sax', sound: 'wind.reed.saxophone.tenor' }).includes('Muse Woodwinds'), 'musescore: o conserto do sax');
   check(MS.advice({ name: 'baixo', sound: null }).includes('midi='), 'musescore: o conserto do timbre sem instrumento');
   check(MS.advice({ name: 'cb', sound: 'strings.contrabass' }).includes('midi=basses'), 'musescore: o conserto do contrabaixo sozinho');
+  check(MS.advice({ name: 'cajon', sound: 'drum.cajon' }).includes('não têm o cajón'), 'musescore: o cajón, que os Muse Sounds não têm');
 }
 
 if (UPDATE) {

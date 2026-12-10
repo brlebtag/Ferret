@@ -139,6 +139,9 @@ function advice(p, kit) {
   if (p.sound === 'strings.contrabass') return 'os Muse Sounds não têm o contrabaixo sozinho, só o naipe: use midi=basses';
   const onlyKit = { 'metal.hi-hat': 'o chimbal', 'metal.cymbal.ride': 'o prato de condução' }[p.sound];
   if (onlyKit) return `os Muse Sounds não têm ${onlyKit} sozinho, só dentro da bateria: junte as peças num grupo (group bateria : ${kit && kit.length > 1 ? kit.join(' ') : `bumbo caixa ${p.name}`}), que vira a pauta do Drum Kit`;
+  // (medido no MuseScore 4.7.8, com a Muse Percussion instalada: estes não estão nela)
+  const none = { 'metal.bells.agogo': 'o agogô', 'drum.cajon': 'o cajón', 'drum.djembe': 'o djembê', 'drum.tabla': 'a tabla' }[p.sound];
+  if (none) return `os Muse Sounds não têm ${none}: ele toca com o som básico do MuseScore (o som do Ferret é o da conta)`;
   const c = p.sound && COLLECTIONS.find(([re]) => re.test(p.sound));
   if (c) return `confira no Muse Hub se a coleção ${c[1]} está instalada`;
   return 'o timbre não tem um instrumento de verdade: escreva um com midi= (piano, guitar, sax, choir, os da orquestra… a lista está na referência)';

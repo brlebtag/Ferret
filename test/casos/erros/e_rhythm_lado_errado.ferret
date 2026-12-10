@@ -1,0 +1,8 @@
+# espera: e_rhythm_lado_errado.ferret:5:18 erro: rhythm son 3-3: o lado da clave é 3-2 (o de sempre) ou 2-3
+song key=C
+inst c perc
+pattern p
+  c : rhythm son 3-3
+section a
+  play p
+arrange a

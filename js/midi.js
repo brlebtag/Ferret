@@ -29,10 +29,13 @@
     if (p0 === 56 && art === 'mute') return 59;
     return p0;
   }
-  // a bateria vai no canal 10, e cada peça é uma nota do General MIDI (com midi=, a peça da orquestra)
-  function drumNote(inst) {
+  // a bateria vai no canal 10, e cada peça é uma nota do General MIDI (com midi=, a peça da orquestra). Na percussão
+  // do mundo, o X e o x da batida e (e) são duas notas, onde o General MIDI tem as duas (a conga aberta e a abafada)
+  function drumNote(inst, e) {
     const o = inst.opts;
     if (o.midi !== undefined && F.lang.MIDI_DRUM[o.midi]) return F.lang.MIDI_DRUM[o.midi][0];
+    const st = F.lang.STROKES[inst.type];
+    if (st) return e && !e.X ? st[1] : st[0];
     // o bumbo, os pratos e o triângulo da orquestra são a peça deles
     if (F.lang.MIDI_DRUM[inst.type]) return F.lang.MIDI_DRUM[inst.type][0];
     switch (inst.type) {
@@ -167,7 +170,7 @@
       // começam juntas viram uma (a mais forte, a mais longa). A nota ligada (legato) encosta 20 ms na seguinte
       const all = mine.map((e) => {
         const a = tick(e.t);
-        return { a, b: Math.max(a + 1, tick(e.t + e.dur + (e.tie ? 0.02 / secPerWn : 0))), n: drum ? dn : Math.max(0, Math.min(127, Math.round(e.midi))), v: Math.max(1, Math.min(127, Math.round(velOf(e) * 127))), art: e.art };
+        return { a, b: Math.max(a + 1, tick(e.t + e.dur + (e.tie ? 0.02 / secPerWn : 0))), n: drum ? drumNote(inst, e) : Math.max(0, Math.min(127, Math.round(e.midi))), v: Math.max(1, Math.min(127, Math.round(velOf(e) * 127))), art: e.art };
       }).sort((x, y) => x.a - y.a || x.n - y.n || y.v - x.v || y.b - x.b);
       const notes = [], open = new Map();
       for (const x of all) {

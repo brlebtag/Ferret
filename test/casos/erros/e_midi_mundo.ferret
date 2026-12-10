@@ -1,0 +1,7 @@
+# espera: e_midi_mundo.ferret:3:12 erro: midi=surdo: o surdo não tem nota: vai num instrumento de bateria (inst a surdo)
+song key=C
+inst a pad midi=surdo
+chords c : I
+section s chords=c
+  a : chord hold
+arrange s

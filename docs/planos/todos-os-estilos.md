@@ -1,6 +1,6 @@
 # O máximo de estilos, em código ou pelos Muse Sounds
 
-**Situação:** em andamento. A etapa 0 foi feita em 10/12/2026 (seção 9): ela não muda a ordem, e muda alguns detalhes da etapa 2. A etapa 1, o som que balança, saiu na 0.25.0 (seção 10): o balanço `cut=300~2400@1/8`, o `lfo=`, o `chop=` e os nomes prontos da eletrônica; o som espera o seu ouvido. A etapa 2, os Muse Sounds, saiu na 0.26.0 (seção 11): o `midi=` com os nomes dos Muse Sounds e o `voice=`, a bateria numa pauta (o grupo de bateria) e o `--musescore-check` parte por parte. Seguem as etapas, uma versão por vez.
+**Situação:** em andamento. A etapa 0 foi feita em 10/12/2026 (seção 9): ela não muda a ordem, e muda alguns detalhes da etapa 2. A etapa 1, o som que balança, saiu na 0.25.0 (seção 10): o balanço `cut=300~2400@1/8`, o `lfo=`, o `chop=` e os nomes prontos da eletrônica; o som espera o seu ouvido. A etapa 2, os Muse Sounds, saiu na 0.26.0 (seção 11): o `midi=` com os nomes dos Muse Sounds e o `voice=`, a bateria numa pauta (o grupo de bateria) e o `--musescore-check` parte por parte. A etapa 3, os ritmos com nome e a percussão do Brasil e do mundo, saiu na 0.27.0 (seção 12): quinze tambores com dois toques (o `X` aberto, o `x` abafado) e o `rhythm samba`, com dez ritmos; o som e as levadas esperam o seu ouvido. Seguem as etapas, uma versão por vez.
 
 **O pedido.** Você perguntou se o Ferret faz EDM e trance, e depois quais estilos ele não faria. A resposta teve três grupos: o que pede a voz, o que pede um instrumento que o Ferret não tem (a guitarra com o amplificador, o piano, o pandeiro, a sanfona) e o que a linguagem não diz (o filtro que balança no tempo, o compasso que muda, a nota que se curva, as notas entre as notas). Então você pediu: "escreva um plano que abrange o máximo de estilos musicais mas que continue sendo feita via código ou usando o Muse Sounds".
 
@@ -438,3 +438,35 @@ As vogais se separam como devem: no começo da nota, o centro do espectro vai de
 - **O jazz no MuseScore:** `ferret exemplos/jazz.ferret -o jazz.musicxml --musescore-check` grava `jazz_musescore.wav`. O piano, o sax tenor e a bateria de jazz soam como devem? O swing chegou? O `--musescore-check` mediu o som do MuseScore uns 7 dB abaixo do Ferret.
 - **O caso `test/casos/muse.ferret`,** pelo mesmo comando: a guitarra, o baixo elétrico, a marimba, o coro em quatro naipes, as congas e o cowbell, cada um com o som gravado.
 - **No Ferret, nada muda de som:** o `keys` e o `clarinet` do jazz continuam os de sempre. O piano e o sax da conta são as etapas 7 e 8.
+
+## 12. A etapa 3: os ritmos com nome e a percussão do Brasil e do mundo (0.27.0, 10/12/2026)
+
+### Como ficou
+
+- **Quinze tambores e sinos novos,** todos na bateria (tocam em `pattern`): `surdo`, `zabumba`, `alfaia`, `tamborim`, `pandeiro`, `cuica`, `agogo`, `conga`, `bongo`, `cajon`, `djembe`, `tabla`, `darbuka`, `bodhran` e `taiko`. Cada um tem **dois toques**: o `X` é o aberto (o grave, o centro da pele) e o `x` o outro (o abafado, o agudo, a borda). Na bateria de antes, o `X` só era mais forte; aqui ele também muda o som.
+- **A conta:** a pele são os modos de uma membrana (as alturas que uma pele redonda tem), com a nota que cai um pouco depois do golpe; a tabla tem os modos afinados de uma pele carregada (a nota que ela tem). O pandeiro soma as platinelas (seis parciais de metal e um chiado), o agogô é um sino de dois modos, o cajón e o taiko na borda são madeira, e a cuíca é uma serra que sobe e desce de altura, do tamanho da nota (`x - -` segura). `tune=`, `decay=` e `tone=` valem em todos (na cuíca, só o `tune=`).
+- **O volume medido:** cada tambor sozinho, com a mesma frase (`X . x .` em semicolcheias, a 100 bpm), soa a menos de 0,15 dB do `tom`. Cada toque é medido uma vez (os primeiros 100 ms, numa força só) e vai para o volume dele, então o `x` fica de 2 a 6 dB abaixo do `X` em todos, e o `tune=` não muda o volume. Sozinhos, só o bongô (0,6 dB), o cajón (1,0 dB) e o djembê (0,4 dB) fazem o limitador apertar.
+- **O `rhythm`:** `surdo : rhythm samba` escreve a linha inteira com a parte daquele instrumento no ritmo, como o `euclid`. A parte sai pelo timbre (o `surdo` toca a do surdo, o `snare` a da caixa) ou pelo nome escrito depois (`rhythm samba segunda`). Os ritmos: `samba` (nove partes), `partido`, `baiao`, `son` e `rumba` (as claves, com o lado `3-2` ou `2-3`), `tresillo`, `bossa` (o bumbo, a clave da bossa no aro e o chimbal, também com o lado), `onedrop`, `dembow` e `bulerias` (12 tempos, em 12/8, com as palmas e o cajón). Algumas batidas são `x?`, que cada volta sorteia de novo pelo `seed=`.
+- **Os erros e o aviso:** o ritmo que não existe, a parte que não existe, o timbre sem parte (pede o nome dela), o lado da clave num ritmo sem clave, o `rhythm` numa linha de notas, o `step=` que não é a semicolcheia, a linha só com `rhythm`. O compasso fora do estilo (o samba em 3/4) dá aviso: a volta do ritmo atravessa o compasso.
+- **O `--at`** mostra, em cada linha de `rhythm`, a parte inteira em `x` e `.`, para copiar num pattern e mudar à mão. **No estúdio,** a grade da bateria mostra a parte, com as casas travadas (ela muda no código); a nota de teste dos tambores toca os dois toques (`X . x .`), e as Propriedades têm o `tune=`, o `decay=` e o `tone=` de cada um.
+- **No MIDI**, o `X` e o `x` são duas notas onde o General MIDI tem as duas (a conga 63 e 62, o bongô 61 e 60, a cuíca 79 e 78, o agogô 68 e 67, o surdo 87 e 86 do General MIDI 2, a zabumba, o cajón, a tabla, a darbuka); os outros são uma nota só. O `midi=surdo` (ou `pandeiro`, `cajon`…) vale num instrumento de bateria.
+- **Na partitura,** cada tambor ganha uma pauta com o nome que o MuseScore reconhece. Medido no MuseScore 4.7.8 (`todas.musicxml`, em `etapa3/`): 11 dos 15 tocam com os Muse Sounds; o agogô, o cajón, o djembê e a tabla caem no som básico (os Muse Sounds não têm esses quatro), e o `--musescore-check` diz isso na parte deles.
+- **O exemplo `samba`** (`exemplos/samba.ferret`): a bateria inteira pelo `rhythm samba` (o surdo de primeira e de segunda, o tamborim, o pandeiro, o agogô, o ganzá e, na volta, a cuíca), o cavaquinho e o violão que anda. O capítulo 9 do guia ganhou "O samba: os tambores e os ritmos com nome" e "Os outros ritmos com nome"; a referência, a tabela dos quinze tambores e a dos ritmos com as partes.
+- **Os casos:** `test/casos/percussao_mundo.ferret` (os quinze, os dois toques e as opções), `ritmos.ferret` (todos os ritmos, menos a bulería, com o lado `2-3`), `bulerias.ferret` (em 12/8), e onze erros e avisos em `test/casos/erros/`. As músicas de antes soam igual, byte a byte, e o MIDI e a partitura delas também.
+
+### De onde vêm os ritmos
+
+As claves do son e da rumba, o tresillo, o sino e o tamborim do samba e o partido-alto são os da enciclopédia (as páginas "Clave (rhythm)", "Bell pattern", "Partido alto" e "Tresillo" da Wikipédia em inglês). O resto são as levadas conhecidas de cada estilo, escritas por mim: **a zabumba do baião, o cajón da bulería, a cuíca e o pandeiro do samba** são os que mais pedem o seu ouvido.
+
+### Ficou de fora
+
+- **O xote, o maracatu, a cáscara e o afrobeat:** não achei uma transcrição em que eu confie. Entram quando houver uma (ou quando você ditar a levada).
+- **O `art=mute` nos tambores:** o abafado é o `x`. Um terceiro toque (o tapa da conga, o slap do djembê) fica para quando um ritmo pedir.
+- **Os dois toques na partitura:** o MIDI tem as duas notas, mas a partitura escreve o `X` e o `x` na mesma linha da pauta.
+- **O triângulo do baião** usa o `triangle` da orquestra, com o acento no `X`; o triângulo aberto e fechado da mão esquerda não existe ainda.
+
+### O que ouvir
+
+- **Cada tambor:** `test/casos/percussao_mundo.ferret` toca os quinze, dois compassos cada grupo. O `X` e o `x` de cada um são diferentes o bastante? O surdo é grave e redondo, o tamborim seco, o pandeiro tem as platinelas, a cuíca geme?
+- **Cada ritmo:** `test/casos/ritmos.ferret` (dois compassos de cada: samba, partido, baião, as claves, a bossa, o one drop, o dembow) e `test/casos/bulerias.ferret`. Os que eu escrevi (a zabumba, o cajón, a cuíca, o pandeiro) soam como o estilo?
+- **O samba:** `exemplos/samba.ferret`, na página (Arquivo › Exemplos). A bateria balança como samba, ou soa como uma máquina?

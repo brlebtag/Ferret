@@ -10,8 +10,12 @@
     'violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses',
     'piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba',
     'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes',
-    'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle'];
-  const DRUMS = new Set(['kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle']);
+    'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle',
+    'surdo', 'zabumba', 'alfaia', 'tamborim', 'pandeiro', 'cuica', 'agogo', 'conga', 'bongo', 'cajon', 'djembe', 'tabla', 'darbuka', 'bodhran', 'taiko'];
+  // a percussão do Brasil e do mundo (js/synth.js): cada uma tem dois toques, o X (o aberto, o grave, o do centro) e o x
+  // (o abafado, o agudo, o da borda)
+  const SKIN_TYPES = new Set(['surdo', 'zabumba', 'alfaia', 'tamborim', 'pandeiro', 'cuica', 'agogo', 'conga', 'bongo', 'cajon', 'djembe', 'tabla', 'darbuka', 'bodhran', 'taiko']);
+  const DRUMS = new Set(['kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle', ...SKIN_TYPES]);
   // as duas máquinas (synth e fm) e os nomes prontos feitos com elas: lead é um synth com as opções já escolhidas
   const BASE = { lead: 'synth', strings: 'synth', chip: 'synth', keys: 'fm', organ: 'fm',
     supersaw: 'synth', wobble: 'synth', reese: 'synth', acid: 'synth', sub: 'synth' };
@@ -44,6 +48,8 @@
     perc: ['tune', 'decay', 'tone'],
     riser: ['tone'],
   };
+  for (const t of SKIN_TYPES) INST_OPTS[t] = ['tune', 'decay', 'tone'];
+  INST_OPTS.cuica = ['tune']; // (a cuíca soa o tamanho da nota escrita)
   // os timbres da orquestra (js/synth.js): as cordas com arco (bowed), os metais (brass) e as madeiras (wood). O
   // plural é o naipe; o singular, o solista. Cada nome traz quantos músicos tocam (players=), o lugar no palco (pan= e
   // reverb=, que a linha pode mudar), o vibrato, o attack e o release de partida e, no MIDI e no --check, o
@@ -184,7 +190,16 @@
   // as peças da bateria que o timbre não escolhe sozinho: elas vão na pauta da bateria (o grupo), e o timbre de
   // cada uma é o do exemplo do erro
   const KIT_MIDI = { ride: [51, 'o prato de condução', 'cymbal'], rim: [37, 'o aro da caixa', 'snare'] };
-  Object.assign(MIDI_DRUM, PERC_MUSE, KIT_MIDI);
+  // a percussão do Brasil e do mundo que os Muse Sounds não têm (a conga, o bongô, a cuíca e o taiko são de lá): o
+  // nome dela no midi= e a nota no MIDI
+  const WORLD = { surdo: [87, 'o surdo'], zabumba: [35, 'a zabumba'], alfaia: [43, 'a alfaia'], tamborim: [76, 'o tamborim'],
+    pandeiro: [54, 'o pandeiro'], agogo: [68, 'o agogô'], cajon: [36, 'o cajón'], djembe: [64, 'o djembê'], tabla: [45, 'a tabla'],
+    darbuka: [47, 'a darbuka'], bodhran: [41, 'o bodhrán'] };
+  Object.assign(MIDI_DRUM, PERC_MUSE, KIT_MIDI, WORLD);
+  // os dois toques no MIDI (o X e o x): a nota do General MIDI de cada um (o surdo, a do General MIDI 2)
+  const STROKES = { surdo: [87, 86], zabumba: [35, 37], alfaia: [43, 43], tamborim: [76, 76], pandeiro: [54, 54], cuica: [79, 78],
+    agogo: [68, 67], conga: [63, 62], bongo: [61, 60], cajon: [36, 40], djembe: [64, 64], tabla: [45, 48], darbuka: [47, 50],
+    bodhran: [41, 41], taiko: [87, 37] };
   // as opções do timbre numa seção: as da mistura mudam como um botão girando; as do filtro andam dentro da nota.
   // A força (dyn=) também é da mistura, nos timbres de hoje: ela muda o volume
   const MIX_KEYS = ['vol', 'pan', 'reverb', 'echo.mix', 'dyn'];
@@ -466,6 +481,96 @@
     const n = Number(s);
     return Number.isFinite(n) ? n : NaN;
   }
+  // ---------- os ritmos com nome (rhythm samba) ----------
+  // A parte de cada instrumento, em semicolcheias, uma volta. Na percussão do mundo, o X e o x são os dois toques (o
+  // aberto e o abafado, o grave e o agudo); nos outros timbres, o X é forte. x? toca às vezes (cada volta sorteia de
+  // novo, pelo seed=). meters: os compassos do estilo; types: os timbres que tocam a parte sem dizer o nome dela ('*':
+  // todos); sides: o lado da clave (3-2, o de sempre, ou 2-3: as duas metades trocadas). As claves e os sinos do samba
+  // e do partido-alto são os da enciclopédia (en.wikipedia.org, Clave (rhythm)); os outros, as levadas conhecidas
+  const RHYTHMS = {
+    samba: { what: 'o samba', meters: ['2/4', '4/4'], parts: {
+      surdo: { grid: 'x . . . X . . . x . . . X . . .', types: ['surdo', 'kick', 'bassdrum'], what: 'o surdo de primeira: abafado no 1, aberto no 2' },
+      segunda: { grid: 'X . . . x . . . X . . . x . . .', what: 'o surdo de segunda: aberto no 1, abafado no 2' },
+      terceira: { grid: 'x . . . X . X . x . . . X X . X', what: 'o surdo de terceira, que corta' },
+      tamborim: { grid: 'x . x . . x . x . x . . x . x .', types: ['tamborim'], what: 'o teleco-teco' },
+      agogo: { grid: '. X . X . x . x X . X . X . x .', types: ['agogo'], what: 'as duas bocas: X a grave, x a aguda' },
+      pandeiro: { grid: 'X x x x X x x x X x x x X x x x', types: ['pandeiro'], what: 'o polegar no tempo (X) e as platinelas (x)' },
+      snare: { grid: 'x x? x X x x? x X x x? x X x x? x X', types: ['snare'], what: 'a caixa, forte na última semicolcheia de cada tempo' },
+      shaker: { grid: 'x x x X x x x X x x x X x x x X', types: ['shaker'], what: 'o ganzá' },
+      cuica: { grid: '. . x . X . . x . . x . X . . x?', types: ['cuica'], what: 'a cuíca: x a aguda, X a grave' },
+    } },
+    partido: { what: 'o partido-alto', meters: ['2/4', '4/4'], parts: {
+      surdo: { grid: 'x . . . X . . . x . . . X . . .', types: ['surdo', 'kick', 'bassdrum'], what: 'o surdo: abafado no 1, aberto no 2' },
+      pandeiro: { grid: 'X x X x x X x X x X x x X x X x', types: ['pandeiro'], what: 'o polegar (X) no desenho do partido-alto, as platinelas (x) no resto' },
+      tamborim: { grid: 'x . x . . x . x . x . . x . x .', types: ['tamborim'], what: 'o desenho do partido-alto' },
+      clap: { grid: 'x . x . . x . x . x . . x . x .', types: ['clap'], what: 'as palmas, no desenho do partido-alto' },
+    } },
+    baiao: { what: 'o baião', meters: ['2/4', '4/4'], parts: {
+      zabumba: { grid: 'X . . X . . x . X . . X . . x .', types: ['zabumba', 'kick', 'bassdrum', 'surdo'], what: 'a maceta (X) na colcheia pontuada e na semicolcheia, o bacalhau (x) no contratempo' },
+      triangle: { grid: 'x x X x x x X x x x X x x x X x', types: ['triangle'], what: 'o triângulo nas semicolcheias, forte no contratempo' },
+    } },
+    son: { what: 'a clave do son', meters: ['4/4', '2/4', '2/2'], sides: true, parts: {
+      clave: { grid: 'x . . x . . x . . . x . x . . .', types: '*', what: 'a clave do son' },
+    } },
+    rumba: { what: 'a clave da rumba', meters: ['4/4', '2/4', '2/2'], sides: true, parts: {
+      clave: { grid: 'x . . x . . . x . . x . x . . .', types: '*', what: 'a clave da rumba' },
+    } },
+    tresillo: { what: 'o tresillo', meters: ['4/4', '2/4', '2/2'], parts: {
+      tresillo: { grid: 'x . . x . . x . x . . x . . x .', types: '*', what: 'o tresillo: 3 + 3 + 2' },
+    } },
+    bossa: { what: 'a bossa nova', meters: ['4/4', '2/4', '2/2'], sides: true, parts: {
+      kick: { grid: 'x . . . . . x . x . . . . . x .', types: ['kick', 'bassdrum', 'surdo'], what: 'o bumbo: a semínima pontuada e a colcheia' },
+      snare: { grid: 'x . . x . . x . . . x . . x . .', types: ['snare', 'perc'], what: 'o aro da caixa, na clave da bossa' },
+      hat: { grid: 'x . x . x . x . x . x . x . x .', types: ['hat', 'shaker'], what: 'o chimbal nas colcheias' },
+    } },
+    onedrop: { what: 'o one drop (o reggae)', meters: ['4/4'], parts: {
+      kick: { grid: '. . . . . . . . X . . . . . . .', types: ['kick', 'bassdrum'], what: 'o bumbo só no 3' },
+      snare: { grid: '. . . . . . . . X . . . . . . .', types: ['snare'], what: 'o aro da caixa, junto com o bumbo no 3' },
+      hat: { grid: 'x . x . x . x . x . x . x . x .', types: ['hat', 'shaker'], what: 'o chimbal nas colcheias' },
+    } },
+    dembow: { what: 'o dembow (o reggaeton)', meters: ['4/4'], parts: {
+      kick: { grid: 'X . . . X . . . X . . . X . . .', types: ['kick', 'bassdrum'], what: 'o bumbo nos quatro tempos' },
+      snare: { grid: '. . . x . . x . . . . x . . x .', types: ['snare', 'clap'], what: 'a caixa no 3 + 3 + 2 de cada metade' },
+      hat: { grid: 'x . x . x . x . x . x . x . x .', types: ['hat', 'shaker'], what: 'o chimbal nas colcheias' },
+    } },
+    bulerias: { what: 'a bulería', meters: ['12/8', '6/8', '3/4'], parts: {
+      clap: { grid: 'X . x . x . X . x . x . X . x . X . x . X . x .', types: ['clap'], what: 'as palmas nos 12 tempos, fortes no 12, 3, 6, 8 e 10' },
+      cajon: { grid: 'X . x . . . X . x . . . X . x . X . . . X . x .', types: ['cajon'], what: 'o grave do cajón (X) nos tempos fortes' },
+    } },
+  };
+  for (const r of Object.values(RHYTHMS)) for (const p of Object.values(r.parts)) p.grid = p.grid.split(' ');
+  // a, b ou c
+  const orList = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} ou ${a[a.length - 1]}`);
+  // as palavras depois do rhythm (o nome, o lado da clave, a parte) e o timbre do instrumento: { r, name, part, side,
+  // grid } ou { error, at } (at: a palavra do erro, contada do nome)
+  function rhythmPart(ws, type, instName) {
+    const ex = 'rhythm samba, rhythm son 2-3, rhythm samba segunda';
+    if (!ws.length) return { error: `diga o ritmo: ${orList(Object.keys(RHYTHMS))}. Ex.: ${instName} : rhythm samba`, at: -1 };
+    const name = ws[0], r = RHYTHMS[name];
+    if (!r) return { error: `rhythm ${name}: não conheço esse ritmo. Os ritmos: ${Object.keys(RHYTHMS).join(', ')}`, at: 0 };
+    let side = null, partName = null;
+    for (let i = 1; i < ws.length; i++) {
+      const w = ws[i];
+      if (/^\d-\d$/.test(w)) {
+        if (!r.sides) return { error: `rhythm ${name} ${w}: o lado da clave (3-2, 2-3) vale no son, na rumba e na bossa`, at: i };
+        if (w !== '3-2' && w !== '2-3') return { error: `rhythm ${name} ${w}: o lado da clave é 3-2 (o de sempre) ou 2-3`, at: i };
+        if (side) return { error: `rhythm ${name}: o lado da clave já foi escrito (${side})`, at: i };
+        side = w;
+      } else if (r.parts[w]) {
+        if (partName) return { error: `rhythm ${name}: a parte já foi escrita (${partName}): uma linha toca uma parte`, at: i };
+        partName = w;
+      } else return { error: `rhythm ${name} ${w}: ${r.what} não tem a parte ${w}. As partes: ${Object.keys(r.parts).join(', ')}. Ex.: ${ex}`, at: i };
+    }
+    if (!partName) {
+      partName = Object.keys(r.parts).find((k) => r.parts[k].types === '*' || (r.parts[k].types || []).includes(type));
+      if (!partName) return { error: `rhythm ${name}: ${r.what} não tem uma parte para o ${type} (${instName}). Diga qual: rhythm ${name} ${Object.keys(r.parts)[0]} (as partes: ${Object.keys(r.parts).join(', ')})`, at: 0 };
+    }
+    let grid = r.parts[partName].grid;
+    // o lado 2-3: as duas metades da volta trocadas
+    if (side === '2-3') grid = [...grid.slice(grid.length / 2), ...grid.slice(0, grid.length / 2)];
+    return { r, name, part: partName, side: r.sides ? side || '3-2' : null, grid };
+  }
+
   // euclid k n: k batidas espalhadas o mais por igual em n passos (o ritmo euclidiano), começando numa batida;
   // rot: começa rot passos depois. Devolve [true, false, …]
   function euclid(k, n, rot = 0) {
@@ -715,8 +820,8 @@
             const w = String(opts[k]), drum = DRUMS.has(type);
             const n = /^\d+$/.test(w) ? Number(w) : NaN;
             if (drum ? !MIDI_DRUM[w] : !MIDI_INST[w] && !(n >= 1 && n <= 128)) {
-              fail(ln, opts['@midi'], drum ? `midi=${w}: na bateria, o midi= é uma peça da orquestra (${ORCH_DRUMS.join(', ')}), da bateria (${Object.keys(KIT_MIDI).join(', ')}) ou da percussão dos Muse Sounds (${Object.keys(PERC_MUSE).join(', ')})`
-                : MIDI_DRUM[w] ? `midi=${w}: ${MIDI_DRUM[w][1]} não ${/^(os|as) /.test(MIDI_DRUM[w][1]) ? 'têm' : 'tem'} nota: vai num instrumento de bateria (inst ${name} ${PERC_MUSE[w] ? 'perc' : KIT_MIDI[w] ? KIT_MIDI[w][2] : 'kick'} midi=${w})`
+              fail(ln, opts['@midi'], drum ? `midi=${w}: na bateria, o midi= é uma peça da orquestra (${ORCH_DRUMS.join(', ')}), da bateria (${Object.keys(KIT_MIDI).join(', ')}) ou da percussão (${[...Object.keys(PERC_MUSE), ...Object.keys(WORLD)].join(', ')})`
+                : MIDI_DRUM[w] ? `midi=${w}: ${MIDI_DRUM[w][1]} não ${/^(os|as) /.test(MIDI_DRUM[w][1]) ? 'têm' : 'tem'} nota: vai num instrumento de bateria (inst ${name} ${SKIN_TYPES.has(w) ? w : `${PERC_MUSE[w] ? 'perc' : KIT_MIDI[w] ? KIT_MIDI[w][2] : 'kick'} midi=${w}`})`
                   : `midi=${w}: use um instrumento da orquestra (${ORCH_MIDI.join(', ')}), um dos Muse Sounds (${Object.keys(MIDI_INST).filter((x) => !ORCH_MIDI.includes(x)).join(', ')}) ou o número do General MIDI, de 1 a 128`);
             }
             o[k] = w;
@@ -1029,9 +1134,27 @@
         const first = notes.length;
         const rng = mulberry32(hash(`${song.seed}|${p.name}|${tr.inst}|${tr.line}`));
         const pick = () => vel[0] + (vel[1] - vel[0]) * rng();
-        const feel = feelOf(o, step);
+        const feel = feelOf(o, step), skin = SKIN_TYPES.has(inst.type);
         // euclid 3 8: as batidas espalhadas por igual, e o ciclo repete até fechar compassos inteiros
         let toks = tr.steps;
+        // rhythm samba: a parte deste instrumento no ritmo com nome, repetida até fechar compassos inteiros
+        if (toks.length && toks[0].w === 'rhythm') {
+          const e = toks[0];
+          if (!inst.drum) fail(tr.line, e.col, `o rhythm é para a bateria e a percussão, e ${tr.inst} é ${inst.type}. Ex.: surdo : rhythm samba`);
+          if (o.step !== undefined && Math.abs(step - 1 / 16) > 1e-9) {
+            if (tr.opts.step !== undefined) fail(tr.line, tr.opts['@step'], `o rhythm escreve em semicolcheias: tire o step=${o.step} desta linha`);
+            fail(tr.line, e.col, `o rhythm escreve em semicolcheias, e o pattern ${p.name} tem step=${o.step} (linha ${p.line}): ponha o rhythm num pattern sem o step=`);
+          }
+          const rp = rhythmPart(toks.slice(1).map((x) => x.w), inst.type, tr.inst);
+          if (rp.error) fail(tr.line, (toks[rp.at + 1] || e).col, rp.error);
+          if (!rp.r.meters.includes(`${mNum}/${mDen}`)) warn(tr.line, toks[1].col, `${rp.r.what} é em ${orList(rp.r.meters)}, e aqui o compasso é ${mNum}/${mDen}: a volta do ritmo (${rp.grid.length} semicolcheias) atravessa o compasso`);
+          const n = rp.grid.length, spbN = Math.round(spb);
+          let total = n;
+          while (total % spbN && total < 4 * spbN) total += n;
+          if (total % spbN) total = Math.ceil(n / spbN) * spbN;
+          toks = [];
+          for (let i = 0; i < total; i++) toks.push({ w: rp.grid[i % n], col: e.col });
+        }
         if (toks.length && toks[0].w === 'euclid') {
           const e = toks[0], nums = toks.slice(1).map((x) => Number(x.w));
           const ex = `${tr.inst} : euclid 3 8 (três batidas em oito passos)`;
@@ -1090,7 +1213,10 @@
             const hits = d[2] === '' ? 1 : Number(d[2]);
             if (!(hits >= 1 && hits <= 16)) fail(tr.line, s.col, `${s.w}: o número depois do x diz quantas batidas cabem no passo, de 1 a 16`);
             for (let j = 0; j < hits; j++) {
-              cur = mark({ inst: tr.inst, t: t + (j * step) / hits, dur: step / hits, midi: null, vel: d[1] === 'X' ? 1 : pick(), line: tr.line, col: s.col, kind: 'pat' }, prob, t);
+              const nn = { inst: tr.inst, t: t + (j * step) / hits, dur: step / hits, midi: null, vel: d[1] === 'X' ? 1 : pick(), line: tr.line, col: s.col, kind: 'pat' };
+              // na percussão do mundo, o X é o outro toque (o aberto, o grave): ele vai na nota
+              if (skin && d[1] === 'X') nn.X = 1;
+              cur = mark(nn, prob, t);
               notes.push(cur);
             }
             continue;
@@ -1830,5 +1956,5 @@
   // onde acaba uma seção
   const secEnd = (score, s) => (score.tempoMap ? s.end : s.start + s.bars * score.barWn);
 
-  F.lang = { LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
+  F.lang = { SKIN_TYPES, WORLD, STROKES, RHYTHMS, rhythmPart, LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
 })(globalThis.Ferret = globalThis.Ferret || {});

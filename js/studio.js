@@ -41,6 +41,15 @@
     cymbals: { decay: [0.3, 6, 0.1, 2.8, 's'], tone: [0, 1, 0.05, 0.65, ''] },
     triangle: { decay: [0.3, 8, 0.1, 3.5, 's'], tone: [0, 1, 0.05, 0.5, ''] },
   };
+  // a percussão do mundo: a nota da pele (o toque X), o tempo que ela soa e o brilho do toque
+  for (const [t, tu, dc] of [['surdo', [40, 90, 1, 58], [0.2, 3, 0.05, 1.1]], ['zabumba', [50, 120, 1, 78], [0.1, 1.5, 0.05, 0.5]],
+    ['alfaia', [50, 140, 1, 88], [0.1, 2, 0.05, 0.6]], ['tamborim', [400, 1000, 5, 620], [0.05, 0.5, 0.01, 0.16]],
+    ['pandeiro', [120, 300, 1, 170], [0.05, 1, 0.01, 0.22]], ['cuica', [150, 700, 5, 260], null], ['agogo', [400, 1200, 5, 640], [0.1, 2, 0.05, 0.6]],
+    ['conga', [150, 350, 1, 205], [0.1, 1.5, 0.05, 0.5]], ['bongo', [200, 500, 1, 300], [0.05, 1, 0.01, 0.3]], ['cajon', [60, 140, 1, 88], [0.1, 1, 0.01, 0.28]],
+    ['djembe', [50, 120, 1, 72], [0.1, 1, 0.01, 0.28]], ['tabla', [60, 160, 1, 95], [0.2, 2, 0.05, 0.7]], ['darbuka', [70, 200, 1, 110], [0.1, 1.5, 0.05, 0.45]],
+    ['bodhran', [50, 140, 1, 82], [0.1, 1.5, 0.05, 0.5]], ['taiko', [40, 120, 1, 68], [0.3, 4, 0.05, 1.3]]]) {
+    SPEC[t] = dc ? { tune: [...tu, 'Hz'], decay: [...dc, 's'], tone: [0, 1, 0.05, 0.5, ''] } : { tune: [...tu, 'Hz'] };
+  }
   // as duas máquinas e os nomes prontos: o padrão de cada opção é o do nome pronto (js/synth.js, PRESETS).
   // O wave= é uma escolha, e não um controle de arrastar (o mínimo e o máximo dele ficam null)
   for (const t of ['synth', 'lead', 'strings', 'chip', 'supersaw', 'wobble', 'reese', 'acid', 'sub']) {
@@ -91,6 +100,10 @@
     timpani: { bright: 'a baqueta: de 0 (de feltro macio) a 1 (dura); a força (dyn=) também acorda os agudos da pele', decay: 'quanto tempo a pele soa (no grave, mais)' },
     harp: { bright: 'o dedo: de 0 (macio, escuro) a 1 (a unha, brilhante)', decay: 'quanto tempo a corda soa (no grave, mais)' },
     triangle: { tone: 'o brilho: de 0 (mais redondo) a 1 (mais agudo)' } };
+  for (const t of F.lang.SKIN_TYPES) {
+    TIP_OF[t] = { tune: 'a nota da pele, em Hz: a do toque X (o aberto, o grave); o x vai junto', decay: 'quanto tempo a pele soa', tone: 'o brilho do toque: de 0 (a mão macia) a 1 (a baqueta dura)' };
+  }
+  TIP_OF.cuica = { tune: 'a nota da cuíca, em Hz: a do toque X (o grave); o x (o agudo) vai junto. O tamanho da nota é o escrito: x - - segura' };
   for (const t in F.lang.ORCH) {
     const what = { bowed: 'do arco', brass: 'do metal', wood: 'do sopro' }[F.lang.ORCH[t].family];
     TIP_OF[t] = { bright: `o brilho ${what}: de 0 (escuro) a 1 (brilhante); a força (dyn=) também abre o brilho`, vibrato: 'o quanto a nota balança, em semitons: entra devagar, cada músico no seu' };
@@ -105,7 +118,11 @@
     piccolo: 'flautim', flute: 'flauta', oboe: 'oboé', clarinet: 'clarinete', bassoon: 'fagote', horn: 'trompa', horns: 'o naipe de trompas',
     trumpet: 'trompete', trumpets: 'o naipe de trompetes', trombone: 'trombone', trombones: 'o naipe de trombones', tuba: 'tuba',
     timpani: 'tímpano', harp: 'harpa', celesta: 'celesta', glockenspiel: 'glockenspiel', chimes: 'sinos (o sino tubular)',
-    bassdrum: 'bumbo da orquestra', cymbals: 'pratos a dois', triangle: 'triângulo' };
+    bassdrum: 'bumbo da orquestra', cymbals: 'pratos a dois', triangle: 'triângulo',
+    surdo: 'o grave do samba', zabumba: 'o bumbo do forró', alfaia: 'o tambor do maracatu', tamborim: 'o tamborzinho do samba',
+    pandeiro: 'a pele com platinelas', cuica: 'o tambor que geme', agogo: 'os dois sinos', conga: 'o tambor alto de Cuba',
+    bongo: 'os dois tamborzinhos de Cuba', cajon: 'a caixa de madeira do flamenco', djembe: 'o tambor da África do Oeste',
+    tabla: 'os tambores da Índia', darbuka: 'o tambor do mundo árabe', bodhran: 'o tambor da Irlanda', taiko: 'o tambor grande do Japão' };
   const KEYS = 'C C# D Eb E F F# G Ab A Bb B Cm C#m Dm Ebm Em Fm F#m Gm G#m Am Bbm Bm'.split(' ');
   // os modos (mode=): a escala do tom
   const MODE_CHOICES = ['dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian', 'harmonic', 'melodic'];
@@ -771,11 +788,17 @@
       r.appendChild(lab);
       let toks = stepsOf(n);
       // euclid 3 8: as batidas que ele espalha, só para ver (muda no código)
-      const euc = toks[0] === 'euclid' ? toks.slice(0, 4).join(' ') : null;
+      // (o rhythm samba também: a parte deste instrumento no ritmo com nome)
+      let euc = toks[0] === 'euclid' ? toks.slice(0, 4).join(' ') : null;
       if (euc) {
         const [k, m, r] = toks.slice(1).map(Number);
         const cyc = m > 0 ? F.lang.euclid(k, m, r || 0) : [];
         toks = Array.from({ length: Math.max(nSteps, g.spb) }, (_, i) => (cyc.length && cyc[i % cyc.length] ? 'x' : '.'));
+      } else if (toks[0] === 'rhythm') {
+        euc = toks.join(' ');
+        const inst = score && score.insts[t.inst];
+        const rp = F.lang.rhythmPart(toks.slice(1), inst ? inst.type : '', t.inst);
+        toks = rp.error ? [] : Array.from({ length: Math.max(nSteps, g.spb) }, (_, i) => rp.grid[i % rp.grid.length]);
       }
       const cells = el('div', 'edCells');
       for (let i = 0; i < nSteps; i++) {
@@ -1040,7 +1063,8 @@
     const opts = Object.keys(inst.opts).filter((k) => !['vol', 'pan', 'duck', 'duck.amount'].includes(k)).map((k) => `${k}=${typeof inst.opts[k] === 'number' ? num(inst.opts[k]) : inst.opts[k]}`).join(' ');
     const C = T.parseKey('C');
     const mid = F.lang.STAGE[inst.type] && F.lang.RANGE[inst.type] ? T.noteName(C, Math.round((F.lang.RANGE[inst.type][0] * 3 + F.lang.RANGE[inst.type][1] * 2) / 5)) : null;
-    const tok = inst.drum ? `${loud ? 'X' : 'x'} . . .` : midi !== null ? `${T.noteName(C, midi)} . . .` : `${mid || { bass: 'C2', bell: 'C5' }[inst.type] || 'C4'} - - -`;
+    // (a percussão do mundo toca os dois toques, o X e o x, no botão da nota de teste)
+    const tok = inst.drum ? (F.lang.SKIN_TYPES.has(inst.type) && midi === null && !loud && arguments.length === 1 ? 'X . x .' : `${loud ? 'X' : 'x'} . . .`) : midi !== null ? `${T.noteName(C, midi)} . . .` : `${mid || { bass: 'C2', bell: 'C5' }[inst.type] || 'C4'} - - -`;
     const text = `song tempo=120 key=C room=${num(score.song.room)}\ninst t ${inst.type} ${opts}\npattern p step=1/4\n  t : ${tok}\nsection a bars=1\n  play p\narrange a\n`;
     try {
       const sc = F.lang.parse(text, 'nota.ferret');

@@ -29,6 +29,8 @@
     "sopros": "16b96efa9cd54bac14f5069f4d59b598",
     "percussao": "a6f3420bf0dce95ae92d1f5ad5951cfb",
     "muse": "6d228687ea3b7bd550464983e7218d28",
+    "percussao_mundo": "69b7cbad507584c8e38ce9ce86fd1d78",
+    "ritmos": "2ba505ecdd8657614235c00ffa708b54",
     "ambiente": "bee89b674788489874915a88a9734806",
     "bossa": "0b73a59dee52592cd19174d3ae40de4e",
     "chiptune": "4e8cde33ea6a967f61020400904d0870",
@@ -38,6 +40,7 @@
     "jazz": "6d83994b1bc2f3af64aef248d0af336a",
     "lofi": "ec42df928d160372785503d2789a6643",
     "orquestra": "94ad67790ca35bef8d99c15f572392b2",
+    "samba": "ff244422816c51326cef487a0b8e9436",
     "timbres": "35bdb881c41418b397191254e3db1208",
     "trance": "9e71b316b648265964cebe3a9024f447"
   },
@@ -51,6 +54,8 @@
     "sopros": "7932ec2b6ba89f9e4004ce71218d8faa",
     "percussao": "bb42cfd5e953fc6c4bfb2407e0095589",
     "muse": "9206468bb51350da0984bfbdebc1064f",
+    "percussao_mundo": "97686180da6e7a58774df94975844ee8",
+    "ritmos": "ee0cc1f6cfda0edb17e288f97fa04c97",
     "ambiente": "df52a6e6a7d89695dba6f6a9612799c7",
     "bossa": "75a214a835d1c7000f8c96c71423c116",
     "chiptune": "28325887a14d5de47d5aae7d969324de",
@@ -59,6 +64,7 @@
     "jazz": "71a17b15923bb7ffcecdae90fee943b8",
     "lofi": "ed7a977e833d89c841a35e735b77adee",
     "orquestra": "6cbbba384606104afa8a337ef85d4a17",
+    "samba": "5801a5cc8ac293c60c92aad87261081f",
     "timbres": "5883dc4ed6f46882cd818b298b2b8031",
     "trance": "3090f62655166ae5489aeb7c5d6b7c99"
   }

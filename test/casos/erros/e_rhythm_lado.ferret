@@ -1,0 +1,8 @@
+# espera: e_rhythm_lado.ferret:5:20 erro: rhythm samba 2-3: o lado da clave (3-2, 2-3) vale no son, na rumba e na bossa
+song key=C
+inst s surdo
+pattern p
+  s : rhythm samba 2-3
+section a
+  play p
+arrange a

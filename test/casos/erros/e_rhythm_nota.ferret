@@ -1,0 +1,8 @@
+# espera: e_rhythm_nota.ferret:5:7 erro: o rhythm é para a bateria e a percussão, e a é pad. Ex.: surdo : rhythm samba
+song key=C
+inst a pad
+pattern p
+  a : rhythm samba
+section a
+  play p
+arrange a

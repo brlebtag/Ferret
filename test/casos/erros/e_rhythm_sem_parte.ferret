@@ -1,0 +1,8 @@
+# espera: e_rhythm_sem_parte.ferret:5:14 erro: rhythm samba: o samba não tem uma parte para o conga (c). Diga qual: rhythm samba surdo (as partes: surdo, segunda, terceira, tambor
+song key=C
+inst c conga
+pattern p
+  c : rhythm samba
+section a
+  play p
+arrange a

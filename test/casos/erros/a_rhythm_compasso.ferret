@@ -1,0 +1,8 @@
+# espera: a_rhythm_compasso.ferret:5:14 aviso: o samba é em 2/4 ou 4/4, e aqui o compasso é 3/4: a volta do ritmo (16 semicolcheias) atravessa o compasso
+song key=C meter=3/4
+inst s surdo
+pattern p
+  s : rhythm samba
+section a bars=4
+  play p
+arrange a

@@ -1,6 +1,6 @@
 # 9. Os estilos do mundo
 
-O [capítulo 7](07-outros-estilos.md) fez o lo-fi, a pista, o chiptune e a bossa com o que o Ferret sempre teve. Este capítulo vai mais longe, e cresce a cada versão: cada estilo novo traz o que ele pede de diferente. Começa pela música eletrônica, em que o som se mexe no tempo da música, e depois vai ao MuseScore, com os instrumentos gravados dos Muse Sounds: o jazz.
+O [capítulo 7](07-outros-estilos.md) fez o lo-fi, a pista, o chiptune e a bossa com o que o Ferret sempre teve. Este capítulo vai mais longe, e cresce a cada versão: cada estilo novo traz o que ele pede de diferente. Começa pela música eletrônica, em que o som se mexe no tempo da música, depois vai ao MuseScore, com os instrumentos gravados dos Muse Sounds (o jazz), e chega aos tambores do Brasil e do mundo, com os ritmos que têm nome: o samba, o baião, a clave cubana, a bossa, o reggae.
 
 ## O som que balança: o trance
 
@@ -231,3 +231,78 @@ o MuseScore Studio tocou a partitura (jazz_musescore.wav, 28,6 s), com os Muse S
 ```
 
 Quando uma parte toca com o som básico, o Ferret diz qual e o conserto: o timbre sem instrumento de verdade pede um `midi=`; o chimbal sozinho pede o grupo de bateria; o instrumento que devia tocar e não tocou pede a coleção dele no Muse Hub.
+
+## O samba: os tambores e os ritmos com nome
+
+No samba, cada instrumento da bateria tem a sua parte: o surdo marca o 2, o tamborim faz o teleco-teco, o pandeiro anda em semicolcheias. O Ferret tem esses tambores (o `surdo`, o `tamborim`, o `pandeiro`, o `agogo`, a `cuica`), e o `rhythm samba` escreve a parte de cada um:
+
+```ferret
+# Samba: a bateria inteira pelo rhythm samba (o surdo, o tamborim, o pandeiro, o agogô, a cuíca) e o violão que anda
+# Cada instrumento toca a parte dele no samba: o rhythm escolhe pelo timbre (surdo, tamborim…) ou pelo nome da
+# parte (rhythm samba segunda). Um compasso de 4/4 aqui são dois de 2/4. O --at mostra a parte de cada um em x e .,
+# para copiar num pattern e mudar à mão.
+song tempo=98 key=D seed=11 room=1.0
+
+inst surdo     surdo    vol=-6
+inst segunda   surdo    tune=70 vol=-9
+inst tamborim  tamborim pan=0.3 vol=-13
+inst pandeiro  pandeiro pan=-0.25 vol=-14
+inst agogo     agogo    pan=0.5 vol=-14
+inst cuica     cuica    pan=-0.45 vol=-13
+inst ganza     shaker   pan=0.15 vol=-16
+inst cavaco    pluck    decay=0.5 bright=0.8 pan=0.2 vol=-7
+inst violao    pluck    decay=1.4 bright=0.4 pan=-0.15 vol=-4
+
+chords roda : I VI7 ii7 V7
+
+pattern bateria
+  surdo    : rhythm samba
+  segunda  : rhythm samba segunda
+  tamborim : rhythm samba
+  pandeiro : rhythm samba
+  agogo    : rhythm samba
+  ganza    : rhythm samba
+
+pattern cuica
+  cuica : rhythm samba
+
+section a bars=8 chords=roda
+  cavaco : chord x . x x . x . x x . x x . x . x oct=4 gate=0.45 vel=0.4..0.6
+  violao : walk 1/4 oct=3
+  play bateria
+
+section b bars=8 chords=roda
+  cavaco : chord x . x x . x . x x . x x . x . x oct=4 gate=0.45 vel=0.4..0.6
+  violao : walk 1/4 oct=3
+  play bateria
+  play cuica
+
+arrange a b loop=a
+```
+
+- **`rhythm samba`** escolhe a parte pelo timbre: o `surdo` toca a do surdo de primeira, o `tamborim`, o teleco-teco. Para outra parte, escreva o nome dela: `rhythm samba segunda` é o surdo de segunda, que responde ao de primeira.
+- **Os dois toques:** em cada tambor novo, o `X` é o toque aberto (o grave, o centro da pele) e o `x` o outro (o abafado, o agudo). No surdo, o `x` do 1 é abafado e o `X` do 2 é aberto; no pandeiro, o `X` é o polegar na pele e o `x` são as platinelas.
+- **Para mudar à mão:** `ferret samba.ferret --at 1` mostra a parte de cada instrumento em `x` e `.`. Copie a linha num pattern e mude o que quiser.
+
+## Os outros ritmos com nome
+
+Um ritmo para cada estilo, cada um com as partes dele:
+
+```text
+pattern baiao
+  zabumba   : rhythm baiao        # a maceta e o bacalhau
+  triangulo : rhythm baiao        # o triângulo nas semicolcheias
+pattern salsa
+  clave     : rhythm son 2-3      # a clave do son, o lado 2-3
+  conga     : x . X X x . X . x . X X x . X X
+pattern bossa
+  bumbo     : rhythm bossa
+  aro       : rhythm bossa        # a clave da bossa, no aro da caixa
+pattern reggae
+  bumbo     : rhythm onedrop      # o bumbo e o aro só no 3
+  aro       : rhythm onedrop
+```
+
+O `rhythm` tem o samba, o partido-alto (`partido`), o baião (`baiao`), as claves do son e da rumba (com o lado `3-2` ou `2-3`), o `tresillo`, a `bossa`, o reggae (`onedrop`), o reggaeton (`dembow`) e a bulería do flamenco (`bulerias`, em 12/8, com as palmas e o `cajon`). Os tambores são quinze: os do Brasil (o `surdo`, a `zabumba`, a `alfaia`, o `tamborim`, o `pandeiro`, a `cuica`, o `agogo`) e os do mundo (a `conga` e o `bongo` de Cuba, o `cajon`, o `djembe`, a `tabla`, a `darbuka`, o `bodhran` e o `taiko`). A lista inteira, com as partes de cada ritmo, está na [referência](referencia.md#os-ritmos-com-nome).
+
+Na partitura, cada tambor ganha a sua pauta, e o MuseScore toca 11 dos 15 com os Muse Sounds (o agogô, o cajón, o djembê e a tabla, com o som básico dele).

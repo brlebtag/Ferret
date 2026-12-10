@@ -1,0 +1,8 @@
+# espera: e_rhythm_duas_partes.ferret:5:26 erro: rhythm samba: a parte já foi escrita (surdo): uma linha toca uma parte
+song key=C
+inst s surdo
+pattern p
+  s : rhythm samba surdo segunda
+section a
+  play p
+arrange a

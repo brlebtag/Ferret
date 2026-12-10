@@ -44,7 +44,10 @@
     violin: 1.55, viola: 1.55, cello: 1.55, contrabass: 1.55, violins: 0.78, violas: 0.8, cellos: 0.72, basses: 0.72,
     piccolo: 1.48, flute: 1.47, oboe: 1.51, clarinet: 1.43, bassoon: 1.43, horn: 1.35, horns: 0.65, trumpet: 1.38, trumpets: 0.72,
     trombone: 1.37, trombones: 0.82, tuba: 0.95,
-    timpani: 1.58, harp: 1.26, celesta: 1.41, glockenspiel: 1.41, chimes: 1.26, bassdrum: 0.5, cymbals: 0.35, triangle: 0.1 };
+    timpani: 1.58, harp: 1.26, celesta: 1.41, glockenspiel: 1.41, chimes: 1.26, bassdrum: 0.5, cymbals: 0.35, triangle: 0.1,
+    // a percussão do mundo: cada uma sozinha no volume do tom, com a mesma frase (X . x . em semicolcheias, a 100 bpm)
+    surdo: 3.1, zabumba: 3.46, alfaia: 3.33, tamborim: 3.34, pandeiro: 3.5, cuica: 2.53, agogo: 3.13, conga: 3.46, bongo: 3.27, 
+    cajon: 3.36, djembe: 3.3, tabla: 3.08, darbuka: 3.32, bodhran: 3.46, taiko: 2.75 };
 
   // shape: o drive= e o crush= da nota que está tocando (null: o som passa como está)
   let shape = null;
@@ -968,6 +971,157 @@
     }
   }
 
+  // ---------- a percussão do Brasil e do mundo ----------
+  // Cada uma é uma pele (os modos de uma membrana presa num aro, que não são harmônicos), o que bate nela (a mão, a
+  // baqueta, a maceta: um estalo de ruído, mais escuro ou mais claro) e o que ela tem a mais: as platinelas do
+  // pandeiro, a esteira do cajón, o atrito da cuíca, o metal do agogô, a pele carregada da tabla (os modos quase
+  // harmônicos, que dão a nota) e o aro do taiko. Cada uma tem dois toques: o X (o aberto, o grave, o do centro) e o x
+  // (o abafado, o agudo, o da borda). O tune= muda a nota da pele, em Hz (o outro toque vai junto), o decay= o tempo
+  // que ela soa e o tone= o brilho do toque.
+  // Um toque: f (Hz), t60 (o tempo de sumir da nota de baixo), modes, up (o volume dos modos de cima), bend (a nota
+  // começa bend[0] acima e chega na dela em bend[1] s; negativo, começa abaixo), hit ([o filtro do estalo em Hz, o
+  // tempo dele, o volume]), skin (o volume da pele), lv (o x, em dB abaixo do X) e os de mais: jingle (as
+  // platinelas), wires (a esteira), wood (o aro: [Hz, tempo, volume]), friction (a cuíca) e sat (a pele que satura)
+  const MEMBRANE = [[1, 1, 1], [1.594, 0.55, 0.6], [2.136, 0.4, 0.45], [2.296, 0.3, 0.4], [2.653, 0.22, 0.3], [2.918, 0.18, 0.28], [3.156, 0.14, 0.24], [3.5, 0.1, 0.2]];
+  const LOADED = [[1, 1, 1], [2, 0.65, 0.8], [3, 0.4, 0.6], [4, 0.25, 0.5], [5, 0.15, 0.4], [6, 0.08, 0.3]];
+  const AGOGO = [[1, 1, 1], [2.32, 0.45, 0.55], [4.25, 0.25, 0.35], [6.63, 0.12, 0.25]];
+  const SKIN = {
+    surdo: { X: { f: 58, t60: 1.1, up: 0.5, bend: [0.05, 0.05], hit: [500, 0.012, 0.2] },
+      x: { f: 61, t60: 0.14, up: 0.4, bend: [0.03, 0.03], hit: [500, 0.01, 0.2], lv: -5 } },
+    zabumba: { X: { f: 78, t60: 0.5, up: 0.5, bend: [0.06, 0.04], hit: [700, 0.01, 0.24] },
+      x: { f: 170, t60: 0.06, up: 1, skin: 0.5, hit: [5000, 0.004, 0.48], lv: -5 } },
+    alfaia: { X: { f: 88, t60: 0.6, up: 0.7, bend: [0.05, 0.04], hit: [2500, 0.006, 0.36] },
+      x: { f: 92, t60: 0.3, up: 0.55, bend: [0.04, 0.03], hit: [2000, 0.006, 0.28], lv: -4 } },
+    tamborim: { X: { f: 620, t60: 0.16, up: 0.8, bend: [0.03, 0.01], hit: [9000, 0.003, 0.2], sat: 2.5 },
+      x: { f: 690, t60: 0.05, up: 0.7, hit: [9000, 0.003, 0.2], sat: 2.5, lv: -3 } },
+    pandeiro: { X: { f: 170, t60: 0.22, up: 0.5, bend: [0.04, 0.02], hit: [900, 0.008, 0.2], jingle: 0.6, sat: 2 },
+      x: { f: 190, t60: 0.05, up: 0.3, skin: 0.25, hit: [3000, 0.004, 0.12], jingle: 1, sat: 2, lv: -5 } },
+    cuica: { X: { f: 260, friction: true }, x: { f: 520, friction: true, lv: -2 } },
+    agogo: { X: { f: 640, t60: 0.6, modes: AGOGO, up: 1, hit: [4000, 0.002, 0.24] },
+      x: { f: 900, t60: 0.5, modes: AGOGO, up: 1, hit: [5000, 0.002, 0.24], lv: -2 } },
+    conga: { X: { f: 205, t60: 0.5, up: 0.6, bend: [0.03, 0.015], hit: [2500, 0.004, 0.24] },
+      x: { f: 225, t60: 0.07, up: 0.5, hit: [3500, 0.004, 0.36], lv: -5 } },
+    bongo: { X: { f: 300, t60: 0.3, up: 0.6, bend: [0.03, 0.01], hit: [4000, 0.003, 0.28] },
+      x: { f: 430, t60: 0.22, up: 0.6, bend: [0.02, 0.01], hit: [5000, 0.003, 0.32], lv: -2 } },
+    cajon: { X: { f: 88, t60: 0.28, up: 0.3, bend: [0.08, 0.02], hit: [600, 0.006, 0.16], wires: 0.15 },
+      x: { f: 380, t60: 0.05, up: 1, skin: 0.4, hit: [3000, 0.004, 0.36], wires: 1, sat: 2, lv: -3 } },
+    djembe: { X: { f: 72, t60: 0.28, up: 0.3, bend: [0.05, 0.03], hit: [400, 0.008, 0.16] },
+      x: { f: 340, t60: 0.2, up: 0.7, hit: [4000, 0.003, 0.32], lv: -2 } },
+    tabla: { X: { f: 95, t60: 0.7, up: 0.5, bend: [-0.2, 0.12], hit: [600, 0.006, 0.16] },
+      x: { f: 330, t60: 0.55, modes: LOADED, up: 0.8, hit: [6000, 0.002, 0.36], lv: -2 } },
+    darbuka: { X: { f: 110, t60: 0.45, up: 0.4, bend: [0.04, 0.02], hit: [700, 0.006, 0.16] },
+      x: { f: 620, t60: 0.08, up: 1, hit: [7000, 0.003, 0.48], sat: 2.5, lv: -3 } },
+    bodhran: { X: { f: 82, t60: 0.5, up: 0.5, bend: [0.04, 0.03], hit: [1800, 0.006, 0.24] },
+      x: { f: 120, t60: 0.12, up: 0.4, hit: [1800, 0.006, 0.24], lv: -5 } },
+    taiko: { X: { f: 68, t60: 1.3, up: 0.55, bend: [0.06, 0.05], hit: [1200, 0.012, 0.32], sat: 1.4 },
+      x: { f: 0, wood: [1800, 0.012, 1], lv: -6 } },
+  };
+  // a pele de um toque, sem o estalo (ela é a mesma em toda batida com o mesmo tune= e decay=: é feita uma vez)
+  const SKIN_BODY = new Map();
+  function skinBody(s, f, t60, up, sr) {
+    const key = `${f}|${t60}|${up}|${s.bend}|${s.modes === LOADED ? 'l' : s.modes === AGOGO ? 'a' : 'm'}|${sr}`;
+    if (SKIN_BODY.has(key)) return SKIN_BODY.get(key);
+    const list = (s.modes || MEMBRANE).filter(([r]) => f * r < sr * 0.45);
+    const total = Math.ceil((t60 + 0.05) * sr), body = new Float32Array(total);
+    // (os modos começam desencontrados: juntos, eles somavam um pico no começo, e o limitador apertava cada batida)
+    const ph = list.map((_, i) => (i * 0.37) % 1), env = list.map(([, g], i) => g * (i ? up : 1)), ramp = Math.floor(0.001 * sr);
+    const k = list.map(([, , dk]) => Math.pow(10, -3 / (Math.max(0.01, t60 * dk) * sr)));
+    const [b, bt] = s.bend || [0, 1];
+    for (let n = 0; n < total; n++) {
+      const bend = 1 + b * Math.exp(-n / sr / bt);
+      let v = 0;
+      for (let i = 0; i < list.length; i++) {
+        ph[i] += f * list[i][0] * bend / sr; if (ph[i] >= 1) ph[i] -= 1;
+        v += Math.sin(TAU * ph[i]) * env[i]; env[i] *= k[i];
+      }
+      body[n] = n < ramp ? v * n / ramp : v;
+    }
+    SKIN_BODY.set(key, body);
+    return body;
+  }
+  // as platinelas do pandeiro: pares de discos de metal que batem um no outro (os parciais altos fora da série e o
+  // chiado, que chacoalham umas vezes antes de parar)
+  const JINGLE = [2630, 3720, 4590, 6110, 7340, 8810];
+  function jingle(n, sr, rng, st) {
+    const t = n / sr;
+    let m = 0;
+    for (let j = 0; j < JINGLE.length; j++) { st.ph[j] += JINGLE[j] / sr; if (st.ph[j] >= 1) st.ph[j] -= 1; m += st.ph[j] < 0.5 ? 1 : -1; }
+    st.bp.run(m / JINGLE.length * 0.5 + (rng() * 2 - 1) * 0.6);
+    const shake = 1 + 0.6 * Math.sin(TAU * 38 * t) * Math.exp(-t / 0.05);
+    return st.bp.band * Math.exp(-t / 0.07) * shake;
+  }
+  // a cuíca: a vareta presa na pele, esfregada com um pano úmido, agarra e solta (o atrito), e a pele canta na altura
+  // do aperto do dedo. A nota sobe no começo e cai no fim; o tamanho dela é o da nota escrita (x - - segura)
+  function cuica(f, dur, sr, rng) {
+    const len = Math.max(0.08, Math.min(0.7, dur)), total = Math.ceil((len + 0.06) * sr), out = new Float32Array(total);
+    const bp = new SVF(sr), lp = new SVF(sr);
+    bp.set(f * 2.1, 0.5); lp.set(3200, 0);
+    let ph = 0;
+    for (let n = 0; n < total; n++) {
+      const t = n / sr;
+      const rise = 0.75 + 0.25 * (1 - Math.exp(-t / 0.025)), fall = t > len * 0.7 ? 1 - 0.15 * Math.min(1, (t - len * 0.7) / (len * 0.3 + 0.06)) : 1;
+      ph += f * rise * fall * (1 + 0.012 * Math.sin(TAU * 6 * t)) / sr; if (ph >= 1) ph -= 1;
+      const src = (2 * ph - 1) + (rng() * 2 - 1) * 0.08;
+      bp.run(src); lp.run(src);
+      const e = Math.min(1, t / 0.012) * (t > len ? Math.max(0, 1 - (t - len) / 0.05) : 1);
+      out[n] = (bp.band * 1.4 + lp.low * 0.5) * e;
+    }
+    return out;
+  }
+  // um toque, em mono, sem a força (vel) e sem o volume do timbre
+  function skinCore(spec, o, X, vel, durSec, sr, rng) {
+    const s = X ? spec.X : spec.x;
+    const tone = Math.max(0, Math.min(1, o.tone ?? 0.5));
+    const tuneK = o.tune !== undefined ? o.tune / spec.X.f : 1, decayK = o.decay !== undefined && spec.X.t60 ? Math.max(0.02, o.decay) / spec.X.t60 : 1;
+    const f = s.f * tuneK;
+    if (s.friction) return cuica(f, durSec, sr, rng);
+    const up = Math.min(1.5, (s.up || 0) * (0.4 + 1.2 * tone) * (0.6 + 0.5 * vel));
+    const body = s.f ? skinBody(s, f, s.t60 * decayK, +up.toFixed(3), sr) : null;
+    const skinG = s.skin ?? 1, sat = s.sat || 0;
+    const hit = s.hit, hitLp = new SVF(sr);
+    if (hit) hitLp.set(hit[0] * Math.pow(2, (tone - 0.5) * 2), 0);
+    const jst = s.jingle ? { ph: JINGLE.map(() => rng()), bp: new SVF(sr) } : null;
+    if (jst) jst.bp.set(7500 + 2000 * tone, 0.2);
+    const wires = s.wires ? new SVF(sr) : null;
+    if (wires) wires.set(5000, 0.3);
+    const wood = s.wood ? new SVF(sr) : null;
+    if (wood) wood.set(s.wood[0], 0.8);
+    const total = Math.max(body ? body.length : 0, Math.ceil(((s.jingle ? 0.35 : 0) + (s.wires ? 0.3 : 0) + (s.wood ? 0.08 : 0) + 0.02) * sr));
+    const out = new Float32Array(total), fade = Math.floor(0.02 * sr);
+    for (let n = 0; n < total; n++) {
+      const t = n / sr;
+      let v = body && n < body.length ? body[n] * skinG : 0;
+      if (hit && t < hit[1] * 8) v += hitLp.run(rng() * 2 - 1) * hit[2] * Math.exp(-t / hit[1]) * (n < 4 ? n / 4 : 1);
+      if (jst) v += jingle(n, sr, rng, jst) * s.jingle;
+      if (wires) { wires.run(rng() * 2 - 1); v += wires.band * s.wires * Math.exp(-t / 0.09) * 1.5; }
+      if (wood) { wood.run(rng() * 2 - 1); v += (wood.band * 2 + Math.sin(TAU * s.wood[0] * t) * 0.6) * s.wood[2] * Math.exp(-t / s.wood[1]); }
+      if (sat) v = Math.tanh(sat * v) / Math.tanh(sat);
+      if (n > total - fade) v *= (total - n) / fade;
+      out[n] = v;
+    }
+    return out;
+  }
+  // Cada toque é medido uma vez (os primeiros 100 ms, com o peso do ouvido do LUFS, na força 0.8 e com o sorteio
+  // fixo) e vai para o volume dele: o X no mesmo volume em toda a percussão, o x uns dB abaixo (o lv do toque). Sem
+  // isso, o x do bacalhau ficava 23 dB abaixo da maceta, e o tune= e o decay= mudavam o volume
+  const SKIN_LEVEL = new Map();
+  function skinVoice(type) {
+    const spec = SKIN[type];
+    const level = (o, X, sr) => {
+      const key = `${type}|${X}|${o.tune}|${o.decay}|${o.tone}|${sr}`;
+      if (SKIN_LEVEL.has(key)) return SKIN_LEVEL.get(key);
+      const x = skinCore(spec, o, X, 0.8, 0.15, sr, F.lang.mulberry32(1));
+      const g = Math.pow(10, (BODY_REF + ((X ? spec.X : spec.x).lv || 0) - kRms(x, 0, Math.min(x.length, Math.floor(0.1 * sr)))) / 20);
+      SKIN_LEVEL.set(key, g);
+      return g;
+    };
+    return (o, ev, sr, rng, L, R, at) => {
+      const X = !!ev.X, x = skinCore(spec, o, X, ev.vel, ev.durSec, sr, rng);
+      const g = (GAIN[type] || 0.4) * Math.pow(ev.vel, 1.2) * level(o, X, sr);
+      for (let n = 0; n < x.length; n++) { const v = x[n] * g; add(L, at + n, v); add(R, at + n, v); }
+    };
+  }
+
   const VOICES = { pluck, bell, pad, bass, kick, snare, clap, hat, tom, cymbal, shaker, perc, riser, bassdrum, cymbals, triangle,
     synth: synthVoice('synth'), lead: synthVoice('lead'), strings: synthVoice('strings'), chip: synthVoice('chip'),
     supersaw: synthVoice('supersaw'), wobble: synthVoice('wobble'), reese: synthVoice('reese'), acid: synthVoice('acid'), sub: synthVoice('sub'),
@@ -977,6 +1131,7 @@
   VOICES.timpani = hitVoice('timpani', timpaniCore);
   VOICES.harp = hitVoice('harp', harpCore, true);
   for (const t of ['celesta', 'glockenspiel', 'chimes']) VOICES[t] = hitVoice(t, malletCore(t));
+  for (const t in SKIN) VOICES[t] = skinVoice(t);
 
   // ---------- os efeitos (sfx): ondas simples, a altura e o filtro indo de um valor a outro ----------
   // e: { waves, pitch:[de, para] (Hz), time, attack, cut:[de, para] ou null, res, duty }. rng: o sorteio do ruído.

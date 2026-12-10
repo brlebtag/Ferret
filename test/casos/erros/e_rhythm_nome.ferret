@@ -1,0 +1,8 @@
+# espera: e_rhythm_nome.ferret:5:14 erro: rhythm sambinha: não conheço esse ritmo. Os ritmos: samba, partido, baiao, son, rumba, tresillo, bossa, onedrop, dembow, bulerias
+song key=C
+inst s surdo
+pattern p
+  s : rhythm sambinha
+section a
+  play p
+arrange a

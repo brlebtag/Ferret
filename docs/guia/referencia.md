@@ -190,6 +190,7 @@ As opções das máquinas:
 | `perc` | percussão de mão | `tune=400` (Hz), `decay=0.15`, `tone=0.3` (0 é a pele: conga, bloco de madeira; 1 é o metal: o cowbell) |
 | `riser` | o ruído que sobe antes da batida voltar, do tamanho da nota: `x - - - - - - -` sobe por meio compasso | `tone=0.6` (até onde o filtro sobe) |
 | `bassdrum` `cymbals` `triangle` | o bumbo, os pratos a dois e o triângulo da orquestra | veja [a percussão da orquestra](#a-percussão-da-orquestra-e-a-harpa) |
+| `surdo` `zabumba` `alfaia` `tamborim` `pandeiro` `cuica` `agogo` `conga` `bongo` `cajon` `djembe` `tabla` `darbuka` `bodhran` `taiko` | a percussão do Brasil e do mundo, com dois toques: o `X` (o aberto, o grave) e o `x` (o abafado, o agudo) | `tune=`, `decay=`, `tone=`; veja [a percussão do mundo](#a-percussão-do-brasil-e-do-mundo) |
 
 Cada timbre tem uma faixa em que soa bem; uma nota fora dela dá aviso (veja [os avisos](#os-avisos)):
 
@@ -310,6 +311,7 @@ arrange a
 
 - **`swing=`** atrasa o segundo passo de cada par: com 0.6, um par de semicolcheias vira 60% e 40% do tempo dele. No `song`, ele vale na grade do `swing.step=` (`1/16`); num pattern, numa linha ou num gerador, nos passos dele (num `arp up 1/8`, as colcheias). Só balançam os passos de `1/8` ou menores: o `chord hold` fica no lugar. Um par que não cabe inteiro no fim do compasso (no 7/8) fica reto.
 - **`euclid 3 8`** é a linha inteira de uma bateria: três batidas espalhadas o mais por igual que dá em oito passos (`x . . x . . x .`, o tresillo). Um terceiro número gira o ritmo: `euclid 3 8 2` começa dois passos depois. O ciclo repete até fechar compassos inteiros.
+- **`rhythm samba`** também é a linha inteira de uma bateria: a parte deste instrumento num ritmo com nome (o samba, o baião, a clave do son, a bossa, o reggae…). Veja [os ritmos com nome](#os-ritmos-com-nome).
 - **`loose=`** sorteia, para cada nota, um pouco antes ou depois. Uma nota nunca passa para o compasso de antes: o loop e os trechos do jogo cortam no compasso.
 - **O tempo escrito continua o mesmo:** a folha mostra as notas onde elas soam, mas o estúdio e o `fixar em pattern` usam a grade em que elas foram escritas.
 
@@ -611,6 +613,72 @@ Os Muse Sounds são as gravações que o MuseScore Studio toca, de graça pelo M
 - **O naipe (`voice=`):** o sax sem `voice=` é o alto. O coro pede o naipe, e o coro inteiro é um [grupo](#group-o-acorde-repartido), com um `inst` para cada naipe (`group coro : sopranos contraltos tenores baixos`): o acorde se reparte pelas faixas. O `voice=` vale o instrumento inteiro, como o `midi=`.
 - **A percussão e a bateria** valem num instrumento de bateria (`inst conga perc midi=conga`). Cada peça da percussão ganha uma pauta na partitura. As peças da bateria (o `kick`, o `snare`, o `clap`, o `hat`, o `tom`, o `cymbal`, o `shaker`, o `perc`, e o `ride` e o `rim`) vão juntas numa pauta com o [grupo de bateria](#group-o-acorde-repartido): `group bateria : bumbo caixa chimbal`. O grupo de bateria não toca numa seção (cada peça continua com a linha dela, ou num `pattern`) e não muda o som do Ferret.
 - **O que o MuseScore toca sozinho e o que não toca:** medido no MuseScore 4.7.8 com todas as coleções, cada nome desta tabela e da orquestra toca com os Muse Sounds, menos dois, que só existem no naipe ou dentro da bateria: o contrabaixo sozinho (`contrabass`; o naipe, `basses`, toca) e o chimbal sozinho (o `hat` fora de um grupo de bateria; o `ride` também). O `--musescore-check` diz, parte por parte, quem tocou com o som básico, e o conserto.
+
+### A percussão do Brasil e do mundo
+
+```text
+inst surdo    surdo                 # o grave do samba
+inst segunda  surdo tune=70         # o surdo de segunda, mais agudo
+inst pandeiro pandeiro pan=-0.3     # a pele e as platinelas
+pattern bateria
+  surdo    : x . . . X . . . x . . . X . . .   # X é o toque aberto, x o abafado
+  pandeiro : X x x x X x x x X x x x X x x x   # X é o polegar na pele, x as platinelas
+```
+
+Quinze tambores e sinos de todo lugar, cada um com **dois toques**: o `X` é o aberto, o grave, o do centro da pele, e o `x` é o outro (o abafado, o agudo, o da borda). O `X` também é mais forte, como em toda a bateria. Eles tocam só em `pattern`, como a bateria, e cada um soa no mesmo volume que o `tom`, sozinho com a mesma frase.
+
+| tipo | o instrumento | o `X` | o `x` | opções (padrão) |
+|---|---|---|---|---|
+| `surdo` | o grave do samba | aberto | abafado | `tune=58`, `decay=1.1` |
+| `zabumba` | o bumbo do forró | a maceta | o bacalhau (a vareta na pele de baixo) | `tune=78`, `decay=0.5` |
+| `alfaia` | o tambor do maracatu | a mão forte | a mão fraca | `tune=88`, `decay=0.6` |
+| `tamborim` | o tamborzinho do samba | aberto | abafado (o dedo atrás da pele) | `tune=620`, `decay=0.16` |
+| `pandeiro` | a pele com platinelas | o polegar na pele | as platinelas | `tune=170`, `decay=0.22` |
+| `cuica` | o tambor que geme | o grave | o agudo | `tune=260`. A nota dura o que está escrito: `x - -` segura |
+| `agogo` | os dois sinos | a boca grave | a boca aguda | `tune=640`, `decay=0.6` |
+| `conga` | o tambor alto de Cuba | aberto | abafado | `tune=205`, `decay=0.5` |
+| `bongo` | os dois tamborzinhos de Cuba | a hembra (o grave) | o macho (o agudo) | `tune=300`, `decay=0.3` |
+| `cajon` | a caixa de madeira do flamenco | o grave, no centro | a batida na borda, com a esteira | `tune=88`, `decay=0.28` |
+| `djembe` | o tambor da África do Oeste | o grave, no centro | o tom, na borda | `tune=72`, `decay=0.28` |
+| `tabla` | os tambores da Índia | o bayan (o grave, que sobe) | o dayan (a nota) | `tune=95`, `decay=0.7` |
+| `darbuka` | o tambor do mundo árabe | o dum (o grave) | o tek (a borda) | `tune=110`, `decay=0.45` |
+| `bodhran` | o tambor da Irlanda | aberto | abafado | `tune=82`, `decay=0.5` |
+| `taiko` | o tambor grande do Japão | o don (o centro) | o ka (o aro) | `tune=68`, `decay=1.3` |
+
+- **`tune=`** é a nota da pele do `X`, em Hz; o `x` vai junto. **`decay=`** é o tempo que a pele soa, e **`tone=`** (`0.5`) o brilho do toque: `0` é a mão macia, `1` a baqueta dura. Cada toque é medido uma vez (o começo dele) e vai para o volume dele: o `tune=` não muda o volume, e o `decay=` muda só a cauda.
+- **No MIDI**, o `X` e o `x` são duas notas onde o General MIDI tem as duas: a conga aberta e a abafada (63 e 62), o bongô grave e o agudo (61 e 60), a cuíca aberta e a abafada (79 e 78), o agogô grave e o agudo (68 e 67), o surdo aberto e o abafado (87 e 86, do General MIDI 2), a zabumba (35 e 37), o cajón (36 e 40), a tabla (45 e 48), a darbuka (47 e 50). Os outros são uma nota só: o tamborim 76, o pandeiro 54, a alfaia 43, o djembê 64, o bodhrán 41 e o taiko 87.
+- **Na [partitura](#a-partitura-musicxml)**, cada um ganha uma pauta, com o nome que o MuseScore reconhece. Medido no MuseScore 4.7.8: 11 dos 15 tocam com os Muse Sounds; o agogô, o cajón, o djembê e a tabla tocam com o som básico dele (os Muse Sounds não têm esses quatro), e o `--musescore-check` diz isso. A partitura escreve os dois toques na mesma linha.
+- **O mesmo nome no `midi=`:** num instrumento de bateria, `midi=surdo` (ou `pandeiro`, `cajon`…) escreve o surdo no MIDI e na partitura, com o som do timbre escrito.
+
+### Os ritmos com nome
+
+```text
+pattern bateria
+  surdo    : rhythm samba           # a parte do surdo no samba (pelo timbre)
+  segunda  : rhythm samba segunda   # a parte com o nome dela
+  tamborim : rhythm samba           # o teleco-teco
+  clave    : rhythm son 2-3         # a clave do son, com o lado 2-3
+```
+
+**`rhythm nome`** escreve a linha inteira de um instrumento de bateria: a parte dele naquele estilo, em semicolcheias, repetida até fechar compassos inteiros. Cada instrumento ganha a sua parte, pelo timbre (o `surdo` toca a do surdo, o `snare`, a da caixa) ou pelo nome da parte, escrito depois do ritmo. O `X` e o `x` são os dois toques da [percussão do mundo](#a-percussão-do-brasil-e-do-mundo); nos outros timbres, o `X` é forte. Algumas batidas são `x?`, que cada volta sorteia de novo, pelo `seed=`.
+
+| ritmo | o estilo | as partes (e o timbre que toca cada uma sem dizer o nome) | compasso |
+|---|---|---|---|
+| `samba` | o samba | `surdo` (`surdo`, `kick`, `bassdrum`), `segunda`, `terceira`, `tamborim`, `agogo`, `pandeiro`, `snare` (a caixa), `shaker` (o ganzá), `cuica` | 2/4 ou 4/4 |
+| `partido` | o partido-alto | `surdo`, `pandeiro`, `tamborim`, `clap` (as palmas) | 2/4 ou 4/4 |
+| `baiao` | o baião | `zabumba` (`zabumba`, `kick`, `bassdrum`, `surdo`), `triangle` | 2/4 ou 4/4 |
+| `son` | a clave do son | uma parte só, para qualquer timbre; `3-2` (o de sempre) ou `2-3` | 4/4, 2/4 ou 2/2 |
+| `rumba` | a clave da rumba | uma parte só, para qualquer timbre; `3-2` ou `2-3` | 4/4, 2/4 ou 2/2 |
+| `tresillo` | o 3 + 3 + 2 | uma parte só, para qualquer timbre | 4/4, 2/4 ou 2/2 |
+| `bossa` | a bossa nova | `kick` (`kick`, `bassdrum`, `surdo`), `snare` (o aro, na clave da bossa; `perc` também), `hat` (`hat`, `shaker`); `3-2` ou `2-3` | 4/4, 2/4 ou 2/2 |
+| `onedrop` | o one drop (o reggae) | `kick`, `snare`, `hat` | 4/4 |
+| `dembow` | o dembow (o reggaeton) | `kick`, `snare` (`snare`, `clap`), `hat` | 4/4 |
+| `bulerias` | a bulería (o flamenco) | `clap` (as palmas nos 12 tempos), `cajon` | 12/8, 6/8 ou 3/4 |
+
+- **O lado da clave** (`3-2`, `2-3`) troca as duas metades da volta; vale no `son`, na `rumba` e na `bossa`.
+- **O `--at`** mostra, em cada linha de `rhythm`, a parte inteira em `x` e `.`: copie num pattern para mudar à mão. No estúdio, a grade da bateria mostra a parte; ela muda no código.
+- **De onde vêm:** as claves e os sinos do samba e do partido-alto são os da enciclopédia (a página "Clave (rhythm)" da Wikipédia em inglês); os outros são as levadas conhecidas de cada estilo. O xote, o maracatu, a cáscara e o afrobeat ficaram de fora: não achei uma transcrição em que eu confie.
+- **Erros:** o `rhythm` é para a bateria e a percussão; ele escreve em semicolcheias (sem o `step=`); um timbre sem parte no ritmo pede o nome dela; o compasso fora do estilo dá aviso (a volta atravessa o compasso).
 
 ## group: o acorde repartido
 

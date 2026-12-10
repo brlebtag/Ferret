@@ -1,0 +1,8 @@
+# espera: e_rhythm_parte.ferret:5:20 erro: rhythm samba violao: o samba não tem a parte violao. As partes: surdo, segunda, terceira, tamborim, agogo, pandeiro, snare, shaker, cuic
+song key=C
+inst s surdo
+pattern p
+  s : rhythm samba violao
+section a
+  play p
+arrange a

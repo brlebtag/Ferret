@@ -1,0 +1,14 @@
+# a bulería: os 12 tempos (o compás), com as palmas e o cajón, num compasso de 12/8
+song tempo=100 key=Am meter=12/8 seed=2
+
+inst palmas clap vol=-4
+inst cajon cajon
+
+pattern compas
+  palmas : rhythm bulerias
+  cajon : rhythm bulerias
+
+section a bars=4
+  play compas
+
+arrange a

@@ -1,0 +1,77 @@
+# os ritmos com nome (rhythm): cada instrumento ganha a parte dele, pelo timbre ou pelo nome da parte
+song tempo=100 key=D seed=7 target=-20
+
+inst surdo surdo vol=-5
+inst segunda surdo tune=70 vol=-8
+inst terceira surdo tune=82 vol=-10
+inst tamborim tamborim pan=0.3 vol=-9
+inst pandeiro pandeiro pan=-0.25 vol=-11
+inst agogo agogo pan=0.5 vol=-10
+inst caixa snare vol=-12
+inst ganza shaker vol=-12
+inst cuica cuica pan=-0.4 vol=-11
+inst palmas clap vol=-8
+inst zabumba zabumba
+inst triangulo triangle decay=0.3 vol=-1
+inst clave perc tune=2200 tone=0.2 decay=0.05 vol=-8
+inst bumbo kick
+inst aro snare tone=0.8 decay=0.08 vol=-6
+inst chimbal hat vol=-8
+
+pattern samba
+  surdo : rhythm samba
+  segunda : rhythm samba segunda
+  terceira : rhythm samba terceira
+  tamborim : rhythm samba
+  pandeiro : rhythm samba
+  agogo : rhythm samba
+  caixa : rhythm samba
+  ganza : rhythm samba
+  cuica : rhythm samba
+
+pattern partido
+  surdo : rhythm partido
+  pandeiro : rhythm partido
+  tamborim : rhythm partido
+  palmas : rhythm partido
+
+pattern baiao
+  zabumba : rhythm baiao
+  triangulo : rhythm baiao
+
+pattern claves
+  clave : rhythm son
+  surdo : rhythm rumba 2-3
+  tamborim : rhythm tresillo
+
+pattern bossa
+  bumbo : rhythm bossa
+  aro : rhythm bossa 2-3
+  chimbal : rhythm bossa
+
+pattern reggae
+  bumbo : rhythm onedrop
+  aro : rhythm onedrop
+  chimbal : rhythm onedrop
+
+pattern reggaeton
+  bumbo : rhythm dembow
+  caixa : rhythm dembow
+  chimbal : rhythm dembow
+
+section a bars=2
+  play samba
+section b bars=2
+  play partido
+section c bars=2
+  play baiao
+section d bars=2
+  play claves
+section e bars=2
+  play bossa
+section f bars=2
+  play reggae
+section g bars=2
+  play reggaeton
+
+arrange a b c d e f g

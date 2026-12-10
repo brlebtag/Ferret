@@ -54,6 +54,11 @@
     castanets: ['Castanets', 'Cast.', 'wood.castanets'], cowbell: ['Cowbell', 'Cowb.', 'metal.bells.cowbell'], woodblock: ['Wood Blocks', 'W.B.', 'wood.wood-block'],
     taiko: ['Taiko', 'Tai.', 'drum.taiko'], tamtam: ['Tam-tam', 'T.T.', 'metal.tamtam'],
     ride: ['Ride Cymbal', 'Ride', 'metal.cymbal.ride'], rim: ['Snare Drum', 'S.D.', 'drum.snare-drum'],
+    // a percussão do Brasil e do mundo (os timbres surdo, pandeiro…): a conga, o bongô, a cuíca e o taiko são os de cima
+    surdo: ['Surdo', 'Sur.', 'drum.surdo'], zabumba: ['Zabumba', 'Zab.', 'drum.bass-drum'], alfaia: ['Alfaia', 'Alf.', 'drum.bass-drum'],
+    tamborim: ['Tamborim', 'Tamb.', 'drum.tamborim'], pandeiro: ['Pandeiro', 'Pand.', 'drum.tambourine'], agogo: ['Agogô Bells', 'Ago.', 'metal.bells.agogo'],
+    cajon: ['Cajón', 'Caj.', 'drum.cajon'], djembe: ['Djembe', 'Dj.', 'drum.djembe'], tabla: ['Tablas', 'Tab.', 'drum.tabla'],
+    darbuka: ['Darbuka', 'Darb.', 'drum.doumbek'], bodhran: ['Bodhrán', 'Bod.', 'drum.bodhran'],
     drumset: ['Drumset', 'D. Set', 'drum.group.set'],
   };
   // na bateria numa pauta, o lugar de cada peça (a nota do General MIDI): a altura escrita e a cabeça da nota
