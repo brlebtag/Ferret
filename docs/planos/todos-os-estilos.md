@@ -1,6 +1,6 @@
 # O máximo de estilos, em código ou pelos Muse Sounds
 
-**Situação:** ideia de 10/12/2026. Espera o "pode fazer". Nada foi feito ainda.
+**Situação:** em andamento. A etapa 0 foi feita em 10/12/2026 (seção 9): ela não muda a ordem, e muda alguns detalhes da etapa 2. Seguem as etapas, uma versão por vez.
 
 **O pedido.** Você perguntou se o Ferret faz EDM e trance, e depois quais estilos ele não faria. A resposta teve três grupos: o que pede a voz, o que pede um instrumento que o Ferret não tem (a guitarra com o amplificador, o piano, o pandeiro, a sanfona) e o que a linguagem não diz (o filtro que balança no tempo, o compasso que muda, a nota que se curva, as notas entre as notas). Então você pediu: "escreva um plano que abrange o máximo de estilos musicais mas que continue sendo feita via código ou usando o Muse Sounds".
 
@@ -150,8 +150,8 @@ group bateria : bumbo caixa chimbal aberto     # na partitura, uma pauta de bate
 - **Os nomes:** `piano` (e `upright`), `harpsichord`, `wurly`, `hammond`, `guitar`, `nylon`, `steel`, `ebass`, `sax` (com `voice=soprano`, `alto`, `tenor` ou `baritone`), `choir` (com `voice=` para cada naipe do coro), `marimba`, `vibraphone`, `xylophone`, `conga`, `bongo`, `timbales`, `cuica`, `agogo`, `claves`, `guiro`, `maracas`, `cabasa`, `tambourine`, `castanets`, `cowbell`, `woodblock`, `taiko`, `gong`, e os sopros que faltam na orquestra (`englishhorn`, `bassclarinet`, `altoflute`). Cada um com a faixa do instrumento de verdade, para o `--check`.
 - **Como na orquestra, o som do Ferret não muda** com o `midi=`: o `keys` continua tocando na página e no WAV. O nome só vira timbre do Ferret na etapa da conta dele (3.7).
 - **A bateria numa pauta só:** os Muse Sounds tocam a bateria de pop como um instrumento só, com cada peça numa linha da pauta. Hoje, a partitura dá uma pauta a cada peça. O `group` de instrumentos de bateria junta as peças numa pauta, e `kit=drum`, `trap` ou `big` escolhe a bateria.
-- **Os jeitos de tocar da guitarra:** o `art=mute` vira o abafado com a palma (palm mute), o `>` da 3.3 vira o bend, e o `strum` vira o rasgueado.
-- **O coro:** o `vowel=` (a, o, u, m) vira o texto que o Muse Choir lê, se ele ler (seção 6).
+- **Os jeitos de tocar da guitarra:** o `>` da 3.3 vira o glissando, que o MuseScore toca (o bend e o abafado da partitura, ele não toca: seção 9.1), e o `strum` vira o rasgueado.
+- **O coro:** o Muse Choir não lê o texto da partitura (etapa 0, seção 9.1): ele canta sempre a mesma vogal. O `vowel=` fica para o coro da conta (3.7).
 - **O `--musescore-check`** passa a dizer quais partes tocaram com os Muse Sounds e quais com o som básico, pelo nome, com o conserto: "o sax tocou com o som básico: falta o Muse Woodwinds".
 
 ### 3.6 A mistura dos dois
@@ -266,7 +266,7 @@ song tempo=70 key=C tuning=pelog       # os graus caem nas notas do gamelão
 
 ## 5. O que fica de fora
 
-- **A voz que canta a letra.** Nem a conta nem os Muse Sounds instalados cantam palavras. Os estilos cantados entram na versão instrumental: a base, e a melodia num instrumento. Se a etapa 0 mostrar que o Muse Choir canta sílabas, o coro com sílabas sobe para a etapa 2.
+- **A voz que canta a letra.** Nem a conta nem os Muse Sounds instalados cantam palavras. Os estilos cantados entram na versão instrumental: a base, e a melodia num instrumento. A etapa 0 mostrou que o Muse Choir não canta sílabas escritas na partitura (seção 9.1).
 - **As gravações dentro do Ferret** (samples, loops baixados) e os estilos feitos delas: o hip-hop de sample, o vaporwave de verdade, o plunderphonics. A batida do hip-hop entra pela conta.
 - **Outras bibliotecas e plugins:** o plano fica nos Muse Sounds, como você pediu. Uma coleção nova dos Muse Sounds (uma sanfona, por exemplo) entra pelo mesmo `midi=`, sem plano novo.
 - **Tocar ao vivo, o live coding e editar a onda:** como nos planos de antes.
@@ -331,3 +331,67 @@ A ordem que eu recomendo, se a etapa 0 não disser outra coisa:
 9. **Os ritmos com nome como gerador** (`rhythm samba`) **ou só como exemplos no guia?** Recomendo o gerador, com a lista curta da 3.4, porque é a parte procedural: cada instrumento ganha a parte dele, e o sorteio varia cada volta.
 10. **Os quartos de tom só pelos modos e pelo `tuning=`,** sem escrita de nota avulsa? Recomendo que sim, no começo.
 11. **Os exemplos:** um por família (oito), e os outros estilos como trechos no capítulo 9? Recomendo que sim.
+
+## 9. A etapa 0 (10/12/2026)
+
+Os três protótipos estão em `.claude/prototipos/todos-os-estilos/`. O que ouvir está no fim desta seção.
+
+### 9.1 Os Muse Sounds de perto
+
+O `muse.js` escreve uma partitura curta para cada instrumento (um compasso de pausa, quatro semínimas, uma semibreve e outra pausa, a 120), com o `instrument-sound` tirado da lista do próprio MuseScore, toca no MuseScore 4.7.8 e mede.
+
+- **Quais tocam:** 40 dos 61. Os 21 que foram para o som básico são, quase todos, os que não estão instalados (a sanfona, o bandoneón, o banjo, o bandolim, o cavaquinho, o sitar, o koto, a gaita de boca, a gaita de foles, a flauta de pã, o shakuhachi, a kalimba, a steel drum, o cajón, o djembê, a tabla, o clavinete). Três estão instalados e não tocaram: o piano de cauda (`keyboard.piano.grand`; o `keyboard.piano` toca), a flauta contralto e o agogô. A etapa 2 acha o par certo de nome e identidade para eles.
+- **O nome decide.** O MuseScore escolhe o instrumento pelo nome escrito na partitura (`instrument-name`) antes da identidade do som. A mesma parte de chimbal, com a mesma identidade (`drum.group.set`), toca com os Muse Sounds quando se chama "Drumset" e com o som básico quando se chama "Hi-hat", como o Ferret escreve hoje. Nos exemplos, trocar só a identidade deu 6 de 7 partes no rock, 4 de 5 no jazz e 3 de 4 no coral; trocar também o nome deu todas. **Então o `midi=` da etapa 2 escreve os dois:** o nome do instrumento dos Muse Sounds e a identidade dele.
+- **O mesmo som duas vezes:** sim. O piano, a guitarra, o coro e as congas deram o mesmo md5 na segunda vez; o jazz inteiro também, e cada parte tocada três vezes deu três vezes o mesmo arquivo.
+- **Quanto adianta:** dos 40, 35 ficam entre 25 ms antes e 10 ms depois do tempo (a metade, a 5 ms ou menos); cinco adiantam mais: o corne inglês, a marimba e as castanholas 30 ms, a celesta 40 ms e o tam-tam 120 ms (ele cresce antes da pancada). Na mistura (3.6), 25 ms passam; o tam-tam pede um acerto.
+- **A sala:** quase todos tocam de 1 a 2 s depois do fim da nota, até as claves, que são um estalo seco. O MuseScore põe a sala dele no som. Na mistura (3.6), a parte que vem do MuseScore já traz uma sala: o Ferret põe menos da dele nessa parte, ou a etapa 6 acha como desligar a do MuseScore.
+- **A afinação:** a maioria fica a 12 centésimos ou menos; o piano de armário fica a 35 (de propósito: é um piano de bar), o vibrafone a 15, o xilofone a 18.
+- **O coro não lê o texto:** com a letra "a", com "o", com sílabas ou sem letra nenhuma, o WAV sai igual, byte a byte. O `vowel=` sai da 3.5, e o coro com sílabas não sobe para a etapa 2 (seção 5). A vogal fica para o coro da conta (3.7, etapa 10).
+- **A guitarra:** o bend da partitura e o abafado com a palma saem iguais à nota lisa, byte a byte: o MuseScore não toca os dois, escritos assim. O slide toca: a altura vai do mi ao lá em uns 0,3 s. Então, na partitura, o `>` da 3.3 vira o glissando (que toca), e o `art=mute` fica só na conta até a etapa 2 achar outro jeito de escrever o abafado.
+- **Os quartos de tom tocam:** com o `<alter>0.5</alter>`, o sax sobe 60 centésimos e o violino 38, contra os 50 pedidos. Dá para a etapa 11 ir ao MuseScore também.
+- **O tempo:** de 2 a 4 s por partitura curta, quase tudo carregando os instrumentos; um exemplo inteiro, de 3 a 8 s.
+- **A partitura de uma parte só, recortada à mão** da partitura inteira, fez o MuseScore cair (o sax do jazz) ou travar. A mistura (3.6) toca cada parte sozinha: a partitura de cada parte tem que sair do próprio Ferret, inteira (o andamento, o compasso), e não recortada. O protótipo da etapa 6 confere isso antes.
+
+**A licença.** A página oficial do contrato dos Muse Sounds não abre mais (musehub.com/eula dá erro). Pelas cópias publicadas ([no fórum do MuseScore](https://musescore.org/en/node/344132) e [num pacote do Linux](https://github.com/neferin12/muse-sounds-manager-aur/blob/main/LICENSE)), o som pode ser usado nas suas próprias gravações e composições, misturado com outros sons numa música, e não pode ser distribuído como som avulso, amostra ou biblioteca. Uma trilha de jogo feita de uma composição parece caber. Uma parte isolada (o WAV só do coro, o `--stems` de uma parte que veio do MuseScore) é a zona cinzenta: ela é quase o som do instrumento sozinho. **Antes de vender um jogo com esse som, confirme com a Muse Group;** isto não é conselho jurídico. Na etapa 6, o `--stems` de uma parte do MuseScore avisa disso.
+
+### 9.2 Um exemplo por família
+
+Em `familias/`: `trance`, `rock`, `samba`, `jazz`, `salsa`, `maqam`, `gamelao` e `coral`, cada um com a folha (`.png`). Todos saem sem aviso. O que o Ferret de hoje já faz e o que falta, de cada um, está no começo do arquivo. O que as folhas mostram:
+
+- **trance:** o tapete picado está escrito à mão em cada seção (`chord x . x x . x x .`), e a subida do filtro só anda numa direção. É o que a etapa 1 resolve.
+- **rock:** o grave fica cheio de 50 a 200 Hz (o bumbo, o baixo e as duas serras no mesmo lugar). A guitarra de verdade (a etapa 7) tem a caixa do amplificador, que corta esse grave.
+- **samba e salsa:** cabem com o `tom` e o `perc`, mas cada peça é um `perc` afinado à mão; o pandeiro é um chocalho. A etapa 3 dá o timbre e o ritmo.
+- **maqam:** o hijaz cabe no menor harmônico (ele é o quinto modo); o rast e o bayati, com os quartos de tom, não cabem. O bordão do celo segura o ré o tempo todo, e o grave fica amarelo na folha: é o estilo, mas ouça se ele pesa.
+- **gamelão:** o kotekan (o polos e o sangsih entrelaçados) sai bem com dois `bell`; o gongo com `fm ratio=1.41` apertou o limitador até eu baixar o volume dele.
+- **coral:** quatro synth com vibrato no lugar das vozes.
+
+Os quatro com instrumentos nos Muse Sounds (`rock`, `jazz`, `salsa`, `coral`) saem também pelo MuseScore: `familias/x_musescore.wav`. O `versoes.js` faz o que a etapa 2 faria: troca, parte por parte, o nome e a identidade do instrumento pelos dos Muse Sounds.
+
+### 9.3 As contas mais difíceis
+
+O `contas.js` calcula quatro timbres fora do Ferret e mede como na orquestra: a afinação nota a nota pela faixa, o brilho (o centro do espectro) com a nota fraca e a forte, e o tempo de conta.
+
+| timbre | afinação | brilho, fraca → forte | conta por segundo de som | o que falta |
+|---|---|---|---|---|
+| guitarra (a corda, o captador, a distorção, a caixa) | 0 centésimos, de mi 2 a dó 6 | 1.336 → 1.417 Hz; a pesada chega a 2.225 Hz | 1,5 ms | a força quase não muda o brilho: a palheta precisa pesar mais |
+| piano (os parciais esticados, três cordas por nota, o martelo) | até 3 centésimos, de dó 1 a lá 7 | 874 → 1.235 Hz | 4,4 ms | o pedal e a ressonância das outras cordas |
+| coro (8 vozes, a serra com vibrato, 5 formantes por vogal) | até 7 centésimos | igual: a força ainda é só o volume | 15 ms | a voz forte mais brilhante; numa nota a medida pulou uma oitava (o primeiro formante do "a" fica perto do segundo harmônico), a conferir na etapa 10 |
+| sitar (a ponte que zumbe e as cordas simpáticas) | 0 centésimos | 1.755 → 1.814 Hz | 3 a 5 ms | **a ponte ainda não zumbe:** com ela, o som fica até um pouco mais escuro que sem ela. A conta precisa de outro jeito (a ponte que encurta a corda quando ela encosta) |
+
+As vogais se separam como devem: no começo da nota, o centro do espectro vai de 652 Hz no "u" a 1.418 Hz no "i". Todas as contas são baratas: a mais cara, o coro de 8 vozes, gasta 15 ms por segundo de som.
+
+### 9.4 O que ouvir
+
+1. **Os exemplos:** `npm run web -- --dir .claude/prototipos/todos-os-estilos/familias` abre a página com os oito. Para cada família, diga o que soa bem e o que não serve.
+2. **As versões do MuseScore:** `familias/rock_musescore.wav`, `jazz_musescore.wav`, `salsa_musescore.wav` e `coral_musescore.wav`, contra os mesmos exemplos na página. Diga, instrumento por instrumento, de onde o som deve vir.
+3. **As contas:** em `contas/`, a guitarra (`guitarra_limpa`, `guitarra_pesada`, `guitarra_abafada`, `guitarra_solo`), o `piano`, o coro (`coro_soprano_a` a `_u`, `coro_baixo_a`, `coro_hino`) e o sitar (`sitar`, `sitar_sem_jawari`). Qual convence, e qual fica nos Muse Sounds.
+4. **Os Muse Sounds um por um:** `muse/*.wav`, se quiser conferir algum.
+
+### 9.5 O que a etapa 0 muda no plano
+
+- **A ordem da seção 6 continua.** Nada do que a etapa 0 achou pede outra.
+- **A etapa 2** escreve na partitura o nome e a identidade do instrumento dos Muse Sounds (o nome decide); a bateria numa pauta vira o "Drumset"; o `vowel=` e o abafado saem dela; o `--musescore-check` diz, parte por parte, quem tocou com os Muse Sounds (o protótipo contou pelo registro do MuseScore, que não diz o nome da parte).
+- **A etapa 5** escreve o bend como glissando na partitura.
+- **A etapa 6** começa conferindo a partitura de uma parte só feita pelo Ferret, a sala do MuseScore e o aviso da licença no `--stems`.
+- **A etapa 11** pode ir ao MuseScore: os quartos de tom tocam.
+- **A etapa 7** traz uma conta nova para a ponte do sitar; a guitarra e o piano das etapas 7 e 8 esperam o seu ouvido.
