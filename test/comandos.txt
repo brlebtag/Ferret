@@ -63,3 +63,13 @@ grupo-at6: test/casos/grupo.ferret --at 6
 midi-cordas: test/casos/cordas.ferret -o test/out/comando-cordas.mid
 midi-sopros: test/casos/sopros.ferret -o test/out/comando-sopros.mid
 midi-percussao: test/casos/percussao.ferret -o test/out/comando-percussao.mid
+# a partitura (0.20.0): o MusicXML, para o MuseScore Studio
+partitura-orquestra: exemplos/orquestra.ferret -o test/out/comando-orquestra.musicxml
+partitura-sopros: test/casos/sopros.ferret -o test/out/comando-sopros.musicxml
+partitura-lofi: exemplos/lofi.ferret -o test/out/comando-lofi.musicxml --json
+partitura-forma: test/casos/forma.ferret -o test/out/comando-forma.musicxml
+opcao-stems-musicxml: test/casos/toque.ferret -o test/out/toque.musicxml --stems
+opcao-musicxml-efeitos: exemplos/efeitos.ferret -o test/out/efeitos.musicxml
+musescore-sem: test/casos/toque.ferret -o test/out/toque.musicxml --musescore-check --musescore nao/existe/musescore
+musescore-sem-partitura: test/casos/toque.ferret --musescore-check
+musescore-conferencia: test/casos/toque.ferret --check --musescore-check

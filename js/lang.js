@@ -1138,10 +1138,10 @@
         if (!['chord', 'arp', 'root', 'walk', 'strum'].includes(kind)) fail(it.line, it.gen[0].col, `"${kind}" não é um gerador. Use chord hold, chord 1/4, chord x . . x (num ritmo), strum 1/4, arp up 1/8, root 1/4 ou walk 1/4`);
         if (!prog) fail(it.line, it.gen[0].col, `"${kind}" precisa de acordes, e a seção ${sec.name} não tem chords=`);
         // o acorde dedilhado: as notas uma logo atrás da outra (12 ms), de baixo para cima, e de cima para baixo no
-        // contratempo; o dedilhado não passa de um quarto do passo
+        // contratempo; o dedilhado não passa de um quarto do passo. (w0 e dq: o acorde escrito, para a partitura)
         const strumAt = (v, t, dur, vv, up, step, feel) => {
           const per = Math.min(0.012 * tempoAt(t) / 240, step / (4 * Math.max(1, v.length - 1)));
-          (up ? v.slice().reverse() : v).forEach((midi, k) => events.push(withFeel({ inst: it.inst, t: t + k * per, dur: Math.max(dur - k * per, dur / 2), midi, vel: vv * (up ? 0.85 : 1), line: it.line, kind: 'gen' }, feel)));
+          (up ? v.slice().reverse() : v).forEach((midi, k) => events.push(withFeel({ inst: it.inst, t: t + k * per, dur: Math.max(dur - k * per, dur / 2), midi, vel: vv * (up ? 0.85 : 1), line: it.line, kind: 'gen', w0: t, dq: dur }, feel)));
         };
         const rhy = ['chord', 'strum', 'root'].includes(kind) && it.gen.length > 1 && /^[xX.|-]$/.test(g[1]) ? rhythmOf(it) : null;
         if (rhy) {
@@ -1251,9 +1251,11 @@
       if ((k + 1) * pair > barWn + 1e-9) return t;
       return b0 + k * pair + (q < g - 1e-9 ? q * 2 * amt : 2 * g * amt + (q - g) * 2 * (1 - amt));
     }
-    // o balanço e o tempo solto mudam o tempo de uma nota (tq guarda o tempo escrito, para o estúdio).
-    // O tempo solto não passa do começo do compasso da nota: o loop e os trechos do jogo cortam no compasso
+    // o balanço e o tempo solto mudam o tempo de uma nota (tq guarda o tempo escrito, para o estúdio, e dq o tamanho
+    // escrito, para a partitura). O tempo solto não passa do começo do compasso da nota: o loop e os trechos do jogo
+    // cortam no compasso
     function applyFeel(e) {
+      if ((e.sw || e.loose) && e.dq === undefined) e.dq = e.dur;
       if (e.sw) {
         const t = warpT(e.t, e.sw), end = warpT(e.t + e.dur, e.sw);
         e.tq = e.t; e.t = t; e.dur = end - t;

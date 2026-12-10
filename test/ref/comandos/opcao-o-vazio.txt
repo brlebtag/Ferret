@@ -1,2 +1,2 @@
 # saída: 2
-ferret: -o precisa do nome do arquivo, como em -o trilha.wav (ou .ogg, .mp3, .mid, ou .tres para o Godot)
+ferret: -o precisa do nome do arquivo, como em -o trilha.wav (ou .ogg, .mp3, .mid, .musicxml, ou .tres para o Godot)

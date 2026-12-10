@@ -1,0 +1,2 @@
+# saída: 1
+ferret: não achei o MuseScore em nao/existe/musescore. Diga onde está o MuseScore Studio 4 com --musescore caminho (o programa ou a pasta dele), ou com a variável FERRET_MUSESCORE. Ele é de graça: https://musescore.org

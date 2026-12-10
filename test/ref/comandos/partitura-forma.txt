@@ -1,0 +1,5 @@
+# saída: 0
+test/out/comando-forma.musicxml: a partitura, 5 partes e 422 notas, 16 compassos de 4/4, no tom de D dorian, a 120 batidas por minuto (e o andamento de cada seção)
+  as pautas: baixo, violao, piano (em duas pautas) e flauta
+  a percussão, numa linha cada: bumbo (Kick)
+  o timbre, a sala e os efeitos ficam no Ferret: o programa de partitura toca com os sons dele

@@ -1,0 +1,5 @@
+# saída: 0
+test/out/comando-sopros.musicxml: a partitura, 12 partes e 193 notas, 16 compassos de 4/4, no tom de Bb, a 88 batidas por minuto
+  as pautas: flautim (Piccolo, a escrita uma oitava abaixo), flauta (Flute), oboe (Oboe), clarinete (Clarinet in B♭, a escrita um tom acima), fagote (Bassoon), trompa1 (Horn in F, a escrita uma quinta acima), trompas (Horns in F, a escrita uma quinta acima), trompete1 (Trumpet in B♭, a escrita um tom acima), trompetes (Trumpets in B♭, a escrita um tom acima), trombone1 (Trombone), trombones (Trombones) e tuba (Tuba)
+  a força (dyn=) vira as marcas (p, f) e os sinais de crescendo: flautim, flauta, oboe, clarinete, fagote, trompas, trompetes, trombones e tuba
+  o timbre, a sala e os efeitos ficam no Ferret: o programa de partitura toca com os sons dele

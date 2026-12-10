@@ -1,0 +1,5 @@
+# saída: 0
+test/out/comando-orquestra.musicxml: a partitura, 7 partes e 361 notas, 14 compassos de 4/4, no tom de Dm, a 76 batidas por minuto
+  as pautas: flauta (Flute), trompas (Horns in F, a escrita uma quinta acima), celesta (Celesta, em duas pautas, a escrita uma oitava abaixo), violinos (Violins), violas (Violas), celos (Violoncellos) e baixos (Contrabasses, a escrita uma oitava acima)
+  a força (dyn=) vira as marcas (p, f) e os sinais de crescendo: trompas, celesta, violinos, violas, celos e baixos
+  o timbre, a sala e os efeitos ficam no Ferret: o programa de partitura toca com os sons dele

@@ -881,7 +881,46 @@ ferret musica.ferret -o musica.mid      as notas em MIDI (não calcula o som)
 - Os outros instrumentos ganham um canal cada e o instrumento do General MIDI mais perto: `pluck` o violão de náilon, `bell` a caixinha de música, `pad` o pad quente, `bass` o baixo de sintetizador, `keys` o piano elétrico, `organ` o órgão, `strings` as cordas, `chip` a onda quadrada. Os instrumentos da orquestra levam o deles (`violin` o 41, `violins` o 49, `cello` o 43, `horns` o 61, `flute` o 74, `timpani` o 48), e o `bassdrum`, o `cymbals` e o `triangle` vão na bateria, nas notas 35, 49 e 81. O `vol=` e o `pan=` do `inst` viram o volume e o pan da trilha.
 - **Só as notas:** o timbre, a sala, a mesa de efeitos, o `cut=900>5000` e o `glide=` ficam no Ferret. No outro programa, escolha o instrumento de cada trilha (as com `midi=` já vão com o delas).
 - Na página: **Arquivo › Baixar MIDI**, o mesmo arquivo.
-- **No MuseScore** (Arquivo › Abrir, ou `MuseScore4 -o musica.pdf musica.mid` na linha de comando): as trilhas, os nomes, o andamento e o tom vêm certos. O nome das seções não aparece na partitura, porque o MuseScore não lê as marcas do MIDI. O dedilhado (`strum`) vira notas muito curtas, separadas por pausas pequenas: é o instante exato de cada corda. O MuseScore escolhe o instrumento de cada pauta pelo número da trilha (com `midi=cellos`, o violoncelo) e lê só a força de cada nota: o CC1 fica de fora, então a nota segurada não cresce lá. `MuseScore4 -o musica.mp3 musica.mid` grava o som dele.
+- **No MuseScore** (Arquivo › Abrir, ou `MuseScore4 -o musica.pdf musica.mid` na linha de comando): as trilhas, os nomes, o andamento e o tom vêm certos. O nome das seções não aparece na partitura, porque o MuseScore não lê as marcas do MIDI. O dedilhado (`strum`) vira notas muito curtas, separadas por pausas pequenas: é o instante exato de cada corda. O MuseScore escolhe o instrumento de cada pauta pelo número da trilha (com `midi=cellos`, o violoncelo) e lê só a força de cada nota: o CC1 fica de fora, então a nota segurada não cresce lá. `MuseScore4 -o musica.mp3 musica.mid` grava o som dele. Para o MuseScore, a [partitura](#a-partitura-musicxml) leva mais: as marcas de força (que ele toca), os jeitos de tocar e o nome das seções.
+
+## A partitura (MusicXML)
+
+```text
+ferret musica.ferret -o musica.musicxml                     a partitura (não calcula o som)
+ferret musica.ferret -o musica.musicxml --musescore-check   e o MuseScore Studio toca, e o Ferret mede
+```
+
+**A partitura (`-o musica.musicxml`)** leva a música escrita para um programa de partitura, como o MuseScore Studio. Ele toca a partitura com os sons dele (os Muse Sounds, as gravações de orquestra) e imprime:
+
+- **Cada instrumento na sua pauta,** na ordem da orquestra: as madeiras em cima, os metais, a percussão, a harpa e a celesta, os outros instrumentos, e as cordas embaixo, com a chave de cada família. A pauta leva o nome do `inst` e o instrumento de verdade (o da orquestra, ou o do `midi=`), que o MuseScore usa para escolher o som.
+- **A clave** vem do instrumento (o violino em sol, a viola em dó, o celo e a tuba em fá) ou, nos outros, de onde as notas caem. A harpa, a celesta, o `keys`, o `organ` e o `pad` ganham duas pautas (a nota a partir do dó central vai na de cima). Cada peça da bateria ganha uma linha só.
+- **A nota que o músico lê:** o clarinete e o trompete saem escritos um tom acima do som, a trompa uma quinta acima, o flautim e a celesta uma oitava abaixo, o glockenspiel duas, e o contrabaixo uma oitava acima, como nas partituras de verdade. A armadura de cada um acompanha (a trompa em Fá, numa música em Si bemol, leva um bemol só).
+- **O compasso, o tom e o andamento** de cada seção, e o nome da seção em cima, como letra de ensaio (a do loop leva "(loop)"). O `tempo=96>72` vira "rit." (ou "accel."), e cada tempo leva um andamento escondido, que o MuseScore toca: a partitura dura o mesmo que o Ferret.
+- **As figuras:** cada nota no tempo escrito, com a ligadura quando passa da barra; o `step=1/12` vira tercinas. Notas do mesmo instrumento que começam juntas e acabam em tempos diferentes vão em vozes separadas (até quatro por pauta). Na bateria, cada toque vai até o seguinte, sem passar do tempo dele (uma colcheia, e não uma semicolcheia com pausas).
+- **A força** (`dyn=`): as marcas de `ppp` a `fff` onde a força muda, e o sinal de crescendo (ou diminuendo) do `dyn=pp>f`, que o MuseScore toca. Quem não tem `dyn=` não ganha marca.
+- **Os jeitos de tocar** (`art=`): o ponto do `staccato`, o acento do `marcato`, a ligadura do `legato`, os três riscos do `tremolo` (também o rufo do tímpano), as palavras "pizz." e "arco", "con sord." e "senza sord." (a surdina). O `strum` vira o sinal do arpejo (a linha ondulada antes do acorde).
+- **O balanço** (`swing=`) sai reto, com "Swing" em cima, que o MuseScore toca balançado. O tempo solto (`loose=`) e o dedilhado saem na grade. O `x?` já vem sorteado.
+- **O que fica no Ferret:** o timbre, a sala e os efeitos. O `riser` não tem nota, e fica de fora.
+- Na página: **Arquivo › Baixar a partitura**, o mesmo arquivo.
+
+**O MuseScore toca, e o Ferret mede (`--musescore-check`).** Com o `-o musica.musicxml`, o MuseScore Studio 4 grava o som da partitura em `musica_musescore.wav` (sem abrir janela), e o Ferret mede esse som ao lado do dele:
+
+```text
+o MuseScore Studio tocou a partitura (castelo_musescore.wav, 47,2 s), com os Muse Sounds em 7 das 7 partes
+  o volume: -18,3 LUFS, pico -5,5 dBFS; o do Ferret: -16,1 LUFS, pico -1,0 dBFS (…)
+  cada seção, em relação à música inteira (dB):
+                      Ferret  MuseScore
+    abertura (1 a 4)    -9,2      -14,9
+    tema (5 a 8)        -3,2       -3,2
+    ponte (9 a 12)      +3,4       +2,4
+    fim (13 a 14)      -10,2      -13,2
+  a seção que mais muda: abertura, 5,7 dB mais fraca no MuseScore
+```
+
+- **Cada seção, em relação à música inteira,** diz se a forma chegou lá: o crescendo, a seção forte e a fraca. Uma diferença de 2 dB ou mais aponta onde ouvir. Aqui, a abertura cresce do `pp`, e o `pp` do MuseScore é mais baixo que o do Ferret.
+- **Os Muse Sounds:** o Ferret lê no registro do MuseScore quantas partes tocaram com eles; as outras tocam com o som básico dele. Eles são de graça, pelo MuseHub.
+- **Onde está o MuseScore:** `--musescore caminho` (o programa ou a pasta dele), a variável `FERRET_MUSESCORE` ou o lugar de sempre (no Windows, `C:\Program Files\MuseScore 4\bin\MuseScore4.exe`).
+- O MuseScore leva uns segundos para abrir e gravar; o castelo, de 47 s, leva uns 10 s.
 
 ## Na página
 
@@ -990,6 +1029,7 @@ ferret musica.ferret -o trilha.wav   grava trilha.wav (e trilha_loop.wav)
 ferret musica.ferret -o trilha.ogg   o mesmo em OGG (ou .mp3), pelo ffmpeg
 ferret musica.ferret --stems         também um arquivo por instrumento, em musica_stems/
 ferret musica.ferret -o trilha.mid   as notas em MIDI, para outro programa
+ferret musica.ferret -o trilha.musicxml   a partitura, para o MuseScore Studio (com --musescore-check, ele toca e o Ferret mede)
 ferret musica.ferret -o godot/trilha.tres   a música do jogo, para o Godot 4
 ferret godot/trilha.tres --godot-check   o Godot abre a música; com --ouvir, toca e compara
 ferret musica.ferret --check         só confere: lê, calcula o som e mostra os avisos (não grava nada)
@@ -1006,12 +1046,14 @@ ferret - < musica.ferret             lê da entrada padrão
 
 | opção | o que faz |
 |---|---|
-| `-o arquivo.wav` | onde gravar o som (padrão: o nome do `.ferret`, em WAV, na pasta atual). O fim do nome diz o formato: `.wav`, `.ogg` e `.mp3` (pelo ffmpeg), `.tres`, [a música do jogo](#a-música-do-jogo-godot), ou `.mid`, [as notas em MIDI](#para-fora-os-canais-e-o-midi) |
+| `-o arquivo.wav` | onde gravar o som (padrão: o nome do `.ferret`, em WAV, na pasta atual). O fim do nome diz o formato: `.wav`, `.ogg` e `.mp3` (pelo ffmpeg), `.tres`, [a música do jogo](#a-música-do-jogo-godot), `.mid`, [as notas em MIDI](#para-fora-os-canais-e-o-midi), ou `.musicxml`, [a partitura](#a-partitura-musicxml) |
 | `--stems` | também [um arquivo por instrumento](#para-fora-os-canais-e-o-midi), no formato do `-o`, na pasta `musica_stems/`; somados, dão a música |
 | `--ffmpeg caminho` | onde está o ffmpeg (ou a variável `FERRET_FFMPEG`; sem eles, o ffmpeg do PATH) |
 | `--godot-check` | o Godot 4 abre o `.tres` (o do `-o`, ou o arquivo dado) e diz os trechos, a fila e as camadas |
 | `--ouvir` | com o `--godot-check`: o Godot toca a fila, e o Ferret compara com os trechos e mede cada troca |
 | `--godot caminho` | onde está o Godot 4 (ou a variável `FERRET_GODOT`; a `WEASEL_GODOT` também vale) |
+| `--musescore-check` | com o `-o musica.musicxml`: o MuseScore Studio toca a partitura e grava `musica_musescore.wav`; o Ferret mede o volume dele e o de cada seção, ao lado do som do Ferret ([a partitura](#a-partitura-musicxml)) |
+| `--musescore caminho` | onde está o MuseScore Studio 4 (ou a variável `FERRET_MUSESCORE`; sem elas, o do lugar de sempre) |
 | `--check` | conferir sem gravar: os avisos da escrita e os do som |
 | `--contact` | a folha de conferência em PNG; `--contact folha.png` escolhe o nome (logo depois, terminando em `.png`) |
 | `--info` | seções, volume e cada instrumento |
@@ -1030,7 +1072,7 @@ O Ferret não ignora nada calado:
 
 - **Um arquivo por vez.** Dois arquivos no mesmo comando dão erro.
 - **Um arquivo só de efeitos** grava os efeitos (e o `--check` confere); as conferências da música (`--contact`, `--info`, `--at`, `--diff`, `--notes`) dão erro, dizendo que ele não tem música.
-- **O `-o` vale só para gravar o som.** Numa conferência, que não grava som, ele fica de fora, com um aviso (o `--stems` também). Um `-o` que não termina em `.wav`, `.ogg`, `.mp3`, `.tres` ou `.mid` dá erro, com o nome certo na mensagem (`-o olhar.png` lembra que a folha é `--contact olhar.png`).
-- **O `--stems` vai com o som** (`.wav`, `.ogg`, `.mp3`): com o `.tres` (as camadas já saem separadas) ou com o `.mid` (que já tem uma trilha por instrumento), ele dá erro.
-- **O `--ouvir` vai com o `--godot-check`,** e o `--godot-check` confere só o `.tres`: sozinhos ou fora do lugar, eles dão erro, com o comando certo. O `--ffmpeg` e o `--godot` que não servem ao comando ficam de fora, com um aviso.
+- **O `-o` vale só para gravar o som.** Numa conferência, que não grava som, ele fica de fora, com um aviso (o `--stems` também). Um `-o` que não termina em `.wav`, `.ogg`, `.mp3`, `.tres`, `.mid` ou `.musicxml` dá erro, com o nome certo na mensagem (`-o olhar.png` lembra que a folha é `--contact olhar.png`).
+- **O `--stems` vai com o som** (`.wav`, `.ogg`, `.mp3`): com o `.tres` (as camadas já saem separadas), com o `.mid` (que já tem uma trilha por instrumento) ou com o `.musicxml` (uma pauta por instrumento), ele dá erro.
+- **O `--ouvir` vai com o `--godot-check`,** e o `--godot-check` confere só o `.tres`: sozinhos ou fora do lugar, eles dão erro, com o comando certo. O `--musescore-check` vai com o `-o musica.musicxml`, e não junto das conferências. O `--ffmpeg`, o `--godot` e o `--musescore` que não servem ao comando ficam de fora, com um aviso.
 - **Uma opção repetida** (`--at 2 --at 3`) vale a última, com um aviso.

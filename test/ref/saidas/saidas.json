@@ -27,5 +27,22 @@
     "lofi": "ec42df928d160372785503d2789a6643",
     "orquestra": "94ad67790ca35bef8d99c15f572392b2",
     "timbres": "35bdb881c41418b397191254e3db1208"
+  },
+  "musicxml": {
+    "forma": "2020c62c7b9ada4b1c6c5725ebce72e5",
+    "mesa": "c4d75a885b9beeacda42d605fb3aabef",
+    "forca": "fe16d3f1f76bcc850f4a08a295ab3428",
+    "grupo": "67a5b14f9e0233686e7d93ad09c74da6",
+    "cordas": "9110b50a3f4596e376b716e80c6930f2",
+    "sopros": "7932ec2b6ba89f9e4004ce71218d8faa",
+    "percussao": "bb42cfd5e953fc6c4bfb2407e0095589",
+    "ambiente": "df52a6e6a7d89695dba6f6a9612799c7",
+    "bossa": "75a214a835d1c7000f8c96c71423c116",
+    "chiptune": "28325887a14d5de47d5aae7d969324de",
+    "floresta": "ca9cd5e8f921f3a956bee1e4dfb53270",
+    "house": "64df509dcf19645e07931b3ab6235aa0",
+    "lofi": "ed7a977e833d89c841a35e735b77adee",
+    "orquestra": "6cbbba384606104afa8a337ef85d4a17",
+    "timbres": "5883dc4ed6f46882cd818b298b2b8031"
   }
 }

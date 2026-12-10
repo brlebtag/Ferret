@@ -10,6 +10,7 @@ const { execFileSync } = require('child_process');
 const { F } = require('./runtime');
 const { encodePng } = require('./png');
 const G = require('./godot');
+const MS = require('./musescore');
 const VERSION = require(path.join(__dirname, '..', 'package.json')).version;
 
 const HELP = `Ferret ${VERSION} — música por código
@@ -29,6 +30,9 @@ uso:
                                        andamento da sua seção); e os efeitos, com o
                                        sorteio das versões (AudioStreamRandomizer)
   ferret godot/trilha.tres --godot-check   o Godot abre a música e diz como entendeu; com --ouvir, toca e compara
+  ferret musica.ferret -o musica.musicxml   a partitura: cada instrumento na sua pauta, com a clave, o tom, a força
+                                       (p, f, os crescendos) e os jeitos de tocar, para o MuseScore Studio tocar e
+                                       imprimir; com --musescore-check, o MuseScore toca e o Ferret mede o som dele
   ferret musica.ferret --check         só confere: lê, calcula o som e mostra os avisos (não grava nada)
   ferret musica.ferret --contact       a folha de conferência, musica.png (e os avisos)
   ferret musica.ferret --info          a música em números: seções, volume, cada instrumento e onde ele soa
@@ -44,8 +48,8 @@ uso:
 
 opções:
   -o arquivo.wav   onde gravar o som (padrão: o nome do .ferret, em WAV, na pasta atual). O fim do nome diz o
-                   formato: .wav, .ogg e .mp3 (pelo ffmpeg), .tres (a música do jogo, para o Godot 4) ou .mid
-                   (as notas, em MIDI: o timbre, a sala e os efeitos ficam no Ferret)
+                   formato: .wav, .ogg e .mp3 (pelo ffmpeg), .tres (a música do jogo, para o Godot 4), .mid
+                   (as notas, em MIDI: o timbre, a sala e os efeitos ficam no Ferret) ou .musicxml (a partitura)
   --stems          um arquivo por instrumento, no formato do -o, na pasta musica_stems/ (ou trilha_stems/), do
                    tamanho da música, com a sala e o volume final de cada um; somados, dão a música. O chiado do
                    vinil (song vinyl=) sai no _vinil
@@ -53,6 +57,10 @@ opções:
   --godot-check    o Godot 4 abre o .tres (o do -o, ou o arquivo dado) e diz os trechos, a fila e as camadas
   --ouvir          com o --godot-check: o Godot toca a fila, e o Ferret compara com os trechos e mede cada troca
   --godot caminho  onde está o Godot 4 (ou a variável FERRET_GODOT; a WEASEL_GODOT também vale)
+  --musescore-check  com o -o .musicxml: o MuseScore Studio toca a partitura (com os Muse Sounds, se estiverem
+                   instalados) e grava musica_musescore.wav; o Ferret mede o volume dele e o de cada seção, ao lado
+                   do som do Ferret, e diz quantas partes tocaram com os Muse Sounds
+  --musescore caminho  onde está o MuseScore Studio 4 (ou a variável FERRET_MUSESCORE; sem elas, o do lugar de sempre)
   --check          conferir sem gravar: os avisos do código e os do som (instrumento que mal se ouve,
                    instrumentos que brigam, limitador apertando, estalo na emenda do loop)
   --contact [x.png]  a folha de conferência: notas, bateria, espectrograma, volume, legenda e avisos
@@ -107,7 +115,7 @@ function fromGit(rev, file) {
 // "a, b e c"
 const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
 
-const OUT_KINDS = /\.(wav|ogg|mp3|tres|mid)$/i;
+const OUT_KINDS = /\.(wav|ogg|mp3|tres|mid|musicxml)$/i;
 
 // "4 efeitos (11 versões) e 1 toque"
 function effectsLine(score) {
@@ -188,7 +196,7 @@ function checkInGodot(tres, o) {
 
 function main(argv) {
   let file = null, text = null, out = null, loop = true, quiet = false, asJson = false;
-  let ffmpegAt = null, godotAt = null, godotCheck = false, ouvir = false, wantStems = false;
+  let ffmpegAt = null, godotAt = null, godotCheck = false, ouvir = false, wantStems = false, musescoreAt = null, musescoreCheck = false;
   const want = { check: false, contact: null, info: false, at: null, diff: null, notes: false };
   // o que a linha de comando não faria calada: os arquivos pedidos (um por vez), as opções com valor repetidas
   // (vale a última) e a palavra logo depois do --contact que não termina em .png (ela vira a música)
@@ -199,7 +207,7 @@ function main(argv) {
     const a = argv[i];
     if (a === '-o') {
       out = argv[++i];
-      if (out === undefined || (out.startsWith('-') && out.length > 1)) { console.error('ferret: -o precisa do nome do arquivo, como em -o trilha.wav (ou .ogg, .mp3, .mid, ou .tres para o Godot)'); return 2; }
+      if (out === undefined || (out.startsWith('-') && out.length > 1)) { console.error('ferret: -o precisa do nome do arquivo, como em -o trilha.wav (ou .ogg, .mp3, .mid, .musicxml, ou .tres para o Godot)'); return 2; }
       note('-o', `-o ${out}`);
     } else if (a === '-e') { text = (argv[++i] || '').split(';').join('\n'); file = '-e'; sources.push('o -e'); }
     else if (a === '--check') want.check = true;
@@ -219,12 +227,13 @@ function main(argv) {
       want.diff = argv[++i];
       if (!want.diff) { console.error('ferret: --diff precisa do arquivo de antes (--diff antes.ferret) ou de uma versão do git (--diff HEAD)'); return 2; }
       note('--diff', `--diff ${want.diff}`);
-    } else if (a === '--ffmpeg' || a === '--godot') {
+    } else if (a === '--ffmpeg' || a === '--godot' || a === '--musescore') {
       const v = argv[++i];
       if (!v || (v.startsWith('-') && v.length > 1)) { console.error(`ferret: ${a} precisa do caminho do programa (ou da pasta dele), como em ${a} C:/programas/${a.slice(2)}`); return 2; }
-      if (a === '--ffmpeg') ffmpegAt = v; else godotAt = v;
+      if (a === '--ffmpeg') ffmpegAt = v; else if (a === '--godot') godotAt = v; else musescoreAt = v;
       note(a, `${a} ${v}`);
     } else if (a === '--godot-check') godotCheck = true;
+    else if (a === '--musescore-check') musescoreCheck = true;
     else if (a === '--ouvir') ouvir = true;
     else if (a === '--no-loop') loop = false;
     else if (a === '--stems') wantStems = true;
@@ -254,8 +263,8 @@ function main(argv) {
   if (out !== null && !inspect && !OUT_KINDS.test(out)) {
     const ext = path.extname(out);
     if (/[\\/]$/.test(out)) console.error(`ferret: -o ${out}: dê o nome do arquivo, e não só a pasta: -o ${out}${name}.wav`);
-    else if (ext) console.error(`ferret: -o ${out}: o -o grava o som (.wav, .ogg, .mp3), a música do jogo (.tres) ou as notas (.mid), então o nome termina num desses (${out.slice(0, -ext.length)}.wav)${forSheet(out)}`);
-    else console.error(`ferret: -o ${out}: o nome termina em .wav, .ogg, .mp3, .tres ou .mid: use -o ${out}.wav`);
+    else if (ext) console.error(`ferret: -o ${out}: o -o grava o som (.wav, .ogg, .mp3), a música do jogo (.tres), as notas (.mid) ou a partitura (.musicxml), então o nome termina num desses (${out.slice(0, -ext.length)}.wav)${forSheet(out)}`);
+    else console.error(`ferret: -o ${out}: o nome termina em .wav, .ogg, .mp3, .tres, .mid ou .musicxml: use -o ${out}.wav`);
     return 2;
   }
   for (const [opt, g] of given) if (g.n > 1) console.error(`ferret: o ${opt} aparece mais de uma vez; vale o último (${g.shown})`);
@@ -271,10 +280,14 @@ function main(argv) {
   if (wantStems && inspect) console.error('ferret: o --stems ficou de fora: ele vale só para gravar o som, e a conferência não grava som');
   else if (wantStems && kind === 'tres') { console.error('ferret: o --stems grava um arquivo por instrumento junto do som (.wav, .ogg ou .mp3). Na música do jogo, as camadas (layer) já saem separadas'); return 2; }
   else if (wantStems && kind === 'mid') { console.error('ferret: o --stems grava o som de cada instrumento; o MIDI já tem uma trilha por instrumento. Rode um comando para cada: -o musica.mid e --stems'); return 2; }
+  else if (wantStems && kind === 'musicxml') { console.error('ferret: o --stems grava o som de cada instrumento; a partitura já tem uma pauta por instrumento. Rode um comando para cada: -o musica.musicxml e --stems'); return 2; }
+  if (musescoreCheck && inspect) { console.error('ferret: o --musescore-check confere a partitura no MuseScore e não vai junto com as conferências do som (--check, --info…): rode um comando para cada'); return 2; }
+  if (musescoreCheck && kind !== 'musicxml') { console.error(`ferret: o --musescore-check confere a partitura: ferret ${label} -o ${name}.musicxml --musescore-check`); return 2; }
+  if (musescoreAt && !musescoreCheck) console.error('ferret: o --musescore ficou de fora: ele vale só com o --musescore-check');
   if (godotCheck && kind !== 'tres') { console.error(`ferret: o --godot-check confere a música do jogo, o .tres: ferret ${label} -o godot/${name}.tres --godot-check (ou ferret godot/${name}.tres --godot-check, se ele já existe)`); return 2; }
   // o OGG, o MP3 e o .tres saem pelo ffmpeg: achar antes de calcular o som
   let ffmpeg = null;
-  if (!inspect && kind !== 'wav' && kind !== 'mid') {
+  if (!inspect && kind !== 'wav' && kind !== 'mid' && kind !== 'musicxml') {
     const ff = G.findFfmpeg(ffmpegAt);
     if (ff.error) { console.error(`ferret: ${ff.error}. ${G.FFMPEG_HELP}`); return 1; }
     ffmpeg = ff.exe;
@@ -322,6 +335,7 @@ function main(argv) {
   }
 
   if (kind === 'mid' && !inspect) return writeMidi(text, label, out, { quiet, asJson, doc, finish, failed, say, sayErr });
+  if (kind === 'musicxml' && !inspect) return writeScore(text, label, out, { quiet, asJson, doc, finish, failed, say, sayErr, musescoreCheck, musescoreAt, loop });
 
   const t0 = performance.now();
   const cur = load(text, label, { loop, stems: !!inspect, limiter: wantStems && !inspect });
@@ -467,6 +481,73 @@ function writeMidi(text, label, out, { quiet, asJson, doc, finish, failed, say, 
   if (r.shared) say('  AVISO: mais de 15 instrumentos de notas, e o MIDI tem 15 canais para eles: alguns dividem o canal');
   const free = melodic.filter((x) => !x.midi).length + drums.filter((x) => !x.midi).length;
   say(`  só as notas: o timbre, a sala e os efeitos ficam no Ferret.${!free ? '' : ` No outro programa, escolha o instrumento de cada trilha${free < r.tracks.length ? ' (as com midi= já vão com o dele)' : ''}`}`);
+  return finish(0);
+}
+
+// a partitura: lê a música e grava o MusicXML; com o --musescore-check, o MuseScore toca e o Ferret mede
+function writeScore(text, label, out, { quiet, asJson, doc, finish, failed, say, sayErr, musescoreCheck, musescoreAt }) {
+  let score;
+  try { score = F.lang.parse(text, label); } catch (e) {
+    if (e instanceof F.lang.FerretError) return failed(e);
+    throw e;
+  }
+  for (const w of score.warnings) sayErr(w.message);
+  doc.warnings = score.warnings.map(F.report.plainWarning);
+  if (!score.music) { console.error(`ferret: ${label} só tem efeitos (sfx, stinger), sem arrange: a partitura leva as notas da música`); return 2; }
+  // achar o MuseScore antes de gravar
+  let exe = null;
+  if (musescoreCheck) {
+    const f = MS.findMuseScore(musescoreAt);
+    if (f.error) { console.error(`ferret: ${f.error}. ${MS.HELP}`); return 1; }
+    exe = f.exe;
+  }
+  const name = path.basename(out).replace(/\.musicxml$/i, '');
+  const r = F.partitura.encode(score, name);
+  fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+  try { fs.writeFileSync(out, r.text); } catch (e) { console.error(`ferret: não consegui gravar ${out}: ${e.message}`); return 1; }
+  const notes = r.parts.reduce((s, x) => s + x.notes, 0), song = score.song;
+  doc.partitura = { path: out, bars: r.bars, parts: r.parts, skipped: r.skipped };
+  const TR = { '-2': 'a escrita um tom acima', '-7': 'a escrita uma quinta acima', '12': 'a escrita uma oitava abaixo', '-12': 'a escrita uma oitava acima', '24': 'a escrita duas oitavas abaixo' };
+  if (!quiet) {
+    say(`${out}: a partitura, ${r.parts.length} parte${r.parts.length > 1 ? 's' : ''} e ${notes} nota${notes > 1 ? 's' : ''}, ${r.bars} compasso${r.bars > 1 ? 's' : ''} de ${song.meter.join('/')}, no tom de ${song.key.name}, a ${song.tempo} batidas por minuto${score.sections.some((s) => s.tempo) ? ' (e o andamento de cada seção)' : ''}`);
+    const desc = (p) => {
+      const what = [p.instrument !== p.name ? p.instrument : null, p.clef === 'GF' ? 'em duas pautas' : null, p.transpose ? TR[String(p.transpose[1] + 12 * p.transpose[2])] : null].filter(Boolean);
+      return what.length ? `${p.name} (${what.join(', ')})` : p.name;
+    };
+    const melodic = r.parts.filter((p) => !p.drum), drums = r.parts.filter((p) => p.drum);
+    if (melodic.length) say(`  as pautas: ${andList(melodic.map(desc))}`);
+    if (drums.length) say(`  a percussão, numa linha cada: ${andList(drums.map(desc))}`);
+    const dyn = r.parts.filter((p) => p.dyn);
+    if (dyn.length) say(`  a força (dyn=) vira as marcas (p, f) e os sinais de crescendo: ${andList(dyn.map((p) => p.name))}`);
+    if (r.skipped.length) say(`  o riser não tem nota na partitura: ${andList(r.skipped)} ficou de fora`);
+    if (song.swing > 0.5 + 1e-9 || song.loose > 0 || score.events.some((e) => e.dq !== undefined && e.w0 === undefined)) say('  as notas vão na grade: o balanço (swing=) e o tempo solto (loose=) saem retos, e a partitura diz "Swing" em cima');
+    say('  o timbre, a sala e os efeitos ficam no Ferret: o programa de partitura toca com os sons dele');
+  }
+  if (!musescoreCheck) return finish(0);
+  // o MuseScore toca, e o Ferret mede os dois sons
+  const res = F.render.render(score, { loop: false });
+  const wav = path.join(path.dirname(out), `${name}_musescore.wav`);
+  let c;
+  try { c = MS.check(out, wav, score, res, { musescore: exe }); } catch (e) { console.error(`ferret: --musescore-check: ${e.message}`); return 1; }
+  const m = res.master, fmt1 = (v) => (v === null || !Number.isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${fmt(v)}`);
+  doc.musescore = { wav, sec: c.sec, museSounds: c.museSounds, parts: r.parts.length, lufs: c.lufs, peak: c.peak, ferret: { lufs: m.lufs, peak: m.peak }, sections: c.sections };
+  const ms = c.museSounds === null ? 'sem saber quantas partes usaram os Muse Sounds (não achei o registro do MuseScore)'
+    : c.museSounds === 0 ? 'com o som básico dele: os Muse Sounds não tocaram (instale pelo MuseHub, de graça, e confira de novo)'
+      : `com os Muse Sounds em ${Math.min(c.museSounds, r.parts.length)} das ${r.parts.length} partes${c.museSounds < r.parts.length ? ' (as outras, com o som básico dele)' : ''}`;
+  say(`o MuseScore Studio tocou a partitura (${wav}, ${fmt(c.sec)} s), ${ms}`);
+  const gain = m.lufs - c.lufs;
+  say(`  o volume: ${fmt(c.lufs)} LUFS, pico ${fmt(c.peak)} dBFS; o do Ferret: ${fmt(m.lufs)} LUFS, pico ${fmt(m.peak)} dBFS${Math.abs(gain) >= 1 ? ` (no volume do Ferret, o som do MuseScore precisa de ${gain > 0 ? '+' : ''}${fmt(gain)} dB)` : ''}`);
+  say('  cada seção, em relação à música inteira (dB):');
+  const w = Math.max(...c.sections.map((s) => `${s.name} (${s.from} a ${s.to})`.length));
+  say(`    ${''.padEnd(w)}  Ferret  MuseScore`);
+  for (const s of c.sections) say(`    ${`${s.name} (${s.from} a ${s.to})`.padEnd(w)}  ${fmt1(s.ferret).padStart(6)}  ${fmt1(s.musescore).padStart(9)}`);
+  const both = c.sections.filter((s) => s.ferret !== null && s.musescore !== null);
+  if (both.length > 1) {
+    const worst = both.reduce((a, b) => (Math.abs(b.musescore - b.ferret) > Math.abs(a.musescore - a.ferret) ? b : a));
+    const d = worst.musescore - worst.ferret;
+    say(Math.abs(d) < 2 ? '  as seções ficaram a menos de 2 dB do Ferret: a forma (os crescendos, as seções fortes e fracas) chegou'
+      : `  a seção que mais muda: ${worst.name}, ${fmt(Math.abs(d))} dB mais ${d > 0 ? 'forte' : 'fraca'} no MuseScore`);
+  }
   return finish(0);
 }
 

@@ -1,0 +1,2 @@
+# saída: 2
+ferret: o --stems grava o som de cada instrumento; a partitura já tem uma pauta por instrumento. Rode um comando para cada: -o musica.musicxml e --stems

@@ -1,0 +1,51 @@
+# saída: 0
+{
+  "file": "lofi.ferret",
+  "warnings": [],
+  "partitura": {
+    "path": "test/out/comando-lofi.musicxml",
+    "bars": 12,
+    "parts": [
+      {
+        "name": "piano",
+        "instrument": "piano",
+        "clef": "G",
+        "notes": 51
+      },
+      {
+        "name": "melodia",
+        "instrument": "melodia",
+        "clef": "G",
+        "notes": 24
+      },
+      {
+        "name": "baixo",
+        "instrument": "baixo",
+        "clef": "F",
+        "notes": 16
+      },
+      {
+        "name": "bumbo",
+        "instrument": "Kick",
+        "clef": "perc",
+        "notes": 33,
+        "drum": true
+      },
+      {
+        "name": "caixa",
+        "instrument": "Snare Drum",
+        "clef": "perc",
+        "notes": 44,
+        "drum": true
+      },
+      {
+        "name": "chimbal",
+        "instrument": "Hi-hat",
+        "clef": "perc",
+        "notes": 165,
+        "drum": true
+      }
+    ],
+    "skipped": []
+  }
+}

@@ -2,7 +2,7 @@
 
 O Ferret faz sempre música procedural: nada de gravações de instrumentos. Para a orquestra, ele tem dois caminhos:
 
-- **Por fora:** o Ferret compõe, e o MIDI leva a música a um programa de orquestra, como o MuseScore Studio, com cada instrumento no lugar e cada crescendo escrito.
+- **Por fora:** o Ferret compõe, e a partitura (ou o MIDI) leva a música a um programa de orquestra, como o MuseScore Studio, com cada instrumento no lugar e cada crescendo escrito.
 - **Por dentro:** os timbres de cada família calculados no próprio Ferret: as cordas com arco, os sopros, a percussão e a harpa.
 
 Este capítulo mostra o que já está pronto: as cordas, os sopros, a percussão e a harpa, o instrumento de verdade de cada trilha, a força do músico, os jeitos de tocar e a orquestração por regra (o acorde repartido entre os instrumentos e a melodia dobrada).
@@ -184,14 +184,22 @@ Com uma vírgula, vai para vários instrumentos (`with=flauta,oboe`), e um grupo
 ## Para o MuseScore
 
 ```text
-ferret castelo.ferret -o castelo.mid
+ferret castelo.ferret -o castelo.musicxml
 ```
 
-Abra o `castelo.mid` no MuseScore Studio (Arquivo › Abrir). Cada trilha vira uma pauta com o instrumento de verdade (o das cordas, ou o do `midi=`), e a força de cada nota vem do `dyn=`: `pp` sai fraco, `ff` sai forte, como o MuseScore toca o p e o f de uma partitura. Na página, é **Arquivo › Baixar MIDI**.
+Abra o `castelo.musicxml` no MuseScore Studio (Arquivo › Abrir): é a partitura da música. Cada instrumento vem na sua pauta, com a clave e a nota que o músico lê (a trompa escrita uma quinta acima), as marcas de força (`p`, `f` e o sinal do crescendo do `dyn=pp>f`), os pontos do staccato, as palavras "pizz." e "arco", e o nome de cada seção em cima. O MuseScore toca com os Muse Sounds, as gravações de orquestra dele (de graça, pelo MuseHub), e imprime. Na página, é **Arquivo › Baixar a partitura**.
 
-- **O MuseScore lê só a força de cada nota.** A nota longa que cresce (`root hold dyn=pp>f`) chega lá no tamanho do começo dela. O MIDI leva o crescendo também no CC1, que os programas com bibliotecas de orquestra leem.
-- **O MuseScore grava o som pela linha de comando:** `MuseScore4 -o castelo.mp3 castelo.mid`.
-- **O que fica no Ferret:** o timbre, a sala e os efeitos. O MIDI leva as notas, a força, os jeitos de tocar e o instrumento de cada trilha. No Ferret, a orquestra soa pela conta dele; no MuseScore, soam as gravações dele.
+Para ouvir o MuseScore tocar sem abrir o programa, e comparar com o Ferret:
+
+```text
+ferret castelo.ferret -o castelo.musicxml --musescore-check
+```
+
+O MuseScore grava `castelo_musescore.wav`, e o Ferret mede os dois sons: o volume, e cada seção em relação à música inteira. Uma seção que muda 2 dB ou mais aponta onde ouvir. No castelo, a abertura fica uns 6 dB mais fraca no MuseScore: o crescendo chega lá, mas o `pp` dele é mais baixo que o do Ferret.
+
+- **A partitura vai na grade:** o balanço (`swing=`) sai reto, com "Swing" em cima, e o dedilhado vira o sinal do arpejo. O `tempo=96>72` vira "rit.", e o MuseScore freia junto.
+- **O MIDI continua:** `-o castelo.mid` leva as notas no instante em que o Ferret toca (com o balanço e o tempo solto) e a força que muda no CC1, para os programas com bibliotecas de orquestra. O MuseScore lê do MIDI só a força de cada nota; da partitura, ele toca também as marcas e o crescendo.
+- **O que fica no Ferret:** o timbre, a sala e os efeitos. No Ferret, a orquestra soa pela conta dele; no MuseScore, soam as gravações dele.
 
 ## Conferir sem ouvir
 

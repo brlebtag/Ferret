@@ -1,2 +1,2 @@
 # saída: 2
-ferret: -o olhar.png: o -o grava o som (.wav, .ogg, .mp3), a música do jogo (.tres) ou as notas (.mid), então o nome termina num desses (olhar.wav). Para a folha, use --contact olhar.png
+ferret: -o olhar.png: o -o grava o som (.wav, .ogg, .mp3), a música do jogo (.tres), as notas (.mid) ou a partitura (.musicxml), então o nome termina num desses (olhar.wav). Para a folha, use --contact olhar.png

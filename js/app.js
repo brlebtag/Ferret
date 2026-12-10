@@ -1226,6 +1226,14 @@ arrange a loop=a
     if (!score.music) return;
     downloadBlob(new Blob([F.midi.encode(score, current).bytes], { type: 'audio/midi' }), `${current}.mid`);
   };
+  // a partitura: cada instrumento na sua pauta, para o MuseScore Studio tocar e imprimir (o mesmo do -o .musicxml)
+  const dlScore = () => {
+    if (!fresh()) return;
+    let score;
+    try { score = F.lang.parse(code.value, `${current}.ferret`); } catch (e) { return; }
+    if (!score.music) return;
+    downloadBlob(new Blob([F.partitura.encode(score, current).text], { type: 'application/vnd.recordare.musicxml+xml' }), `${current}.musicxml`);
+  };
   dl.addEventListener('click', dlWav);
   dlLoop.addEventListener('click', dlLoopWav);
 
@@ -1302,6 +1310,7 @@ arrange a loop=a
       { label: 'Baixar WAV', run: dlWav, enabled: fresh() },
       { label: 'Baixar o loop', run: dlLoopWav, enabled: fresh() && !!result.loop },
       { label: 'Baixar MIDI (só as notas)', run: dlMidi, enabled: fresh() },
+      { label: 'Baixar a partitura (MusicXML)', run: dlScore, enabled: fresh() },
     ] },
     { label: 'Editar', items: () => [
       { label: 'Desfazer', key: 'Ctrl+Z', run: () => editCmd('undo') },
