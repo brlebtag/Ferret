@@ -1,0 +1,138 @@
+[gd_resource type="AudioStreamInteractive" format=3]
+
+[ext_resource type="AudioStream" path="subida_a.ogg" id="1"]
+[ext_resource type="AudioStream" path="subida_subida.ogg" id="2"]
+[ext_resource type="AudioStream" path="subida_volta.ogg" id="3"]
+[ext_resource type="AudioStream" path="subida_subida_2.ogg" id="4"]
+[ext_resource type="AudioStream" path="subida_volta_2.ogg" id="5"]
+
+[resource]
+clip_count = 5
+clip_0/name = &"a"
+clip_0/stream = ExtResource("1")
+clip_0/auto_advance = 1
+clip_0/next_clip = 1
+clip_1/name = &"subida"
+clip_1/stream = ExtResource("2")
+clip_1/auto_advance = 1
+clip_1/next_clip = 2
+clip_2/name = &"volta"
+clip_2/stream = ExtResource("3")
+clip_2/auto_advance = 1
+clip_2/next_clip = 3
+clip_3/name = &"subida_2"
+clip_3/stream = ExtResource("4")
+clip_3/auto_advance = 1
+clip_3/next_clip = 4
+clip_4/name = &"volta_2"
+clip_4/stream = ExtResource("5")
+clip_4/auto_advance = 1
+clip_4/next_clip = 1
+_transitions = {
+Vector2i(-1, -1): {
+"fade_beats": 1.0,
+"fade_mode": 4,
+"from_time": 2,
+"to_time": 1
+},
+Vector2i(0, 1): {
+"fade_beats": 0.0,
+"fade_mode": 0,
+"from_time": 2,
+"to_time": 1
+},
+Vector2i(1, 2): {
+"fade_beats": 0.0,
+"fade_mode": 0,
+"from_time": 2,
+"to_time": 1
+},
+Vector2i(2, 3): {
+"fade_beats": 0.0,
+"fade_mode": 0,
+"from_time": 2,
+"to_time": 1
+},
+Vector2i(3, 4): {
+"fade_beats": 0.0,
+"fade_mode": 0,
+"from_time": 2,
+"to_time": 1
+},
+Vector2i(4, 1): {
+"fade_beats": 0.0,
+"fade_mode": 0,
+"from_time": 2,
+"to_time": 1
+}
+}
+
+# subida_a.ogg.import
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=110.0
+beat_count=16
+bar_beats=4
+
+# subida_subida.ogg.import
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=110.0
+beat_count=16
+bar_beats=4
+
+# subida_volta.ogg.import
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=110.0
+beat_count=16
+bar_beats=4
+
+# subida_subida_2.ogg.import
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=110.0
+beat_count=16
+bar_beats=4
+
+# subida_volta_2.ogg.import
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=110.0
+beat_count=16
+bar_beats=4

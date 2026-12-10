@@ -242,8 +242,12 @@
       for (let k = 0; k < toks.length; k += spb) bars.push(toks.slice(k, k + spb).join(' '));
       block.push(`${indent}${it.inst} : ${bars.join(' | ')}${extra.length ? ' ' + extra.join(' ') : ''}`);
     }
+    // as opções do timbre da linha (cut=400>4000) continuam valendo na seção, numa linha só delas
+    const genKeys = ['oct', 'vel', 'gate', 'swing', 'swing.step', 'loose'];
+    const tone = Object.keys(it.opts).filter((k) => k[0] !== '@' && !genKeys.includes(k)).map((k) => `${k}=${it.opts[k]}`);
     // a linha do gerador vira play, no mesmo lugar (o comentário fica)
-    let out = setLine(text, line, (l) => { const p = parts(l); return `${indent}play ${name}${p.comment ? ' ' + p.comment : ''}`; });
+    let out = setLine(text, line, (l) => { const p = parts(l); return `${indent}play ${name}${p.comment ? ' ' + p.comment : ''}${tone.length ? `
+${indent}${it.inst} : ${tone.join(' ')}` : ''}`; });
     out = appendBlock(out, block);
     return { text: out, name };
   }

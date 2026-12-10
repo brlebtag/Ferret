@@ -1,0 +1,8 @@
+# espera: a_curva_loop.ferret:7:23 aviso: com o loop, tapete salta na volta (vol 0 → -12): a mudan
+inst tapete pad
+chords c : i VI
+section a bars=2 chords=c
+  tapete : chord hold
+section b bars=2 chords=c
+  tapete : chord hold vol=-12>0
+arrange a b loop=b

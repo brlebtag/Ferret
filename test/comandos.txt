@@ -42,3 +42,6 @@ efeitos-diff-velho: exemplos/floresta.ferret --diff exemplos/efeitos.ferret
 efeitos-notas: exemplos/efeitos.ferret --notes --json
 # o --json de quem grava: o tempo de cada seção, para o filme do Weasel (0.8.0)
 grava-json: test/casos/toque.ferret -o test/out/comando-toque.wav --json
+# o timbre que a seção muda: o --at diz de quanto a quanto, e o --diff diz o que mudou (0.10.0)
+subida-at: test/casos/subida.ferret --at 7
+subida-diff: test/casos/diff/subida_depois.ferret --diff test/casos/subida.ferret

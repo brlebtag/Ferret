@@ -19,7 +19,28 @@
   function instKey(score, name, from, N, evs) {
     const inst = score.insts[name];
     const opts = Object.keys(inst.opts).filter((k) => !MIX_OPTS.has(k)).sort().map((k) => [k, inst.opts[k]]);
-    return JSON.stringify([name, inst.type, opts, score.song.tempo, score.song.seed, from, N, evs.map((e) => [e.t, e.dur, e.midi, e.vel])]);
+    return JSON.stringify([name, inst.type, opts, score.song.tempo, score.song.seed, from, N, evs.map((e) => (e.o ? [e.t, e.dur, e.midi, e.vel, e.o, e.ramp || 0] : [e.t, e.dur, e.midi, e.vel]))]);
+  }
+
+  // O valor de uma opção da mistura (vol, pan, reverb) no tempo t (em semibreves): a da seção em que t está (de a
+  // até b), a do inst fora delas e, depois do fim da música, a do fim (a cauda não pula de volta). Cada troca de
+  // valor na virada de uma seção leva 10 ms, sem estalo. null: a opção não muda em seção nenhuma
+  function mixCurve(score, name, key, base, secPerWn) {
+    const list = (score.autos || []).filter((a) => a.inst === name && a.key === key);
+    if (!list.length) return null;
+    // songWn: o fim da música inteira (num trecho do jogo, o totalWn é o fim do trecho, e a cauda segue a música)
+    const AV = F.lang.autoValue, end = score.songWn !== undefined ? score.songWn : score.totalWn;
+    const last = list.find((a) => Math.abs(a.t1 - end) < 1e-9);
+    const raw = (t) => {
+      for (const a of list) if (t >= a.t0 - 1e-12 && t < a.t1 - 1e-12) return AV(a, (t - a.t0) / (a.t1 - a.t0));
+      return last && t >= end - 1e-12 ? last.b : base;
+    };
+    const marks = [...new Set(list.flatMap((a) => [a.t0, a.t1]))].filter((x) => x < end - 1e-9);
+    const d = 0.01 / secPerWn;
+    return (t) => {
+      for (const m of marks) if (t >= m && t < m + d) { const v0 = raw(m - 1e-9); return v0 + (raw(t) - v0) * (t - m) / d; }
+      return raw(t);
+    };
   }
 
   // Calcula o som de [from, fim] (em semibreves). Devolve o mix sem o tratamento final, os canais e os tempos.
@@ -51,6 +72,8 @@
         const inst = insts[ev.inst];
         const tSec = (ev.t - from) * secPerWn;
         const e = Object.assign({}, ev, { tSec, durSec: ev.dur * secPerWn });
+        // a curva do filtro (cut=400>4000 numa seção), em segundos a partir do começo da nota
+        if (ev.ramp) { e.rs = {}; for (const k in ev.ramp) { const [a, b, w0, w1] = ev.ramp[k]; e.rs[k] = [a, b, (w0 - ev.t) * secPerWn, (w1 - ev.t) * secPerWn, k === 'cut']; } }
         const rng = mulberry32(hash(`${song.seed}|${ev.inst}|${ev.t.toFixed(6)}|${ev.midi}`));
         playNote(inst, e, SR, rng, st.L, st.R, origin === null ? Math.round(tSec * SR) : Math.round(ev.t * secPerWn * SR) - origin);
       }
@@ -75,6 +98,29 @@
       const gl = g * Math.cos((p + 1) * Math.PI / 4) * Math.SQRT2, gr = g * Math.sin((p + 1) * Math.PI / 4) * Math.SQRT2;
       const send = o.reverb ?? 0.2;
       const d = !cache ? s : wantStems ? { L: new Float32Array(N), R: new Float32Array(N) } : null;
+      // o vol=, o pan= ou o reverb= escritos numa seção: o botão gira ao longo da música. A conta é feita a cada 16
+      // amostras da música inteira (e não do pedaço): um trecho do jogo dá as mesmas amostras que a música
+      const cv = mixCurve(score, name, 'vol', o.vol ?? 0, secPerWn), cp = mixCurve(score, name, 'pan', o.pan ?? 0, secPerWn), cr = mixCurve(score, name, 'reverb', send, secPerWn);
+      if (cv || cp || cr) {
+        const F0 = origin === null ? from * secPerWn * SR : origin;
+        let l1 = gl, r1 = gr, s1 = send, qPrev = NaN;
+        for (let i = 0; i < N; i++) {
+          const q = Math.floor((F0 + i) / 16 + 1e-9) * 16;
+          if (q !== qPrev) {
+            qPrev = q;
+            const tw = q / SR / secPerWn;
+            const g1 = cv ? Math.pow(10, cv(tw) / 20) : g, p1 = cp ? Math.max(-1, Math.min(1, cp(tw))) : p;
+            l1 = g1 * Math.cos((p1 + 1) * Math.PI / 4) * Math.SQRT2; r1 = g1 * Math.sin((p1 + 1) * Math.PI / 4) * Math.SQRT2;
+            s1 = cr ? Math.max(0, cr(tw)) : send;
+          }
+          const l = s.L[i] * l1, r = s.R[i] * r1;
+          if (d) { d.L[i] = l; d.R[i] = r; }
+          dryL[i] += l; dryR[i] += r;
+          sendL[i] += l * s1; sendR[i] += r * s1;
+        }
+        if (d) stems[name] = d;
+        continue;
+      }
       if (d) {
         for (let i = 0; i < N; i++) {
           const l = s.L[i] * gl, r = s.R[i] * gr;
@@ -172,5 +218,5 @@
     return { L: mix.L, R: mix.R };
   }
 
-  F.render = { SR, render, renderMix, master, renderLoop, stemLoudness, remix, makeCache, prune };
+  F.render = { SR, render, renderMix, master, renderLoop, stemLoudness, remix, makeCache, prune, mixCurve };
 })(globalThis.Ferret = globalThis.Ferret || {});

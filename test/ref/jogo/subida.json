@@ -1,0 +1,16 @@
+{
+ "queue": [
+  "a",
+  "subida",
+  "volta",
+  "subida_2",
+  "volta_2"
+ ],
+ "sound": {
+  "subida_a.ogg": "5f7c28a7cf847a127f79896e9dad56b6",
+  "subida_subida.ogg": "f64e9c3cd02f82ddab42d1e7c6cebfb1",
+  "subida_volta.ogg": "92a3e903fd84340d0094a91a68718166",
+  "subida_subida_2.ogg": "33045b651b58e7cb1730c175ecb70b2b",
+  "subida_volta_2.ogg": "0f6f9e31f8947b267ed3f3563661c17d"
+ }
+}

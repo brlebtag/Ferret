@@ -234,6 +234,7 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
 .pBox input[type="range"], .mxRow input[type="range"] { width: 100%; min-width: 0; accent-color: var(--accent); margin: 0; }
 .pBox .pRow button { padding: 1px 8px; font-size: 12px; }
 .pNote { margin: 0; color: var(--dim); font-size: 12px; }
+.pSub { margin-top: 6px; color: var(--text); font-weight: 600; }
 .pLines { list-style: none; margin: 0; padding: 0; font: 12px var(--mono); }
 .pLines button.link { text-align: left; white-space: pre; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: block; }
 .mxRow { display: grid; grid-template-columns: 96px repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; font-size: 12.5px; }
@@ -327,3 +328,7 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
 .edCell.out { background: var(--bg); }
 .edCell:hover:not(:disabled) { filter: brightness(1.2); }
 .pAct button { justify-self: start; grid-column: 2 / 4; padding: 2px 10px; font-size: 12.5px; }
+
+/* sem ligaduras na fonte do código: na Cascadia, ">-" vira uma seta, e vol=-10>-4 pareceria "-10 até 4". No fim,
+   porque o font: de cada regra volta as ligaduras ao normal */
+body textarea, body pre, body code, body kbd, body .msgs li, body .edCell, #code { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }

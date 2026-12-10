@@ -55,7 +55,7 @@
   // mais curto que os compassos dele).
   function renderClip(score, clip, gainDb, only = null) {
     const end = clip.start + clip.bars * score.barWn;
-    const sub = Object.assign({}, score, { events: score.events.filter((e) => e.t >= clip.start - 1e-9 && e.t < end - 1e-9), totalWn: end });
+    const sub = Object.assign({}, score, { events: score.events.filter((e) => e.t >= clip.start - 1e-9 && e.t < end - 1e-9), totalWn: end, songWn: score.totalWn });
     const mute = only ? new Set(Object.keys(score.insts).filter((n) => !only.includes(n))) : null;
     const origin = Math.round(clip.start * 240 / score.song.tempo * F.render.SR);
     const mix = F.render.renderMix(sub, clip.start, { mute, stems: false, origin });

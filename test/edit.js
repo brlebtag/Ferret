@@ -96,6 +96,18 @@ arrange a
 let swFixed = E.fixGenerator(swung, 6, 'a').text;
 swFixed = E.fixGenerator(swFixed, 7, 'a').text;
 same(evs(swFixed), evs(swung), 'fixGenerator: com swing= e loose=, as mesmas notas no mesmo lugar');
+// com uma opção do timbre que muda na seção, a curva continua: numa linha só dela, logo depois do play
+const curva = `song tempo=100 key=C
+inst baixo bass
+chords c : I IV
+section a bars=2 chords=c
+  baixo : root 1/4 cut=300>3000 vel=0.7
+arrange a
+`;
+const cvFixed = E.fixGenerator(curva, 5, 'a').text;
+same(cvFixed.split('\n')[5],'  baixo : cut=300>3000', 'fixGenerator: a curva do timbre fica numa linha da seção');
+const evo = (t) => F.lang.parse(t).events.map((e) => [+e.t.toFixed(9), e.midi, +e.vel.toFixed(9), JSON.stringify(e.o), JSON.stringify(e.ramp)]).sort();
+same(evo(cvFixed), evo(curva), 'fixGenerator: com a curva, o mesmo som');
 
 // ---------- só aqui: a cópia toca só na seção escolhida ----------
 const song = `song tempo=100 key=C

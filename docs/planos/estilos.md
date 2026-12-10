@@ -194,3 +194,17 @@ A tabela da seção 2 se confirmou. Cada exemplo diz, no comentário do alto, o 
 - **Nada mudou no que existe:** as referências de todos os exemplos e casos continuam iguais, byte a byte. O caso `balanco` confere as notas novas, e quatro casos de erro conferem as mensagens.
 
 O som do balanço espera o seu ouvido: o lo-fi, na página.
+
+### 0.10.0: o som que muda aos poucos
+
+- **Uma opção do timbre numa linha da seção vale só ali:** no fim da linha do gerador (`tapete : chord hold cut=900>5000`) ou numa linha só do timbre, sem gerador (`caixa : vol=-22>-8`), que vale também na bateria. Vale toda opção do timbre daquele instrumento, e mais `vol=`, `pan=` e `reverb=`. O número escrito é o valor, e não uma soma: fora da seção, volta o do `inst`.
+- **`a>b` vai de um ao outro ao longo da seção** (ficou só `a>b`, como a recomendação 4: pontos no meio, só se fizerem falta). A frequência (`cut=`, `tune=`) anda por igual em notas, como o ouvido sente; o resto, em linha reta. O `voices=` anda de voz em voz.
+- **Cada opção anda do seu jeito:** o `vol=`, o `pan=` e o `reverb=` giram como um botão na mistura, a cada 16 amostras, e a troca na virada de uma seção leva 10 ms, sem estalo. O `cut=` e o `res=` andam dentro da nota, então um acorde segurado abre aos poucos (o pad e o baixo ganharam o filtro que anda). As outras valem nota a nota, pelo começo da nota.
+- **A memória das notas** (a página não recalcula o que não mudou) leva as opções da seção na conta, e os trechos do jogo (`-o .tres`) somam a música de novo, amostra por amostra: a conta da mistura segue as amostras da música inteira, e a cauda de um trecho segue o timbre da música depois dele. O teste do jogo ganhou o caso `subida`, com seções repetidas (e o teste aprendeu a achar o trecho `subida_2`).
+- **Na música com loop, um aviso** quando quem soa no fim e no começo do loop volta para outro timbre de uma vez, e essa troca não acontece dentro da música (aí ela já se ouve). Quando a mesma seção começa e termina o loop, o aviso diz que a subida recomeça a cada volta.
+- **Para conferir sem ouvir:** a folha de conferência ganhou uma faixa por opção que muda, com a curva ao longo da música (na cor do instrumento onde a seção escreve, cinza onde vale o do `inst`); o `--at 14` diz de quanto a quanto ela vai naquele compasso; o `--diff` diz o que mudou no timbre das seções. Os JSON de antes continuam iguais (o campo `tone` só aparece quando tem curva).
+- **No estúdio:** a linha só do timbre ganhou o seu painel nas Propriedades, e a linha do gerador ganhou o mesmo bloco: um campo para cada opção escrita (um número, ou dois com `>`) e "mudar nesta seção", que escreve mais uma com o valor do `inst`. O "fixar em pattern" leva a curva para uma linha só do timbre, e o som fica igual.
+- **Um conserto na página:** a fonte do código juntava `>-` numa seta (`vol=-10>-4` parecia "−10 até 4"). As ligaduras da fonte ficaram desligadas no código.
+- **O exemplo do house** (`exemplos/house.ferret`) tem a intro que abre, a subida com o filtro, o tapete e a caixa crescendo, e o riff na volta da batida; o capítulo 7 do guia ganhou "O som que muda aos poucos". O que existe continua igual, byte a byte.
+
+O som da subida espera o seu ouvido: o house, na página.

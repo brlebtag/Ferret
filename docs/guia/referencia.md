@@ -232,7 +232,7 @@ section nome bars=4 chords=nome
 | `bars=` | `4` | quantos compassos o trecho tem |
 | `chords=` | (nenhum) | a lista de acordes do trecho. Os geradores precisam dela |
 
-Dentro da seção, cada linha recuada é um **gerador** (o Ferret escreve as notas a partir dos acordes) ou um **`play`** (toca patterns escritos à mão).
+Dentro da seção, cada linha recuada é um **gerador** (o Ferret escreve as notas a partir dos acordes), um **`play`** (toca patterns escritos à mão) ou uma linha que só muda o timbre naquela seção (`baixo : cut=400>4000`, em [O timbre numa seção](#o-timbre-numa-seção)).
 
 **Os geradores:**
 
@@ -253,6 +253,7 @@ As opções dos geradores, no fim da linha:
 | `vel=` | a força: `vel=0.5` ou `vel=0.35..0.5` |
 | `gate=` | quanto de cada passo a nota soa: `1` liga uma na outra, `0.5` é curto (o `release=` do timbre vem depois) |
 | `swing=` `swing.step=` `loose=` | o balanço e o tempo solto só deste gerador (no passo dele); sem eles, valem os do `song` |
+| `cut=400>4000`, `vol=-20>-6`… | as opções do timbre, só nesta seção (veja [O timbre numa seção](#o-timbre-numa-seção)) |
 
 O `chord` escolhe, a cada compasso, a inversão que anda menos em relação ao acorde de antes (condução de vozes), então a harmonia soa ligada. O `root` fica numa faixa fixa de uma oitava, para o baixo não pular de oitava entre ré e si bemol.
 
@@ -261,6 +262,26 @@ O `chord` escolhe, a cada compasso, a inversão que anda menos em relação ao a
 ```text
   play batida tema vel=0.7
 ```
+
+### O timbre numa seção
+
+Uma opção do timbre escrita numa linha da seção vale **só naquela seção**. Com dois números, `a>b`, ela vai de um ao outro ao longo da seção: o filtro que abre na subida, o tapete que cresce.
+
+```text
+section subida bars=4 chords=c
+  tapete : chord hold cut=900>5000 vol=-10>-4   # no fim da linha do gerador
+  baixo  : cut=500>2500 res=0.3>0.6             # ou numa linha só do timbre
+  caixa  : vol=-22>-8                           # também na bateria
+  play rufo linha
+```
+
+- **Vale qualquer opção do timbre** daquele instrumento (as de `inst`, como `cut=`, `decay=`, `drive=`), e mais `vol=`, `pan=` e `reverb=`. A linha sem gerador (`baixo : cut=600`) só muda o timbre; o que toca vem dos outros geradores e dos `play` da seção.
+- **O número escrito é o valor, e não uma soma:** `vol=-22>-8` vai de −22 dB a −8 dB, seja qual for o `vol=` do `inst`. Fora da seção, volta o do `inst`.
+- **Como cada opção anda:** o `vol=`, o `pan=` e o `reverb=` giram como um botão, a cada instante (e a troca na virada de uma seção leva 10 ms, sem estalo). O `cut=` e o `res=` andam **dentro da nota**: um acorde segurado abre aos poucos. As outras (`decay=`, `bright=`, `drive=`…) valem nota a nota: cada nota pega o valor do momento em que começa.
+- **A frequência anda por igual, em notas:** `cut=400>4000` passa por 1265 Hz no meio da seção (a mesma distância de 400 a 1265 e de 1265 a 4000, como o ouvido sente), e não por 2200. As outras opções andam em linha reta.
+- **Cada vez que a seção toca, a curva começa de novo.** Uma opção escrita duas vezes para o mesmo instrumento na mesma seção é erro.
+- **Na música com loop**, o Ferret avisa quando quem soa no fim e no começo do loop volta, de uma vez, para outro timbre: a volta daria um salto que a música inteira não tem.
+- **Para conferir:** a folha de conferência ganha uma faixa para cada opção que muda (com o valor ao longo da música); o `--at 14` diz de quanto a quanto ela vai naquele compasso; o `--diff` diz o que mudou no timbre das seções.
 
 ## arrange: a ordem e o loop
 
@@ -491,12 +512,13 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 
 - um compasso do pattern com passos demais ou de menos (com `|`), ou um pattern que não fecha o compasso;
 - um `-` no começo de uma linha, que não segura nada;
-- uma opção que não existe ali (`brilho=` no lugar de `bright=`);
+- uma opção que não existe ali (`brilho=` no lugar de `bright=`; numa linha da seção, uma opção que não é do gerador nem do timbre daquele instrumento);
 - um instrumento, pattern, lista de acordes ou seção que foi escrito e não toca;
 - uma versão (`pattern tema:c`) que não está em nenhum `choose`, ou um `choose` que nenhuma seção toca;
 - uma nota ou um pedido além do fim da música (o arrange pode ter encolhido);
 - um pattern mais comprido que a seção (o fim dele não toca);
 - uma nota fora da faixa boa do timbre (um baixo no ré 5, um sino no dó 3);
+- na música com loop, um instrumento que soa no fim e no começo do loop com outro timbre (`cut=`, `vol=`… escritos numa seção): a volta dá um salto;
 - uma nota fora do tom e do acorde, longa (uma semínima ou mais), num tempo forte (o começo do compasso, ou o meio dele em 4/4). Quase sempre é um `#` ou um `b` que escapou. Nota de passagem curta, ou fora do tempo forte, não conta.
 
 **Avisos do som** (só com `--check` e `--contact`, ou na página, porque precisam calcular o som):
@@ -514,11 +536,11 @@ Seis comandos viram o som em texto e imagem. Servem para achar um problema antes
 
 ![A folha de conferência da floresta](../folha.png)
 
-De cima para baixo: as seções; os compassos com o acorde de cada um (um traço vermelho embaixo dos compassos que têm aviso); as notas de cada instrumento, na cor dele (piano roll; quanto mais forte a nota, mais viva a cor); a bateria (a altura do traço é a força); o espectrograma (o grave embaixo, o agudo em cima, o forte em amarelo); a curva de volume com a meta tracejada; a legenda com o volume de cada instrumento sozinho e a faixa em que ele soa; e os avisos por extenso. O tracejado verde marca o começo do loop, e o branco, o fim da música (depois é a cauda).
+De cima para baixo: as seções; os compassos com o acorde de cada um (um traço vermelho embaixo dos compassos que têm aviso); as notas de cada instrumento, na cor dele (piano roll; quanto mais forte a nota, mais viva a cor); a bateria (a altura do traço é a força); uma faixa para cada opção do timbre que muda numa seção (`cut=400>4000`), com o valor ao longo da música, forte onde a seção escreve e cinza onde vale o do `inst`; o espectrograma (o grave embaixo, o agudo em cima, o forte em amarelo); a curva de volume com a meta tracejada; a legenda com o volume de cada instrumento sozinho e a faixa em que ele soa; e os avisos por extenso. O tracejado verde marca o começo do loop, e o branco, o fim da música (depois é a cauda).
 
 **`--info`: a música em números.** Duração, volume, o loop; cada seção com os compassos, os acordes e o volume; cada instrumento com a linha, quantas notas, da mais grave à mais aguda, o volume sozinho e onde ele soa (em Hz).
 
-**`--at`: um compasso ou um instante.** `--at 9` (ou `--at bar=9`) mostra o compasso 9: a seção, o acorde, o volume ali e de cada instrumento, e **as linhas do arquivo que tocam nele**, com as notas. `--at 0:42` (ou `--at 42s`) faz o mesmo para o compasso desse instante e diz o que soa naquele momento.
+**`--at`: um compasso ou um instante.** `--at 9` (ou `--at bar=9`) mostra o compasso 9: a seção, o acorde, o volume ali e de cada instrumento, e **as linhas do arquivo que tocam nele**, com as notas. Quando uma seção muda o timbre ali (`cut=400>4000`), ele diz de quanto a quanto a opção vai naquele compasso. `--at 0:42` (ou `--at 42s`) faz o mesmo para o compasso desse instante e diz o que soa naquele momento.
 
 ```text
 compasso 9 de 10 · seção b · acorde A · de 0:22,9 a 0:25,7
@@ -531,7 +553,7 @@ as linhas que tocam aqui:
     16 notas: A5 C#6 E6 A6 A5 C#6 E6 A6 …
 ```
 
-**`--diff antes.ferret`: o que mudou** de uma versão para a outra. As notas (a mais, a menos, trocadas, com outra duração), por compasso e instrumento, com a linha; o volume final, o de cada instrumento (sem contar o ganho final, que sobe e desce todo mundo junto) e os compassos que mudaram de volume. Quando nada mudou no som, ele diz "igual, amostra por amostra".
+**`--diff antes.ferret`: o que mudou** de uma versão para a outra. As notas (a mais, a menos, trocadas, com outra duração), por compasso e instrumento, com a linha; o timbre que as seções mudam (`compasso 13, baixo cut=: 500>2500 → 500>3000`); o volume final, o de cada instrumento (sem contar o ganho final, que sobe e desce todo mundo junto) e os compassos que mudaram de volume. Quando nada mudou no som, ele diz "igual, amostra por amostra".
 
 - **`--diff HEAD`** compara com a última versão gravada no git, sem precisar de uma cópia. Também vale `--diff HEAD~1` ou um commit (`--diff 9ab3530`).
 - **O que estava travado vem primeiro.** Um bloco com `lock` que mudou ou saiu aparece no alto, com as linhas: "atenção: mudou o que estava travado (lock)".

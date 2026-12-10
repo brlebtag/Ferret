@@ -1,0 +1,8 @@
+# espera: a_curva_opcao.ferret:6:21 aviso: a opção bright= não existe aqui; ela é ignorada. Use
+inst caixa snare
+pattern p
+  caixa : . . . . x . . . . . . . x . . .
+section a bars=1
+  caixa : vol=-10>0 bright=1
+  play p
+arrange a

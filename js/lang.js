@@ -20,6 +20,16 @@
   };
   // a faixa em que cada timbre soa bem (MIDI); fora dela o --check avisa
   const RANGE = { bass: [24, 60], pad: [36, 96], pluck: [36, 96], bell: [55, 108] };
+  // as opções do timbre numa seção: as da mistura mudam como um botão girando; as do filtro andam dentro da nota
+  const MIX_KEYS = ['vol', 'pan', 'reverb'];
+  const RAMP_KEYS = ['cut', 'res'];
+  // o valor de uma opção que vai de a até b, em x (de 0 a 1): a frequência anda por igual em notas (cut, tune)
+  function autoValue(au, x) {
+    x = Math.max(0, Math.min(1, x));
+    if (au.a === au.b) return au.a;
+    if (au.key === 'voices') return Math.round(au.a + (au.b - au.a) * x);
+    return /^(cut|tune)$/.test(au.key) ? au.a * Math.pow(au.b / au.a, x) : au.a + (au.b - au.a) * x;
+  }
   // os efeitos (sfx): as ondas e as opções
   const SFX_WAVES = ['square', 'saw', 'sine', 'triangle', 'noise'];
   const SFX_OPTS = ['pitch', 'time', 'attack', 'cut', 'res', 'duty', 'vol', 'variations', 'vary'];
@@ -306,11 +316,13 @@
             continue;
           }
           const cs = colonSplit(ws);
-          if (!cs || !cs.after.length) fail(ln, ws[0].col, `na section ${block.name}, cada linha é "instrumento : chord hold", "instrumento : arp up 1/8", "instrumento : root 1/4" ou "play pattern".`);
+          if (!cs || !cs.after.length) fail(ln, ws[0].col, `na section ${block.name}, cada linha é "instrumento : chord hold", "instrumento : arp up 1/8", "instrumento : root 1/4", "instrumento : cut=400>4000" (uma opção do timbre só nesta seção) ou "play pattern".`);
           const nm = cs.name.w.replace(/:$/, '');
-          const { rest, opts } = splitOpts(cs.after, ln, ['oct', 'vel', 'gate'].concat(FEEL));
+          // as opções do timbre (cut=400>4000) também valem aqui: são conferidas depois, quando o instrumento é conhecido
+          const { rest, opts } = splitOpts(cs.after, ln, null);
           checkFeel(opts, ln);
-          block.items.push({ kind: 'gen', inst: nm, instCol: cs.name.col, gen: rest, opts, line: ln });
+          // sem gerador, a linha só muda o timbre nesta seção: baixo : cut=400>4000
+          block.items.push({ kind: rest.length ? 'gen' : 'set', inst: nm, instCol: cs.name.col, gen: rest, opts, line: ln });
         }
         continue;
       }
@@ -518,6 +530,8 @@
     const [mNum, mDen] = song.meter;
     const barWn = mNum / mDen; // um compasso, em semibreves
     const events = [], bars = [], secList = [];
+    // as opções do timbre escritas numa seção: { inst, key, a, b, t0, t1 } (de a até b, de t0 a t1, em semibreves)
+    const autos = [];
     const key = song.key;
     const used = { patterns: new Set(), chords: new Set(), sections: new Set(), chooses: new Set() };
 
@@ -690,6 +704,25 @@
         }
         const inst = insts[it.inst];
         if (!inst) fail(it.line, it.instCol, `o instrumento ${it.inst} não existe. Crie com: inst ${it.inst} pad`);
+        // as opções do timbre escritas aqui valem só nesta seção; com a>b, vão de a até b ao longo dela
+        const tone = INST_OPTS.common.concat(INST_OPTS[inst.type]);
+        const genOpts = it.kind === 'gen' ? ['oct', 'vel', 'gate'].concat(FEEL) : [];
+        for (const k of Object.keys(it.opts)) {
+          if (k[0] === '@' || genOpts.includes(k)) continue;
+          const col = it.opts['@' + k];
+          if (!tone.includes(k)) {
+            if (occ[sx.w] === 1) warn(it.line, col, ['oct', 'vel', 'gate'].concat(FEEL).includes(k) ? `a opção ${k}= só vale numa linha com gerador (chord, arp, root); ela é ignorada` : `a opção ${k}= não existe aqui; ela é ignorada. Use as do gerador (oct, vel, gate, swing, loose) ou as do timbre ${inst.type}: ${tone.join(', ')}`);
+            continue;
+          }
+          const parts = String(it.opts[k]).split('>');
+          const vals = parts.map(Number);
+          if (parts.length > 2 || vals.some((v) => !Number.isFinite(v))) fail(it.line, col, `${k}=${it.opts[k]}: use um número (${k}=1200) ou dois, de um ao outro ao longo da seção (${k}=400>4000)`);
+          if (/^(cut|tune)$/.test(k) && vals.some((v) => v <= 0)) fail(it.line, col, `${k}=${it.opts[k]}: a frequência precisa ser maior que 0`);
+          const dup = autos.find((a) => a.inst === it.inst && a.key === k && a.t0 === t0);
+          if (dup) fail(it.line, col, `o ${k}= de ${it.inst} já está escrito nesta seção, na linha ${dup.line}. Deixe um só`);
+          autos.push({ inst: it.inst, key: k, a: vals[0], b: vals[vals.length - 1], t0, t1: t0 + len, line: it.line, col });
+        }
+        if (it.kind === 'set') continue;
         const g = it.gen.map((x) => x.w);
         const vel = velOpt(it.opts, it.line, 0.8);
         const pick = () => vel[0] + (vel[1] - vel[0]) * rng();
@@ -829,6 +862,44 @@
       warn(e.line, e.col, `o instrumento ${e.inst} toca ${T.noteName(key, e.midi)} no compasso ${bi + 1}, num tempo forte, e ela não é do tom (${key.name}) nem do acorde (${bars[bi].chord}). Se foi sem querer, confira o grau: o # e o b sobem e descem meio tom.`, { bars: [bi + 1, bi + 1] });
     }
 
+    // cada nota leva as opções do timbre da seção em que começa (e, no cut= e no res=, a curva inteira: o filtro
+    // anda dentro da nota longa). O vol=, o pan= e o reverb= mudam na mistura, como um botão girando
+    for (const e of events) {
+      for (const a of autos) {
+        if (a.inst !== e.inst || MIX_KEYS.includes(a.key) || e.t < a.t0 - 1e-9 || e.t >= a.t1 - 1e-9) continue;
+        (e.o || (e.o = {}))[a.key] = autoValue(a, (e.t - a.t0) / (a.t1 - a.t0));
+        if (a.a !== a.b && RAMP_KEYS.includes(a.key)) (e.ramp || (e.ramp = {}))[a.key] = [a.a, a.b, a.t0, a.t1];
+      }
+    }
+    // com loop=, o timbre que muda numa seção precisa voltar ao do começo do loop: senão, a volta dá um salto. Só
+    // conta quem soa dos dois lados da volta, e só quando a música não tem essa mesma troca de seção (aí ela já se ouve)
+    const lastSec = secList[secList.length - 1], firstLoop = secList.find((s) => Math.abs(s.start - loopStart) < 1e-9);
+    const heard = lastSec && firstLoop && secList.some((s, i) => i > 0 && secList[i - 1].name === lastSec.name && s.name === firstLoop.name);
+    if (loopStart !== null && !heard) {
+      const fv = (v) => (v === undefined ? 'do inst' : String(+v.toFixed(3)));
+      const sounds = (nm, a, b) => events.some((e) => e.inst === nm && e.t < b - 1e-9 && e.t + e.dur > a + 1e-9);
+      const jumps = new Map(); // a linha que avisa -> os saltos dela
+      for (const ik of new Set(autos.map((a) => `${a.inst}|${a.key}`))) {
+        const [nm, k] = ik.split('|'), list = autos.filter((a) => a.inst === nm && a.key === k), base = insts[nm].opts[k];
+        if (!sounds(nm, t0 - barWn, t0) || !sounds(nm, loopStart, loopStart + barWn)) continue;
+        const inA = list.find((a) => loopStart >= a.t0 - 1e-9 && loopStart < a.t1 - 1e-9);
+        const v0 = inA ? autoValue(inA, (loopStart - inA.t0) / (inA.t1 - inA.t0)) : base;
+        const last = list.find((a) => Math.abs(a.t1 - t0) < 1e-9), v1 = last ? last.b : base;
+        if (v0 === v1 || (v0 !== undefined && v1 !== undefined && Math.abs(v0 - v1) <= 1e-6 * Math.max(1, Math.abs(v0)))) continue;
+        const at = last || inA;
+        if (!jumps.has(at.line)) jumps.set(at.line, { col: at.col, nm, list: [], ex: null, same: false });
+        const j = jumps.get(at.line);
+        j.list.push(`${k} ${fv(v1)} → ${fv(v0)}`);
+        // a mesma linha começa e termina o loop: o crescendo recomeça a cada volta
+        if (last && inA && last.line === inA.line) j.same = true;
+        else if (!j.ex && v0 !== undefined) j.ex = last && last.a !== last.b ? `${k}=${fv(last.a)}>${fv(v0)}` : `${k}=${fv(v0)}`;
+      }
+      for (const [line, j] of jumps) {
+        warn(line, j.col, j.same
+          ? `com o loop, ${j.nm} salta na volta (${j.list.join('; ')}): a mudança desta seção recomeça a cada volta. Para ela acontecer uma vez só, ponha esta seção antes do loop e escreva o valor do fim nas seções do loop`
+          : `com o loop, ${j.nm} salta na volta: no fim da música e no começo do loop, o timbre é outro (${j.list.join('; ')}). Se não é de propósito, termine a última seção no valor do começo do loop${j.ex ? ` (${j.ex})` : ''}, ou escreva o mesmo valor nas seções do loop`);
+      }
+    }
     for (const e of events) applyFeel(e);
     for (const st of stingerList) for (const e of st.events) applyFeel(e);
     events.sort((a, b) => a.t - b.t || (a.midi || 0) - (b.midi || 0) || (a.inst < b.inst ? -1 : a.inst > b.inst ? 1 : 0));
@@ -837,9 +908,9 @@
     // o que foi escrito, para o estúdio da página (js/edit.js): as linhas de cada coisa, com as palavras e as colunas
     const defs = { insts, chords, patterns, sections, arrange, chooses, versionOf, sfx, stingers };
     return { file, song, insts, events, bars, sections: secList, barWn, totalWn: t0, loopStart, loopLine: arrange ? arrange.line : null, warnings, talk: conversa, defs,
-      music, sfx: Object.values(sfx), stingers: stingerList,
+      music, sfx: Object.values(sfx), stingers: stingerList, autos,
       layers: layers.map((l) => ({ name: l.name, insts: l.insts.map((x) => x.w), off: l.off, line: l.line })) };
   }
 
-  F.lang = { parse, talk, setOption, quote, unquote, stripComment, words, fraction, euclid, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, SFX_WAVES, SFX_OPTS };
+  F.lang = { parse, talk, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, MIX_KEYS, RAMP_KEYS, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, SFX_WAVES, SFX_OPTS };
 })(globalThis.Ferret = globalThis.Ferret || {});

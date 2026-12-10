@@ -1,0 +1,23 @@
+# saída: 0
+compasso 7 de 20 · seção subida, a 1ª vez dela · acorde G · de 0:13,1 a 0:15,3
+volume ali: -14,0 LUFS; cada um sozinho: baixo -17, sino -19, caixa -22, tapete -26
+
+as linhas que tocam aqui:
+  linha 10: caixa : x . x . x . x . x x x x x x x x   (pattern rufo, tocado pela linha 19)
+    12 batidas
+  linha 15: tapete : chord hold vol=-14>-4 cut=900>4000 voices=3>7
+    3 notas: B3+D4+G4
+  linha 16: baixo : root 1/8 cut=300>2400 res=0.2>0.7
+    8 notas: G2 G2 G2 G2 G2 G2 G2 G2
+  linha 17: sino : arp up 1/16 oct=5 pan=-0.6>0.6 reverb=0.1>0.6
+    16 notas: G5 B5 D6 G6 G5 B5 D6 G6 G5 B5 D6 G6 G5 B5 D6 G6
+
+o timbre que a seção muda aqui:
+  linha 15: tapete vol=-14>-4, neste compasso de -9 a -6,5
+  linha 15: tapete cut=900>4000, neste compasso de 1897 a 2755
+  linha 15: tapete voices=3>7, neste compasso de 5 a 6
+  linha 16: baixo cut=300>2400, neste compasso de 849 a 1427
+  linha 16: baixo res=0,2>0,7, neste compasso de 0,45 a 0,57
+  linha 17: sino pan=-0,6>0,6, neste compasso de 0 a 0,3
+  linha 17: sino reverb=0,1>0,6, neste compasso de 0,35 a 0,47
+  linha 18: caixa vol=-18>-2, neste compasso de -10 a -6

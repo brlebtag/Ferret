@@ -40,6 +40,18 @@
 
   const add = (buf, i, v) => { if (i >= 0 && i < buf.length) buf[i] += v; };
 
+  // uma opção que pode andar dentro da nota (cut=400>4000 numa seção): devolve o valor em t segundos depois do
+  // começo da nota. Sem curva, é o número de sempre
+  function param(o, ev, k, def) {
+    const v = o[k] ?? def, r = ev.rs && ev.rs[k];
+    if (!r) return () => v;
+    const [a, b, s0, s1, exp] = r;
+    return (t) => {
+      const x = Math.max(0, Math.min(1, (t - s0) / (s1 - s0)));
+      return exp ? a * Math.pow(b / a, x) : a + (b - a) * x;
+    };
+  }
+
   // ---------- dedilhado: corda de Karplus-Strong ----------
   function pluck(o, ev, sr, rng, L, R, at) {
     const f = mtof(ev.midi);
@@ -124,7 +136,7 @@
   function pad(o, ev, sr, rng, L, R, at) {
     const f = mtof(ev.midi);
     const V = Math.max(1, Math.round(o.voices ?? 5)), det = o.detune ?? 12, width = o.width ?? 0.8;
-    const attack = o.attack ?? 0.6, release = o.release ?? 1.2, cut = o.cut ?? 1800, res = o.res ?? 0.1;
+    const attack = o.attack ?? 0.6, release = o.release ?? 1.2, cutF = param(o, ev, 'cut', 1800), resF = param(o, ev, 'res', 0.1);
     const noteN = Math.floor(ev.durSec * sr), relN = Math.ceil(release * sr), total = noteN + relN;
     const voices = [];
     for (let v = 0; v < V; v++) {
@@ -140,7 +152,7 @@
     let env = 0;
     for (let n = 0; n < total; n++) {
       if ((n & 31) === 0) {
-        const c = cut * (1 + 0.18 * Math.sin(lfoPh + TAU * lfoHz * n / sr));
+        const c = cutF(n / sr) * (1 + 0.18 * Math.sin(lfoPh + TAU * lfoHz * n / sr)), res = resF(n / sr);
         fl.set(c, res); fr.set(c, res);
       }
       let l = 0, r = 0;
@@ -161,7 +173,7 @@
   // ---------- baixo: serra + uma oitava abaixo, filtro que fecha depois do ataque ----------
   function bass(o, ev, sr, rng, L, R, at) {
     const f = mtof(ev.midi);
-    const cut = o.cut ?? 420, res = o.res ?? 0.2, envAmt = o.env ?? 2.5, sub = o.sub ?? 0.5, drive = o.drive ?? 1.6;
+    const cutF = param(o, ev, 'cut', 420), resF = param(o, ev, 'res', 0.2), envAmt = o.env ?? 2.5, sub = o.sub ?? 0.5, drive = o.drive ?? 1.6;
     const attack = o.attack ?? 0.004, release = o.release ?? 0.12;
     const noteN = Math.floor(ev.durSec * sr), relN = Math.ceil(release * sr), total = noteN + relN;
     const dt = f / sr, flt = new SVF(sr), relK = Math.pow(10, -3 / (release * sr));
@@ -169,7 +181,7 @@
     const amp = GAIN.bass * Math.pow(ev.vel, 1.1), td = Math.tanh(drive);
     for (let n = 0; n < total; n++) {
       const t = n / sr;
-      if ((n & 15) === 0) flt.set(cut * (1 + envAmt * Math.exp(-t / 0.09)), res);
+      if ((n & 15) === 0) flt.set(cutF(t) * (1 + envAmt * Math.exp(-t / 0.09)), resF(t));
       const saw = 2 * ph - 1 - blep(ph, dt);
       ph += dt; if (ph >= 1) ph -= 1;
       sph += dt * 0.5; if (sph >= 1) sph -= 1;
@@ -299,9 +311,10 @@
     return out;
   }
 
+  // ev.o: as opções do timbre que a seção da nota muda (por cima das do inst)
   function playNote(inst, ev, sr, rng, L, R, at) {
-    VOICES[inst.type](inst.opts, ev, sr, rng, L, R, at);
+    VOICES[inst.type](ev.o ? Object.assign({}, inst.opts, ev.o) : inst.opts, ev, sr, rng, L, R, at);
   }
 
-  F.synth = { playNote, SVF, GAIN, sfxSound };
+  F.synth = { playNote, SVF, GAIN, sfxSound, param, blep };
 })(globalThis.Ferret = globalThis.Ferret || {});

@@ -1,0 +1,22 @@
+# O subida.ferret com o timbre das seções mudado: o --diff diz o que entrou, saiu e mudou (test/comandos.txt)
+song tempo=110 key=Em seed=4
+inst tapete pad voices=3 cut=900 vol=-8
+inst baixo bass cut=300
+inst sino bell vol=-6
+inst caixa snare vol=-6
+chords c : i VI III VII
+pattern rufo
+  caixa : x . x . x . x . x x x x x x x x
+section a bars=4 chords=c
+  tapete : chord hold
+  baixo : root 1/8
+section subida bars=4 chords=c
+  tapete : chord hold vol=-14>-4 cut=900>6000 voices=3>7
+  baixo : root 1/8 cut=300>2400 res=0.2>0.7
+  sino : arp up 1/16 oct=5 pan=-0.6>0.6 reverb=0.1>0.6
+  caixa : vol=-18>-6
+  play rufo
+section volta bars=4 chords=c
+  tapete : chord hold cut=4000>900
+  baixo : root 1/8
+arrange a subida volta subida volta loop=subida

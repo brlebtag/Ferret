@@ -1,0 +1,18 @@
+# saída: 0
+subida_depois.ferret comparado com subida.ferret
+
+as notas: as mesmas
+
+o timbre nas seções:
+  compasso 5, caixa vol=: -18>-2 → -18>-6 (linha 17)
+  compasso 5, tapete cut=: 900>4000 → 900>6000 (linha 14)
+  compasso 9, baixo cut=: saiu (era 600)
+  compasso 13, caixa vol=: -18>-2 → -18>-6 (linha 17)
+  compasso 13, tapete cut=: 900>4000 → 900>6000 (linha 14)
+  compasso 17, baixo cut=: saiu (era 600)
+
+o som: volume -16,0 → -16,0 LUFS, pico -2,5 → -3,1 dBFS, limitador 0,0 → 0,0 dB, 43,6 → 43,6 s
+o ganho final mudou +0,3 dB (a música é levada à meta: quando um instrumento sobe, os outros descem junto)
+os instrumentos, sem contar o ganho final:
+  caixa: -3,4 dB nele (sozinho, -21,3 → -24,4 LUFS)
+nenhum compasso mudou de volume em 1 LU ou mais

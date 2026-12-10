@@ -927,6 +927,7 @@
       const gateDef = kind === 'chord' ? (words[1] === 'hold' || !words[1] ? 1 : 0.8) : 0.85;
       box.appendChild(slider('gate', [0.1, 1, 0.05, gateDef, ''], it.opts.gate !== undefined ? Number(it.opts.gate) : gateDef, (v) => setOpt(n, 'gate', num(v), gateDef), { disabled: lk, tip: 'quanto de cada passo a nota soa' }));
       feelSliders(box, [n, n], it.opts.swing !== undefined ? Number(it.opts.swing) : score.song.swing, it.opts.loose !== undefined ? looseSecs(it.opts.loose) : score.song.loose, lk, [score.song.swing, score.song.loose], 'o segundo passo de cada par chega atrasado (no passo deste gerador): 0.5 é reto');
+      toneInSection(box, n, it, lk);
       // fixar em pattern: as notas que o gerador toca viram um pattern escrito nota por nota, para mexer uma a uma
       const fix = button('fixar em pattern', 'As notas que este gerador toca na seção viram um pattern escrito nota por nota (no fim do arquivo), e esta linha vira play', () => {
         const r = E.fixGenerator(api.text(), n, k.section);
@@ -943,6 +944,11 @@
       box.appendChild(el('p', 'pNote', vel.includes('..')
         ? `O fixar soa igual, menos a força: o vel=${vel} vira um sorteio novo no pattern (e igual em toda volta da seção).`
         : 'O fixar soa igual, amostra por amostra; depois, as notas mudam uma a uma no editor, embaixo do estúdio.'));
+      return;
+    }
+    if (k.kind === 'set') {
+      head(box, `${k.item.inst} nesta seção (${k.section})`, n);
+      toneInSection(box, n, k.item, lk);
       return;
     }
     if (k.kind === 'play') {
@@ -976,6 +982,31 @@
     feelSliders(box, [at('swing'), at('loose')], val('swing') !== undefined ? Number(val('swing')) : score.song.swing, val('loose') !== undefined ? looseSecs(val('loose')) : score.song.loose, dis('swing').disabled, [own('swing') ? undefined : score.song.swing, own('loose') ? -1 : score.song.loose], 'o segundo passo de cada par chega atrasado (no passo deste pattern): 0.5 é reto');
     if (places.length > 1) box.appendChild(el('p', 'pNote', `Este pattern toca em ${places.length} lugares (seções ${[...new Set(places.map((x) => x.section))].join(', ')}): mudar aqui muda em todos.`));
     box.appendChild(el('p', 'pNote', 'As notas mudam no editor, embaixo das faixas do estúdio.'));
+  }
+
+  // O timbre só nesta seção: as opções do inst escritas na linha (cut=400>4000 vai de 400 a 4000 ao longo dela).
+  // Cada uma é um campo (um número, ou dois com >); "mudar nesta seção" escreve mais uma, com o valor do inst.
+  function toneInSection(box, n, it, lk) {
+    const inst = score.insts[it.inst];
+    if (!inst) return;
+    const spec = Object.assign({}, COMMON, SPEC[inst.type] || {});
+    const written = Object.keys(spec).filter((key) => it.opts[key] !== undefined);
+    const sub = el('p', 'pNote pSub', `O timbre de ${it.inst} só nesta seção`);
+    sub.title = 'escrito aqui, vale só nesta seção; com dois números (400>4000), vai de um ao outro ao longo dela';
+    box.appendChild(sub);
+    const okVal = (v) => /^-?[\d.]+(>-?[\d.]+)?$/.test(v) && v.split('>').every((x) => Number.isFinite(Number(x)));
+    for (const key of written) {
+      const sp = spec[key];
+      box.appendChild(field(key, String(it.opts[key]), (v) => setOpt(n, key, v === '' ? null : v), { disabled: lk, check: (v) => v === '' || okVal(v), tip: `${TIP[key] || ''}${sp[4] ? ` (${sp[4]})` : ''}. Um número, ou dois: ${key}=${num(sp[0])}>${num(sp[1])} vai de um ao outro ao longo da seção. Vazio: volta ao do inst` }));
+    }
+    const rest = Object.keys(spec).filter((key) => !written.includes(key));
+    if (rest.length && !lk) {
+      box.appendChild(choice('mudar nesta seção', [{ value: '', label: '(escolha)' }, ...rest], '', (v) => {
+        if (!v) return;
+        const cur = inst.opts[v] !== undefined ? inst.opts[v] : spec[v][3];
+        setOpt(n, v, num(cur));
+      }, { tip: 'escreve a opção nesta linha, com o valor do inst: depois, mude o número (ou escreva 400>4000)' }));
+    }
   }
 
   // ---------- o mixer ----------

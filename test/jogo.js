@@ -19,7 +19,7 @@ const G = require('../cli/godot');
 const ROOT = path.join(__dirname, '..');
 const REF = path.join(__dirname, 'ref', 'jogo');
 const UPDATE = process.argv.includes('--update');
-const CASES = ['test/casos/camadas.ferret', 'exemplos/floresta.ferret', 'test/casos/toque.ferret'];
+const CASES = ['test/casos/camadas.ferret', 'exemplos/floresta.ferret', 'test/casos/toque.ferret', 'test/casos/subida.ferret'];
 const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
 let fails = 0, checks = 0;
 const check = (ok, what) => { checks++; if (!ok) { fails++; console.log(`FALHOU jogo: ${what}`); } };
@@ -46,7 +46,8 @@ ${p.import}`);
     const at = Math.round(c.start * 240 / score.song.tempo * 48000);
     for (let i = 0; i < p.L.length; i++) sum[at + i] += p.L[i];
   }, F.jogo.toquesOf(score, name));
-  function built0(f) { return F.jogo.clips(score).find((c) => f.startsWith(`${name}_${c.name}_`) || f === `${name}_${c.name}.ogg`); }
+  // o trecho do arquivo: o nome exato primeiro (subida_subida_2.ogg é o trecho subida_2, e não uma camada do subida)
+  function built0(f) { const cs = F.jogo.clips(score); return cs.find((c) => f === `${name}_${c.name}.ogg`) || cs.find((c) => f.startsWith(`${name}_${c.name}_`)); }
   let worst = 0;
   if (res.master.limiterDb < 0.5) for (let i = 0; i < res.L.length; i++) worst = Math.max(worst, Math.abs(sum[i] - res.L[i]));
   check(worst < 1e-4, `${name}: os trechos somados diferem da música em ${worst.toExponential(2)}`);

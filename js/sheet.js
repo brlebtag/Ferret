@@ -12,6 +12,7 @@
   const INFERNO = [[0, 0, 4], [40, 11, 84], [101, 21, 110], [159, 42, 99], [212, 72, 66], [245, 125, 21], [250, 193, 39], [252, 255, 164]];
   const BG = '#14161d', TEXT = '#e8e6e3', DIM = '#a9a6a0', FAINT = '#8f8b85', LANE = '#1d2029', WARN = '#ff7b72';
   const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '—');
+  const fmtN = (v) => String(+Number(v).toFixed(3));
 
   function colormap(t) {
     t = Math.max(0, Math.min(1, t)) * (INFERNO.length - 1);
@@ -51,7 +52,10 @@
     const PR = Math.max(260, Math.min(560, (hi - lo + 1) * 8));
     const Y = { sec: 62, bar: 96, roll: 116 };
     Y.drum = Y.roll + PR + 6;
-    Y.spec = Y.drum + drumNames.length * 22 + 14;
+    // as curvas: uma faixa por opção do timbre escrita numa seção (baixo cut=400>4000)
+    const autoKeys = [...new Set((score.autos || []).map((a) => `${a.inst}|${a.key}`))];
+    Y.auto = Y.drum + drumNames.length * 22;
+    Y.spec = Y.auto + autoKeys.length * 22 + 14;
     const SH = 220;
     Y.loud = Y.spec + SH + 16;
     const LH = 120;
@@ -146,6 +150,29 @@
         g.rect(x(e.t * secPerWn), y0 + 19 - hgt, 3, hgt, colorOf[n]);
       }
     });
+    // as curvas: o valor de cada opção ao longo da música (forte nas seções que a escrevem; fraco, o do inst)
+    autoKeys.forEach((ak, i) => {
+      const [n, k] = ak.split('|'), y0 = Y.auto + i * 22;
+      const list = score.autos.filter((a) => a.inst === n && a.key === k), base = insts[n].opts[k];
+      g.rect(left, y0, plotW, 20, LANE);
+      g.text(k, 8, y0 + 10, colorOf[n], S);
+      const vals = list.flatMap((a) => [a.a, a.b]).concat(base !== undefined ? [base] : []);
+      const logk = /^(cut|tune)$/.test(k), tr = (v) => (logk ? Math.log(Math.max(1e-6, v)) : v);
+      const lo = Math.min(...vals.map(tr)), hi = Math.max(...vals.map(tr));
+      const yv = (v) => y0 + 17 - (hi > lo ? (tr(v) - lo) / (hi - lo) : 0.5) * 14;
+      const mix = F.lang.MIX_KEYS.includes(k) ? F.render.mixCurve(score, n, k, base ?? (k === 'reverb' ? 0.2 : 0), secPerWn) : null;
+      for (let px = 0; px < plotW; px += 2) {
+        const tw = (px / plotW) * totalSec / secPerWn;
+        const a = list.find((q) => tw >= q.t0 - 1e-9 && tw < q.t1 - 1e-9);
+        const v = mix ? mix(tw) : a ? F.lang.autoValue(a, (tw - a.t0) / (a.t1 - a.t0)) : base;
+        if (v === undefined || tw > score.totalWn + 1e-9) continue;
+        g.rect(left + px, Math.round(yv(v)), 2, 2, a ? colorOf[n] : DIM);
+      }
+      for (const a of list) {
+        const lab = `${n} ${a.a === a.b ? fmtN(a.a) : `${fmtN(a.a)}>${fmtN(a.b)}`}`;
+        g.text(lab, Math.round(x(a.t0 * secPerWn)) + 4, y0 + 10, TEXT, S);
+      }
+    });
     // o começo do loop e o fim da música (o resto é cauda)
     const dashed = (px, color, w) => { for (let y = Y.sec; y < Y.loud + LH; y += 8) g.rect(px, y, w, 4, color); };
     if (score.loopStart !== null) {
@@ -196,7 +223,7 @@
     warnLines.forEach((l, i) => g.text(l.text, left, Y.warn + i * 22, WARN, S));
     // onde ficou cada coisa, para a página saber o que foi clicado (não muda os pixels)
     g.layout = {
-      W, H, left, plotW, totalSec, secPerWn, Y: Object.assign({}, Y), lo, hi, rowH, laneH: 22, drumNames,
+      W, H, left, plotW, totalSec, secPerWn, Y: Object.assign({}, Y), lo, hi, rowH, laneH: 22, drumNames, autoKeys,
       rollBottom: Y.drum + drumNames.length * 22, loudBottom: Y.loud + LH, colors: colorOf,
     };
     return g;

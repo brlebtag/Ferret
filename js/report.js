@@ -138,6 +138,13 @@
       }
       d.at = { sec: tw, beat: Math.floor((tw / bs - bi) * score.barWn / beatWn + 1e-9) + 1, sounding: [...sounding].map(([inst, notes]) => ({ inst, notes })) };
     }
+    // o timbre que uma seção muda neste compasso (cut=400>4000): de quanto a quanto ele vai aqui
+    const AV = F.lang.autoValue, w0 = bi * score.barWn, w1 = (bi + 1) * score.barWn;
+    const tone = (score.autos || []).filter((a) => a.t0 < w1 - 1e-9 && a.t1 > w0 + 1e-9).map((a) => ({
+      line: a.line, inst: a.inst, key: a.key, written: a.a === a.b ? numTxt(a.a) : `${numTxt(a.a)}>${numTxt(a.b)}`,
+      from: AV(a, (w0 - a.t0) / (a.t1 - a.t0)), to: AV(a, (w1 - a.t0) / (a.t1 - a.t0)),
+    }));
+    if (tone.length) d.tone = tone;
     // as linhas que tocam no compasso: as notas em ordem, as que começam juntas unidas por +
     d.lines = playingLines(score, text, bi * score.barWn, (bi + 1) * score.barWn).map((g) => {
       const l = { line: g.line, src: g.src, inst: g.inst, pattern: g.pattern, play: g.play, drum: g.drum, count: g.evs.length };
@@ -171,8 +178,15 @@
       if (l.drum) { R.push(`    ${l.count} batida${l.count > 1 ? 's' : ''}`); continue; }
       R.push(`    ${l.count} nota${l.count > 1 ? 's' : ''}: ${l.notes.slice(0, 16).join(' ')}${l.notes.length > 16 ? ` … (mais ${l.notes.length - 16})` : ''}`);
     }
+    if (d.tone) {
+      R.push('', 'o timbre que a seção muda aqui:');
+      for (const t of d.tone) R.push(`  linha ${t.line}: ${t.inst} ${t.key}=${t.written}${Math.abs(t.from - t.to) > 1e-9 ? `, neste compasso de ${numTxt(t.from)} a ${numTxt(t.to)}` : ''}`);
+    }
     return { text: R.join('\n') };
   }
+
+  // um número para ler: a frequência sem casas, o resto com até duas
+  const numTxt = (v) => String(+v.toFixed(Math.abs(v) >= 100 ? 0 : 2)).replace('.', ',');
 
   // ---------- --diff ----------
   // o que estava travado (lock) na versão de antes e não está igual na de agora: cada bloco travado procurado,
@@ -245,6 +259,18 @@
       .map((s) => ({ bar: s.bar, inst: s.inst, lines: [...s.lines].sort((x, y) => x - y), oldLines: [...s.oldLines].sort((x, y) => x - y), swaps: s.swaps, more: s.more, less: s.less, durs: s.durs }));
     d.notes = n;
 
+    // o timbre que as seções mudam (cut=400>4000): o que entrou, saiu ou mudou
+    const akey = (a) => `${a.inst}|${a.key}|${a.t0.toFixed(6)}`, wr = (a) => (a.a === a.b ? numTxt(a.a) : `${numTxt(a.a)}>${numTxt(a.b)}`);
+    const aN = new Map((nw.autos || []).map((a) => [akey(a), a])), aO = new Map((old.autos || []).map((a) => [akey(a), a]));
+    const tone = [];
+    for (const [k, a] of aN) {
+      const o = aO.get(k);
+      if (!o || o.a !== a.a || o.b !== a.b) tone.push({ bar: Math.floor(a.t0 / nw.barWn + 1e-9) + 1, inst: a.inst, key: a.key, line: a.line, was: o ? wr(o) : null, now: wr(a) });
+    }
+    for (const [k, o] of aO) if (!aN.has(k)) tone.push({ bar: Math.floor(o.t0 / old.barWn + 1e-9) + 1, inst: o.inst, key: o.key, line: null, was: wr(o), now: null });
+    tone.sort((x, y) => x.bar - y.bar || (x.inst < y.inst ? -1 : 1));
+    if (tone.length) d.tone = tone;
+
     // o som
     const same = outN.L.length === outO.L.length && outN.L.every((v, i) => v === outO.L[i]) && outN.R.every((v, i) => v === outO.R[i]);
     if (same) { d.sound = { same: true }; return d; }
@@ -312,6 +338,10 @@
       if (n.bars.length > 40) R.push(`  … e mais ${n.bars.length - 40} compassos com mudança`);
     }
 
+    if (d.tone) {
+      R.push('', 'o timbre nas seções:');
+      for (const t of d.tone.slice(0, 30)) R.push(`  compasso ${t.bar}, ${t.inst} ${t.key}=: ${t.was === null ? `entrou, ${t.now}` : t.now === null ? `saiu (era ${t.was})` : `${t.was} → ${t.now}`}${t.line ? ` (linha ${t.line})` : ''}`);
+    }
     R.push('');
     const s = d.sound;
     if (s.same) { R.push('o som: igual, amostra por amostra'); return R.join('\n'); }

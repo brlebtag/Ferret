@@ -1,0 +1,7 @@
+# espera: e_curva_dupla.ferret:6:11 erro: o cut= de baixo já está escrito nesta seção, na linha
+inst baixo bass
+chords c : i
+section a bars=2 chords=c
+  baixo : root 1/4 cut=400>2000
+  baixo : cut=800
+arrange a

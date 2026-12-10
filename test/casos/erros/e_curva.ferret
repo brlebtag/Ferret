@@ -1,0 +1,6 @@
+# espera: e_curva.ferret:5:20 erro: cut=400>muito: use um número (cut=1200) ou dois, de um ao outro
+inst baixo bass
+chords c : i
+section a bars=2 chords=c
+  baixo : root 1/4 cut=400>muito
+arrange a

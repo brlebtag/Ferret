@@ -1,0 +1,51 @@
+# House: o filtro que abre e o som que cresce numa seção (cut=900>5000, vol=-10>-4)
+# Na intro, o filtro do baixo e do tapete vai abrindo (cut=200>500); na subida, ele abre de vez, o tapete
+# cresce e a caixa vem do nada (vol=-22>-8). Escrita numa seção, a opção vale só ali: na b, volta a do inst.
+song tempo=124 key=Am seed=5 room=1.2 target=-14
+
+inst bumbo   kick  tune=50 decay=0.3
+inst palma   clap  reverb=0.25 vol=-4
+inst caixa   snare tone=0.3 vol=-6
+inst chimbal hat   decay=0.03 vol=-8
+inst aberto  hat   decay=0.18 tone=0.6 vol=-9
+inst baixo   bass  cut=500 env=3 res=0.3 drive=2 vol=-3
+inst tapete  pad   voices=4 detune=10 cut=900 attack=0.3 release=0.8 vol=-8
+inst lead    pad   voices=3 detune=10 attack=0.01 release=0.2 cut=3500 width=0.5 vol=-7
+
+chords pista : i7 - VImaj7 VII
+
+pattern batida
+  bumbo   : x . . . x . . . x . . . x . . .
+  palma   : . . . . x . . . . . . . x . . .
+  chimbal : x x . x x x . x x x . x x x . x?  vel=0.3..0.6
+  aberto  : . . x . . . x . . . x . . . x .
+
+pattern linha oct=2 gate=0.7
+  baixo : . . 1 . . . 1 . . . 1 . . . 1 . | . . 1 . . . 1 . . . 1 . . 8 . . | . . 6, . . . 6, . . . 6, . . . 6, . | . . 7, . . . 7, . . . 7, . . . 7, .
+
+pattern rufo
+  caixa : x . . . x . . . x . . . x . . . | x . x . x . x . x . x . x . x . | x x x x x x x x x x x x x x x x | x2 x2 x2 x2 x2 x2 x2 x2 X2 X2 X2 X2 X3 X3 X3 X3
+
+pattern riff step=1/8 oct=4
+  lead : 5 - 5 7 8 - 7 5 | 3 - - - . . . . | 3 - 3 5 6 - 5 3 | 2 - - - 7, - . .
+
+section intro bars=4 chords=pista
+  tapete : chord hold cut=300>900
+  baixo  : cut=200>500
+  play batida linha
+
+section a bars=8 chords=pista
+  tapete : chord hold
+  play batida linha
+
+section subida bars=4 chords=pista
+  tapete : chord hold cut=900>5000 vol=-10>-4
+  baixo  : cut=500>2500 res=0.3>0.6
+  caixa  : vol=-22>-8
+  play rufo linha
+
+section b bars=8 chords=pista
+  tapete : chord hold
+  play batida linha riff
+
+arrange intro a subida b loop=a

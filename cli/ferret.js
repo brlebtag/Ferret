@@ -47,7 +47,7 @@ opções:
                    instrumentos que brigam, limitador apertando, estalo na emenda do loop)
   --contact [x.png]  a folha de conferência: notas, bateria, espectrograma, volume, legenda e avisos
   --info           seções, volume e cada instrumento (notas, volume sozinho, faixa de frequência)
-  --at N | M:SS    um compasso (9) ou um instante (0:42, 42s): as linhas que tocam ali
+  --at N | M:SS    um compasso (9) ou um instante (0:42, 42s): as linhas que tocam ali (e o timbre que a seção muda)
   --diff antes.ferret  o que mudou: notas por compasso e instrumento, volume, onde cada um soa;
                    no lugar do arquivo, HEAD (ou HEAD~1, um commit) compara com a versão do git.
                    O que estava travado (lock) e mudou aparece primeiro

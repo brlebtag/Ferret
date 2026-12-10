@@ -52,4 +52,38 @@ arrange a
 
 O terceiro número gira o ritmo: `euclid 5 16 2` começa dois passos depois. O euclid é a linha inteira de uma bateria; ele não aceita graus.
 
-**Próximo:** a [referência](referencia.md#o-balanço-e-o-ritmo) tem cada opção do balanço e do ritmo.
+## O som que muda aos poucos: a subida da pista
+
+Na música de pista, antes de a batida voltar, vem uma **subida**: o bumbo some, o filtro abre aos poucos e uma caixa cresce até explodir. No Ferret, uma opção do timbre escrita numa seção vale só ali, e com `a>b` ela vai de `a` até `b` ao longo da seção:
+
+```ferret
+# A subida: o filtro que abre e a caixa que cresce
+song tempo=124 key=Am target=-14
+inst bumbo  kick  tune=50 decay=0.3
+inst caixa  snare tone=0.3 vol=-8
+inst baixo  bass  cut=500 env=3 res=0.3 drive=2 vol=-3
+inst tapete pad   voices=4 cut=900 attack=0.3 vol=-8
+chords pista : i7 - VImaj7 VII
+pattern batida
+  bumbo : x . . . x . . . x . . . x . . .
+pattern rufo
+  caixa : x . x . x . x . x . x . x . x . | x x x x x x x x x x x x x x x x
+section a bars=4 chords=pista
+  tapete : chord hold
+  baixo  : root 1/8
+  play batida
+section subida bars=4 chords=pista
+  tapete : chord hold cut=900>5000 vol=-10>-4
+  baixo  : root 1/8 cut=500>2500 res=0.3>0.6
+  caixa  : vol=-24>-8
+  play rufo
+arrange a subida a loop=a
+```
+
+- **`cut=900>5000`** abre o filtro do tapete do começo ao fim da subida. Ele anda dentro da nota: o acorde segurado vai ficando brilhante enquanto soa.
+- **`vol=-10>-4`** faz o tapete crescer. O número é o volume mesmo, e não uma soma: fora da subida, volta o `vol=-8` do `inst`.
+- **`caixa : vol=-24>-8`** é uma linha que só muda o timbre, sem gerador: as batidas vêm do `play rufo`. Ela vale também na bateria.
+
+Na folha de conferência, cada opção que muda ganha uma faixa com a curva, e o `--at 7` diz de quanto a quanto ela vai no compasso 7. O exemplo **House**, na página, tem a subida inteira.
+
+**Próximo:** a referência tem cada opção do [balanço e do ritmo](referencia.md#o-balanço-e-o-ritmo) e do [timbre numa seção](referencia.md#o-timbre-numa-seção).

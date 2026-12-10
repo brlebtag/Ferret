@@ -64,6 +64,7 @@ arrange a loop=a
 - **Graus** (`5`, `7#`, `3'` uma oitava acima, `7,` abaixo) ou nomes (`A4`); `-` segura, `.` espera, `|` separa os compassos.
 - **Geradores** na `section`: `chord hold`, `chord 1/4`, `arp up 1/8` (`down`, `updown`), `root 1/4`.
 - **O ritmo:** `swing=0.6` no `song` (ou num pattern, numa linha) dá o balanço; `x3` é o rufo, `x?` toca às vezes (`x?0.3`), `euclid 3 8` é uma linha de bateria inteira e `loose=8ms` solta o tempo. A folha mostra as notas onde elas soam.
+- **O timbre numa seção:** `baixo : root 1/8 cut=500>2500` (ou uma linha só do timbre, `caixa : vol=-24>-8`) vale só naquela seção, e `a>b` vai de um ao outro ao longo dela. O número é o valor, não uma soma. A folha ganha uma faixa por curva, e o `--at N` diz de quanto a quanto ela vai no compasso. Com loop, o Ferret avisa se a volta salta de timbre.
 - **`#` é comentário** só no começo ou depois de um espaço (`7#` é sustenido).
 - A referência completa: `docs/guia/referencia.md`.
 
@@ -138,6 +139,6 @@ Com `--json`, o `--check`, o `--info`, o `--at`, o `--diff` e o `--notes` saem n
 | todo comando, com as opções e os padrões | `docs/guia/referencia.md` |
 | a conversa (`note`, `ask`, `choose`, `lock`) | `docs/guia/referencia.md`, "A conversa" |
 | os avisos e o que fazer | `docs/guia/referencia.md`, "Os avisos" |
-| músicas inteiras | `exemplos/floresta.ferret`, `exemplos/lofi.ferret` e `exemplos/timbres.ferret` |
+| músicas inteiras | `exemplos/floresta.ferret`, `exemplos/lofi.ferret`, `exemplos/house.ferret` e `exemplos/timbres.ferret` |
 | outros estilos (lo-fi, pista, chiptune…) | `docs/guia/07-outros-estilos.md` |
 | o que vem pela frente | `docs/planos/` |
