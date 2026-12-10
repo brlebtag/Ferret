@@ -1,0 +1,183 @@
+# Mais estilos de música, sempre em código
+
+**Situação:** ideia de 10/12/2026. Nada foi feito. O plano espera o "pode fazer", e cada etapa espera o seu.
+
+**O pedido.** O Ferret nasceu para a música de jogo, mas você quer usá-lo em outros estilos: lo-fi, música de pista, chiptune, música ambiente, trilha de vídeo. Sem virar um editor de áudio como o Audacity. O Ferret continua sendo uma linguagem: a música é um texto, e o poder novo vem de palavras novas nesse texto.
+
+**A regra deste plano:** tudo o que entra é escrito no `.ferret`. A página continua mexendo no texto, como o estúdio já faz. Nada de gravar som, cortar e colar a onda ou desenhar o volume com o mouse. E, como sempre, uma palavra nova só age quando é escrita: as músicas de hoje continuam soando igual.
+
+## 1. O que o Ferret tem hoje
+
+| tem | não tem |
+|---|---|
+| oito timbres: `pluck`, `bell`, `pad`, `bass`, `kick`, `snare`, `clap`, `hat` | um timbre para a melodia principal (a serra, a onda quadrada), piano elétrico, órgão, cordas; tom, prato, percussão de mão |
+| acordes em graus, com `7`, `maj7`, `6`, `9`, `add9`, `sus2`, `sus4` | `11`, `13`, a sétima com a nona bemol (`7b9`), o meio-diminuto (`m7b5`) |
+| o tom maior e o menor | os modos (dórico, frígio, lídio, mixolídio), a menor harmônica, a pentatônica, a escala de blues |
+| um tom e um andamento para a música inteira | outro tom ou outro andamento numa seção (a troca de tom do último refrão), o andamento que vai freando |
+| o `step=` que divide o compasso: `step=1/12` já faz tercinas, numa linha inteira (conferido) | o balanço (swing), a batida repetida dentro de um passo (o rufo), a nota que toca só às vezes |
+| a força sorteada (`vel=0.3..0.6`) | o tempo um pouco solto, como de gente tocando |
+| as opções de cada timbre, fixas na música toda | o som que muda aos poucos: o filtro que abre na subida, o volume que cresce |
+| uma sala (o eco longo), com quanto cada instrumento manda para ela | o eco no tempo da música, o bumbo que empurra o resto, a sujeira (saturação, menos bits) |
+| o WAV, o OGG, o MP3 e a música do jogo | cada instrumento num arquivo (para mixar ou para o DJ), o MIDI (para levar a outro programa) |
+
+## 2. O que cada estilo pede
+
+Esta tabela foi feita no papel, não no ouvido. Conferir ela é a primeira coisa da etapa 0 (seção 5).
+
+| estilo | já dá | falta |
+|---|---|---|
+| ambiente, estudo, meditação | o `pad`, o `bell`, a sala longa, o loop | o eco no tempo, o tapete que abre aos poucos, o lídio e a pentatônica |
+| lo-fi | a bateria, os acordes com sétima e nona | o balanço, o piano elétrico, o som gasto (menos agudo, o chiado do disco, a fita que oscila) |
+| música de pista (house, techno) | o bumbo, as palmas, o chimbal, o baixo com filtro | o bumbo que empurra o resto, o filtro que abre na subida, a melodia de serra, o chimbal aberto e o prato, o ruído que sobe antes da batida voltar |
+| chiptune (o som do videogame antigo) | o `sfx` já tem a onda quadrada e o ruído | um `inst` com essas ondas, o arpejo muito rápido, o vibrato |
+| pop, rock, trilha | acordes, baixo, bateria | órgão, cordas e metais de sintetizador, a troca de tom numa seção, o crescendo |
+| jazz e bossa | acordes com sétima e nona | o balanço, o `11` e o `13`, o baixo que anda nota a nota, o violão que dedilha o acorde |
+| valsa, folk, música de outros lugares | o 3/4, o 6/8, o 7/8 | os modos, a menor harmônica, a percussão de mão |
+
+## 3. O que muda no Ferret
+
+São seis frentes. Cada uma pode virar uma etapa, e a ordem fica com você (seção 7). Os nomes são propostas.
+
+### 3.1 O balanço e o ritmo
+
+```text
+song tempo=88 swing=0.6                     # o balanço: o segundo passo de cada par chega atrasado
+pattern batida step=1/16 swing=0.55         # ou só num pattern, ou só numa linha
+  chimbal : x x x3 x  x x x x?  x x x x  x x x? x   # x3: três batidas no passo (o rufo); x?: toca metade das vezes
+  bumbo   : euclid 3 8                      # três batidas espalhadas por igual em oito passos
+  caixa   : . . . . x . . . . . . . x . . .  loose=8ms   # o tempo um pouco solto, como de gente
+```
+
+- `swing=` vai de 0.5 (reto) a 0.75; 0.66 é o balanço de tercina. Vale no `song`, no pattern e na linha, como o `gate=`.
+- `x3` (e `X3`) divide o passo em batidas iguais. De começo, só na bateria.
+- `x?` toca metade das vezes; `x?0.3`, três vezes em dez. O sorteio sai do `seed=`, como tudo: o mesmo arquivo dá o mesmo som. Hoje um pattern toca igual em toda volta do arrange; com `?`, cada volta sorteia de novo.
+- `euclid 3 8` espalha as batidas o mais por igual que dá. Muitos ritmos conhecidos saem assim (3 em 8 é o tresillo cubano).
+- `loose=` adianta ou atrasa cada nota um pouco, sorteado, até o valor escrito.
+
+### 3.2 O som que muda aos poucos
+
+Hoje cada opção do timbre vale para a música inteira. Duas mudanças:
+
+```text
+inst baixo bass cut=400
+section subida bars=8 chords=c
+  baixo : root 1/8 cut=400>4000             # o filtro abre ao longo da seção
+  nevoa : chord hold vol=-20>-6             # o tapete cresce
+section volta bars=8 chords=c
+  baixo : root 1/8 cut=1200                 # escrita numa seção, a opção vale só ali
+```
+
+- Uma opção do timbre (`cut=`, `res=`, `vol=`, `pan=`, `reverb=`, `bright=`, `drive=`…) escrita numa linha da seção vale só naquela seção.
+- Com `a>b`, ela vai de `a` até `b` ao longo da seção, como o `pitch=B5>E6` do `sfx`.
+- Na folha de conferência, a faixa do instrumento mostra a curva.
+
+### 3.3 Mais timbres
+
+Duas máquinas novas, que se ajustam muito, e nomes prontos feitos com elas:
+
+- **`synth`:** uma ou mais ondas (`wave=saw`, `square`, `triangle`, `sine`, `noise`), várias vozes um pouco desafinadas (`voices=`, `detune=`, como no `pad`), o filtro que abre no ataque (o mesmo do `bass`), `glide=` (a nota escorrega até a próxima) e `vibrato=`. Faz a melodia de serra, a onda quadrada do chiptune (com `duty=`, como no `sfx`), as cordas e os metais de sintetizador.
+- **`fm`:** uma onda que mexe na outra (a síntese FM). Faz o piano elétrico, sinos de metal, o órgão e um baixo mais redondo.
+- **Os nomes prontos**, para começar sem mexer em nada: `lead`, `keys` (piano elétrico), `organ`, `strings`, `chip`. Cada um é um `synth` ou um `fm` com as opções já escolhidas. Quem quiser, muda as opções.
+- **A bateria:** `tom` (com `tune=`), `cymbal` (o prato: curto ou longo pelo `decay=`), `shaker`, `perc` (conga, bloco, cowbell, pelo `tune=` e o `tone=`) e `riser` (o ruído que sobe, do tamanho da nota).
+
+Cada timbre novo ganha a sua faixa no aviso de nota fora da faixa, e as opções dele aparecem nas Propriedades do estúdio.
+
+### 3.4 A mesa de efeitos
+
+Opções do `inst`, como o `reverb=` de hoje:
+
+```text
+inst lead  synth wave=saw echo=1/8. echo.mix=0.3   # o eco no tempo da música (aqui, a cada colcheia pontuada)
+inst baixo bass  duck=bumbo                         # abaixa quando o bumbo toca: o bombear da música de pista
+inst keys  fm    crush=8 drive=1.4                  # menos bits e saturação: o som gasto do lo-fi
+inst nevoa pad   chorus=0.4                         # o tapete mais largo, ondulando
+```
+
+E o som gasto da música inteira, no `song`: `tape=0.3` (a fita que oscila de leve e perde o agudo) e `vinyl=0.2` (o chiado do disco).
+
+A folha mostra o `duck=` (o volume do baixo descendo a cada bumbo), e o `--check` avisa quando o eco embola os instrumentos.
+
+### 3.5 A harmonia e a forma
+
+```text
+song key=D mode=dorian                      # os modos: dorian, phrygian, lydian, mixolydian, locrian, e as menores harmonic e melodic
+chords jazz : ii7 V13 Imaj7 VI7b9
+section a bars=4 chords=jazz
+  baixo  : walk 1/4                         # o baixo que anda: uma nota por tempo, chegando no acorde seguinte
+  violao : strum 1/4                        # o acorde dedilhado, uma nota logo atrás da outra
+  play tema up=2                            # o tema dois graus acima
+section final bars=8 chords=jazz key=E tempo=96   # outro tom e outro andamento só nesta seção
+section fim bars=4 chords=jazz tempo=96>70        # o andamento freando até o fim
+```
+
+- Os modos têm sete notas, então os graus continuam como hoje: o 3 do dórico é menor, o 4 do lídio fica meio tom acima. A pentatônica e a de blues têm menos notas. Elas entram depois, só para a melodia (`scale=pentatonic` no pattern), se fizerem falta.
+- Os acordes ganham `11`, `13`, `7b9`, `7#9` e `m7b5`.
+- Os geradores novos: `walk` (o baixo que anda) e `strum` (o acorde dedilhado).
+- `play tema up=2` toca o tema mais alto (ou mais baixo, com `up=-2`), sem copiar o pattern.
+- O andamento que muda mexe na música do jogo: a fila troca no compasso, e o compasso muda de tamanho (seção 7).
+
+### 3.6 Para fora do Ferret
+
+- **`--stems`:** um WAV por instrumento, todos do mesmo tamanho. Somados, dão a música (a sala vai junto, em cada um). Serve para mixar em outro programa e para o DJ.
+- **`-o musica.mid`:** a música em MIDI: as notas de cada instrumento numa trilha, com o andamento e o tom. Serve para levar a música a um programa com instrumentos de verdade (piano, orquestra), sem o Ferret virar esse programa.
+
+## 4. O que fica de fora
+
+- **Gravar som, cortar e colar a onda, desenhar o volume com o mouse:** é o trabalho de um editor de áudio.
+- **Tocar ao vivo, ou com um teclado MIDI ligado no computador:** o Ferret calcula a música antes e grava.
+- **Voz e amostras de som (samples):** por enquanto, ficam de fora (seção 7).
+
+## 5. Como fazer: pelo exemplo
+
+**Etapa 0, o protótipo.** Escrever, com o Ferret de hoje, um exemplo curto de cada estilo da seção 2 (um lo-fi, um house, um chiptune, um ambiente e uma bossa) em `.claude/prototipos/estilos/`, cada um com a folha de conferência. Você ouve e diz o que mais falta em cada um. A tabela da seção 2 vira uma lista ouvida, e a ordem das etapas sai dela.
+
+Depois, cada etapa:
+
+- é uma versão (0.9.0, 0.10.0…) e espera o seu "pode fazer";
+- pega um exemplo da etapa 0 e faz ele soar como o estilo; no fim, ele vai para `exemplos/` e para a página;
+- ganha casos em `test/casos/`, e os avisos novos ganham casos em `test/casos/erros/`;
+- leva o estúdio junto: as opções novas nas Propriedades e no Mixer;
+- e leva o guia junto: a referência, a ajuda da linha de comando e da página, o README e um capítulo novo, "7. Outros estilos", com um exemplo por estilo.
+
+A ordem que eu recomendo, se a etapa 0 não disser outra coisa:
+
+1. **O balanço e o ritmo** (3.1): é pequeno, custa pouco para a página e muda muito o lo-fi, o jazz e a música de pista.
+2. **O som que muda aos poucos** (3.2): é o que mais falta na música de pista e na trilha.
+3. **Mais timbres** (3.3): é o maior trabalho, e abre o chiptune, o pop e o lo-fi.
+4. **A mesa de efeitos** (3.4).
+5. **A harmonia e a forma** (3.5).
+6. **Para fora do Ferret** (3.6): é pequeno, e pode vir antes se o DJ tiver pressa.
+
+## 6. Riscos
+
+- **A página mais lenta.** Vozes a mais (sete serras desafinadas), o filtro que muda a cada amostra e um eco por instrumento custam conta. A página guarda as notas já calculadas de cada instrumento, e isso continua. Cada etapa mede quanto tempo um compasso leva, antes e depois.
+- **A linguagem crescer demais.** Quem começa deve continuar escrevendo cinco linhas e ouvindo. Por isso, cada palavra nova tem um padrão que soa bem, e o guia só fala dela depois dos seis capítulos de hoje.
+- **A música do jogo.** O tom e o andamento por seção mexem na fila do Godot e no loop. Cada palavra nova precisa funcionar na música do jogo, ou dar um aviso claro no `-o musica.tres`.
+- **O sorteio.** A nota que toca às vezes e o tempo solto saem do `seed=`, com o nome e a posição da nota, como hoje. O mesmo arquivo continua dando o mesmo WAV, byte a byte.
+
+## 7. O que falta decidir
+
+1. **Começar pela etapa 0?** Recomendo que sim: os exemplos ouvidos dizem a ordem melhor que a tabela da seção 2.
+2. **Quais estilos entram na etapa 0?** Recomendo lo-fi, house, chiptune, ambiente e bossa: juntos, eles passam pelas seis frentes.
+3. **Os timbres: máquinas que se ajustam (`synth`, `fm`) e nomes prontos, ou só nomes prontos?** Recomendo os dois: o nome pronto para começar, as opções para quem quer mexer.
+4. **O som que muda aos poucos: só de uma ponta à outra da seção (`a>b`), ou com pontos no meio?** Recomendo começar com `a>b` na seção, que já faz a subida e o crescendo. Pontos no meio, só se fizerem falta.
+5. **As amostras de som (samples) continuam de fora?** Recomendo que sim, por enquanto: sem elas, o `.ferret` é tudo o que a música precisa, e ela sai igual em qualquer lugar.
+6. **O andamento que freia (`tempo=96>70`) na música do jogo.** Recomendo aceitar o andamento por seção no jogo, e o andamento que muda aos poucos só fora dele, com um aviso no `-o musica.tres`.
+7. **O `--stems`: um arquivo por instrumento ou por camada?** Recomendo por instrumento. As camadas já saem separadas na música do jogo.
+8. **O MIDI entra?** Recomendo que sim, numa etapa pequena: é a porta para os instrumentos de verdade, sem o Ferret virar editor.
+
+**As decisões (10/12/2026):** você pediu todas as etapas de uma vez ("pode fazer todas as etapas, comitar e enviar"). Valem as recomendações da lista acima, e a ordem da seção 5.
+
+## 8. Como ficou
+
+### Etapa 0: os cinco estilos com o Ferret de hoje
+
+Os cinco exemplos estão em `.claude/prototipos/estilos/` (`lofi`, `house`, `chiptune`, `ambiente`, `bossa`), cada um com a folha de conferência. Todos passam no `--check` sem aviso, menos um entendido: no ambiente, a harpa fica 17 dB abaixo do sino nos compassos 7 e 8, e ela é mesmo o fundo. O cálculo leva de 1,8 s (chiptune, 22 s de música) a 4,9 s (house, 46 s): é a medida de antes, para o risco da página mais lenta.
+
+A tabela da seção 2 se confirmou. Cada exemplo diz, no comentário do alto, o que foi contornado:
+
+- **O balanço:** no lo-fi, o chimbal em `step=1/12` (tercinas) dá o balanço, mas cada compasso vira doze passos (`x . x x . x x . x x . x`), e o tema, escrito em colcheias, fica reto.
+- **O acorde num ritmo:** na bossa, a batida do violão foi escrita à mão: três linhas (uma por voz do acorde), oito compassos, dezesseis passos cada, com o nome de cada nota. O `chord 1/8` só repete por igual. O baixo também foi escrito acorde por acorde, porque um pattern não segue o acorde. **Isso é o que mais pesa, e não estava no plano:** a frente 3.5 ganha o gerador com ritmo (`chord x . . x . . x . …`) e os passos que seguem o acorde.
+- **O crescendo:** na house, a subida é um rufo que só cresce pelo `X`, e a folha mostra o volume caindo uns 8 LUFS nela, em vez de subir.
+- **O eco no tempo:** no ambiente, ele é uma segunda caixinha que toca o mesmo tema uma colcheia depois, escrito de novo à mão.
+- **A onda do videogame:** no chiptune, a melodia é um pad de uma voz sem filtro, uma serra crua. A onda quadrada só existe no `sfx`.
