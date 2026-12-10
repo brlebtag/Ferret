@@ -1,0 +1,7 @@
+# espera: e_ritmo_segura.ferret:6:16 erro: o ritmo do root começa com -, e não tem batida antes para segurar
+song key=C
+inst baixo bass
+chords c : I V
+section a bars=2 chords=c
+  baixo : root - x . x
+arrange a

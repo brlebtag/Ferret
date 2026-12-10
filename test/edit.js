@@ -96,6 +96,25 @@ arrange a
 let swFixed = E.fixGenerator(swung, 6, 'a').text;
 swFixed = E.fixGenerator(swFixed, 7, 'a').text;
 same(evs(swFixed), evs(swung), 'fixGenerator: com swing= e loose=, as mesmas notas no mesmo lugar');
+// o ritmo (com o - que segura), o walk e uma seção com outro tom e outro andamento (0.13.0): as mesmas notas
+const forma = `song tempo=120 key=D mode=dorian
+inst baixo bass
+inst piano keys
+inst violao pluck
+chords jazz : ii7 V13 Imaj7 VI7b9
+section a bars=2 chords=jazz
+  baixo : walk 1/4
+section b bars=4 chords=jazz key=E tempo=96>72
+  piano : chord x . . x - . x . | . . x . . x - -
+  baixo : root x . . x . . x .
+  violao : strum 1/4
+arrange a b
+`;
+let fmFixed = E.fixGenerator(forma, 7, 'a').text;
+fmFixed = E.fixGenerator(fmFixed, 9, 'b').text;
+fmFixed = E.fixGenerator(fmFixed, 10, 'b').text;
+same(evs(fmFixed), evs(forma), 'fixGenerator: o walk e o ritmo, também com key= e tempo= na seção, dão as mesmas notas');
+same(E.fixGenerator(forma, 11, 'b').error, 'o strum não vira pattern: o pattern não tem o dedilhado. Use chord no lugar dele, e fixe', 'fixGenerator: o strum não vira pattern');
 // com uma opção do timbre que muda na seção, a curva continua: numa linha só dela, logo depois do play
 const curva = `song tempo=100 key=C
 inst baixo bass

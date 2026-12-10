@@ -1,0 +1,12 @@
+# saída: 0
+compasso 14 de 16 · seção fim · acorde A13 · de 0:28,2 a 0:30,9
+volume ali: -18,5 LUFS; cada um sozinho: baixo -21, violao -22, flauta -24
+em 0:30,0 (tempo 3 do compasso) soam: baixo E2, violao F#5+B4+G4+E4+C#4+A3
+
+as linhas que tocam aqui:
+  linha 14: flauta : 1 2 3 5 - 3 2 1 | 5 - - - . . . . | 4 3 2 1 - 7, 1 2 | 3 - - - . . . .   (pattern tema, tocado pela linha 34)
+    1 nota: A5
+  linha 32: violao : strum 1/2
+    12 notas: A3 C#4 E4 G4 B4 F#5 F#5 B4 G4 E4 C#4 A3
+  linha 33: baixo  : walk 1/4
+    4 notas: A1 C#2 E2 D#2

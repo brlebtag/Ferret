@@ -622,7 +622,7 @@ arrange a loop=a
     const extra = playing.kind === 'loop' ? ' · em loop' : playing.kind === 'range' ? ' · repetindo' : '';
     if (t >= result.songSec) posEl.textContent = `cauda · ${clock(t)}`;
     else {
-      const i = Math.min(result.bars.length - 1, Math.floor(t / barS + 1e-9));
+      const i = Math.min(result.bars.length - 1, result.tempoMap ? F.lang.barAt(result, t / spw) : Math.floor(t / barS + 1e-9));
       const b = result.bars[i];
       posEl.textContent = `compasso ${i + 1} de ${result.bars.length} · ${b.section}${b.chord ? ` · ${b.chord}` : ''} · ${clock(t)}${extra}`;
     }
@@ -633,7 +633,7 @@ arrange a loop=a
         if (e.t > wn + 1e-9) break;
         if (wn < e.t + e.dur) { lines.add(e.line); if (e.play) lines.add(e.play); }
       }
-      for (const s of result.sections) if (wn >= s.start && wn < s.start + s.bars * result.barWn) lines.add(s.line);
+      for (const s of result.sections) if (wn >= s.start && wn < F.lang.secEnd(result, s)) lines.add(s.line);
     }
     lightLines(lines);
     raf = requestAnimationFrame(tick);
@@ -659,11 +659,11 @@ arrange a loop=a
     const L = sheet.layout;
     const sec = (px - L.left) / L.plotW * L.totalSec;
     const wn = sec / L.secPerWn;
-    return Math.max(0, Math.min(sheet.bars.length - 1, Math.floor(wn / sheet.barWn + 1e-9)));
+    return Math.max(0, Math.min(sheet.bars.length - 1, result.tempoMap ? F.lang.barAt(result, wn) : Math.floor(wn / sheet.barWn + 1e-9)));
   }
   function barX(i) {
     const L = sheet.layout;
-    const wn = i >= sheet.bars.length ? sheet.bars.length * sheet.barWn : sheet.bars[i].start;
+    const wn = i >= sheet.bars.length ? (result.tempoMap ? F.lang.barStart(result, i) : sheet.bars.length * sheet.barWn) : sheet.bars[i].start;
     return xOf(wn * L.secPerWn);
   }
   // o compasso (0, 1, …) em que cai o instante wn (em notas inteiras)
@@ -917,7 +917,7 @@ arrange a loop=a
     if (!n) return;
     const L = sheet.layout, x = (wn) => xOf(wn * L.secPerWn);
     for (const s of n.secs) {
-      const a = x(s.start), b = x(s.start + s.bars * result.barWn);
+      const a = x(s.start), b = x(F.lang.secEnd(result, s));
       g.fillStyle = 'rgba(255, 255, 255, 0.07)';
       g.fillRect(a, L.Y.sec, b - a, L.rollBottom - L.Y.sec);
       g.fillStyle = 'rgba(255, 255, 255, 0.55)';

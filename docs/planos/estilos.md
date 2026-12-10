@@ -232,3 +232,18 @@ O som dos timbres novos espera o seu ouvido: o chiptune e o timbres, na página.
 - **O exemplo do ambiente** (`exemplos/ambiente.ferret`), tirado da etapa 0: o eco no tempo no lugar da segunda caixinha escrita à mão, os tapetes com chorus e a fita. O capítulo 7 ganhou "A mesa de efeitos", com a pista que bombeia e o lo-fi gasto. O que existe continua igual, byte a byte.
 
 O som da mesa espera o seu ouvido: o ambiente, na página, e os dois exemplos do capítulo 7.
+
+### 0.13.0: a harmonia e a forma
+
+- **Os modos:** `song key=D mode=dorian` (e `phrygian`, `lydian`, `mixolydian`, `locrian`, as menores `harmonic` e `melodic`, e `major` e `minor`). São sete notas, então os graus continuam valendo; os nomes das notas escolhem o `#` ou o `b` pelo tom maior que tem as mesmas notas (o ré dórico escreve F#, como o dó maior). A pentatônica e a de blues ficaram para depois, como o plano dizia.
+- **Os acordes do jazz:** `11` (sem a terça no maior), `13`, `7b9`, `7#9` e `7b5` (o `m7b5`, que também se escreve `ø`), em graus e com nome. Os acordes de antes continuam iguais.
+- **Os geradores novos:** `walk 1/4` (o baixo sobe pelas notas do acorde e chega meio tom ao lado da fundamental seguinte; no fim da seção, a do primeiro acorde da seção seguinte do `arrange`) e `strum 1/4` (o acorde com as notas uma logo atrás da outra, 12 ms, e de cima para baixo no contratempo).
+- **O gerador com ritmo**, o que mais pesou na etapa 0: `chord x . . x . . x . . . x . x . . .` toca o acorde de cada compasso no ritmo escrito (`X` forte, `-` segura), e vale também no `strum` e no `root`. Os passos de um compasso dão o tamanho do passo; com `|`, vários compassos, que se repetem.
+- **Os passos que seguem o acorde:** `pattern baixo follow=chord` faz o `1` ser a fundamental do acorde de cada compasso, e o `3`, o `5` e o `7`, as notas dele. A linha de baixo da bossa, que era escrita acorde por acorde, virou `baixo : 1 - - 5 5 - - .`.
+- **`play tema up=2`** sobe o tema dois graus na escala do tom (as notas com nome sobem junto; a bateria fica).
+- **O tom e o andamento de uma seção:** `section b key=E mode=lydian tempo=100`, e `tempo=96>72`, que anda em linha reta de um ao outro. As notas são escritas no tempo da música e depois vão para o relógio; quem conta os compassos (a folha, o `--at`, o `--info`, o estúdio, a página) usa a tabela dos começos dos compassos. Sem `tempo=` nas seções, as contas são exatamente as de antes. O balanço e o tempo solto contam no andamento de cada compasso; o eco no tempo e o chorus seguem o do `song`.
+- **Na música do jogo**, como a recomendação 6: cada trecho leva o andamento da sua seção no `.import`, e o trecho com `tempo=a>b` leva o andamento que dá o tamanho certo dele, e o `-o musica.tres` avisa que a troca no meio dele não cai no compasso. O teste do jogo ganhou o caso `forma` (os trechos somados dão a música, também com o andamento que freia).
+- **No estúdio:** a música ganhou o modo; a seção, o tom, o modo e o andamento só dela; o `play`, os graus acima; o pattern, "os graus: no tom ou no acorde"; e a lista dos geradores, o `walk`, o `strum` e os ritmos. O `fixar em pattern` entende o ritmo (o `-` vira `-`) e o `walk`; o `strum` não vira pattern, e o Ferret diz por quê.
+- **O exemplo da bossa** (`exemplos/bossa.ferret`), tirado da etapa 0: o violão e o baixo sem uma nota escrita à mão, o ganzá no `shaker` e o `V13` e o `VI7b9`. O capítulo 7 ganhou "A harmonia e a forma", com a bossa e um jazz em ré dórico que muda de tom e freia no fim. O que existe continua igual, byte a byte.
+
+O som espera o seu ouvido: a bossa, na página, e os dois exemplos do capítulo 7.

@@ -1,0 +1,7 @@
+# espera: e_acorde_novo.ferret:3:16 erro: "V15" não é um acorde
+song key=C
+chords c : ii7 V15 Imaj7
+inst harpa pluck
+section a bars=3 chords=c
+  harpa : chord hold
+arrange a

@@ -1,0 +1,20 @@
+# saída: 0
+forma.ferret: 120 bpm, D dorian, 4/4, seed 3, 16 compassos
+duração: 37,1 s de música + 4,7 s de cauda
+volume: -16,0 LUFS (meta -16), pico -2,2 dBFS, o limitador apertou 0,0 dB
+loop: do compasso 5 (seção b) ao fim, 29,1 s, sem estalo na emenda
+
+seções, na ordem do arrange
+  compassos   seção   acordes                volume
+  1 a 4       a       Em7 A13 Dmaj7 B7b9     -14,7 LUFS
+  5 a 8       b       F#m7 B13 Emaj7 C#7b9   -15,6 LUFS
+  9 a 12      c       Eø A7#9 Dm11 Dm        -15,8 LUFS
+  13 a 16     fim     Em7 A13 Dmaj7 B7b9     -17,8 LUFS
+
+instrumentos
+  nome     tipo    linha   notas        do grave ao agudo   sozinho    onde soa
+  baixo    bass    6       60           A1 a F#3            -20 LUFS   47 a 250 Hz (mais forte perto de 70)
+  violao   pluck   7       204          A3 a F#5            -21 LUFS   410 a 1.900 Hz (mais forte perto de 620)
+  piano    keys    8       46           G#3 a D5            -25 LUFS   250 a 830 Hz (mais forte perto de 330)
+  flauta   lead    9       64           B4 a D#6            -23 LUFS   590 a 2.600 Hz (mais forte perto de 670)
+  bumbo    kick    10      48 batidas   —                   -20 LUFS   47 a 130 Hz (mais forte perto de 59)

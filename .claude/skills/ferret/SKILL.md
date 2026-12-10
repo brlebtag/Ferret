@@ -62,7 +62,8 @@ arrange a loop=a
 ```
 
 - **Graus** (`5`, `7#`, `3'` uma oitava acima, `7,` abaixo) ou nomes (`A4`); `-` segura, `.` espera, `|` separa os compassos.
-- **Geradores** na `section`: `chord hold`, `chord 1/4`, `arp up 1/8` (`down`, `updown`), `root 1/4`.
+- **Geradores** na `section`: `chord hold`, `chord 1/4`, `arp up 1/8` (`down`, `updown`), `root 1/4`, `walk 1/4` (o baixo que anda até o acorde seguinte), `strum 1/4` (dedilhado). Com um ritmo: `chord x . . x . . x .` (`-` segura; também `strum` e `root`).
+- **A harmonia e a forma:** `song key=D mode=dorian` (`phrygian`, `lydian`, `mixolydian`, `locrian`, `harmonic`, `melodic`); os acordes `11`, `13`, `7b9`, `7#9`, `m7b5` (`ø`); `pattern … follow=chord` (os graus contam do acorde do compasso: uma linha de baixo serve para todos); `play tema up=2` (o tema dois graus acima, sem copiar); `section b key=E tempo=96` (ou `tempo=96>70`, que freia; no `-o .tres`, o Ferret avisa que a troca no meio desse trecho não cai no compasso). Com andamento nas seções, conte os compassos pelo `--at` e pela folha, não pela conta de segundos.
 - **O ritmo:** `swing=0.6` no `song` (ou num pattern, numa linha) dá o balanço; `x3` é o rufo, `x?` toca às vezes (`x?0.3`), `euclid 3 8` é uma linha de bateria inteira e `loose=8ms` solta o tempo. A folha mostra as notas onde elas soam.
 - **O timbre numa seção:** `baixo : root 1/8 cut=500>2500` (ou uma linha só do timbre, `caixa : vol=-24>-8`) vale só naquela seção, e `a>b` vai de um ao outro ao longo dela. O número é o valor, não uma soma. A folha ganha uma faixa por curva, e o `--at N` diz de quanto a quanto ela vai no compasso. Com loop, o Ferret avisa se a volta salta de timbre.
 - **`#` é comentário** só no começo ou depois de um espaço (`7#` é sustenido).

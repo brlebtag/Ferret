@@ -45,3 +45,7 @@ grava-json: test/casos/toque.ferret -o test/out/comando-toque.wav --json
 # o timbre que a seção muda: o --at diz de quanto a quanto, e o --diff diz o que mudou (0.10.0)
 subida-at: test/casos/subida.ferret --at 7
 subida-diff: test/casos/diff/subida_depois.ferret --diff test/casos/subida.ferret
+# o tom e o andamento de cada seção (0.13.0): os compassos contam pela tabela
+forma-info: test/casos/forma.ferret --info
+forma-at14: test/casos/forma.ferret --at 14
+forma-at030: test/casos/forma.ferret --at 0:30

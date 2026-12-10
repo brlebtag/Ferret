@@ -9,6 +9,28 @@
     major: [0, 2, 4, 5, 7, 9, 11],
     minor: [0, 2, 3, 5, 7, 8, 10],
   };
+  // os modos (mode=): sete notas cada um, então os graus continuam valendo. O 3 do dórico é menor, o 4 do lídio
+  // fica meio tom acima; harmonic e melodic são as menores harmônica e melódica. family: o tom maior ou menor
+  // de que ele parece; parent: quantos meios-tons acima do tom maior que tem as mesmas notas (o ré dórico tem as
+  // notas de dó maior), para escolher entre o # e o b nos nomes das notas
+  const MODES = {
+    major: { scale: SCALES.major, family: 'major', parent: 0 }, ionian: { scale: SCALES.major, family: 'major', parent: 0 },
+    minor: { scale: SCALES.minor, family: 'minor', parent: 9 }, aeolian: { scale: SCALES.minor, family: 'minor', parent: 9 },
+    dorian: { scale: [0, 2, 3, 5, 7, 9, 10], family: 'minor', parent: 2 }, phrygian: { scale: [0, 1, 3, 5, 7, 8, 10], family: 'minor', parent: 4 },
+    lydian: { scale: [0, 2, 4, 6, 7, 9, 11], family: 'major', parent: 5 }, mixolydian: { scale: [0, 2, 4, 5, 7, 9, 10], family: 'major', parent: 7 },
+    locrian: { scale: [0, 1, 3, 5, 6, 8, 10], family: 'minor', parent: 11 },
+    harmonic: { scale: [0, 2, 3, 5, 7, 8, 11], family: 'minor', parent: 9 }, melodic: { scale: [0, 2, 3, 5, 7, 9, 11], family: 'minor', parent: 9 },
+  };
+  // o tom com um modo: key=D mode=dorian (o m do key=Dm não conta: quem diz a escala é o modo). null: o modo não existe
+  function withMode(key, mode) {
+    const m = MODES[mode];
+    if (!m) return null;
+    const root = key.name.split(' ')[0].replace(/m$/, '');
+    const k = parseKey(root + (m.family === 'minor' ? 'm' : ''));
+    const flats = root.includes('b') || FLAT_MAJOR.includes((k.tonic - m.parent + 12) % 12);
+    return Object.assign(k, { scale: m.scale, modeName: mode, name: `${root} ${mode}`, names: flats ? FLAT_NAMES : SHARP_NAMES });
+  }
+  const FLAT_MAJOR = [5, 10, 3, 8, 1, 6];
   const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
@@ -19,7 +41,7 @@
     const tonic = (LETTER[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12) % 12;
     const mode = m[3] ? 'minor' : 'major';
     // tons com bemol escrevem Bb, e não A#
-    const flatMajor = [5, 10, 3, 8, 1, 6], flatMinor = [2, 7, 0, 5, 10, 3];
+    const flatMajor = FLAT_MAJOR, flatMinor = [2, 7, 0, 5, 10, 3];
     const flats = m[2] === 'b' || (mode === 'major' ? flatMajor : flatMinor).includes(tonic);
     return { tonic, mode, scale: SCALES[mode], name: s, names: flats ? FLAT_NAMES : SHARP_NAMES };
   }
@@ -51,9 +73,13 @@
 
   // ---------- acordes ----------
   const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7 };
-  const QUALITY = { maj: [0, 4, 7], min: [0, 3, 7], dim: [0, 3, 6], aug: [0, 4, 8] };
-  const SUFFIX = { '': 'maj', m: 'min', min: 'min', dim: 'dim', '°': 'dim', o: 'dim', aug: 'aug', '+': 'aug' };
-  const QNAME = { maj: '', min: 'm', dim: '°', aug: '+' };
+  const QUALITY = { maj: [0, 4, 7], min: [0, 3, 7], dim: [0, 3, 6], aug: [0, 4, 8], half: [0, 3, 6, 10] };
+  const SUFFIX = { '': 'maj', m: 'min', min: 'min', dim: 'dim', '°': 'dim', o: 'dim', aug: 'aug', '+': 'aug', 'ø': 'half' };
+  const QNAME = { maj: '', min: 'm', dim: '°', aug: '+', half: 'ø' };
+  // as extensões que o grau e o nome aceitam
+  const EXT = '(maj7|sus2|sus4|add9|7b9|7#9|7b5|11|13|7|9|6)';
+  const RE_DEG = new RegExp('^([b#]?)(vii|iii|vi|iv|ii|v|i)(°|o|\\+|ø)?' + EXT + '?$', 'i');
+  const RE_NAME = new RegExp('^([A-G])([#b]?)(m(?!aj)|min|dim|°|aug|\\+|ø)?' + EXT + '?$');
 
   // as extensões mudam a tríade: 7, maj7, sus2, sus4, add9, 9, 6
   function extend(ints, quality, ext) {
@@ -66,13 +92,19 @@
     else if (ext === '6') out.push(9);
     else if (ext === 'add9') out.push(14);
     else if (ext === '9') out.push(10, 14);
+    // o 11 sem a terça no maior (ela briga com o 11); o 13 com a nona; o 7b5 do menor é o meio diminuto (m7b5)
+    else if (ext === '11') out = quality === 'maj' ? [0, 7, 10, 14, 17] : out.concat([10, 14, 17]);
+    else if (ext === '13') out.push(10, 14, 21);
+    else if (ext === '7b9') out.push(10, 13);
+    else if (ext === '7#9') out.push(10, 15);
+    else if (ext === '7b5') out = quality === 'min' ? [0, 3, 6, 10] : [0, 4, 6, 10];
     else return null;
     return out;
   }
 
   // Um acorde em grau (i, VI, bVII, V7, ii°) ou com nome (Dm, Bb, C7, Fmaj7). Devolve { root (0..11), ints, name }.
   function parseChord(key, tok) {
-    let m = /^([b#]?)(vii|iii|vi|iv|ii|v|i)(°|o|\+)?(maj7|sus2|sus4|add9|7|9|6)?$/i.exec(tok);
+    let m = RE_DEG.exec(tok);
     if (m) {
       const upper = m[2] === m[2].toUpperCase();
       if (!upper && m[2] !== m[2].toLowerCase()) return null; // mistura de maiúscula e minúscula
@@ -81,12 +113,13 @@
       let quality = upper ? 'maj' : 'min';
       if (m[3] === '°' || m[3] === 'o') quality = 'dim';
       if (m[3] === '+') quality = 'aug';
+      if (m[3] === 'ø') quality = 'half';
       const ints = extend(QUALITY[quality], quality, m[4]);
       if (!ints) return null;
       const root = (key.tonic + key.scale[deg - 1] + acc + 12) % 12;
       return { root, ints, name: key.names[root] + QNAME[quality] + (m[4] || ''), token: tok };
     }
-    m = /^([A-G])([#b]?)(m(?!aj)|min|dim|°|aug|\+)?(maj7|sus2|sus4|add9|7|9|6)?$/.exec(tok);
+    m = RE_NAME.exec(tok);
     if (m) {
       const root = (LETTER[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12) % 12;
       const quality = SUFFIX[m[3] || ''];
@@ -131,5 +164,41 @@
     return [...new Set(chord.ints)].sort((a, b) => a - b).map((i) => base + i);
   }
 
-  F.theory = { parseKey, mtof, noteName, degreeToMidi, parseNoteName, parseChord, voiceChord, chordTones };
+  // Um grau contado a partir do acorde (pattern … follow=chord): o 1 é a fundamental; o 3, o 5 e o 7 são os do
+  // acorde (a terça menor do Am, a quinta diminuta do Bm7b5); o 2, o 4 e o 6, os da escala do tom a partir da
+  // fundamental (num acorde de fora do tom, os da escala maior)
+  function chordDegreeToMidi(key, chord, deg, acc, shift, oct) {
+    const d = deg - 1, step = ((d % 7) + 7) % 7, up = Math.floor(d / 7);
+    const ints = chord.ints.map((i) => ((i % 12) + 12) % 12);
+    const has = (lo, hi) => ints.find((i) => i >= lo && i <= hi);
+    // a nota da escala do tom, step passos acima da fundamental (num acorde de fora do tom, a da escala maior)
+    const scaleIv = () => {
+      const pcs = key.scale.map((x) => (key.tonic + x) % 12), r = chord.root;
+      if (!pcs.includes(r)) return [0, 2, 4, 5, 7, 9, 11][step];
+      let k = step;
+      for (let i = 1; i <= 12; i++) if (pcs.includes((r + i) % 12) && --k === 0) return i;
+      return [0, 2, 4, 5, 7, 9, 11][step];
+    };
+    let iv;
+    if (step === 0) iv = 0;
+    else if (step === 2) iv = has(3, 4) ?? has(2, 2) ?? has(5, 5) ?? scaleIv();
+    else if (step === 4) iv = has(6, 8) ?? scaleIv();
+    else if (step === 6) iv = has(9, 11) ?? scaleIv();
+    else iv = scaleIv();
+    // a fundamental fica numa faixa de uma oitava em volta do mi da oitava (oct=2: de sol# 1 a sol 2), como no root
+    const low = 12 * (oct + 1) - 4;
+    return low + (((chord.root - low) % 12) + 12) % 12 + iv + 12 * up + acc + 12 * shift;
+  }
+
+  // A nota movida steps graus na escala do tom (play tema up=2): a nota de fora da escala anda junto com a da
+  // escala logo abaixo dela
+  function shiftInScale(key, midi, steps) {
+    const sc = key.scale, rel = (((midi - key.tonic) % 12) + 12) % 12, base = midi - rel;
+    let i = sc.length - 1;
+    while (i > 0 && sc[i] > rel) i--;
+    const j = i + steps, n = sc.length;
+    return base + 12 * Math.floor(j / n) + sc[((j % n) + n) % n] + (rel - sc[i]);
+  }
+
+  F.theory = { parseKey, withMode, MODES, mtof, noteName, degreeToMidi, chordDegreeToMidi, shiftInScale, parseNoteName, parseChord, voiceChord, chordTones };
 })(globalThis.Ferret = globalThis.Ferret || {});

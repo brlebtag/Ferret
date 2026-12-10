@@ -20,7 +20,8 @@ uso:
   ferret musica.ferret -o trilha.wav   grava trilha.wav (e trilha_loop.wav)
   ferret musica.ferret -o trilha.ogg   o mesmo em OGG (ou .mp3), pelo ffmpeg
   ferret musica.ferret -o godot/trilha.tres   a música do jogo, para o Godot 4: um OGG por trecho (um por camada,
-                                       com layer), em fila, que o jogo troca no compasso; e os efeitos, com o
+                                       com layer), em fila, que o jogo troca no compasso (cada trecho no
+                                       andamento da sua seção); e os efeitos, com o
                                        sorteio das versões (AudioStreamRandomizer)
   ferret godot/trilha.tres --godot-check   o Godot abre a música e diz como entendeu; com --ouvir, toca e compara
   ferret musica.ferret --check         só confere: lê, calcula o som e mostra os avisos (não grava nada)
@@ -139,13 +140,16 @@ function writeGame(score, m, tres, ffmpeg, o) {
     if (o.godotCheck) { console.error('ferret: o --godot-check confere a música do jogo, e este arquivo só tem efeitos'); return 2; }
     return o.finish(0);
   }
-  o.doc.godot = { tres, clips: r.clips.map((c) => ({ name: c.name, section: c.section, bars: c.bars })), queue: r.entries.map((e) => ({ name: e.name, clip: e.clip, next: e.next })), layers: r.layers, bpm: r.bpm, barBeats: r.barBeats, files: r.files };
+  o.doc.godot = { tres, clips: r.clips.map((c) => Object.assign({ name: c.name, section: c.section, bars: c.bars }, c.tempo ? { tempo: c.tempo[0] === c.tempo[1] ? c.tempo[0] : `${c.tempo[0]}>${c.tempo[1]}` } : {})), queue: r.entries.map((e) => ({ name: e.name, clip: e.clip, next: e.next })), layers: r.layers, bpm: r.bpm, barBeats: r.barBeats, files: r.files };
   if (!o.quiet) {
     const q = r.entries.map((e) => e.name), back = r.entries[r.entries.length - 1].next;
     o.say(`${tres}: a música do jogo, ${r.clips.length} trecho${r.clips.length > 1 ? 's' : ''}, a ${fmt(r.bpm, Number.isInteger(r.bpm) ? 0 : 2)} batidas por minuto — calculado em ${fmt(secs)} s`);
     o.say(`  a fila: ${q.join(' → ')}${back >= 0 ? ` → ${r.entries[back].name}, o loop` : ', e para'}`);
     if (r.copies > 1) o.say(`  as cópias (${r.entries.filter((e) => e.copy > 1).map((e) => e.name).join(', ')}) têm o mesmo som: com elas, o Godot não corta a cauda de um trecho quando a fila volta para ele`);
     if (!r.chainOk) o.say(`  AVISO: a cauda de algum trecho do loop é mais longa que a volta, e o Godot vai cortá-la. Aumente as seções do loop`);
+    const own = r.clips.filter((c) => c.tempo && c.tempo[0] === c.tempo[1]), ramp = r.clips.filter((c) => c.tempo && c.tempo[0] !== c.tempo[1]);
+    if (own.length) o.say(`  andamento próprio: ${own.map((c) => `${c.name} a ${fmt(c.bpm, Number.isInteger(c.bpm) ? 0 : 2)}`).join(', ')} (cada trecho troca no compasso dele)`);
+    if (ramp.length) o.say(`  AVISO: ${ramp.map((c) => `${c.name} (tempo=${c.tempo[0]}>${c.tempo[1]})`).join(', ')}: o andamento muda aos poucos, e o Godot conta os compassos com um andamento só. A fila emenda no fim do trecho, mas trecho() e camada() no meio dele não caem no compasso. Para trocar no meio, use um andamento só na seção (tempo=80)`);
     if (r.layers) o.say(`  camadas: ${r.layers.map((l) => `${l.name} (${l.insts.join(', ')})${l.off ? ', começa calada' : ''}`).join('; ')}`);
     o.say(`  ${r.files.length} OGG${r.files.length > 1 ? 's' : ''} com o .import ao lado (${r.files[0].file}…), e o ferret_musica.gd, para usar no jogo`);
     for (const e of r.efeitos) o.say(`  ${e.godot}: ${e.kind === 'sfx' ? `o efeito ${e.name}${e.files.length > 1 ? `, que sorteia uma de ${e.files.length} versões` : ''}` : `o toque ${e.name} (no jogo: toque("${e.name}"))`}`);
@@ -381,13 +385,13 @@ function main(argv) {
   doc.wav = {
     path: wavPath, songSec: res.songSec, tailSec: res.tailSec, lufs: m.lufs, peak: m.peak,
     tempo: score.song.tempo, meter: score.song.meter.join('/'), bars: score.bars.length, barSec: Number((score.barWn * wn).toFixed(6)),
-    sections: score.sections.map((x) => ({ name: x.name, bar: Math.round(x.start / score.barWn) + 1, bars: x.bars, sec: Number((x.start * wn).toFixed(6)) })),
+    sections: score.sections.map((x) => Object.assign({ name: x.name, bar: (score.tempoMap ? F.lang.barAt(score, x.start) : Math.round(x.start / score.barWn)) + 1, bars: x.bars, sec: Number((x.start * wn).toFixed(6)) }, x.tempo ? { tempo: x.tempo[0] === x.tempo[1] ? x.tempo[0] : `${x.tempo[0]}>${x.tempo[1]}` } : {})),
   };
   if (!quiet) say(`${wavPath}: ${fmt(res.songSec + res.tailSec)} s (${fmt(res.songSec)} s de música + ${fmt(res.tailSec)} s de cauda), ${fmt(m.lufs)} LUFS, pico ${fmt(m.peak)} dBFS — calculado em ${fmt(secs)} s`);
   if (res.loop) {
     const lp = wavPath.replace(/(\.(wav|ogg|mp3))?$/i, `_loop.${kind}`);
     if (!write(lp, res.loop.L, res.loop.R)) return 1;
-    const bar = Math.round(score.loopStart / score.barWn) + 1;
+    const bar = (score.tempoMap ? F.lang.barAt(score, score.loopStart) : Math.round(score.loopStart / score.barWn)) + 1;
     doc.loop = { path: lp, sec: res.loop.loopSec, fromBar: bar, seamOk: res.loop.seam.ok };
     if (!quiet) say(`${lp}: ${fmt(res.loop.loopSec)} s (do compasso ${bar} ao fim), ${res.loop.seam.ok ? 'sem estalo na emenda' : 'PODE ESTALAR NA EMENDA (veja --check)'}`);
   }

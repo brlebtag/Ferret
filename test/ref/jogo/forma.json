@@ -1,0 +1,14 @@
+{
+ "queue": [
+  "a",
+  "b",
+  "c",
+  "fim"
+ ],
+ "sound": {
+  "forma_a.ogg": "e1831a1c4a84ab26c03c9fdc2d9f4fee",
+  "forma_b.ogg": "1601d63ae71c499eeb46d93c2b3fbd1f",
+  "forma_c.ogg": "3b26408aa5a56ba60af00ebb28dce0ea",
+  "forma_fim.ogg": "bbc6f635c3fc7712a45f1ca05d89f4a2"
+ }
+}

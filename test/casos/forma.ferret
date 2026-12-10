@@ -1,0 +1,35 @@
+# A harmonia e a forma: o modo (ré dórico), os acordes novos (13, 7b9, m7b5), o baixo que anda (walk), o violão
+# dedilhado (strum, também num ritmo), o acorde num ritmo com o - que segura, o tema mais alto (up=2), o baixo que
+# segue o acorde (follow=chord), uma seção em outro tom e outro andamento, e a última freando (tempo=96>72).
+# Os trechos do jogo somados dão a música (test/jogo.js), e o loop emenda.
+song tempo=120 key=D mode=dorian seed=3
+inst baixo  bass
+inst violao pluck vol=-4
+inst piano  keys vol=-6
+inst flauta lead vol=-4
+inst bumbo  kick
+chords jazz : ii7 V13 Imaj7 VI7b9
+chords meio : iiø V7#9 i11 i
+pattern tema step=1/8 oct=5
+  flauta : 1 2 3 5 - 3 2 1 | 5 - - - . . . . | 4 3 2 1 - 7, 1 2 | 3 - - - . . . .
+pattern linha step=1/4 oct=2 follow=chord
+  baixo : 1 5 1' 5
+pattern pulso
+  bumbo : x . . . x . . . x . . . x . . .
+section a bars=4 chords=jazz
+  baixo  : walk 1/4
+  violao : strum 1/4
+  play tema pulso
+section b bars=4 chords=jazz key=E tempo=100
+  piano  : chord x . . x - . x . | . . x . . x - -
+  play linha pulso
+  play tema up=2
+section c bars=4 chords=meio
+  baixo  : root x . . x . . x .
+  violao : strum x . x x . x . x
+  play tema up=-1 pulso
+section fim bars=4 chords=jazz tempo=96>72
+  violao : strum 1/2
+  baixo  : walk 1/4
+  play tema
+arrange a b c fim loop=b

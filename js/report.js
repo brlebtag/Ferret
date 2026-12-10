@@ -22,6 +22,8 @@
   }
 
   const barSec = (score) => score.barWn * 240 / score.song.tempo;
+  // o compasso (do 0) em que começa uma seção ou o loop; com tempo= nas seções, pela tabela dos compassos
+  const barOf = (score, t) => (score.tempoMap ? F.lang.barAt(score, t) : Math.round(t / score.barWn));
   const sampleOf = (score, out, sec) => Math.round(sec * out.sr);
   const barsText = (a, b) => (a === b ? `compasso ${a}` : `compassos ${a} a ${b}`);
 
@@ -58,12 +60,13 @@
       limiterDb: out.master.limiterDb, loop: null, sections: [], insts: [],
     };
     if (out.loop) {
-      const lb = Math.round(score.loopStart / score.barWn);
+      const lb = barOf(score, score.loopStart);
       d.loop = { bar: lb + 1, section: bars[lb].section, sec: out.loop.loopSec, seamOk: out.loop.seam.ok };
     }
     for (const s of score.sections) {
-      const b0 = Math.round(s.start / score.barWn);
-      const a = sampleOf(score, out, s.start * 240 / song.tempo), b = a + sampleOf(score, out, s.bars * barSec(score));
+      const b0 = barOf(score, s.start);
+      const a = sampleOf(score, out, s.start * 240 / song.tempo);
+      const b = score.tempoMap ? sampleOf(score, out, s.end * 240 / song.tempo) : a + sampleOf(score, out, s.bars * barSec(score));
       d.sections.push({ name: s.name, from: b0 + 1, to: b0 + s.bars, chords: bars.slice(b0, b0 + s.bars).map((x) => x.chord || ''), lufs: A.sliceLufs(out.L, out.R, out.sr, a, b) });
     }
     for (const n in insts) {
@@ -114,13 +117,14 @@
       tw = where.sec;
       if (tw < 0) return { error: 'o tempo começa em 0:00' };
       if (tw >= out.songSec) return { tail: true, sec: tw, songSec: out.songSec, tailSec: out.tailSec, bars: bars.length };
-      bi = Math.min(bars.length - 1, Math.floor(tw / bs + 1e-9));
+      bi = Math.min(bars.length - 1, score.tempoMap ? F.lang.barAt(score, tw * song.tempo / 240) : Math.floor(tw / bs + 1e-9));
     }
-    const bar = bars[bi], a = bi * bs, b = a + bs;
+    const bar = bars[bi];
+    const a = score.tempoMap ? F.lang.barStart(score, bi) * 240 / song.tempo : bi * bs, b = score.tempoMap ? F.lang.barStart(score, bi + 1) * 240 / song.tempo : a + bs;
     const secs = score.sections.filter((s) => s.name === bar.section);
     const d = {
       bar: bi + 1, bars: bars.length, section: bar.section,
-      occurrence: secs.length > 1 ? secs.findIndex((s) => bi >= Math.round(s.start / score.barWn) && bi < Math.round(s.start / score.barWn) + s.bars) + 1 : null,
+      occurrence: secs.length > 1 ? secs.findIndex((s) => bi >= barOf(score, s.start) && bi < barOf(score, s.start) + s.bars) + 1 : null,
       chord: bar.chord || '', from: a, to: b,
     };
     // o volume ali e quem soa mais
@@ -136,17 +140,17 @@
         if (!sounding.has(e.inst)) sounding.set(e.inst, []);
         sounding.get(e.inst).push(e.midi === null ? 'x' : noteName(song.key, e.midi));
       }
-      d.at = { sec: tw, beat: Math.floor((tw / bs - bi) * score.barWn / beatWn + 1e-9) + 1, sounding: [...sounding].map(([inst, notes]) => ({ inst, notes })) };
+      d.at = { sec: tw, beat: Math.floor((score.tempoMap ? (tw - a) / (b - a) : tw / bs - bi) * score.barWn / beatWn + 1e-9) + 1, sounding: [...sounding].map(([inst, notes]) => ({ inst, notes })) };
     }
     // o timbre que uma seção muda neste compasso (cut=400>4000): de quanto a quanto ele vai aqui
-    const AV = F.lang.autoValue, w0 = bi * score.barWn, w1 = (bi + 1) * score.barWn;
+    const AV = F.lang.autoValue, w0 = F.lang.barStart(score, bi), w1 = F.lang.barStart(score, bi + 1);
     const tone = (score.autos || []).filter((a) => a.t0 < w1 - 1e-9 && a.t1 > w0 + 1e-9).map((a) => ({
       line: a.line, inst: a.inst, key: a.key, written: a.a === a.b ? numTxt(a.a) : `${numTxt(a.a)}>${numTxt(a.b)}`,
       from: AV(a, (w0 - a.t0) / (a.t1 - a.t0)), to: AV(a, (w1 - a.t0) / (a.t1 - a.t0)),
     }));
     if (tone.length) d.tone = tone;
     // as linhas que tocam no compasso: as notas em ordem, as que começam juntas unidas por +
-    d.lines = playingLines(score, text, bi * score.barWn, (bi + 1) * score.barWn).map((g) => {
+    d.lines = playingLines(score, text, w0, w1).map((g) => {
       const l = { line: g.line, src: g.src, inst: g.inst, pattern: g.pattern, play: g.play, drum: g.drum, count: g.evs.length };
       if (!g.drum) {
         const onsets = [];
@@ -230,7 +234,7 @@
     const gn = group(nw.events), go = group(old.events);
     const per = new Map(); // "compasso|inst" -> { bar, inst, lines, oldLines, more, less, swaps, durs }
     const slot = (e, sc) => {
-      const bar = Math.floor(e.t / sc.barWn + 1e-9) + 1;
+      const bar = F.lang.barAt(sc, e.t) + 1;
       const k = `${String(bar).padStart(5, '0')}|${e.inst}`;
       if (!per.has(k)) per.set(k, { bar, inst: e.inst, lines: new Set(), oldLines: new Set(), more: 0, less: 0, swaps: [], durs: 0 });
       return per.get(k);
@@ -265,9 +269,9 @@
     const tone = [];
     for (const [k, a] of aN) {
       const o = aO.get(k);
-      if (!o || o.a !== a.a || o.b !== a.b) tone.push({ bar: Math.floor(a.t0 / nw.barWn + 1e-9) + 1, inst: a.inst, key: a.key, line: a.line, was: o ? wr(o) : null, now: wr(a) });
+      if (!o || o.a !== a.a || o.b !== a.b) tone.push({ bar: F.lang.barAt(nw, a.t0) + 1, inst: a.inst, key: a.key, line: a.line, was: o ? wr(o) : null, now: wr(a) });
     }
-    for (const [k, o] of aO) if (!aN.has(k)) tone.push({ bar: Math.floor(o.t0 / old.barWn + 1e-9) + 1, inst: o.inst, key: o.key, line: null, was: wr(o), now: null });
+    for (const [k, o] of aO) if (!aN.has(k)) tone.push({ bar: F.lang.barAt(old, o.t0) + 1, inst: o.inst, key: o.key, line: null, was: wr(o), now: null });
     tone.sort((x, y) => x.bar - y.bar || (x.inst < y.inst ? -1 : 1));
     if (tone.length) d.tone = tone;
 
@@ -375,11 +379,12 @@
       };
       if (t.kind === 'note') { it.done = t.done; it.doneText = t.doneText; } else it.answer = t.answer;
       if (t.from > nb) { it.beyond = true; return it; }
-      const last = Math.min(t.to, nb), a = sampleOf(score, out, (t.from - 1) * bs), b = sampleOf(score, out, last * bs);
+      const last = Math.min(t.to, nb), sec = (i) => (score.tempoMap ? F.lang.barStart(score, i) * 240 / score.song.tempo : i * bs);
+      const a = sampleOf(score, out, sec(t.from - 1)), b = sampleOf(score, out, sec(last));
       it.lufs = A.sliceLufs(out.L, out.R, out.sr, a, b);
       it.insts = loudest(score, out, a, b);
-      it.lines = playingLines(score, text, (t.from - 1) * score.barWn, last * score.barWn).map((g) => {
-        const bars = g.evs.map((e) => Math.floor(e.t / score.barWn + 1e-9) + 1);
+      it.lines = playingLines(score, text, F.lang.barStart(score, t.from - 1), F.lang.barStart(score, last)).map((g) => {
+        const bars = g.evs.map((e) => F.lang.barAt(score, e.t) + 1);
         return { line: g.line, src: g.src, inst: g.inst, pattern: g.pattern, play: g.play, drum: g.drum, count: g.evs.length, from: Math.min(...bars), to: Math.max(...bars) };
       });
       return it;

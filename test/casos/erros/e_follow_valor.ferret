@@ -1,0 +1,9 @@
+# espera: e_follow_valor.ferret:4:30 erro: follow=key: o valor é chord (follow=chord: os graus seguem o acorde de cada compasso)
+song key=C
+inst baixo bass
+pattern linha step=1/4 oct=2 follow=key
+  baixo : 1 5 1' 5
+chords c : I V
+section a bars=2 chords=c
+  play linha
+arrange a

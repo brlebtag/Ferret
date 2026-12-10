@@ -1,0 +1,7 @@
+# espera: e_ritmo_passo.ferret:6:22 erro: "5" no ritmo do strum: use x (toca), X (forte), - (segura) ou . (espera). Ex.: strum x . . x . . x .
+song key=C
+inst violao pluck
+chords c : I V
+section a bars=2 chords=c
+  violao : strum x . 5 x
+arrange a

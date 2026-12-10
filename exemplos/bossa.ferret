@@ -1,0 +1,35 @@
+# Bossa: o violão no ritmo da bossa, o baixo que segue o acorde e os acordes com tensão
+# O violão toca o acorde de cada compasso no ritmo escrito (chord x . . x …); o baixo toca a fundamental e a
+# quinta de cada acorde (follow=chord), com a quinta adiantada. O V13 e o VI7b9 dão a cor do jazz.
+song tempo=136 key=C seed=6 room=1.4
+
+inst violao pluck decay=1.2 bright=0.35 reverb=0.25 vol=-4
+inst vibra  bell  decay=1.4 bright=0.25 reverb=0.35 vol=-7
+inst baixo  bass  cut=300 env=0.6 drive=1 sub=0.7 release=0.15 vol=-4
+inst bumbo  kick  tune=55 decay=0.25 vol=-10
+inst aro    snare tune=420 decay=0.03 tone=0.9 vol=-12
+inst ganza  shaker decay=0.06 tone=0.7 vol=-12
+
+chords bossa : ii7 V13 Imaj7 VI7b9 | IVmaj7 iv6 iii7 VI7b9
+
+pattern batida
+  bumbo : x . . . . . x . x . . . . . x . | x . . . . . x . x . . . . . x .
+  aro   : x . . x . . x . . . x . . x . . | . . x . . x . . . . . . . . . .
+  ganza : x x x x x x x x x x x x x x x x | x x x x x x x x x x x x x x x x  vel=0.15..0.35
+
+# os graus contam a partir do acorde: o 1 é a fundamental, o 5 é a quinta dele
+pattern baixo step=1/8 oct=2 gate=0.9 follow=chord
+  baixo : 1 - - 5 5 - - .
+
+pattern tema step=1/8 oct=5
+  vibra : . 6 - 5 4 - 3 - | 2 - - . . 4 3 2 | 3 - - - 7, - 1 - | . 6 - 7 5 - 3 - | 6 - - 5 3 - - . | 6b - - 5 4 - - . | 5 - - 3 2 - 1 - | 3 - - - - - . .
+
+section intro bars=8 chords=bossa
+  violao : chord x . . x . . x . . . x . x . . . vel=0.35..0.55
+  play batida
+
+section a bars=8 chords=bossa
+  violao : chord x . . x . . x . . . x . x . . . vel=0.35..0.55
+  play baixo batida tema
+
+arrange intro a loop=a

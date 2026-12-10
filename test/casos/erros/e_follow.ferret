@@ -1,0 +1,8 @@
+# espera: e_follow.ferret:7:8 erro: o pattern linha segue o acorde (follow=chord), e a seção a não tem chords=
+song key=C
+inst baixo bass
+pattern linha step=1/4 oct=2 follow=chord
+  baixo : 1 5 1' 5
+section a bars=1
+  play linha
+arrange a

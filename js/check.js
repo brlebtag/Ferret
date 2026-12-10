@@ -17,7 +17,7 @@
     const { file, insts, song } = score;
     const warn = (line, col, text, extra) => warnings.push(Object.assign({ file, line, col, text, message: `${file}:${line}:${col} aviso: ${text}` }, extra));
     const secPerWn = 240 / song.tempo;
-    const barAt = (sec) => Math.floor(sec / secPerWn / score.barWn + 1e-9) + 1;
+    const barAt = (sec) => (score.tempoMap ? F.lang.barAt(score, sec / secPerWn) : Math.floor(sec / secPerWn / score.barWn + 1e-9)) + 1;
 
     // instrumento que mal se ouve
     if (out.stemLufs) {

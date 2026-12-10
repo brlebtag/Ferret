@@ -138,7 +138,7 @@
     const names = Object.keys(an.insts);
     const playsIn = {};
     for (const n of names) playsIn[n] = new Set();
-    for (const e of score.events) playsIn[e.inst].add(Math.floor(e.t / score.barWn + 1e-9));
+    for (const e of score.events) playsIn[e.inst].add(F.lang.barAt(score, e.t));
     const found = [];
     for (const v of names) {
       if (score.insts[v].drum) continue;

@@ -169,4 +169,62 @@ arrange a
 
 Na folha de conferência, o duck ganha uma faixa: o volume do instrumento descendo a cada bumbo. O exemplo **Ambiente**, na página, usa o eco e o chorus numa música calma.
 
-**Próximo:** a referência tem cada opção do [balanço e do ritmo](referencia.md#o-balanço-e-o-ritmo), do [timbre numa seção](referencia.md#o-timbre-numa-seção) e dos [instrumentos](referencia.md#inst-os-instrumentos), com a mesa de efeitos.
+## A harmonia e a forma: a bossa e o jazz
+
+Na bossa, o violão toca o acorde num ritmo que não é reto, e o baixo toca a fundamental e a quinta de cada acorde, com a quinta um pouco adiantada. Em vez de escrever nota por nota, acorde por acorde, o gerador ganha o ritmo e o pattern segue o acorde:
+
+```ferret
+# Bossa: o violão no ritmo, o baixo que segue o acorde e os acordes do jazz
+song tempo=136 key=C seed=6 room=1.4
+inst violao pluck decay=1.2 bright=0.35 vol=-4
+inst baixo  bass cut=300 env=0.6 sub=0.7 vol=-4
+inst ganza  shaker decay=0.06 vol=-12
+chords bossa : ii7 V13 Imaj7 VI7b9
+pattern baixo step=1/8 oct=2 follow=chord
+  baixo : 1 - - 5 5 - - .
+pattern ganza
+  ganza : x x x x x x x x x x x x x x x x  vel=0.15..0.35
+section a bars=4 chords=bossa
+  violao : chord x . . x . . x . . . x . x . . . vel=0.35..0.55
+  play baixo ganza
+arrange a
+```
+
+- **`chord x . . x . . x . . . x . x . . .`** toca o acorde de cada compasso no ritmo escrito: `x` toca, `-` segura, `.` espera. Dezesseis passos num compasso de 4/4 são semicolcheias. O ritmo vale também no `strum` e no `root`.
+- **`follow=chord`** faz os graus do pattern contarem a partir do acorde: o `1` é a fundamental e o `5` é a quinta, em qualquer acorde. A linha de baixo é escrita uma vez só.
+- **`V13`** e **`VI7b9`** são os acordes com tensão do jazz. Também valem `11`, `7#9` e `m7b5` (o meio diminuto, `ø`).
+
+No jazz, o baixo anda: uma nota por tempo, e a última chega no acorde seguinte. O violão dedilha. E uma música pode mudar de tom e de andamento no meio:
+
+```ferret
+# Jazz em ré dórico: o baixo que anda, o violão dedilhado, o tema que sobe e o fim que freia
+song tempo=120 key=D mode=dorian
+inst baixo  bass
+inst violao pluck vol=-4
+inst flauta lead vol=-6
+chords jazz : ii7 V13 Imaj7 VI7b9
+pattern tema step=1/8 oct=5
+  flauta : 1 2 3 5 - 3 2 1 | 5 - - - . . . .
+section a bars=4 chords=jazz
+  baixo  : walk 1/4
+  violao : strum 1/4
+  play tema
+section b bars=4 chords=jazz key=E
+  baixo  : walk 1/4
+  violao : strum x . x x . x . x
+  play tema up=2
+section fim bars=4 chords=jazz tempo=120>80
+  baixo  : walk 1/4
+  violao : strum 1/2
+  play tema
+arrange a b fim
+```
+
+- **`mode=dorian`** troca a escala: o ré dórico é o ré menor com o 6 maior (o si natural). Os outros modos são `phrygian`, `lydian`, `mixolydian`, `locrian`, e as menores `harmonic` e `melodic`.
+- **`walk 1/4`** é o baixo que anda: sobe pelas notas do acorde e chega meio tom ao lado da fundamental do acorde seguinte. **`strum 1/4`** dedilha o acorde, uma nota logo atrás da outra, e de cima para baixo no contratempo.
+- **`play tema up=2`** toca o tema dois graus acima, sem copiar o pattern (`up=-2`, abaixo).
+- **`key=E`** numa seção muda o tom só nela; **`tempo=120>80`** faz o fim frear. Na folha, os compassos lentos ficam mais largos.
+
+O exemplo **Bossa**, na página, tem a batida inteira e o tema na caixinha.
+
+**Próximo:** a referência tem cada opção do [balanço e do ritmo](referencia.md#o-balanço-e-o-ritmo), do [timbre numa seção](referencia.md#o-timbre-numa-seção), do [tom e do andamento de uma seção](referencia.md#o-tom-e-o-andamento-de-uma-seção) e dos [instrumentos](referencia.md#inst-os-instrumentos), com a mesa de efeitos.

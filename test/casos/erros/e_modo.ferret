@@ -1,0 +1,7 @@
+# espera: e_modo.ferret:2:12 erro: mode=blues: não conheço esse modo. Use major, minor, dorian, phrygian, lydian, mixolydian, locrian, harmonic, melodic
+song key=D mode=blues
+inst harpa pluck
+chords c : i iv
+section a bars=2 chords=c
+  harpa : chord hold
+arrange a

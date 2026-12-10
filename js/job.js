@@ -63,8 +63,10 @@
         master: { lufs: m.lufs, peak: m.peak, limiterDb: m.limiterDb, gainDb: m.gainDb },
         warnings: score.warnings.map(plain),
         tempo: score.song.tempo, barWn: score.barWn, totalWn: score.totalWn, loopStart: score.loopStart, hasLoop: score.loopStart !== null,
-        bars: score.bars.map((b) => ({ start: b.start, chord: b.chord, section: b.section })),
-        sections: score.sections.map((s) => ({ name: s.name, start: s.start, bars: s.bars, line: s.line })),
+        // com tempo= nas seções, os compassos têm tamanhos diferentes: a página conta pela tabela (F.lang.barAt)
+        tempoMap: score.tempoMap,
+        bars: score.bars.map((b) => Object.assign({ start: b.start, chord: b.chord, section: b.section }, b.len !== undefined ? { len: b.len } : {})),
+        sections: score.sections.map((s) => Object.assign({ name: s.name, start: s.start, bars: s.bars, line: s.line }, s.end !== undefined ? { end: s.end } : {})),
         insts: names.map((n) => ({ name: n, type: score.insts[n].type, line: score.insts[n].line, drum: !!score.insts[n].drum })),
         events: score.events.map((e) => ({ inst: e.inst, t: e.t, dur: e.dur, midi: e.midi, vel: e.vel, line: e.line, col: e.col || 0, play: e.play || 0, pattern: e.pattern || '' })),
       };

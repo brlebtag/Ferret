@@ -297,6 +297,21 @@
     }
     // o balanço e o tempo solto de uma linha: own são as opções dela (as do pattern e as da linha, ou as do gerador);
     // step, o passo dela. Escrito na linha (ou no pattern), o balanço vale na grade do passo dela; no song, na de 1/16
+    // key= e mode=: o tom (Dm, F#) e o modo (dorian…); só o mode= usa a nota do tom de base
+    function readKey(opts, ln, base) {
+      let k = base;
+      if (opts.key !== undefined) {
+        k = T.parseKey(opts.key);
+        if (!k) fail(ln, opts['@key'], `key=${opts.key}: não conheço esse tom. Use Dm (ré menor), D (ré maior), F#m, Bb…`);
+      }
+      if (opts.mode !== undefined) {
+        const m = T.withMode(k, opts.mode);
+        if (!m) fail(ln, opts['@mode'], `mode=${opts.mode}: não conheço esse modo. Use ${Object.keys(T.MODES).filter((x) => x !== 'ionian' && x !== 'aeolian').join(', ')}`);
+        k = m;
+      }
+      return k;
+    }
+
     function feelOf(own, step) {
       let amt = song.swing, grid = song.swingStep;
       if (own.swing !== undefined) { amt = Number(own.swing); grid = step; }
@@ -334,13 +349,14 @@
           const cs = colonSplit(ws);
           if (!cs) fail(ln, ws[0].col, `no ${block.kind} ${block.name}, cada linha é "instrumento : passos". Ex.: bumbo : x . . . x . . .`);
           const nm = cs.name.w.replace(/:$/, '');
-          const { rest, opts } = splitOpts(cs.after, ln, ['step', 'oct', 'vel', 'gate'].concat(FEEL));
+          const { rest, opts } = splitOpts(cs.after, ln, ['step', 'oct', 'vel', 'gate'].concat(block.kind === 'pattern' ? ['follow'] : [], FEEL));
           checkFeel(opts, ln);
           block.tracks.push({ inst: nm, instCol: cs.name.col, steps: rest, opts, line: ln });
         } else {
           if (ws[0].w === 'play') {
-            const { rest, opts } = splitOpts(ws.slice(1), ln, ['vel']);
+            const { rest, opts } = splitOpts(ws.slice(1), ln, ['vel', 'up']);
             if (!rest.length) fail(ln, ws[0].col, 'play sem pattern. Ex.: play batida tema');
+            if (opts.up !== undefined && !(/^[+-]?\d+$/.test(opts.up) && Math.abs(Number(opts.up)) <= 21)) fail(ln, opts['@up'], `up=${opts.up}: use um número inteiro de graus, como up=2 (o tema dois graus acima) ou up=-3 (três abaixo)`);
             block.items.push({ kind: 'play', pats: rest, opts, line: ln });
             continue;
           }
@@ -359,7 +375,7 @@
       block = null;
       const cmd = ws[0].w;
       if (cmd === 'song') {
-        const { rest, opts } = splitOpts(ws.slice(1), ln, ['tempo', 'key', 'meter', 'seed', 'target', 'room', 'tape', 'vinyl'].concat(FEEL));
+        const { rest, opts } = splitOpts(ws.slice(1), ln, ['tempo', 'key', 'mode', 'meter', 'seed', 'target', 'room', 'tape', 'vinyl'].concat(FEEL));
         checkFeel(opts, ln);
         if (opts.swing !== undefined) song.swing = Number(opts.swing);
         if (opts['swing.step'] !== undefined) song.swingStep = fraction(opts['swing.step']);
@@ -367,10 +383,7 @@
         if (rest.length) warn(ln, rest[0].col, `"${rest[0].w}" sobrando no song; as opções são nome=valor`);
         song.tempo = num(opts, 'tempo', 100, ln);
         if (song.tempo < 20 || song.tempo > 400) fail(ln, opts['@tempo'], `tempo=${song.tempo} fora da faixa (20 a 400 batidas por minuto)`);
-        if (opts.key !== undefined) {
-          song.key = T.parseKey(opts.key);
-          if (!song.key) fail(ln, opts['@key'], `key=${opts.key}: não conheço esse tom. Use Dm (ré menor), D (ré maior), F#m, Bb…`);
-        }
+        song.key = readKey(opts, ln, song.key);
         if (opts.meter !== undefined) {
           const m = /^(\d+)\/(\d+)$/.exec(opts.meter);
           if (!m || !(Number(m[1]) > 0) || ![1, 2, 4, 8, 16].includes(Number(m[2]))) fail(ln, opts['@meter'], `meter=${opts.meter}: use a fórmula de compasso, como 4/4, 3/4 ou 6/8`);
@@ -435,20 +448,28 @@
           list.push(c);
         }
         if (!list.length) fail(ln, ws[0].col, `chords ${name} sem acordes`);
-        chords[name] = { name, list, line: ln, col: cs.name.col };
+        chords[name] = { name, list, toks: cs.after, line: ln, col: cs.name.col };
       } else if (cmd === 'pattern') {
         if (ws.length < 2) fail(ln, ws[0].col, 'pattern precisa de nome. Ex.: pattern batida');
         const name = ws[1].w;
         // uma versão: pattern tema:b (o choose escolhe qual toca)
         if (name.includes(':') && !/^[^:]+:[a-z0-9]+$/i.test(name)) fail(ln, ws[1].col, `${name}: o nome de uma versão é o do pattern, dois-pontos e uma letra ou número. Ex.: pattern tema:b`);
-        const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate'].concat(FEEL));
+        const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate', 'follow'].concat(FEEL));
         checkFeel(opts, ln);
         block = { kind: 'pattern', name, opts, tracks: [], line: ln, col: ws[1].col };
         patterns[block.name] = block;
       } else if (cmd === 'section') {
         if (ws.length < 2) fail(ln, ws[0].col, 'section precisa de nome. Ex.: section a bars=8 chords=verso');
-        const { opts } = splitOpts(ws.slice(2), ln, ['bars', 'chords']);
+        const { opts } = splitOpts(ws.slice(2), ln, ['bars', 'chords', 'key', 'mode', 'tempo']);
         block = { kind: 'section', name: ws[1].w, opts, items: [], line: ln, col: ws[1].col };
+        // outro tom só nesta seção (key=E, mode=lydian); o mode= sozinho usa a nota do tom da música
+        if (opts.key !== undefined || opts.mode !== undefined) block.key = readKey(opts, ln, song.key);
+        // outro andamento só nesta seção (tempo=96), ou um que muda ao longo dela (tempo=96>70)
+        if (opts.tempo !== undefined) {
+          const p = String(opts.tempo).split('>').map(Number);
+          if (p.length > 2 || p.some((v) => !(v >= 20 && v <= 400))) fail(ln, opts['@tempo'], `tempo=${opts.tempo}: use um andamento de 20 a 400 (tempo=96), ou dois, de um ao outro ao longo da seção (tempo=96>70)`);
+          block.tempo = [p[0], p[p.length - 1]];
+        }
         sections[block.name] = block;
       } else if (cmd === 'arrange') {
         const { rest, opts } = splitOpts(ws.slice(1), ln, ['loop']);
@@ -593,7 +614,7 @@
       const ck = `${p.kind}:${p.name}`, free = p.kind === 'stinger';
       if (patCache[ck]) return patCache[ck];
       const notes = [];
-      let length = 0;
+      let length = 0, followed = false;
       for (const tr of p.tracks) {
         const inst = insts[tr.inst];
         if (!inst) fail(tr.line, tr.instCol, `o instrumento ${tr.inst} não existe. Crie com: inst ${tr.inst} pluck`);
@@ -603,6 +624,11 @@
         const spb = barWn / step;
         if (Math.abs(spb - Math.round(spb)) > 1e-9) fail(tr.line, tr.instCol, `step=${o.step} não divide o compasso ${mNum}/${mDen}`);
         const oct = o.oct !== undefined ? Number(o.oct) : 4;
+        // follow=chord: os graus contam a partir do acorde de cada compasso (o 1 é a fundamental, o 3 e o 5 são os dele)
+        if (o.follow !== undefined && o.follow !== 'chord') fail(tr.opts.follow !== undefined ? tr.line : p.line, tr.opts.follow !== undefined ? tr.opts['@follow'] : p.opts['@follow'], `follow=${o.follow}: o valor é chord (follow=chord: os graus seguem o acorde de cada compasso)`);
+        if (tr.opts.follow !== undefined && inst.drum) fail(tr.line, tr.opts['@follow'], `follow=chord é para as notas, e ${tr.inst} é bateria`);
+        const follow = !free && !inst.drum && o.follow === 'chord';
+        if (follow) followed = true;
         const vel = velOpt(o, tr.line, 0.8);
         // gate=: quanto da duração escrita a nota soa (sem ele, soa inteira, como sempre)
         const gate = o.gate !== undefined ? num(o, 'gate', 1, tr.line) : 1;
@@ -685,6 +711,8 @@
           } else midi = T.parseNoteName(w);
           if (midi === null) fail(tr.line, s.col, `"${s.w}" não é um passo. Use um grau (5, 7#, 3', 7,), uma nota (A4), - (segura) ou . (pausa)`);
           cur = mark({ inst: tr.inst, t, dur: step, midi, vel: pick(), line: tr.line, col: s.col, kind: 'pat' }, prob, t);
+          // o grau escrito (para o tom de outra seção, o up= e o follow=chord), fora das notas copiadas
+          if (m) Object.defineProperty(cur, 'dg', { value: [Number(m[1]), m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0, (m[3].match(/'/g) || []).length - (m[3].match(/,/g) || []).length, oct, follow] });
           notes.push(cur);
         }
         checkGroup(group, true);
@@ -694,7 +722,7 @@
         }
         length = Math.max(length, idx * step);
       }
-      const res = { length: Math.max(barWn, Math.ceil(length / barWn - 1e-9) * barWn), raw: length, notes };
+      const res = { length: Math.max(barWn, Math.ceil(length / barWn - 1e-9) * barWn), raw: length, notes, follow: followed };
       patCache[ck] = res;
       return res;
     }
@@ -705,10 +733,70 @@
 
     const withFeel = (e, feel) => { if (feel.sw) e.sw = feel.sw; if (feel.loose) e.loose = feel.loose; return e; };
 
+    // os acordes no tom de uma seção (key=): os graus mudam de nota; os nomes (Dm) ficam
+    const progCache = new Map();
+    function progIn(prog, k) {
+      if (k === song.key) return prog.list;
+      const ck = `${prog.name}|${k.name}`;
+      if (!progCache.has(ck)) {
+        const list = [];
+        for (const x of prog.toks) if (x.w !== '|') list.push(x.w === '-' ? list[list.length - 1] : T.parseChord(k, x.w));
+        progCache.set(ck, list);
+      }
+      return progCache.get(ck);
+    }
+    // o ritmo escrito depois do gerador (chord x . . x . . x .): um compasso, ou vários entre |, que se repete
+    function rhythmOf(it) {
+      const name = it.gen[0].w, ex = `${name} x . . x . . x .`, groups = [[]];
+      for (const x of it.gen.slice(1)) {
+        if (x.w === '|') { groups.push([]); continue; }
+        if (!/^[xX.-]$/.test(x.w)) fail(it.line, x.col, `"${x.w}" no ritmo do ${name}: use x (toca), X (forte), - (segura) ou . (espera). Ex.: ${ex}`);
+        groups[groups.length - 1].push(x);
+      }
+      const gs = groups.filter((g) => g.length);
+      if (!gs.length) fail(it.line, it.gen[0].col, `o ritmo do ${name} não tem passos. Ex.: ${ex}`);
+      const per = gs[0].length;
+      for (const g of gs) if (g.length !== per) fail(it.line, g[0].col, `os compassos do ritmo do ${name} têm tamanhos diferentes (${gs.map((x) => x.length).join(', ')} passos): cada compasso, entre as |, tem os mesmos passos`);
+      const flat = gs.flat(), hits = [];
+      if (flat[0].w === '-') fail(it.line, flat[0].col, `o ritmo do ${name} começa com -, e não tem batida antes para segurar. Use x (toca) ou . (espera)`);
+      let open = null;
+      flat.forEach((x, i) => {
+        if (x.w === 'x' || x.w === 'X') { open = { i, len: 1, strong: x.w === 'X' }; hits.push(open); } else if (x.w === '-') { if (open) open.len++; } else open = null;
+      });
+      return { per, step: barWn / per, cycle: gs.length, hits };
+    }
+    // a fundamental do acorde numa faixa de uma oitava em volta do mi da oitava (oct=2: de sol# 1 a sol 2)
+    const rootIn = (ch, oct) => { const low = 12 * (oct + 1) - 4; return low + (((ch.root - low) % 12) + 12) % 12; };
+    // o baixo que anda: as notas do acorde subindo e descendo, e a última, meio tom ao lado da fundamental seguinte
+    function walkLine(ch, nx, oct, n) {
+      const r = rootIn(ch, oct), low = 12 * (oct + 1) - 4;
+      if (n <= 1) return [r];
+      const ints = ch.ints.map((i) => ((i % 12) + 12) % 12), has = (lo, hi) => ints.find((i) => i >= lo && i <= hi);
+      const third = has(3, 4) ?? has(2, 2) ?? has(5, 5) ?? 4, fifth = has(6, 8) ?? 7, top = has(9, 11) ?? 12;
+      const shape = [0, third, fifth, top, fifth, third], out = [];
+      for (let k = 0; k < n - 1; k++) out.push(r + shape[k % shape.length]);
+      const last = out[out.length - 1], nr = rootIn(nx, oct);
+      const cands = [nr - 12, nr, nr + 12].filter((x) => x >= low - 3 && x <= low + 20);
+      const target = (cands.length ? cands : [nr]).reduce((a, x) => (Math.abs(x - last) < Math.abs(a - last) ? x : a));
+      let ap = target > last ? target - 1 : target + 1;
+      if (ap === last) ap = target > last ? target + 1 : target - 1;
+      out.push(ap);
+      return out;
+    }
+    // o andamento no tempo da música (em semibreves escritas): o do song, ou o da seção (que pode andar de a até b)
+    const tempoAt = (u) => {
+      for (const s of secList) {
+        if (!s.tempo || u < s.start - 1e-9 || u >= s.start + s.bars * barWn - 1e-9) continue;
+        return s.tempo[0] + (s.tempo[1] - s.tempo[0]) * (u - s.start) / (s.bars * barWn);
+      }
+      return song.tempo;
+    };
+    const barKeys = []; // o tom de cada compasso (só quando a seção tem key= ou mode=)
+
     let t0 = 0, loopStart = null;
     const occ = {};
     for (const sx of arrange ? arrange.list : []) {
-      const sec = sections[sx.w];
+      const sec = sections[sx.w], ai = arrange.list.indexOf(sx);
       if (!sec) fail(arrange.line, sx.col, `a seção ${sx.w} não existe. Crie com: section ${sx.w} bars=4`);
       used.sections.add(sx.w);
       if (arrange.opts.loop === sx.w && loopStart === null) loopStart = t0;
@@ -722,12 +810,23 @@
         if (!prog) fail(sec.line, sec.opts['@chords'], `os acordes ${sec.opts.chords} não existem. Crie com: chords ${sec.opts.chords} : i iv V i`);
         used.chords.add(prog.name);
       }
-      const chordAt = (b) => (prog ? prog.list[b % prog.list.length] : null);
-      secList.push({ name: sec.name, start: t0, bars: nBars, line: sec.line });
+      const skey = sec.key || key, plist = prog ? progIn(prog, skey) : null;
+      const chordAt = (b) => (plist ? plist[b % plist.length] : null);
+      const sl = { name: sec.name, start: t0, bars: nBars, line: sec.line };
+      if (sec.tempo) sl.tempo = sec.tempo;
+      if (sec.key) sl.key = skey;
+      secList.push(sl);
       for (let b = 0; b < nBars; b++) {
         const ch = chordAt(b);
         bars.push({ start: t0 + b * barWn, section: sec.name, chord: ch ? ch.name : '', pcs: ch ? [...new Set(ch.ints.map((i) => (ch.root + i) % 12))] : null });
+        if (sec.key) barKeys[bars.length - 1] = skey;
       }
+      // o acorde depois do último compasso: o primeiro da seção seguinte (ou da do loop, no fim)
+      const nextChord = () => {
+        const nm = ai + 1 < arrange.list.length ? arrange.list[ai + 1].w : arrange.opts.loop;
+        const ns = nm && sections[nm], np = ns && ns.opts.chords && chords[ns.opts.chords];
+        return np ? progIn(np, ns.key || key)[0] : chordAt(nBars);
+      };
 
       for (const it of sec.items) {
         const rng = mulberry32(hash(`${song.seed}|${sec.name}|${occ[sx.w]}|${it.line}`));
@@ -744,11 +843,22 @@
               warn(it.line, px.col, `o pattern ${p.name} tem ${pn.length / barWn} compassos e a seção ${sec.name} só ${nBars}: o fim dele não toca`);
             }
             const velMul = it.opts.vel !== undefined ? Number(it.opts.vel) : 1;
+            const up = it.opts.up !== undefined ? Number(it.opts.up) : 0;
+            if (pn.follow && !prog) fail(it.line, px.col, `o pattern ${p.name} segue o acorde (follow=chord), e a seção ${sec.name} não tem chords=`);
+            // a nota no tom da seção, up= graus acima, e no acorde do compasso (follow=chord)
+            const noteIn = (n, at) => {
+              const dg = n.dg;
+              if (dg && dg[4]) return T.chordDegreeToMidi(skey, chordAt(Math.floor(at / barWn + 1e-9)), dg[0] + up, dg[1], dg[2], dg[3]);
+              if (dg) return T.degreeToMidi(skey, dg[0] + up, dg[1], dg[2], dg[3]);
+              return T.shiftInScale(skey, n.midi, up);
+            };
             for (let off = 0; off < len - 1e-9; off += pn.length) {
               for (const n of pn.notes) {
                 if (off + n.t >= len - 1e-9) continue;
                 if (n.prob !== undefined && !chance(n, t0 + off + n.pt)) continue;
-                events.push(Object.assign({}, n, { t: t0 + off + n.t, dur: Math.min(n.dur, len - off - n.t), vel: n.vel * velMul, play: it.line, pattern: p.name }));
+                const ev = Object.assign({}, n, { t: t0 + off + n.t, dur: Math.min(n.dur, len - off - n.t), vel: n.vel * velMul, play: it.line, pattern: p.name });
+                if (n.midi !== null && (up || (n.dg && (n.dg[4] || skey !== key)))) ev.midi = noteIn(n, off + n.t);
+                events.push(ev);
               }
             }
           }
@@ -785,9 +895,59 @@
         const pick = () => vel[0] + (vel[1] - vel[0]) * rng();
         const kind = g[0];
         if (inst.drum) fail(it.line, it.gen[0].col, `${it.inst} é bateria: toque com um pattern e play`);
-        if (!['chord', 'arp', 'root'].includes(kind)) fail(it.line, it.gen[0].col, `"${kind}" não é um gerador. Use chord hold, chord 1/4, arp up 1/8 ou root 1/4`);
+        if (!['chord', 'arp', 'root', 'walk', 'strum'].includes(kind)) fail(it.line, it.gen[0].col, `"${kind}" não é um gerador. Use chord hold, chord 1/4, chord x . . x (num ritmo), strum 1/4, arp up 1/8, root 1/4 ou walk 1/4`);
         if (!prog) fail(it.line, it.gen[0].col, `"${kind}" precisa de acordes, e a seção ${sec.name} não tem chords=`);
-        if (kind === 'chord') {
+        // o acorde dedilhado: as notas uma logo atrás da outra (12 ms), de baixo para cima, e de cima para baixo no
+        // contratempo; o dedilhado não passa de um quarto do passo
+        const strumAt = (v, t, dur, vv, up, step, feel) => {
+          const per = Math.min(0.012 * tempoAt(t) / 240, step / (4 * Math.max(1, v.length - 1)));
+          (up ? v.slice().reverse() : v).forEach((midi, k) => events.push(withFeel({ inst: it.inst, t: t + k * per, dur: Math.max(dur - k * per, dur / 2), midi, vel: vv * (up ? 0.85 : 1), line: it.line, kind: 'gen' }, feel)));
+        };
+        const rhy = ['chord', 'strum', 'root'].includes(kind) && it.gen.length > 1 && /^[xX.|-]$/.test(g[1]) ? rhythmOf(it) : null;
+        if (rhy) {
+          // chord x . . x . . x . : o acorde (ou a fundamental, ou o dedilhado) nas batidas do ritmo, compasso a compasso
+          const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : 0.85;
+          const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : (kind === 'root' ? 2 : 3);
+          const feel = feelOf(it.opts, rhy.step);
+          let prev = null;
+          for (let b = 0; b < nBars; b++) {
+            const ch = chordAt(b), v = kind === 'root' ? [rootIn(ch, oct)] : T.voiceChord(ch, prev, 12 * (oct + 1) + 7);
+            if (kind !== 'root') prev = v;
+            const c0 = (b % rhy.cycle) * rhy.per;
+            for (const h of rhy.hits) {
+              if (h.i < c0 || h.i >= c0 + rhy.per) continue;
+              const t = t0 + b * barWn + (h.i - c0) * rhy.step, dur = Math.min(h.len * rhy.step * gate, t0 + len - t), vv = pick();
+              if (kind === 'strum') strumAt(v, t, dur, h.strong ? 1 : vv, (h.i - c0) % 2 === 1, rhy.step, feel);
+              else for (const midi of v) events.push(withFeel({ inst: it.inst, t, dur, midi, vel: h.strong ? 1 : vv, line: it.line, kind: 'gen' }, feel));
+            }
+          }
+        } else if (kind === 'strum') {
+          const rate = fraction(g[1] || '1/4');
+          if (!(rate > 0)) fail(it.line, it.gen[1].col, `strum ${g[1]}: use uma duração (strum 1/4) ou um ritmo (strum x . x x . x . x)`);
+          const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : 0.85;
+          const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : 3;
+          const feel = feelOf(it.opts, rate);
+          let prev = null;
+          for (let b = 0; b < nBars; b++) {
+            const v = T.voiceChord(chordAt(b), prev, 12 * (oct + 1) + 7);
+            prev = v;
+            let k = 0;
+            for (let s = 0; s < barWn - 1e-9; s += rate, k++) strumAt(v, t0 + b * barWn + s, rate * gate, pick(), k % 2 === 1, rate, feel);
+          }
+        } else if (kind === 'walk') {
+          const rate = fraction(g[1] || '1/4');
+          if (!(rate > 0)) fail(it.line, it.gen[1].col, `walk ${g[1]}: use uma duração (walk 1/4: uma nota por tempo)`);
+          const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : 0.85;
+          const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : 2;
+          const feel = feelOf(it.opts, rate);
+          let n = 0;
+          for (let s = 0; s < barWn - 1e-9; s += rate) n++;
+          for (let b = 0; b < nBars; b++) {
+            const seq = walkLine(chordAt(b), b + 1 < nBars ? chordAt(b + 1) : nextChord(), oct, n);
+            let k = 0;
+            for (let s = 0; s < barWn - 1e-9; s += rate, k++) events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi: seq[k], vel: pick(), line: it.line, kind: 'gen' }, feel));
+          }
+        } else if (kind === 'chord') {
           const rate = g[1] === 'hold' || g[1] === undefined ? barWn : fraction(g[1]);
           if (!(rate > 0)) fail(it.line, it.gen[1].col, `chord ${g[1]}: use hold ou uma duração (1/4, 1/8)`);
           const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : (g[1] === 'hold' || g[1] === undefined ? 1 : 0.8);
@@ -861,7 +1021,7 @@
         const t = e.tq !== undefined ? e.tq : e.t, b0 = Math.floor(t / barWn + 1e-9) * barWn;
         const r = mulberry32(hash(`${song.seed}|solto|${e.inst}|${t.toFixed(6)}|${e.midi}`))();
         e.tq = t;
-        e.t = Math.max(b0, e.t + (r * 2 - 1) * e.loose * song.tempo / 240);
+        e.t = Math.max(b0, e.t + (r * 2 - 1) * e.loose * tempoAt(t) / 240);
       }
       delete e.sw; delete e.loose; delete e.prob; delete e.pt;
     }
@@ -910,13 +1070,13 @@
       if (e.kind !== 'pat' || e.midi === null || e.dur < 0.25 - 1e-9) continue;
       const bi = Math.floor(e.t / barWn + 1e-9), pos = e.t - bi * barWn;
       const strong = Math.abs(pos) < 1e-9 || (half !== null && Math.abs(pos - half) < 1e-9);
-      const pcs = bars[bi] && bars[bi].pcs;
+      const pcs = bars[bi] && bars[bi].pcs, kk = barKeys[bi] || key;
       const pc = ((e.midi % 12) + 12) % 12;
-      if (!strong || !pcs || scalePcs.has(pc) || pcs.includes(pc)) continue;
+      if (!strong || !pcs || (kk === key ? scalePcs : new Set(kk.scale.map((d) => (kk.tonic + d) % 12))).has(pc) || pcs.includes(pc)) continue;
       const k = `${e.line}|${e.col}`;
       if (seenOut.has(k)) continue;
       seenOut.add(k);
-      warn(e.line, e.col, `o instrumento ${e.inst} toca ${T.noteName(key, e.midi)} no compasso ${bi + 1}, num tempo forte, e ela não é do tom (${key.name}) nem do acorde (${bars[bi].chord}). Se foi sem querer, confira o grau: o # e o b sobem e descem meio tom.`, { bars: [bi + 1, bi + 1] });
+      warn(e.line, e.col, `o instrumento ${e.inst} toca ${T.noteName(kk, e.midi)} no compasso ${bi + 1}, num tempo forte, e ela não é do tom (${kk.name}) nem do acorde (${bars[bi].chord}). Se foi sem querer, confira o grau: o # e o b sobem e descem meio tom.`, { bars: [bi + 1, bi + 1] });
     }
 
     // cada nota leva as opções do timbre da seção em que começa (e, no cut= e no res=, a curva inteira: o filtro
@@ -964,6 +1124,42 @@
     }
     for (const e of events) applyFeel(e);
     for (const st of stingerList) for (const e of st.events) applyFeel(e);
+    // ---------- o andamento de cada seção (tempo=96, tempo=96>70) ----------
+    // As notas foram escritas no tempo da música; aqui elas vão para o relógio, ainda contado em semibreves do
+    // andamento do song: o compasso de uma seção mais lenta ocupa mais. No tempo=a>b, o andamento anda em linha reta
+    // ao longo dos tempos escritos. Sem tempo= nas seções, nada muda
+    let tempoMap = null, endWn = t0;
+    if (secList.some((x) => x.tempo && (x.tempo[0] !== song.tempo || x.tempo[1] !== song.tempo))) {
+      const T0 = song.tempo;
+      const span = (x, L, a, b) => (Math.abs(b - a) < 1e-9 ? x * T0 / a : T0 * L / (b - a) * Math.log(1 + (b - a) * x / (a * L)));
+      tempoMap = [];
+      let w = 0;
+      for (const x of secList) {
+        const [a, b] = x.tempo || [T0, T0], L = x.bars * barWn;
+        tempoMap.push({ start: x.start, len: L, w, a, b });
+        w += span(L, L, a, b);
+      }
+      const segs = tempoMap, lastS = segs[segs.length - 1];
+      const M = (u) => {
+        if (u >= lastS.start + lastS.len) return lastS.w + span(lastS.len, lastS.len, lastS.a, lastS.b) + (u - lastS.start - lastS.len) * T0 / lastS.b;
+        let lo = 0, hi = segs.length - 1;
+        while (lo < hi) { const m = (lo + hi + 1) >> 1; if (segs[m].start <= u + 1e-12) lo = m; else hi = m - 1; }
+        const g = segs[lo];
+        return u < g.start ? (u - g.start) * T0 / g.a : g.w + span(u - g.start, g.len, g.a, g.b);
+      };
+      for (const e of events) {
+        const t = M(e.t), end = M(e.t + e.dur);
+        e.mu = e.tq !== undefined ? e.tq : e.t;
+        if (e.tq !== undefined) e.tq = M(e.tq);
+        if (e.ramp) for (const k in e.ramp) { const r = e.ramp[k]; e.ramp[k] = [r[0], r[1], M(r[2]), M(r[3])]; }
+        e.t = t; e.dur = end - t;
+      }
+      for (const b of bars) { const a = M(b.start); b.mu = b.start; b.len = M(b.start + barWn) - a; b.start = a; }
+      for (const x of secList) { x.mu = x.start; x.end = M(x.start + x.bars * barWn); x.start = M(x.start); }
+      for (const a of autos) { a.t0 = M(a.t0); a.t1 = M(a.t1); }
+      if (loopStart !== null) loopStart = M(loopStart);
+      endWn = M(t0);
+    }
     events.sort((a, b) => a.t - b.t || (a.midi || 0) - (b.midi || 0) || (a.inst < b.inst ? -1 : a.inst > b.inst ? 1 : 0));
     // o glide= (a nota escorrega da anterior): cada nota de um synth (e dos nomes prontos dele) guarda a nota de
     // antes do mesmo instrumento; num acorde, a mais perto dela
@@ -1013,10 +1209,39 @@
     const conversa = { notes, choices: Object.values(chooses), locks: talk(text).locks };
     // o que foi escrito, para o estúdio da página (js/edit.js): as linhas de cada coisa, com as palavras e as colunas
     const defs = { insts, chords, patterns, sections, arrange, chooses, versionOf, sfx, stingers };
-    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: t0, loopStart, loopLine: arrange ? arrange.line : null, warnings, talk: conversa, defs,
+    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: endWn, tempoMap, loopStart, loopLine: arrange ? arrange.line : null, warnings, talk: conversa, defs,
       music, sfx: Object.values(sfx), stingers: stingerList, autos,
       layers: layers.map((l) => ({ name: l.name, insts: l.insts.map((x) => x.w), off: l.off, line: l.line })) };
   }
 
-  F.lang = { parse, talk, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS };
+  // Qual compasso é este (o tempo no relógio, em semibreves do andamento do song, como nas notas). Sem tempo= nas
+  // seções, a conta de sempre; com ele, a tabela dos começos dos compassos
+  function barAt(score, t) {
+    const bs = score.bars, n = bs.length;
+    if (!score.tempoMap || !n) return Math.floor(t / score.barWn + 1e-9);
+    const last = bs[n - 1], end = last.start + last.len;
+    if (t >= end - 1e-9) return n + Math.floor((t - end) / last.len + 1e-9);
+    if (t < bs[0].start - 1e-9) return Math.floor((t - bs[0].start) / bs[0].len + 1e-9);
+    let lo = 0, hi = n - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bs[m].start <= t + 1e-9) lo = m; else hi = m - 1; }
+    return lo;
+  }
+  // onde começa o compasso i (contado do 0)
+  function barStart(score, i) {
+    const bs = score.bars, n = bs.length;
+    if (!score.tempoMap || !n) return i * score.barWn;
+    if (i < 0) return bs[0].start + i * bs[0].len;
+    if (i < n) return bs[i].start;
+    return bs[n - 1].start + bs[n - 1].len * (i - n + 1);
+  }
+  // o compasso com a fração (2.5: o meio do terceiro), para desenhar
+  function barPos(score, t) {
+    if (!score.tempoMap) return t / score.barWn;
+    const i = barAt(score, t), a = barStart(score, i);
+    return i + (t - a) / (barStart(score, i + 1) - a);
+  }
+  // onde acaba uma seção
+  const secEnd = (score, s) => (score.tempoMap ? s.end : s.start + s.bars * score.barWn);
+
+  F.lang = { parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS };
 })(globalThis.Ferret = globalThis.Ferret || {});

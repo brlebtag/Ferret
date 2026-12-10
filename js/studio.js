@@ -76,8 +76,14 @@
     synth: 'sintetizador', fm: 'sintetizador FM', lead: 'melodia de sintetizador', keys: 'piano elétrico', organ: 'órgão', strings: 'cordas', chip: 'videogame',
     tom: 'tom', cymbal: 'prato', shaker: 'chocalho', perc: 'percussão de mão', riser: 'ruído que sobe' };
   const KEYS = 'C C# D Eb E F F# G Ab A Bb B Cm C#m Dm Ebm Em Fm F#m Gm G#m Am Bbm Bm'.split(' ');
+  // os modos (mode=): a escala do tom
+  const MODE_CHOICES = ['dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian', 'harmonic', 'melodic'];
+  const MODE_TIP = 'a escala: dorian (menor com o 6 maior), phrygian (menor com o 2 meio tom abaixo), lydian (maior com o 4 meio tom acima), mixolydian (maior com o 7 meio tom abaixo), locrian, e as menores harmonic e melodic';
+  const tempoOk = (v) => v === '' || (/^\d+(\.\d+)?(>\d+(\.\d+)?)?$/.test(v) && v.split('>').every((x) => Number(x) >= 20 && Number(x) <= 400));
   const METERS = ['4/4', '3/4', '2/4', '6/8', '5/4', '7/8', '12/8'];
-  const GENS = ['chord hold', 'chord 1/2', 'chord 1/4', 'chord 1/8', 'arp up 1/8', 'arp up 1/16', 'arp down 1/8', 'arp down 1/16', 'arp updown 1/8', 'arp updown 1/16', 'root 1/2', 'root 1/4', 'root 1/8'];
+  const GENS = ['chord hold', 'chord 1/2', 'chord 1/4', 'chord 1/8', 'chord x . . x . . x .', 'chord x . . x . . x . . . x . x . . .', 'strum 1/2', 'strum 1/4', 'strum 1/8', 'strum x . x x . x . x', 'arp up 1/8', 'arp up 1/16', 'arp down 1/8', 'arp down 1/16', 'arp updown 1/8', 'arp updown 1/16', 'root 1/2', 'root 1/4', 'root 1/8', 'root x . . x . . x .', 'walk 1/4', 'walk 1/8'];
+  // o gerador com um ritmo escrito (chord x . . x)
+  const isRhythm = (w) => /^[xX.|-]$/.test(w || '');
   const STEPS = ['1/2', '1/4', '1/8', '1/16', '1/12', '1/24', '1/32'];
   const num = (v) => String(+Number(v).toFixed(4));
   const near = (a, b) => Math.abs(a - b) < 1e-9;
@@ -259,7 +265,8 @@
     r.append(l, lane);
     return { r, lane };
   }
-  const barStart = (wn) => Math.round(wn / geo.barWn);
+  // o compasso em que começa um instante (com tempo= nas seções, pela tabela dos compassos)
+  const barStart = (wn) => (score.tempoMap ? F.lang.barAt(score, wn) : Math.round(wn / geo.barWn));
   const xBar = (b) => b * geo.bp;
 
   // a régua: clicar toca dali; arrastar repete o trecho
@@ -450,10 +457,10 @@
     g.fillStyle = line;
     for (let b = 0; b <= geo.nb; b++) g.fillRect(Math.round(xBar(b)) - (b === geo.nb ? 1 : 0), 0, 1, H);
     const pick = selLines();
-    const xOf = (wn) => wn / geo.barWn * geo.bp;
+    const xOf = (wn) => (score.tempoMap ? F.lang.barPos(score, wn) : wn / geo.barWn) * geo.bp;
     const hits = [];
     for (const e of evs) {
-      const x = xOf(e.t), w = Math.max(2, xOf(e.dur) - 1), y = yOf(e), h = hOf(e);
+      const x = xOf(e.t), w = Math.max(2, (score.tempoMap ? xOf(e.t + e.dur) - x : xOf(e.dur)) - 1), y = yOf(e), h = hOf(e);
       const gen = e.kind === 'gen';
       g.globalAlpha = gen ? 0.4 + 0.4 * e.vel : 0.55 + 0.45 * e.vel;
       g.fillStyle = color;
@@ -469,7 +476,7 @@
       let hit = null;
       for (const h of hits) if (px >= h.x - 1 && px <= h.x + h.w + 1 && py >= h.y - 3 && py <= h.y + h.h + 3) hit = h;
       if (!hit) { select({ type: 'inst', name }); return; }
-      const bar = Math.floor(hit.e.t / geo.barWn + 1e-9);
+      const bar = F.lang.barAt(score, hit.e.t);
       select({ type: 'line', line: hit.e.line, play: hit.e.play || 0, bar, section: score.bars[bar] && score.bars[bar].section });
     });
     cv.title = `${name}: clique numa nota para ver a linha que a escreveu`;
@@ -491,9 +498,9 @@
     const res = api.result();
     if (t === null || !res) { headEl.hidden = true; return; }
     const wn = t * res.tempo / 240;
-    if (wn > geo.nb * geo.barWn) { headEl.hidden = true; return; }
+    if (wn > (score.tempoMap ? score.totalWn : geo.nb * geo.barWn)) { headEl.hidden = true; return; }
     headEl.hidden = false;
-    headEl.style.left = `${LAB + wn / geo.barWn * geo.bp}px`;
+    headEl.style.left = `${LAB + (score.tempoMap ? F.lang.barPos(score, wn) : wn / geo.barWn) * geo.bp}px`;
   }
 
   // ---------- o editor de notas (0.6.1): o piano roll e a grade da bateria ----------
@@ -846,7 +853,8 @@
     }
     const dis = { disabled: isLocked(n) };
     box.appendChild(field('andamento', String(s.tempo), (v) => setOpt(n, 'tempo', Number(v), 100), Object.assign({ tip: 'batidas por minuto (20 a 400)', check: (v) => Number(v) >= 20 && Number(v) <= 400 }, dis)));
-    box.appendChild(choice('tom', KEYS, s.key.name, (v) => setOpt(n, 'key', v === 'C' ? null : v), Object.assign({ tip: 'm no fim é menor: Dm é ré menor' }, dis)));
+    box.appendChild(choice('tom', KEYS, s.key.modeName ? s.key.name.split(' ')[0] : s.key.name, (v) => setOpt(n, 'key', v === 'C' ? null : v), Object.assign({ tip: 'm no fim é menor: Dm é ré menor' }, dis)));
+    box.appendChild(choice('modo', [{ value: '', label: '(maior ou menor, pelo tom)' }, ...MODE_CHOICES], s.key.modeName || '', (v) => setOpt(n, 'mode', v || null), Object.assign({ tip: MODE_TIP }, dis)));
     box.appendChild(choice('compasso', METERS, `${s.meter[0]}/${s.meter[1]}`, (v) => setOpt(n, 'meter', v === '4/4' ? null : v), dis));
     box.appendChild(slider('sala', [0.1, 12, 0.1, 2.2, 's'], s.room, (v) => setOpt(n, 'room', num(v), 2.2), Object.assign({ tip: 'quanto tempo o eco leva para sumir' }, dis)));
     box.appendChild(slider('volume final', [-30, -6, 0.5, -16, 'LUFS'], s.target, (v) => setOpt(n, 'target', num(v), -16), Object.assign({ tip: 'a meta: −16 é bom para jogo' }, dis)));
@@ -968,6 +976,9 @@
     head(box, `a seção ${name}`, n, play);
     box.appendChild(field('compassos', String(s.opts.bars || 4), (v) => setOpt(n, 'bars', Number(v), 4), { disabled: lk, check: (v) => /^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 256, width: 4 }));
     box.appendChild(choice('acordes', [{ value: '', label: '(nenhum)' }, ...Object.keys(d.chords)], s.opts.chords || '', (v) => setOpt(n, 'chords', v || null), { disabled: lk }));
+    box.appendChild(choice('tom', [{ value: '', label: '(o da música)' }, ...KEYS], s.opts.key || '', (v) => setOpt(n, 'key', v || null), { disabled: lk, tip: 'outro tom só nesta seção: os graus e os acordes escritos em graus mudam de nota' }));
+    box.appendChild(choice('modo', [{ value: '', label: '(o da música)' }, ...MODE_CHOICES], s.opts.mode || '', (v) => setOpt(n, 'mode', v || null), { disabled: lk, tip: `só nesta seção. ${MODE_TIP}` }));
+    box.appendChild(field('andamento', s.opts.tempo || '', (v) => setOpt(n, 'tempo', v === '' ? null : v), { disabled: lk, check: tempoOk, width: 8, tip: 'vazio: o da música. Um número (96), ou dois, de um ao outro ao longo da seção (96>70: freia)' }));
     if (!where.length) box.appendChild(el('p', 'pNote', 'Esta seção não está no arrange: ela não toca. O + do arranjo põe ela no fim.'));
     const ul = el('ul', 'pLines');
     for (const it of s.items) {
@@ -986,11 +997,11 @@
       const it = k.item, words = E.genWords(lineText(n)).map((x) => x.w), cur = words.join(' ');
       const kind = words[0];
       head(box, `${it.inst}: ${cur} (seção ${k.section})`, n);
-      box.appendChild(choice('gerador', GENS, cur, (v) => edit(n, (l) => E.setGenWords(l, v.split(' '))), { disabled: lk }));
-      const octDef = kind === 'chord' ? 3 : kind === 'root' ? 2 : 4;
+      box.appendChild(choice('gerador', GENS, cur, (v) => edit(n, (l) => E.setGenWords(l, v.split(' '))), { disabled: lk, tip: 'chord x . . x: o acorde no ritmo escrito (x toca, - segura, . espera); strum: dedilhado; walk: o baixo que anda até o acorde seguinte' }));
+      const octDef = kind === 'chord' || kind === 'strum' ? 3 : kind === 'root' || kind === 'walk' ? 2 : 4;
       box.appendChild(field('oitava', String(it.opts.oct !== undefined ? it.opts.oct : octDef), (v) => setOpt(n, 'oct', Number(v), octDef), { disabled: lk, check: (v) => /^-?\d$/.test(v), width: 3, tip: 'a oitava: 4 é a do meio' }));
       box.appendChild(field('força', it.opts.vel || '0.8', (v) => setOpt(n, 'vel', v === '0.8' ? null : v), { disabled: lk, check: (v) => /^(0?\.\d+|1(\.0+)?)(\.\.(0?\.\d+|1(\.0+)?))?$/.test(v), tip: 'um número (0.6) ou uma faixa sorteada (0.4..0.7)' }));
-      const gateDef = kind === 'chord' ? (words[1] === 'hold' || !words[1] ? 1 : 0.8) : 0.85;
+      const gateDef = kind === 'chord' && !isRhythm(words[1]) ? (words[1] === 'hold' || !words[1] ? 1 : 0.8) : 0.85;
       box.appendChild(slider('gate', [0.1, 1, 0.05, gateDef, ''], it.opts.gate !== undefined ? Number(it.opts.gate) : gateDef, (v) => setOpt(n, 'gate', num(v), gateDef), { disabled: lk, tip: 'quanto de cada passo a nota soa' }));
       feelSliders(box, [n, n], it.opts.swing !== undefined ? Number(it.opts.swing) : score.song.swing, it.opts.loose !== undefined ? looseSecs(it.opts.loose) : score.song.loose, lk, [score.song.swing, score.song.loose], 'o segundo passo de cada par chega atrasado (no passo deste gerador): 0.5 é reto');
       toneInSection(box, n, it, lk);
@@ -1029,6 +1040,8 @@
         ul.appendChild(li);
       }
       box.appendChild(ul);
+      const up = k.item.opts.up || '0';
+      box.appendChild(field('graus acima', up, (v) => setOpt(n, 'up', v === '0' ? null : v), { disabled: lk, check: (v) => /^-?\d+$/.test(v) && Math.abs(Number(v)) <= 21, width: 4, tip: 'o tema mais alto (2: dois graus acima) ou mais baixo (-2), na escala do tom' }));
       return;
     }
     // um pattern, ou uma linha dele: as opções ficam na linha do pattern, menos a que a própria linha escreve
@@ -1039,9 +1052,10 @@
     const val = (key) => (own(key) ? k.track.opts[key] : p.opts[key]);
     const at = (key) => (own(key) ? n : pn);
     const dis = (key) => ({ disabled: isLocked(at(key)) });
-    const mine = ['step', 'oct', 'vel', 'gate'].filter(own);
+    const mine = ['step', 'oct', 'vel', 'gate', 'follow'].filter(own);
     if (k.kind === 'track' && pn !== n) box.appendChild(el('p', 'pNote', `As opções abaixo são da linha ${pn} (pattern ${p.name}) e valem para todas as linhas dele${mine.length ? `, menos ${mine.join(', ').replace(/, ([^,]*)$/, ' e $1')}, que esta linha escreve` : ''}.`));
     box.appendChild(choice('passo', STEPS, val('step') || '1/16', (v) => setOpt(at('step'), 'step', v === '1/16' && !own('step') ? null : v), Object.assign({ tip: 'a duração de cada passo: 1/16 é uma semicolcheia' }, dis('step'))));
+    box.appendChild(choice('os graus', [{ value: '', label: 'no tom' }, { value: 'chord', label: 'no acorde' }], val('follow') || '', (v) => setOpt(at('follow'), 'follow', v || null), Object.assign({ tip: 'no acorde (follow=chord): o 1 é a fundamental do acorde de cada compasso, o 3 e o 5 são os dele' }, dis('follow'))));
     box.appendChild(field('oitava', String(val('oct') !== undefined ? val('oct') : 4), (v) => setOpt(at('oct'), 'oct', Number(v), own('oct') ? undefined : 4), Object.assign({ check: (v) => /^-?\d$/.test(v), width: 3, tip: 'a oitava do 1: 4 é a do meio' }, dis('oct'))));
     box.appendChild(field('força', val('vel') || '0.8', (v) => setOpt(at('vel'), 'vel', v === '0.8' && !own('vel') ? null : v), Object.assign({ check: (v) => /^(0?\.\d+|1(\.0+)?)(\.\.(0?\.\d+|1(\.0+)?))?$/.test(v), tip: 'um número (0.6) ou uma faixa sorteada (0.4..0.7)' }, dis('vel'))));
     box.appendChild(slider('gate', [0.1, 1, 0.05, 1, ''], val('gate') !== undefined ? Number(val('gate')) : 1, (v) => setOpt(at('gate'), 'gate', num(v), own('gate') ? undefined : 1), Object.assign({ tip: 'quanto da duração escrita a nota soa' }, dis('gate'))));

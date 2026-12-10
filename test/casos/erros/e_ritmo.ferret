@@ -1,0 +1,7 @@
+# espera: e_ritmo.ferret:6:35 erro: os compassos do ritmo do chord têm tamanhos diferentes (8, 6 passos): cada compasso, entre as |, tem os mesmos passos
+song key=C
+inst piano keys
+chords c : I V
+section a bars=2 chords=c
+  piano : chord x . . x . . x . | x . x . x .
+arrange a

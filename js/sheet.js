@@ -91,14 +91,14 @@
 
     // título
     const m = out.master;
-    g.text(`${score.file}  ·  ${song.tempo} bpm  ·  ${song.key.name}  ·  ${song.meter.join('/')}  ·  ${bars.length} compassos  ·  ${fmt(out.songSec)} s + ${fmt(out.tailSec)} s de cauda`, left, 18, TEXT, S);
+    g.text(`${score.file}  ·  ${song.tempo} bpm${score.tempoMap ? ' (e o das seções)' : ''}  ·  ${song.key.name}  ·  ${song.meter.join('/')}  ·  ${bars.length} compassos  ·  ${fmt(out.songSec)} s + ${fmt(out.tailSec)} s de cauda`, left, 18, TEXT, S);
     let sub = `volume ${fmt(m.lufs)} LUFS (meta ${song.target})  ·  pico ${fmt(m.peak)} dBFS  ·  limitador ${fmt(m.limiterDb)} dB  ·  seed ${song.seed}`;
     if (out.loop) sub += `  ·  loop ${fmt(out.loop.loopSec)} s, ${out.loop.seam.ok ? 'sem estalo' : 'PODE ESTALAR'}`;
     g.text(sub, left, 40, DIM, S);
 
     // seções
     sections.forEach((s, i) => {
-      const a = x(s.start * secPerWn), b = x((s.start + s.bars * score.barWn) * secPerWn);
+      const a = x(s.start * secPerWn), b = x(F.lang.secEnd(score, s) * secPerWn);
       g.rect(a, Y.sec, b - a - 1, 22, SEC_COLORS[i % SEC_COLORS.length]);
       g.text(s.name, a + 6, Y.sec + 11, TEXT, S);
     });
@@ -106,7 +106,7 @@
     g.text('comp.', 8, Y.bar, FAINT, S);
 
     // compassos e acordes: o rótulo de cada um, se couber; senão, a cada tantos
-    const barW = plotW * score.barWn * secPerWn / totalSec;
+    const barW = plotW * (score.tempoMap ? Math.min(...bars.map((b) => b.len)) : score.barWn) * secPerWn / totalSec;
     const widest = bars.reduce((mx, b, i) => Math.max(mx, Raster.textWidth(`${i + 1} ${b.chord}`, S)), 0) + 10;
     const every = barW >= widest ? 1 : [2, 4, 8, 16, 32].find((k) => barW * k >= Raster.textWidth(String(bars.length), S) + 10) || 64;
     bars.forEach((b, i) => {
@@ -119,7 +119,7 @@
       if (!w.bars) continue;
       const a = x(bars[w.bars[0] - 1].start * secPerWn);
       const lastB = bars[Math.min(bars.length, w.bars[1]) - 1];
-      const b = x((lastB.start + score.barWn) * secPerWn);
+      const b = x((lastB.start + (lastB.len || score.barWn)) * secPerWn);
       g.rect(a + 1, Y.bar + 10, b - a - 2, 3, WARN);
     }
 

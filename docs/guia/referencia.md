@@ -69,6 +69,7 @@ song tempo=84 key=Dm meter=4/4 seed=7 target=-16lufs room=2.4
 |---|---|---|
 | `tempo=` | `100` | batidas por minuto (semínimas), de 20 a 400 |
 | `key=` | `C` | o tom: `D` (ré maior), `Dm` (ré menor), `F#m`, `Bb`… Os graus e os acordes em romano contam a partir dele |
+| `mode=` | (o do tom) | o modo: a escala que os graus usam, a partir da nota do `key=`. `dorian` (menor com o 6 maior), `phrygian` (menor com o 2 meio tom abaixo), `lydian` (maior com o 4 meio tom acima), `mixolydian` (maior com o 7 meio tom abaixo), `locrian`, e as menores `harmonic` (com o 7 meio tom acima) e `melodic` (com o 6 e o 7 acima). Também `major` e `minor`. Com o modo, o `m` do `key=` não conta: `key=D mode=dorian` |
 | `meter=` | `4/4` | a fórmula de compasso: `3/4`, `6/8`, `5/4`… (a de baixo: 1, 2, 4, 8 ou 16) |
 | `seed=` | `1` | o número do sorteio. Outro número, outras forças de nota e fases; o mesmo número, o mesmo som |
 | `target=` | `-16` | o volume final, em LUFS (`-16lufs` também vale). −16 é bom para jogo; −14 é o das plataformas de música |
@@ -184,12 +185,15 @@ Uma lista de acordes, **um por compasso**. A seção que usa a lista (`chords=no
 | `i` `iv` `v` | menor | Dm, Gm, Am |
 | `III` `VI` `VII` `V` | maior | F, Bb, C, A |
 | `ii°` ou `iio` | diminuto | E° |
+| `iiø` ou `ii7b5` | meio diminuto (o m7b5) | Eø |
 | `III+` | aumentado | F+ |
 | `bII` `#iv` | meio tom abaixo ou acima do grau | Eb, G#m |
 
-**Com nome:** `Dm`, `F#m`, `Bb`, `C°`, `Eaug`, `G+`.
+**Com nome:** `Dm`, `F#m`, `Bb`, `C°`, `Eaug`, `G+`, `Bø`.
 
 **Extensões**, grudadas nos dois jeitos: `7` (sétima; no diminuto, a diminuta), `maj7`, `6`, `9` (sétima e nona), `add9`, `sus2`, `sus4`. Ex.: `V7`, `VImaj7`, `iv7`, `VIIsus4`, `Fmaj7`, `A9`.
+
+As do jazz: `11` (sétima, nona e décima primeira; no acorde maior, sem a terça, que briga com ela), `13` (sétima, nona e décima terceira), `7b9` e `7#9` (a sétima com a nona meio tom abaixo ou acima: o acorde que pede para resolver), e `7b5` (a sétima com a quinta diminuta; no menor, `m7b5` é o meio diminuto, o mesmo que `ø`). Ex.: `V13`, `ii11`, `VI7b9`, `V7#9`, `Bm7b5`, `iiø`.
 
 `-` repete o acorde de antes, e `|` só organiza a leitura:
 
@@ -213,6 +217,7 @@ Um pattern é um bloco de ritmos e melodias, um instrumento por linha recuada. E
 | `vel=` | `0.8` | a força das notas, de 0 a 1, ou uma faixa sorteada nota a nota: `vel=0.3..0.6` |
 | `gate=` | `1` | quanto do que está escrito a nota soa: com `1`, ela vai até a próxima; com `0.5`, solta na metade. É o mesmo `gate=` dos geradores (o `arp` usa `0.85`) |
 | `swing=` `swing.step=` `loose=` | os do `song` | o balanço e o tempo solto só deste pattern (ou só desta linha). Escrito aqui, o `swing=` balança os pares de passos deste pattern: num `step=1/8`, as colcheias |
+| `follow=chord` | (no tom) | os graus seguem o acorde de cada compasso: o `1` é a fundamental dele, o `3` e o `5` são a terça e a quinta dele (a terça menor no `Am`, a quinta diminuta no `Bm7b5`), o `7` é a sétima dele; o `2`, o `4` e o `6`, os da escala do tom a partir da fundamental. O `1` fica perto do mi da oitava, como no `root` (com `oct=2`, entre o sol# 1 e o sol 2). Uma linha de baixo escrita uma vez (`baixo : 1 - - 5 5 - - .`) serve para todos os acordes. A seção precisa de `chords=` |
 
 As opções valem para o pattern inteiro ou só para uma linha (no fim dela); a da linha vence.
 
@@ -281,6 +286,8 @@ section nome bars=4 chords=nome
 |---|---|---|
 | `bars=` | `4` | quantos compassos o trecho tem |
 | `chords=` | (nenhum) | a lista de acordes do trecho. Os geradores precisam dela |
+| `key=` `mode=` | os do `song` | outro tom (ou modo) só nesta seção: os graus dos patterns e os acordes escritos em graus mudam de nota; os escritos com nome (`Dm`, `A4`) ficam. Veja [O tom e o andamento de uma seção](#o-tom-e-o-andamento-de-uma-seção) |
+| `tempo=` | o do `song` | outro andamento só nesta seção (`tempo=96`), ou um que muda ao longo dela (`tempo=96>70`: freia; `tempo=90>120`: acelera) |
 
 Dentro da seção, cada linha recuada é um **gerador** (o Ferret escreve as notas a partir dos acordes), um **`play`** (toca patterns escritos à mão) ou uma linha que só muda o timbre naquela seção (`baixo : cut=400>4000`, em [O timbre numa seção](#o-timbre-numa-seção)).
 
@@ -294,24 +301,40 @@ Dentro da seção, cada linha recuada é um **gerador** (o Ferret escreve as not
 | `arp down 1/16` | descendo | |
 | `arp updown 1/8` | sobe e desce, sem repetir as pontas | |
 | `root 1/4` | a fundamental do acorde, no grave: a linha de baixo | `oct=2`, `gate=0.85` |
+| `walk 1/4` | o baixo que anda: uma nota por tempo, subindo pelas notas do acorde (a fundamental, a terça, a quinta, a sétima), e a última meio tom ao lado da fundamental do acorde seguinte, para chegar nela | `oct=2`, `gate=0.85` |
+| `strum 1/4` | o acorde dedilhado: as notas uma logo atrás da outra (12 ms, nunca mais que um quarto do passo), de baixo para cima; no contratempo, de cima para baixo e um pouco mais fraco, como a mão que volta | `oct=3`, `gate=0.85` |
+| `chord x . . x . . x .` | o acorde **no ritmo escrito**: `x` toca, `X` toca forte, `-` segura, `.` espera. Os passos de um compasso dão o tamanho do passo (oito num 4/4: colcheias); com <code>&#124;</code>, vários compassos, que se repetem. Vale também no `strum` e no `root` (`root x . . x . . x .`) | `gate=0.85` |
 
 As opções dos geradores, no fim da linha:
 
 | opção | o que faz |
 |---|---|
-| `oct=` | a oitava. No `chord`, a nota de baixo fica entre o sol dessa oitava e o fá# de cima; no `arp`, o arpejo começa na fundamental dessa oitava; no `root`, o baixo fica entre o sol# de baixo e o sol dessa oitava |
+| `oct=` | a oitava. No `chord` e no `strum`, a nota de baixo fica entre o sol dessa oitava e o fá# de cima; no `arp`, o arpejo começa na fundamental dessa oitava; no `root` e no `walk`, o baixo começa entre o sol# de baixo e o sol dessa oitava |
 | `vel=` | a força: `vel=0.5` ou `vel=0.35..0.5` |
 | `gate=` | quanto de cada passo a nota soa: `1` liga uma na outra, `0.5` é curto (o `release=` do timbre vem depois) |
 | `swing=` `swing.step=` `loose=` | o balanço e o tempo solto só deste gerador (no passo dele); sem eles, valem os do `song` |
 | `cut=400>4000`, `vol=-20>-6`… | as opções do timbre, só nesta seção (veja [O timbre numa seção](#o-timbre-numa-seção)) |
 
-O `chord` escolhe, a cada compasso, a inversão que anda menos em relação ao acorde de antes (condução de vozes), então a harmonia soa ligada. O `root` fica numa faixa fixa de uma oitava, para o baixo não pular de oitava entre ré e si bemol.
+O `chord` escolhe, a cada compasso, a inversão que anda menos em relação ao acorde de antes (condução de vozes), então a harmonia soa ligada. O `root` fica numa faixa fixa de uma oitava, para o baixo não pular de oitava entre ré e si bemol. No último compasso da seção, o `walk` chega no primeiro acorde da seção seguinte do `arrange` (no fim da música, no da seção do loop).
 
-**`play`** toca um ou mais patterns ao mesmo tempo; `vel=` multiplica a força de todas as notas deles:
+**`play`** toca um ou mais patterns ao mesmo tempo; `vel=` multiplica a força de todas as notas deles, e `up=` sobe todas elas alguns graus na escala do tom (`up=2`: o tema uma terça acima; `up=-2`, abaixo), sem copiar o pattern. As notas com nome (`A4`) sobem junto, pela escala; a bateria fica:
 
 ```text
   play batida tema vel=0.7
+  play tema up=2
 ```
+
+### O tom e o andamento de uma seção
+
+```text
+song tempo=120 key=D mode=dorian
+section b bars=4 chords=jazz key=E tempo=100     # outro tom e outro andamento só aqui
+section fim bars=4 chords=jazz tempo=96>72       # o andamento freando até o fim
+```
+
+- **O tom da seção** muda os graus (dos patterns e dos acordes em romano) e a escala do `up=` e do `follow=chord`. O aviso de nota fora do tom olha o tom de cada compasso.
+- **O andamento da seção** muda o tamanho dos compassos dela: a folha, o `--at`, o `--info` e o estúdio contam os compassos pela tabela dos começos. O `tempo=96>72` anda em linha reta, tempo a tempo, de um ao outro. O balanço e o tempo solto contam no andamento de cada compasso. O eco no tempo (`echo=1/8.`) e o chorus seguem o andamento do `song`.
+- **Na música do jogo**, cada trecho ganha o andamento da seção dele no `.import` (a troca no compasso funciona). No `tempo=96>72`, o Godot conta os compassos com um andamento só: a fila emenda no fim do trecho, mas `trecho()` e `camada()` no meio dele não caem no compasso, e o `-o musica.tres` avisa.
 
 ### O timbre numa seção
 
@@ -445,7 +468,7 @@ O toque não precisa encher o compasso: ele acaba quando a cauda some.
 
 `ferret musica.ferret -o godot/musica.tres` grava a música pronta para o Godot 4 (um `AudioStreamInteractive`):
 
-- **Um trecho para cada vez que uma seção aparece no arrange.** O trecho tem o nome da seção (`intro`, `a`, `b`); uma seção que volta no arrange vira `a_2`. Cada trecho é um OGG (`musica_a.ogg`) com as notas dele e a cauda inteira, e o `.import` ao lado diz ao Godot o andamento e os compassos.
+- **Um trecho para cada vez que uma seção aparece no arrange.** O trecho tem o nome da seção (`intro`, `a`, `b`); uma seção que volta no arrange vira `a_2`. Cada trecho é um OGG (`musica_a.ogg`) com as notas dele e a cauda inteira, e o `.import` ao lado diz ao Godot o andamento e os compassos (o da seção, quando ela tem `tempo=`).
 - **Em fila, na ordem do arrange.** Cada trecho passa para o seguinte no fim dos compassos dele, e a cauda do que acabou continua soando por cima do novo: a fila soa igual ao WAV. O último volta para o trecho do `loop=`; sem `loop=`, a música para no fim.
 - **As cópias do loop.** O Godot corta a cauda de um trecho quando a fila volta para ele antes de ela acabar (num loop de duas seções, `a → b → a`). Por isso, a fila pode repetir as seções do loop com cópias do mesmo som: `intro → a → b → a (2) → b (2) → a`. As cópias não ocupam arquivo a mais.
 - **Quando o jogo pede outro trecho,** a troca é no próximo compasso: o trecho novo entra do começo, e o velho some em uma batida. Pedir o trecho que já vem a seguir na fila troca no compasso, e o velho para ali.
@@ -494,7 +517,7 @@ node cli/ferret.js trilha.ferret -o som/trilha.wav --json -q
 
 - `wav.songSec` é a música, e `wav.tailSec` é a cauda da sala no fim;
 - `wav.tempo`, `wav.meter` e `wav.barSec` (quanto dura um compasso);
-- `wav.sections`: cada seção do arrange, com o primeiro compasso (`bar`) e o segundo em que começa (`sec`);
+- `wav.sections`: cada seção do arrange, com o primeiro compasso (`bar`) e o segundo em que começa (`sec`), e o andamento dela (`tempo`), quando ela tem `tempo=`;
 - `loop`, quando o arrange tem `loop=`, e `efeitos`, os arquivos de cada efeito.
 
 O passo seguinte é o `audio` do Weasel aceitar o `.ferret` direto, chamando o Ferret e guardando o WAV. É um plano do Weasel (`docs/planos/trilha-do-ferret.md`, lá), que espera o "pode fazer".
@@ -650,11 +673,12 @@ A aba **Estúdio** mostra a música alinhada pelos compassos, e cada gesto vira 
 
 À direita, o quadro **Propriedades** mostra o que está escolhido:
 
-- **a música** (quando nada está escolhido): o andamento, o tom, o compasso, a sala, o volume final e o `seed=`, com o botão **outro**, que sorteia de novo;
+- **a música** (quando nada está escolhido): o andamento, o tom, o modo, o compasso, a sala, o volume final e o `seed=`, com o botão **outro**, que sorteia de novo;
 - **um instrumento:** o timbre e cada opção dele, num controle deslizante, e o **▶ nota de teste**, que toca uma nota só dele;
-- **uma seção:** os compassos e a lista de acordes, e as linhas dela;
-- **uma linha de gerador:** o tipo (`chord hold`, `arp up 1/8`, `root 1/4`…), a oitava, a força, o `gate=` e o botão **fixar em pattern** (mais abaixo);
-- **uma linha de pattern:** o passo, a oitava, a força e o `gate=` do pattern (ou os da própria linha, quando ela escreve os seus).
+- **uma seção:** os compassos, a lista de acordes, o tom, o modo e o andamento só dela, e as linhas dela;
+- **uma linha de gerador:** o tipo (`chord hold`, `chord x . . x . . x .`, `strum 1/4`, `arp up 1/8`, `root 1/4`, `walk 1/4`…), a oitava, a força, o `gate=` e o botão **fixar em pattern** (mais abaixo; o `strum` não vira pattern, porque o pattern não tem o dedilhado);
+- **uma linha de `play`:** os patterns dela e os **graus acima** (`up=`);
+- **uma linha de pattern:** o passo, **os graus** (no tom ou no acorde, o `follow=chord`), a oitava, a força e o `gate=` do pattern (ou os da própria linha, quando ela escreve os seus).
 
 E o quadro **Mixer**: o volume, o pan e a sala de cada instrumento, e a sala da música.
 

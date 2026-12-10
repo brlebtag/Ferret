@@ -9,9 +9,9 @@
 
   // o tempo do Godot: uma batida é a figura de baixo do compasso (a semínima no 4/4, a colcheia no 6/8), então o
   // compasso tem sempre um número inteiro de batidas (o Godot pede pelo menos 2)
-  function beat(score) {
+  function beat(score, tempo = score.song.tempo) {
     const [n, d] = score.song.meter;
-    let bpm = score.song.tempo * d / 4, barBeats = n;
+    let bpm = tempo * d / 4, barBeats = n;
     while (barBeats < 2) { bpm *= 2; barBeats *= 2; }
     return { bpm, barBeats };
   }
@@ -30,7 +30,10 @@
         name = `${s.name}_${k}`;
         taken.add(name);
       }
-      out.push({ name, section: s.name, start: s.start, bars: s.bars, line: s.line, next: -1 });
+      const c = { name, section: s.name, start: s.start, bars: s.bars, line: s.line, next: -1 };
+      // com tempo= nas seções: onde o trecho acaba e o andamento dele
+      if (score.tempoMap) { c.end = s.end; if (s.tempo) c.tempo = s.tempo; }
+      out.push(c);
     }
     const loop = score.loopStart === null ? -1 : out.findIndex((c) => Math.abs(c.start - score.loopStart) < 1e-9);
     out.forEach((c, i) => { c.next = i + 1 < out.length ? i + 1 : loop; });
@@ -54,13 +57,13 @@
   // instrumentos que entram (uma camada); sem ele, todos. O silêncio do fim da cauda sai (o trecho nunca fica
   // mais curto que os compassos dele).
   function renderClip(score, clip, gainDb, only = null) {
-    const end = clip.start + clip.bars * score.barWn;
+    const end = clip.end !== undefined ? clip.end : clip.start + clip.bars * score.barWn;
     const sub = Object.assign({}, score, { events: score.events.filter((e) => e.t >= clip.start - 1e-9 && e.t < end - 1e-9), totalWn: end, songWn: score.totalWn, songEvents: score.songEvents || score.events });
     const mute = only ? new Set(Object.keys(score.insts).filter((n) => !only.includes(n))) : null;
     const origin = Math.round(clip.start * 240 / score.song.tempo * F.render.SR);
     const mix = F.render.renderMix(sub, clip.start, { mute, stems: false, origin });
     F.render.master(mix.L, mix.R, score.song.target, gainDb);
-    const barsN = Math.round(clip.bars * score.barWn * 240 / score.song.tempo * F.render.SR);
+    const barsN = Math.round((clip.end !== undefined ? clip.end - clip.start : clip.bars * score.barWn) * 240 / score.song.tempo * F.render.SR);
     let n = mix.L.length;
     while (n > barsN && Math.abs(mix.L[n - 1]) < 1e-5 && Math.abs(mix.R[n - 1]) < 1e-5) n--;
     return { L: mix.L.slice(0, n), R: mix.R.slice(0, n), barsN, origin };
@@ -148,13 +151,21 @@
     if (cl.length > MAX_CLIPS) throw new Error(`a música tem ${cl.length} trechos, e o Godot aceita até ${MAX_CLIPS}. Junte seções no arrange`);
     const layers = layersOf(score);
     const { bpm, barBeats } = beat(score);
+    // o andamento de um trecho: o da seção (tempo=96); no que muda aos poucos (tempo=96>70), o que dá o tamanho
+    // certo do trecho, então a fila emenda no fim dele, mas a troca no meio não cai bem no compasso
+    const clipBpm = (c, barsN) => {
+      if (!c.tempo) return bpm;
+      if (c.tempo[0] === c.tempo[1]) return beat(score, c.tempo[0]).bpm;
+      return c.bars * barBeats * 60 / (barsN / F.render.SR);
+    };
+    for (const c of cl) if (c.tempo) c.bpm = c.tempo[0] === c.tempo[1] ? beat(score, c.tempo[0]).bpm : null;
     const files = [], barN = [], tailN = [], parts = [];
     for (const c of cl) {
       const want = layers ? layers.map((l) => ({ file: `${base}_${c.name}_${l.name}.ogg`, only: l.insts })) : [{ file: `${base}_${c.name}.ogg`, only: null }];
       let tail = 0, bars = 0;
       for (const p of want) {
         const r = renderClip(score, c, gainDb, p.only);
-        onPart({ file: p.file, L: r.L, R: r.R, import: importText('ogg', { bpm, beatCount: c.bars * barBeats, barBeats }) });
+        onPart({ file: p.file, L: r.L, R: r.R, import: importText('ogg', { bpm: clipBpm(c, r.barsN), beatCount: c.bars * barBeats, barBeats }) });
         parts.push({ file: p.file, sec: r.L.length / F.render.SR });
         bars = r.barsN; tail = Math.max(tail, r.L.length - r.barsN);
       }

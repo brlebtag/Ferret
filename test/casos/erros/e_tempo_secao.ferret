@@ -1,0 +1,7 @@
+# espera: e_tempo_secao.ferret:5:27 erro: tempo=96>70>50: use um andamento de 20 a 400 (tempo=96), ou dois, de um ao outro ao longo da seção (tempo=96>70)
+song key=C tempo=96
+inst harpa pluck
+chords c : I V
+section a bars=2 chords=c tempo=96>70>50
+  harpa : chord hold
+arrange a

@@ -1,0 +1,8 @@
+# espera: e_up.ferret:7:13 erro: up=1.5: use um número inteiro de graus, como up=2 (o tema dois graus acima) ou up=-3 (três abaixo)
+song key=C
+inst harpa pluck
+pattern tema step=1/4
+  harpa : 1 3 5 3
+section a bars=1
+  play tema up=1.5
+arrange a
