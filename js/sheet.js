@@ -56,7 +56,10 @@
     // (só as de número: o wave= troca de onda, e não tem curva)
     const autoKeys = [...new Set((score.autos || []).filter((a) => typeof a.a === 'number').map((a) => `${a.inst}|${a.key}`))];
     Y.auto = Y.drum + drumNames.length * 22;
-    Y.spec = Y.auto + autoKeys.length * 22 + 14;
+    // o duck=: uma faixa por instrumento que abaixa, com o volume dele descendo a cada batida de quem manda
+    const duckNames = Object.keys(insts).filter((n) => insts[n].opts.duck && insts[n].opts.duck !== n && insts[insts[n].opts.duck]);
+    Y.duck = Y.auto + autoKeys.length * 22;
+    Y.spec = Y.duck + duckNames.length * 22 + 14;
     const SH = 220;
     Y.loud = Y.spec + SH + 16;
     const LH = 120;
@@ -161,7 +164,7 @@
       const logk = /^(cut|tune)$/.test(k), tr = (v) => (logk ? Math.log(Math.max(1e-6, v)) : v);
       const lo = Math.min(...vals.map(tr)), hi = Math.max(...vals.map(tr));
       const yv = (v) => y0 + 17 - (hi > lo ? (tr(v) - lo) / (hi - lo) : 0.5) * 14;
-      const mix = F.lang.MIX_KEYS.includes(k) ? F.render.mixCurve(score, n, k, base ?? (k === 'reverb' ? 0.2 : 0), secPerWn) : null;
+      const mix = F.lang.MIX_KEYS.includes(k) ? F.render.mixCurve(score, n, k, base ?? ({ reverb: 0.2, 'echo.mix': 0.3 }[k] ?? 0), secPerWn) : null;
       for (let px = 0; px < plotW; px += 2) {
         const tw = (px / plotW) * totalSec / secPerWn;
         const a = list.find((q) => tw >= q.t0 - 1e-9 && tw < q.t1 - 1e-9);
@@ -173,6 +176,20 @@
         const lab = `${n} ${a.a === a.b ? fmtN(a.a) : `${fmtN(a.a)}>${fmtN(a.b)}`}`;
         g.text(lab, Math.round(x(a.t0 * secPerWn)) + 4, y0 + 10, TEXT, S);
       }
+    });
+    duckNames.forEach((n, i) => {
+      const y0 = Y.duck + i * 22, dk = F.render.duckGain(score, n, secPerWn);
+      g.rect(left, y0, plotW, 20, LANE);
+      g.text('duck', 8, y0 + 10, colorOf[n], S);
+      if (!dk) return;
+      // 0 dB em cima, −24 dB embaixo
+      for (let px = 0; px < plotW; px++) {
+        const ts = (px / plotW) * totalSec;
+        if (ts > score.totalWn * secPerWn + 1e-9) break;
+        const db = Math.max(-24, 20 * Math.log10(Math.max(1e-6, dk(ts * F.render.SR))));
+        g.rect(left + px, Math.round(y0 + 2 - (db / 24) * 15), 1, 2, colorOf[n]);
+      }
+      g.text(`${n} abaixa no ${insts[n].opts.duck}`, left + 4, y0 + 10, TEXT, S);
     });
     // o começo do loop e o fim da música (o resto é cauda)
     const dashed = (px, color, w) => { for (let y = Y.sec; y < Y.loud + LH; y += 8) g.rect(px, y, w, 4, color); };
@@ -224,7 +241,7 @@
     warnLines.forEach((l, i) => g.text(l.text, left, Y.warn + i * 22, WARN, S));
     // onde ficou cada coisa, para a página saber o que foi clicado (não muda os pixels)
     g.layout = {
-      W, H, left, plotW, totalSec, secPerWn, Y: Object.assign({}, Y), lo, hi, rowH, laneH: 22, drumNames, autoKeys,
+      W, H, left, plotW, totalSec, secPerWn, Y: Object.assign({}, Y), lo, hi, rowH, laneH: 22, drumNames, autoKeys, duckNames,
       rollBottom: Y.drum + drumNames.length * 22, loudBottom: Y.loud + LH, colors: colorOf,
     };
     return g;

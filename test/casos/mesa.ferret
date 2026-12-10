@@ -1,0 +1,26 @@
+# A mesa de efeitos: o eco no tempo (pontuado) que cresce numa seção, o duck que bombeia o baixo no bumbo,
+# o chorus no tapete, o crush e o drive nas teclas, e o som gasto da música inteira (a fita e o vinil).
+# Os trechos do jogo somados dão a música (test/jogo.js), e o loop emenda: o duck do começo vem do bumbo do fim.
+song tempo=124 key=Am seed=2 tape=0.4 vinyl=0.3
+inst bumbo  kick
+inst baixo  bass duck=bumbo duck.amount=0.7
+inst lead   lead echo=1/8. echo.mix=0.35 echo.feedback=0.4
+inst tapete pad  chorus=0.6 vol=-6
+inst teclas keys crush=6 drive=2 vol=-4
+inst sino   bell echo=1/4t echo.feedback=0.2 vol=-8
+chords c : i VI III VII
+pattern b
+  bumbo : x . . . x . . . x . . . x . . . | x . . . x . . . x . . . x . . .
+pattern tema step=1/8 oct=5
+  lead : 5 - . 3 - . 1 - | 2 - 3 - 5 - . . | 6 - . 5 - . 3 - | 2 - 1 - . . . .
+section a bars=4 chords=c
+  baixo  : root 1/8
+  tapete : chord hold
+  sino   : arp up 1/2 oct=5
+  play b tema
+section b bars=4 chords=c
+  baixo  : root 1/8
+  teclas : chord 1/4 crush=8>4
+  lead   : echo.mix=0.1>0.35
+  play b tema
+arrange a b loop=a

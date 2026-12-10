@@ -1,0 +1,6 @@
+# espera: echo=0.3: o eco é uma duração da música
+inst sino bell echo=0.3
+chords c : i
+section a bars=1 chords=c
+  sino : arp up 1/8 oct=5
+arrange a

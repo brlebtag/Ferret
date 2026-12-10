@@ -220,3 +220,15 @@ O som da subida espera o seu ouvido: o house, na página.
 - **O exemplo do chiptune** (`exemplos/chiptune.ferret`) só usa o `chip`, até no baixo e no ruído da caixa; o capítulo 7 ganhou "Os timbres de cada estilo", o 4 ganhou a tabela nova, e a referência tem cada opção. **O exemplo dos timbres mudou de propósito:** ganhou os timbres novos no fim (de 12 para 28 compassos), e por isso o volume medido da música inteira e o começo dele mudaram um pouco. O resto continua igual, byte a byte.
 
 O som dos timbres novos espera o seu ouvido: o chiptune e o timbres, na página.
+
+### 0.12.0: a mesa de efeitos
+
+- **Na linha do `inst`, em qualquer timbre:** `echo=1/8.` (o eco no tempo da música: uma duração, pontuada ou de tercina, com `echo.mix=` e `echo.feedback=`; cada volta sai mais escura e sem o grave), `duck=bumbo` (com `duck.amount=`: abaixa quando o outro toca e volta até a batida seguinte), `chorus=`, `crush=` (bits) e `drive=`. No `song`, `tape=` (a altura que oscila e o agudo que cai) e `vinyl=` (o chiado e os estalos, sorteados pelo `seed=`).
+- **Onde cada um age:** o `crush=` e o `drive=` nota a nota, medidos pelo volume do timbre (o mesmo `drive=2` soa igual com qualquer `vol=`); o eco e o chorus no canal do instrumento, antes do `vol=`; o duck no volume; a fita e o vinil na música inteira, depois da sala. Numa seção valem o `echo.mix=` (um botão, como o `vol=`: o eco que cresce), o `drive=` e o `crush=`; o resto vale o instrumento inteiro, e o Ferret avisa.
+- **No jogo e no loop:** todos os efeitos seguem o relógio da música. O chorus e a fita ondulam um número inteiro de vezes por compasso, então o loop emenda; o duck conta as batidas de antes do trecho (num trecho do jogo) e as do fim do loop (no `_loop.wav`, como na segunda volta); o ruído do vinil é sorteado por amostra e só entra até o fim da música. Os trechos do jogo somados dão a música: o teste do jogo ganhou o caso `mesa`. A cauda cresce quando o eco leva mais tempo para sumir que a sala.
+- **Para conferir sem ouvir:** a folha ganhou uma faixa para cada instrumento com `duck=` (o volume descendo a cada batida), e o `--check` avisa quando o eco embola (cada nota volta por cima de umas seis notas diferentes ou mais), e quando falta o `echo=` ou o `duck=` de uma opção escrita.
+- **No estúdio:** as Propriedades de cada instrumento ganharam "A mesa de efeitos" (o `echo.mix=` e o `echo.feedback=` só aparecem com o eco; o `duck.amount=`, com o duck), e as da música, a fita e o vinil. Mudar a mesa não calcula as notas de novo.
+- **O custo:** medido em 20 segundos de som, o chorus, o eco, a fita e o vinil levam de 40 a 90 ms cada (a sala leva 520 ms). O `drive=` nota a nota é o mais caro, e só quando é escrito. Uma música sem a mesa calcula como antes.
+- **O exemplo do ambiente** (`exemplos/ambiente.ferret`), tirado da etapa 0: o eco no tempo no lugar da segunda caixinha escrita à mão, os tapetes com chorus e a fita. O capítulo 7 ganhou "A mesa de efeitos", com a pista que bombeia e o lo-fi gasto. O que existe continua igual, byte a byte.
+
+O som da mesa espera o seu ouvido: o ambiente, na página, e os dois exemplos do capítulo 7.

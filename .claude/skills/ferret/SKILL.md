@@ -83,6 +83,7 @@ arrange a loop=a
 | `kick` `snare` `clap` `hat` | a bateria, só em pattern (`x`, `X` forte) | — |
 | `tom` `cymbal` `shaker` `perc` `riser` | tom, prato, chocalho, conga e cowbell (`perc tone=`), o ruído que sobe (`x - - -` segura) | — |
 
+- **A mesa de efeitos** (qualquer `inst`): `echo=1/8.` (`echo.mix=`, `echo.feedback=`; o `--check` avisa quando o eco embola), `duck=bumbo` (a folha mostra a faixa do duck), `chorus=`, `crush=`, `drive=`. No `song`: `tape=` e `vinyl=`. Numa seção, só `echo.mix=`, `drive=` e `crush=`.
 - **O volume final é medido:** a música é levada ao `target=` (−16 LUFS, a meta de jogo). O `vol=` de cada instrumento é o equilíbrio entre eles.
 - **Dois instrumentos na mesma faixa brigam:** o `--check` diz os compassos e quem cobre quem. Mude a oitava (`oct=`) de um deles ou baixe o outro.
 - **A força sorteada** (`vel=0.4..0.7`) sai do `seed=` e do número da linha: o mesmo arquivo dá sempre o mesmo som.
@@ -144,6 +145,6 @@ Com `--json`, o `--check`, o `--info`, o `--at`, o `--diff` e o `--notes` saem n
 | todo comando, com as opções e os padrões | `docs/guia/referencia.md` |
 | a conversa (`note`, `ask`, `choose`, `lock`) | `docs/guia/referencia.md`, "A conversa" |
 | os avisos e o que fazer | `docs/guia/referencia.md`, "Os avisos" |
-| músicas inteiras | `exemplos/floresta.ferret`, `exemplos/lofi.ferret`, `exemplos/house.ferret`, `exemplos/chiptune.ferret` e `exemplos/timbres.ferret` |
+| músicas inteiras | `exemplos/floresta.ferret`, `exemplos/lofi.ferret`, `exemplos/house.ferret`, `exemplos/chiptune.ferret`, `exemplos/ambiente.ferret` e `exemplos/timbres.ferret` |
 | outros estilos (lo-fi, pista, chiptune…) | `docs/guia/07-outros-estilos.md` |
 | o que vem pela frente | `docs/planos/` |

@@ -1,0 +1,7 @@
+# espera: tape=2: vai de 0 (nada) a 1 (muito)
+song tempo=90 tape=2
+inst sino bell
+chords c : i
+section a bars=1 chords=c
+  sino : arp up 1/8 oct=5
+arrange a

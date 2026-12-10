@@ -1,0 +1,7 @@
+# espera: a opção echo= vale o instrumento inteiro
+song tempo=120 key=C
+inst sino bell echo=1/8
+chords c : I V
+section a bars=2 chords=c
+  sino : arp up 1/8 oct=5 echo=1/4
+arrange a

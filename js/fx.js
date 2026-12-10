@@ -165,5 +165,95 @@
     return out;
   }
 
-  F.fx = { reverb, loudness, limit, peakDb, dcBlock, encodeWav };
+  // ---------- a mesa de efeitos (0.12.0) ----------
+  // Todos são lineares e seguem o relógio da música: pos0 é a amostra da música em que o pedaço começa, e
+  // barSmp, as amostras de um compasso (o chorus e a fita ondulam um número inteiro de vezes por compasso). Assim os
+  // trechos do jogo somados dão a música de novo, e o loop emenda sem salto.
+  const tiny = (v) => (v > -1e-30 && v < 1e-30 ? 0 : v); // nada de subnormais
+
+  // o eco no tempo da música: cada volta volta mais baixa (feedback), mais escura e sem o grave.
+  // mix: quanto entra no eco (um número, ou uma lista por amostra: o echo.mix= que muda numa seção)
+  function echo(L, R, sr, delay, mix, feedback) {
+    const n = L.length, wl = new Float32Array(n), wr = new Float32Array(n);
+    const lpA = Math.exp(-TAU * 3800 / sr), hpA = Math.exp(-TAU * 140 / sr);
+    let ll = 0, lr = 0, hl = 0, hr = 0, hxl = 0, hxr = 0;
+    const arr = typeof mix !== 'number';
+    for (let i = delay; i < n; i++) {
+      const j = i - delay, m = arr ? mix[j] : mix;
+      const ul = m * L[j] + feedback * wl[j], ur = m * R[j] + feedback * wr[j];
+      ll = tiny((1 - lpA) * ul + lpA * ll); lr = tiny((1 - lpA) * ur + lpA * lr);
+      hl = tiny(hpA * (hl + ll - hxl)); hxl = ll;
+      hr = tiny(hpA * (hr + lr - hxr)); hxr = lr;
+      wl[i] = hl; wr[i] = hr;
+    }
+    const oL = new Float32Array(n), oR = new Float32Array(n);
+    for (let i = 0; i < n; i++) { oL[i] = L[i] + wl[i]; oR[i] = R[i] + wr[i]; }
+    return { L: oL, R: oR };
+  }
+  // quanto tempo o eco leva para sumir (60 dB), em segundos
+  function echoTail(delaySec, feedback) {
+    const f = Math.max(0.01, Math.min(0.95, feedback));
+    return Math.min(20, delaySec * Math.ceil(Math.log(0.001) / Math.log(f * 0.9) + 1));
+  }
+
+  // o chorus: duas cópias que atrasam e adiantam de leve (uma de cada lado), e o som ondula e abre
+  function chorus(L, R, sr, amount, pos0, barSmp) {
+    const n = L.length, oL = new Float32Array(n), oR = new Float32Array(n);
+    const a = Math.max(0, Math.min(1, amount)), base = 0.014 * sr, depth = 0.0035 * sr * (0.4 + 0.6 * a);
+    const dry = 1 - a / 2, wet = a / 2;
+    const read = (x, p) => { if (p < 0) return 0; const i0 = Math.floor(p), f = p - i0; return x[i0] + ((i0 + 1 < n ? x[i0 + 1] : 0) - x[i0]) * f; };
+    for (let i = 0; i < n; i++) {
+      const ph = TAU * (pos0 + i) / barSmp;
+      oL[i] = L[i] * dry + read(L, i - base - depth * Math.sin(ph)) * wet;
+      oR[i] = R[i] * dry + read(R, i - base - depth * Math.sin(ph + Math.PI / 2)) * wet;
+    }
+    return { L: oL, R: oR };
+  }
+
+  // a fita: a altura oscila de leve (a volta lenta, uma por compasso, e o tremido rápido) e o agudo cai
+  function tape(L, R, sr, amount, pos0, barSmp) {
+    const n = L.length, oL = new Float32Array(n), oR = new Float32Array(n);
+    const a = Math.max(0, Math.min(1, amount));
+    const wow = 0.0016 * sr * a, flut = 0.00012 * sr * a, base = wow + flut + 2;
+    const kf = Math.max(1, Math.round(6 * barSmp / sr)); // o tremido: perto de 6 por segundo, inteiro por compasso
+    const lpA = Math.exp(-TAU * (18000 - 11000 * a) / sr);
+    let yl = 0, yr = 0;
+    for (let i = 0; i < n; i++) {
+      const ph = TAU * (pos0 + i) / barSmp;
+      const p = i - base - wow * Math.sin(ph) - flut * Math.sin(ph * kf);
+      let xl = 0, xr = 0;
+      if (p >= 0) { const i0 = Math.floor(p), f = p - i0, i1 = i0 + 1 < n ? i0 + 1 : i0; xl = L[i0] + (L[i1] - L[i0]) * f; xr = R[i0] + (R[i1] - R[i0]) * f; }
+      yl = tiny((1 - lpA) * xl + lpA * yl); yr = tiny((1 - lpA) * xr + lpA * yr);
+      oL[i] = yl; oR[i] = yr;
+    }
+    return { L: oL, R: oR };
+  }
+
+  // o vinil: o chiado de fundo e os estalos do disco. Cada amostra da música tem o seu sorteio (da semente e da
+  // posição): o ruído só entra até o fim da música (spanN), e o filtro continua na cauda
+  function vinyl(L, R, sr, amount, pos0, spanN, seed) {
+    const a = Math.max(0, Math.min(1, amount));
+    const rnd = (k) => {
+      let h = Math.imul(k ^ Math.imul(seed, 0x27d4eb2d), 0x9e3779b1);
+      h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+      return (h >>> 0) / 4294967296;
+    };
+    const lpA = Math.exp(-TAU * 4500 / sr), hpA = Math.exp(-TAU * 900 / sr);
+    const hiss = 0.006 * a, pop = 0.00025 * a;
+    let ll = 0, lr = 0, cl = 0, cr = 0, cxl = 0, cxr = 0;
+    for (let i = 0; i < L.length; i++) {
+      let nl = 0, nr = 0, kl = 0, kr = 0;
+      if (i < spanN) {
+        const k = Math.round(pos0) + i;
+        nl = (rnd(4 * k) - 0.5) * hiss; nr = (rnd(4 * k + 1) - 0.5) * hiss;
+        if (rnd(4 * k + 2) < pop) { const v = (rnd(4 * k + 3) - 0.5) * 0.5 * (0.3 + a); kl = v; kr = v * 0.7; }
+      }
+      ll = tiny((1 - lpA) * nl + lpA * ll); lr = tiny((1 - lpA) * nr + lpA * lr);
+      cl = tiny(hpA * (cl + kl - cxl)); cxl = kl;
+      cr = tiny(hpA * (cr + kr - cxr)); cxr = kr;
+      L[i] += ll + cl; R[i] += lr + cr;
+    }
+  }
+
+  F.fx = { reverb, loudness, limit, peakDb, dcBlock, encodeWav, echo, echoTail, chorus, tape, vinyl };
 })(globalThis.Ferret = globalThis.Ferret || {});

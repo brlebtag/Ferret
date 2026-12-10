@@ -42,7 +42,9 @@
     synth: 0.28, lead: 0.27, strings: 0.13, chip: 0.17, fm: 0.36, keys: 0.24, organ: 0.09,
     tom: 0.47, cymbal: 0.39, shaker: 0.34, perc: 0.47, riser: 0.42 };
 
-  const add = (buf, i, v) => { if (i >= 0 && i < buf.length) buf[i] += v; };
+  // shape: o drive= e o crush= da nota que está tocando (null: o som passa como está)
+  let shape = null;
+  const add = (buf, i, v) => { if (i >= 0 && i < buf.length) buf[i] += shape ? shape(v) : v; };
 
   // uma opção que pode andar dentro da nota (cut=400>4000 numa seção): devolve o valor em t segundos depois do
   // começo da nota. Sem curva, é o número de sempre
@@ -525,8 +527,23 @@
   }
 
   // ev.o: as opções do timbre que a seção da nota muda (por cima das do inst)
+  // o drive= (a saturação) e o crush= (menos bits) de qualquer timbre, nota a nota: o som da nota é medido pelo
+  // volume do timbre (GAIN), então o efeito soa igual com qualquer vol=. O bass tem o drive= dele, dentro da voz
+  function shapeOf(type, o) {
+    const drive = type === 'bass' ? 0 : o.drive || 0, bits = o.crush || 0;
+    if (!(drive > 0) && !(bits >= 2)) return null;
+    const G = GAIN[type] || 0.3, td = drive > 0 ? Math.tanh(drive) : 1, q = bits >= 2 ? Math.pow(2, Math.min(16, bits) - 1) : 0;
+    return (v) => {
+      let x = v / G;
+      if (drive > 0) x = Math.tanh(drive * x) / td;
+      if (q) x = Math.round(x * q) / q;
+      return x * G;
+    };
+  }
   function playNote(inst, ev, sr, rng, L, R, at) {
-    VOICES[inst.type](ev.o ? Object.assign({}, inst.opts, ev.o) : inst.opts, ev, sr, rng, L, R, at);
+    const o = ev.o ? Object.assign({}, inst.opts, ev.o) : inst.opts;
+    shape = shapeOf(inst.type, o);
+    try { VOICES[inst.type](o, ev, sr, rng, L, R, at); } finally { shape = null; }
   }
 
   F.synth = { playNote, SVF, GAIN, PRESETS, sfxSound, param, blep };

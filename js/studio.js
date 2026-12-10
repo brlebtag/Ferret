@@ -47,6 +47,12 @@
       sustain: [0, 1, 0.05, d.sustain, ''], release: [0.01, 4, 0.01, d.release, 's'], vibrato: [0, 1, 0.01, d.vibrato, ''] };
   }
   const WAVE_CHOICES = ['saw', 'square', 'triangle', 'sine', 'noise', 'saw+square', 'square+triangle', 'saw+sine'];
+  // a mesa de efeitos: vale em todo timbre. O crush= começa em 2 bits (0 é sem crush); o drive= do bass é o dele
+  const FX_SPEC = { 'echo.mix': [0, 1, 0.05, 0.3, ''], 'echo.feedback': [0, 0.9, 0.05, 0.35, ''], 'duck.amount': [0, 1, 0.05, 0.6, ''],
+    chorus: [0, 1, 0.05, 0, ''], crush: [0, 16, 1, 0, 'bits'], drive: [0, 10, 0.1, 0, ''] };
+  const ECHO_CHOICES = ['1/4', '1/8.', '1/8', '1/16', '1/4.', '1/2', '1/4t', '1/8t'];
+  // numa seção: o echo.mix=, o drive= e o crush= (o crush, com um valor que já se ouve)
+  const FX_SECTION_SPEC = { 'echo.mix': FX_SPEC['echo.mix'], drive: FX_SPEC.drive, crush: [2, 16, 1, 8, 'bits'] };
   const TIP = {
     vol: 'o volume, em dB: −6 é a metade, +6 o dobro', pan: 'de −1 (esquerda) a 1 (direita)', reverb: 'quanto vai para a sala (o eco)',
     decay: 'quanto tempo leva para sumir', bright: 'de 0 (abafado) a 1 (brilhante)', voices: 'quantas vozes', detune: 'quanto as vozes desafinam entre si (centésimos de semitom)',
@@ -56,10 +62,15 @@
     duty: 'a largura da onda quadrada: 0.5 é a cheia; 0.25 e 0.12 soam mais finas', sustain: 'o volume enquanto a nota segura, depois do decay: 0 some, 1 fica',
     glide: 'quanto tempo a nota leva escorregando da anterior (0: pula direto)', vibrato: 'o quanto a nota balança, em semitons (0.15 é discreto)',
     ratio: 'a onda que mexe, em vezes a nota: 1 e 2 soam afinados; 3.5 e 1.41, como sino de metal', index: 'quanto uma onda mexe na outra: mais é mais brilhante',
+    echo: 'o eco no tempo da música: 1/8. (colcheia pontuada) é o eco clássico; 1/4t, de tercina', 'echo.mix': 'quanto do som vai para o eco',
+    'echo.feedback': 'quantas vezes o eco volta: 0.2 volta pouco; 0.7, muitas vezes', duck: 'abaixa este instrumento quando o outro toca: o bombear da música de pista',
+    'duck.amount': 'o quanto abaixa: 0.6 é uns 8 dB', chorus: 'o som ondula e abre para os lados', crush: 'menos bits: o som gasto, de videogame; 0 é sem crush, 4 já é bem sujo',
+    tape: 'a fita: a altura oscila de leve e o agudo cai', vinyl: 'o vinil: o chiado e os estalos do disco',
   };
   // a dica que muda com o timbre
   const TIP_OF = { perc: { tone: 'de 0 (a pele: conga, bloco de madeira) a 1 (o metal: cowbell)' }, riser: { tone: 'até onde o filtro sobe: 0 para no médio, 1 chega no agudo' },
     cymbal: { decay: 'quanto tempo leva para sumir: 0.3 é curto, 2 é o prato de ataque' }, fm: {}, keys: {}, organ: {} };
+  const DRIVE_TIP = 'a saturação: 0 é limpo, 2 já esquenta, 6 é sujo';
   const tipOf = (type, k) => (TIP_OF[type] && TIP_OF[type][k]) || TIP[k];
   const TYPE_NAME = { pluck: 'corda beliscada', bell: 'caixinha de música', pad: 'tapete de som', bass: 'baixo', kick: 'bumbo', snare: 'caixa', clap: 'palmas', hat: 'chimbal',
     synth: 'sintetizador', fm: 'sintetizador FM', lead: 'melodia de sintetizador', keys: 'piano elétrico', organ: 'órgão', strings: 'cordas', chip: 'videogame',
@@ -843,6 +854,7 @@
     sd.appendChild(button('outro', 'Sorteia de novo: o seed seguinte', () => setOpt(n, 'seed', s.seed + 1, 1)));
     box.appendChild(sd);
     feelSliders(box, [n, n], s.swing, s.loose, dis.disabled, [0.5, 0], 'o segundo passo de cada par chega atrasado: 0.5 é reto, 0.66 o balanço de tercina (na grade de 1/16)');
+    for (const k of ['tape', 'vinyl']) box.appendChild(slider(k === 'tape' ? 'fita' : 'vinil', [0, 1, 0.05, 0, ''], s[k] ?? 0, (v) => setOpt(n, k, num(v), 0), Object.assign({ tip: TIP[k] }, dis)));
   }
   // o balanço e o tempo solto de uma linha (song, pattern, linha ou gerador)
   // n: as linhas do swing= e do loose=; def: o que vale sem escrever (o do song, numa linha)
@@ -866,11 +878,29 @@
       }
       box.appendChild(slider(k, s, v, (x) => setOpt(n, k, num(x), s[3]), { disabled: lk, tip: tipOf(inst.type, k) }));
     }
+    fxBox(box, inst, n, lk);
+  }
+  // a mesa de efeitos do instrumento: o eco, o duck, o chorus, o crush e o drive (o echo.mix e o duck.amount só
+  // aparecem com o eco e o duck escritos)
+  function fxBox(box, inst, n, lk) {
+    const o = inst.opts;
+    const sub = el('p', 'pNote pSub', 'A mesa de efeitos');
+    sub.title = 'o eco, o duck, o chorus, o crush e o drive deste instrumento';
+    box.appendChild(sub);
+    const clear = (keys) => edit(n, (l) => keys.reduce((x, k) => F.lang.setOption(x, k, null), l));
+    box.appendChild(choice('echo', [{ value: '', label: '(sem eco)' }, ...ECHO_CHOICES], o.echo || '', (v) => (v ? setOpt(n, 'echo', v) : clear(['echo', 'echo.mix', 'echo.feedback'])), { disabled: lk, tip: TIP.echo }));
+    if (o.echo) for (const k of ['echo.mix', 'echo.feedback']) box.appendChild(slider(k, FX_SPEC[k], o[k] ?? FX_SPEC[k][3], (x) => setOpt(n, k, num(x), FX_SPEC[k][3]), { disabled: lk, tip: TIP[k] }));
+    const others = Object.keys(score.insts).filter((x) => x !== inst.name);
+    box.appendChild(choice('duck', [{ value: '', label: '(não abaixa)' }, ...others], o.duck || '', (v) => (v ? setOpt(n, 'duck', v) : clear(['duck', 'duck.amount'])), { disabled: lk, tip: TIP.duck }));
+    if (o.duck) box.appendChild(slider('duck.amount', FX_SPEC['duck.amount'], o['duck.amount'] ?? 0.6, (x) => setOpt(n, 'duck.amount', num(x), 0.6), { disabled: lk, tip: TIP['duck.amount'] }));
+    box.appendChild(slider('chorus', FX_SPEC.chorus, o.chorus ?? 0, (x) => setOpt(n, 'chorus', num(x), 0), { disabled: lk, tip: TIP.chorus }));
+    box.appendChild(slider('crush', FX_SPEC.crush, o.crush ?? 0, (x) => setOpt(n, 'crush', x < 2 ? null : Math.round(x), 0), { disabled: lk, tip: TIP.crush }));
+    if (!(SPEC[inst.type] || {}).drive) box.appendChild(slider('drive', FX_SPEC.drive, o.drive ?? 0, (x) => setOpt(n, 'drive', num(x), 0), { disabled: lk, tip: DRIVE_TIP }));
   }
   // trocar o timbre: as opções que o novo não tem saem da linha
   function changeType(name, t) {
     const inst = score.insts[name];
-    const known = F.lang.INST_OPTS.common.concat(F.lang.INST_OPTS[t]);
+    const known = F.lang.INST_OPTS.common.concat(F.lang.INST_OPTS[t], F.lang.FX_OPTS);
     edit(inst.line, (l) => {
       const ws = E.parts(l).ws;
       let out = E.replaceAt(l, ws[2].col, ws[2].w, t);
@@ -919,7 +949,7 @@
   function testNote(name, midi = null, loud = false) {
     const inst = score.insts[name];
     // (o wave= é uma palavra, e vai como está)
-    const opts = Object.keys(inst.opts).filter((k) => !['vol', 'pan'].includes(k)).map((k) => `${k}=${typeof inst.opts[k] === 'number' ? num(inst.opts[k]) : inst.opts[k]}`).join(' ');
+    const opts = Object.keys(inst.opts).filter((k) => !['vol', 'pan', 'duck', 'duck.amount'].includes(k)).map((k) => `${k}=${typeof inst.opts[k] === 'number' ? num(inst.opts[k]) : inst.opts[k]}`).join(' ');
     const C = T.parseKey('C');
     const tok = inst.drum ? `${loud ? 'X' : 'x'} . . .` : midi !== null ? `${T.noteName(C, midi)} . . .` : `${{ bass: 'C2', bell: 'C5' }[inst.type] || 'C4'} - - -`;
     const text = `song tempo=120 key=C room=${num(score.song.room)}\ninst t ${inst.type} ${opts}\npattern p step=1/4\n  t : ${tok}\nsection a bars=1\n  play p\narrange a\n`;
@@ -1025,7 +1055,7 @@
   function toneInSection(box, n, it, lk) {
     const inst = score.insts[it.inst];
     if (!inst) return;
-    const spec = Object.assign({}, COMMON, SPEC[inst.type] || {});
+    const spec = Object.assign({}, COMMON, FX_SECTION_SPEC, SPEC[inst.type] || {});
     const written = Object.keys(spec).filter((key) => it.opts[key] !== undefined);
     const sub = el('p', 'pNote pSub', `O timbre de ${it.inst} só nesta seção`);
     sub.title = 'escrito aqui, vale só nesta seção; com dois números (400>4000), vai de um ao outro ao longo dela';
@@ -1038,7 +1068,7 @@
         box.appendChild(choice(key, opts, cur, (v) => setOpt(n, key, v), { disabled: lk, tip: `${tipOf(inst.type, key)}. Vale a seção inteira` }));
         continue;
       }
-      box.appendChild(field(key, String(it.opts[key]), (v) => setOpt(n, key, v === '' ? null : v), { disabled: lk, check: (v) => v === '' || okVal(v), tip: `${tipOf(inst.type, key) || ''}${sp[4] ? ` (${sp[4]})` : ''}. Um número, ou dois: ${key}=${num(sp[0])}>${num(sp[1])} vai de um ao outro ao longo da seção. Vazio: volta ao do inst` }));
+      box.appendChild(field(key, String(it.opts[key]), (v) => setOpt(n, key, v === '' ? null : v), { disabled: lk, check: (v) => v === '' || okVal(v), tip: `${(key === 'drive' && !(SPEC[inst.type] || {}).drive ? DRIVE_TIP : tipOf(inst.type, key)) || ''}${sp[4] ? ` (${sp[4]})` : ''}. Um número, ou dois: ${key}=${num(sp[0])}>${num(sp[1])} vai de um ao outro ao longo da seção. Vazio: volta ao do inst` }));
     }
     const rest = Object.keys(spec).filter((key) => !written.includes(key));
     if (rest.length && !lk) {

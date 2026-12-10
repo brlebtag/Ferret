@@ -1,0 +1,7 @@
+# espera: o eco de sino embola
+song tempo=120 key=C
+inst sino bell echo=1/8 echo.mix=0.6 echo.feedback=0.8
+chords c : I vi IV V
+section a bars=4 chords=c
+  sino : arp updown 1/16 oct=5
+arrange a

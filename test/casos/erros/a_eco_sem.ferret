@@ -1,0 +1,7 @@
+# espera: echo.mix= sem eco: sino não tem echo= no inst
+song tempo=120 key=C
+inst sino bell
+chords c : I V
+section a bars=2 chords=c
+  sino : arp up 1/8 oct=5 echo.mix=0.4
+arrange a

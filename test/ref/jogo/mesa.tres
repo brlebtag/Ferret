@@ -1,0 +1,83 @@
+[gd_resource type="AudioStreamInteractive" format=3]
+
+[ext_resource type="AudioStream" path="mesa_a.ogg" id="1"]
+[ext_resource type="AudioStream" path="mesa_b.ogg" id="2"]
+
+[resource]
+clip_count = 4
+clip_0/name = &"a"
+clip_0/stream = ExtResource("1")
+clip_0/auto_advance = 1
+clip_0/next_clip = 1
+clip_1/name = &"b"
+clip_1/stream = ExtResource("2")
+clip_1/auto_advance = 1
+clip_1/next_clip = 2
+clip_2/name = &"a (2)"
+clip_2/stream = ExtResource("1")
+clip_2/auto_advance = 1
+clip_2/next_clip = 3
+clip_3/name = &"b (2)"
+clip_3/stream = ExtResource("2")
+clip_3/auto_advance = 1
+clip_3/next_clip = 0
+_transitions = {
+Vector2i(-1, -1): {
+"fade_beats": 1.0,
+"fade_mode": 4,
+"from_time": 2,
+"to_time": 1
+},
+Vector2i(0, 1): {
+"fade_beats": 0.0,
+"fade_mode": 0,
+"from_time": 2,
+"to_time": 1
+},
+Vector2i(1, 2): {
+"fade_beats": 0.0,
+"fade_mode": 0,
+"from_time": 2,
+"to_time": 1
+},
+Vector2i(2, 3): {
+"fade_beats": 0.0,
+"fade_mode": 0,
+"from_time": 2,
+"to_time": 1
+},
+Vector2i(3, 0): {
+"fade_beats": 0.0,
+"fade_mode": 0,
+"from_time": 2,
+"to_time": 1
+}
+}
+
+# mesa_a.ogg.import
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=124.0
+beat_count=16
+bar_beats=4
+
+# mesa_b.ogg.import
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=124.0
+beat_count=16
+bar_beats=4

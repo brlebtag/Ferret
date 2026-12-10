@@ -1,0 +1,12 @@
+{
+ "queue": [
+  "a",
+  "b",
+  "a (2)",
+  "b (2)"
+ ],
+ "sound": {
+  "mesa_a.ogg": "791f04f855f218e1241d171b4237ef0c",
+  "mesa_b.ogg": "ce1c1bbf73b06b21eaebe0ba60ff634d"
+ }
+}

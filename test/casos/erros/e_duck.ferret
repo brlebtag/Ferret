@@ -1,0 +1,6 @@
+# espera: o instrumento bumbo não existe
+inst baixo bass duck=bumbo
+chords c : i
+section a bars=1 chords=c
+  baixo : root 1/4
+arrange a

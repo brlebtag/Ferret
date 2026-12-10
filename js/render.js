@@ -13,7 +13,8 @@
   // depende só dela (altura, força, duração), do timbre e da semente (seed=, o nome do instrumento e a posição);
   // a linha e a coluna não entram na conta, então mudar um comentário não recalcula nada. Cada cálculo novo
   // começa com cache.gen++; prune(cache) esquece o que o último cálculo não usou.
-  const MIX_OPTS = new Set(['vol', 'pan', 'reverb']);
+  // (a mesa de efeitos de cada canal também é da mistura: mudar o eco não toca as notas de novo)
+  const MIX_OPTS = new Set(['vol', 'pan', 'reverb', 'echo', 'echo.mix', 'echo.feedback', 'duck', 'duck.amount', 'chorus']);
   function makeCache() { return { map: new Map(), gen: 0 }; }
   function prune(cache) { for (const [k, v] of cache.map) if (v.gen < cache.gen) cache.map.delete(k); }
   function instKey(score, name, from, N, evs) {
@@ -43,16 +44,73 @@
     };
   }
 
+  // O duck=: o volume do instrumento abaixa quando o outro toca (o bumbo) e volta aos poucos, até a batida seguinte.
+  // Conta as batidas da música inteira (num trecho do jogo, as de antes dele também), no relógio da música; wrapWn:
+  // no loop, as batidas do fim também abaixam o começo (é o que se ouve na segunda volta). null: sem duck
+  function duckGain(score, name, secPerWn, wrapWn = 0) {
+    const o = score.insts[name].opts;
+    if (!o.duck || !score.insts[o.duck]) return null;
+    const amt = Math.max(0, Math.min(1, o['duck.amount'] ?? 0.6));
+    let ts = [...new Set((score.songEvents || score.events).filter((e) => e.inst === o.duck).map((e) => e.t))];
+    if (wrapWn) {
+      // o loop: só as batidas dele, e as do fim de novo, uma volta antes
+      ts = ts.filter((t) => t >= score.totalWn - wrapWn - 1e-9);
+      ts = ts.concat(ts.map((t) => t - wrapWn));
+    }
+    const at = ts.map((t) => t * secPerWn * SR).sort((a, b) => a - b);
+    if (!at.length || amt <= 0) return null;
+    const att = 0.004 * SR, rel = (0.25 * secPerWn * SR) / 3;
+    const env = (d) => (d < 0 ? 0 : d < att ? d / att : Math.exp(-(d - att) / rel));
+    let k = 0;
+    return (pos) => {
+      if (k > 0 && at[k - 1] > pos) k = 0;
+      while (k < at.length && at[k] <= pos) k++;
+      const e = k ? Math.max(env(pos - at[k - 1]), k > 1 ? env(pos - at[k - 2]) : 0) : 0;
+      return 1 - amt * e;
+    };
+  }
+  // o chorus e o eco de um canal (o som das notas, antes do volume): devolvem um canal novo (o guardado fica intacto)
+  function channelFx(score, name, s, F0, secPerWn) {
+    const o = score.insts[name].opts, barSmp = score.barWn * secPerWn * SR;
+    if (o.chorus > 0) s = FX.chorus(s.L, s.R, SR, o.chorus, F0, barSmp);
+    if (o.echo) {
+      const delay = Math.max(1, Math.round(F.lang.noteLen(o.echo) * secPerWn * SR));
+      const base = o['echo.mix'] ?? 0.3, cm = mixCurve(score, name, 'echo.mix', base, secPerWn);
+      let mix = base;
+      if (cm) {
+        // o echo.mix= que muda numa seção: a cada 16 amostras da música inteira, como os outros botões
+        mix = new Float32Array(s.L.length);
+        let v = base, qPrev = NaN;
+        for (let i = 0; i < mix.length; i++) {
+          const q = Math.floor((F0 + i) / 16 + 1e-9) * 16;
+          if (q !== qPrev) { qPrev = q; v = Math.max(0, cm(q / SR / secPerWn)); }
+          mix[i] = v;
+        }
+      }
+      s = FX.echo(s.L, s.R, SR, delay, mix, Math.max(0, Math.min(0.9, o['echo.feedback'] ?? 0.35)));
+    }
+    return s;
+  }
+  // quanto a cauda precisa a mais por causa do eco (segundos)
+  function echoTailSec(score, secPerWn) {
+    let t = 0;
+    for (const n in score.insts) {
+      const o = score.insts[n].opts;
+      if (o.echo) t = Math.max(t, FX.echoTail(F.lang.noteLen(o.echo) * secPerWn, o['echo.feedback'] ?? 0.35) + 0.5);
+    }
+    return t;
+  }
+
   // Calcula o som de [from, fim] (em semibreves). Devolve o mix sem o tratamento final, os canais e os tempos.
   // cache: a memória das notas; mute: os instrumentos que não entram (mudo e solo, na página);
   // stems: devolver o canal de cada instrumento (com o volume e o pan dele).
   // origin: a amostra da música inteira em que este pedaço começa (os trechos do jogo): cada nota cai na amostra
   // dela na música, e a sala segue o mesmo relógio, então os trechos somados dão a música de novo
-  function renderMix(score, from = 0, { cache = null, mute = null, stems: wantStems = true, origin = null } = {}) {
+  function renderMix(score, from = 0, { cache = null, mute = null, stems: wantStems = true, origin = null, wrapWn = 0 } = {}) {
     const { song, insts } = score;
     const secPerWn = 240 / song.tempo;
     const songSec = (score.totalWn - from) * secPerWn;
-    const tailSec = 2.5 + song.room;
+    const tailSec = Math.max(2.5 + song.room, echoTailSec(score, secPerWn));
     const N = Math.ceil((songSec + tailSec) * SR);
     const timing = {};
 
@@ -85,24 +143,27 @@
     // a mistura: o volume e o pan de cada um, e o quanto vai para a sala. Sem memória, o canal vira o canal com
     // volume ali mesmo; com memória, o guardado fica intacto e o canal com volume é outro (só se pedido).
     t = now();
-    const dryL = new Float32Array(N), dryR = new Float32Array(N);
+    let dryL = new Float32Array(N), dryR = new Float32Array(N);
     const sendL = new Float32Array(N), sendR = new Float32Array(N);
     const stems = {};
+    // a amostra da música em que este pedaço começa (os botões e a mesa de efeitos seguem esse relógio)
+    const F0 = origin === null ? from * secPerWn * SR : origin;
     for (const name in insts) {
-      const s = raw[name];
-      if (!s) continue;
+      if (!raw[name]) continue;
       const o = insts[name].opts;
+      const fx = o.chorus > 0 || !!o.echo;
+      const s = fx ? channelFx(score, name, raw[name], F0, secPerWn) : raw[name];
       const g = Math.pow(10, (o.vol ?? 0) / 20);
       const p = Math.max(-1, Math.min(1, o.pan ?? 0));
       // pan de potência constante (o centro não fica mais alto que os lados)
       const gl = g * Math.cos((p + 1) * Math.PI / 4) * Math.SQRT2, gr = g * Math.sin((p + 1) * Math.PI / 4) * Math.SQRT2;
       const send = o.reverb ?? 0.2;
-      const d = !cache ? s : wantStems ? { L: new Float32Array(N), R: new Float32Array(N) } : null;
+      const d = !cache || fx ? s : wantStems ? { L: new Float32Array(N), R: new Float32Array(N) } : null;
       // o vol=, o pan= ou o reverb= escritos numa seção: o botão gira ao longo da música. A conta é feita a cada 16
       // amostras da música inteira (e não do pedaço): um trecho do jogo dá as mesmas amostras que a música
       const cv = mixCurve(score, name, 'vol', o.vol ?? 0, secPerWn), cp = mixCurve(score, name, 'pan', o.pan ?? 0, secPerWn), cr = mixCurve(score, name, 'reverb', send, secPerWn);
-      if (cv || cp || cr) {
-        const F0 = origin === null ? from * secPerWn * SR : origin;
+      const dk = duckGain(score, name, secPerWn, wrapWn);
+      if (cv || cp || cr || dk) {
         let l1 = gl, r1 = gr, s1 = send, qPrev = NaN;
         for (let i = 0; i < N; i++) {
           const q = Math.floor((F0 + i) / 16 + 1e-9) * 16;
@@ -110,7 +171,8 @@
             qPrev = q;
             const tw = q / SR / secPerWn;
             const g1 = cv ? Math.pow(10, cv(tw) / 20) : g, p1 = cp ? Math.max(-1, Math.min(1, cp(tw))) : p;
-            l1 = g1 * Math.cos((p1 + 1) * Math.PI / 4) * Math.SQRT2; r1 = g1 * Math.sin((p1 + 1) * Math.PI / 4) * Math.SQRT2;
+            const g2 = dk ? g1 * dk(q) : g1;
+            l1 = g2 * Math.cos((p1 + 1) * Math.PI / 4) * Math.SQRT2; r1 = g2 * Math.sin((p1 + 1) * Math.PI / 4) * Math.SQRT2;
             s1 = cr ? Math.max(0, cr(tw)) : send;
           }
           const l = s.L[i] * l1, r = s.R[i] * r1;
@@ -143,6 +205,9 @@
     const wet = FX.reverb(sendL, sendR, SR, { t60: song.room, at: origin || 0 });
     for (let i = 0; i < N; i++) { dryL[i] += wet.L[i] * 0.9; dryR[i] += wet.R[i] * 0.9; }
     FX.dcBlock(dryL, SR); FX.dcBlock(dryR, SR);
+    // o som gasto da música inteira: a fita (a altura oscila e o agudo cai) e o vinil (o chiado e os estalos)
+    if (song.tape > 0) ({ L: dryL, R: dryR } = FX.tape(dryL, dryR, SR, song.tape, F0, score.barWn * secPerWn * SR));
+    if (song.vinyl > 0) FX.vinyl(dryL, dryR, SR, song.vinyl, F0, Math.round(songSec * SR), song.seed);
     timing.reverb = now() - t;
     return { L: dryL, R: dryR, stems, songSec, tailSec, timing, N };
   }
@@ -168,7 +233,7 @@
   function renderLoop(score, gainDb, { cache = null, mute = null } = {}) {
     const t = now();
     const secPerWn = 240 / score.song.tempo;
-    const mix = renderMix(score, score.loopStart, { cache, mute, stems: false });
+    const mix = renderMix(score, score.loopStart, { cache, mute, stems: false, wrapWn: score.totalWn - score.loopStart });
     const loopN = Math.round((score.totalWn - score.loopStart) * secPerWn * SR);
     const L = mix.L.slice(0, loopN), R = mix.R.slice(0, loopN);
     for (let i = loopN; i < mix.N; i++) {
@@ -218,5 +283,5 @@
     return { L: mix.L, R: mix.R };
   }
 
-  F.render = { SR, render, renderMix, master, renderLoop, stemLoudness, remix, makeCache, prune, mixCurve };
+  F.render = { SR, render, renderMix, master, renderLoop, stemLoudness, remix, makeCache, prune, mixCurve, duckGain };
 })(globalThis.Ferret = globalThis.Ferret || {});

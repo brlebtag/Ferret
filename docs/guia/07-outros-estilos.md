@@ -116,4 +116,57 @@ arrange a
 
 O `chip` é um nome pronto: é o `synth` com as opções já escolhidas. A [referência](referencia.md#inst-os-instrumentos) diz o que cada nome pronto escolhe, e todas as opções das duas máquinas, o `synth` e o `fm`. O exemplo **Chiptune**, na página, tem a música inteira, e o **Timbres** toca cada timbre sozinho.
 
-**Próximo:** a referência tem cada opção do [balanço e do ritmo](referencia.md#o-balanço-e-o-ritmo), do [timbre numa seção](referencia.md#o-timbre-numa-seção) e dos [instrumentos](referencia.md#inst-os-instrumentos).
+## A mesa de efeitos: a pista que bombeia e o lo-fi gasto
+
+Cada instrumento tem uma mesa de efeitos, escrita na linha do `inst`. Na música de pista, dois fazem o estilo: o **duck**, que abaixa o baixo e o tapete a cada bumbo (o som "bombeia"), e o **eco no tempo** da música:
+
+```ferret
+# A pista que bombeia: o baixo e as cordas abaixam a cada bumbo, e a melodia ecoa na colcheia pontuada
+song tempo=124 key=Am seed=3 room=1.2
+inst bumbo  kick tune=50 decay=0.3
+inst baixo  bass cut=500 env=3 duck=bumbo vol=-3
+inst cordas strings duck=bumbo duck.amount=0.8 vol=-8
+inst lead   lead echo=1/8. echo.mix=0.35 vol=-6
+chords pista : i7 VImaj7 III VII
+pattern batida
+  bumbo : x . . . x . . . x . . . x . . . | x . . . x . . . x . . . x . . .
+pattern tema step=1/8 oct=5
+  lead : 5 . . 3 . . 1 . | . . . . . . . . | 6 . . 5 . . 3 . | . . . . . . . .
+section a bars=4 chords=pista
+  cordas : chord hold
+  baixo  : root 1/8
+  play batida tema
+arrange a
+```
+
+- **`duck=bumbo`** abaixa o instrumento quando o bumbo toca, e ele volta aos poucos até a batida seguinte. `duck.amount=0.8` abaixa mais (o padrão é `0.6`).
+- **`echo=1/8.`** repete cada nota uma colcheia pontuada depois: o eco cai entre as notas, e não em cima delas. `echo.mix=` diz quanto vai para o eco, e `echo.feedback=`, quantas vezes ele volta.
+
+No lo-fi, o som é gasto de propósito, como uma fita velha:
+
+```ferret
+# Lo-fi gasto: a fita, o disco, o piano elétrico com menos bits e o chorus
+song tempo=78 key=F seed=5 swing=0.6 tape=0.35 vinyl=0.4
+inst piano  keys crush=10 chorus=0.4 vol=-4
+inst baixo  bass cut=260 env=0.8 sub=0.8 vol=-4
+inst bumbo  kick tune=52 decay=0.35 vol=-3
+inst caixa  snare decay=0.12 tone=0.55 vol=-8
+inst chiado hat decay=0.03 tone=0.2 vol=-10
+chords lofi : IVmaj7 iii7 ii9 Imaj7
+pattern batida
+  bumbo  : x . . . . . . x . . x . . . . .
+  caixa  : . . . . x . . . . . . . x . . .
+  chiado : x . x . x . x . x . x . x . x x  vel=0.4..0.7
+section a bars=4 chords=lofi
+  piano : chord 1/4 oct=4 vel=0.4..0.6
+  baixo : root 1/2 oct=2
+  play batida
+arrange a
+```
+
+- **`tape=0.35`** e **`vinyl=0.4`**, no `song`, valem para a música inteira: a fita faz a altura oscilar de leve e tira o agudo; o vinil põe o chiado e os estalos do disco.
+- **`crush=10`** tira bits do piano (menos é mais sujo: `4` já é um videogame), e **`chorus=0.4`** faz ele ondular e abrir para os lados. O `drive=` (a saturação) também vale em qualquer instrumento.
+
+Na folha de conferência, o duck ganha uma faixa: o volume do instrumento descendo a cada bumbo. O exemplo **Ambiente**, na página, usa o eco e o chorus numa música calma.
+
+**Próximo:** a referência tem cada opção do [balanço e do ritmo](referencia.md#o-balanço-e-o-ritmo), do [timbre numa seção](referencia.md#o-timbre-numa-seção) e dos [instrumentos](referencia.md#inst-os-instrumentos), com a mesa de efeitos.

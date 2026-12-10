@@ -36,8 +36,21 @@
   // o wave= é a única opção de palavra: uma onda, ou duas juntas (wave=saw+square)
   const WAVES = ['saw', 'square', 'triangle', 'sine', 'noise'];
   const waveOk = (v) => String(v).split('+').every((w) => WAVES.includes(w));
+  // a mesa de efeitos: vale em todo instrumento, na linha do inst. Numa seção, só o echo.mix= (um botão da mistura),
+  // o drive= e o crush= (nota a nota); o resto vale o instrumento inteiro
+  const FX_OPTS = ['echo', 'echo.mix', 'echo.feedback', 'duck', 'duck.amount', 'chorus', 'crush', 'drive'];
+  const FX_SECTION = ['echo.mix', 'drive', 'crush'];
+  // o tamanho do eco: uma duração da música (1/8), pontuada (1/8., uma vez e meia) ou de tercina (1/8t, dois terços)
+  function noteLen(s) {
+    const m = /^(\d+)\/(\d+)(\.|t)?$/.exec(String(s));
+    if (!m || !Number(m[2])) return NaN;
+    return (Number(m[1]) / Number(m[2])) * (m[3] === '.' ? 1.5 : m[3] === 't' ? 2 / 3 : 1);
+  }
+  // as faixas das opções da mesa (o que passa delas é erro)
+  const FX_RANGE = { 'echo.mix': [0, 1, 'a parte do som que vai para o eco'], 'echo.feedback': [0, 0.9, 'o quanto cada volta do eco volta de novo'],
+    'duck.amount': [0, 1, 'o quanto o volume abaixa'], chorus: [0, 1, 'o chorus'], crush: [2, 16, 'o crush, em bits,'], drive: [0, 10, 'o drive'] };
   // as opções do timbre numa seção: as da mistura mudam como um botão girando; as do filtro andam dentro da nota
-  const MIX_KEYS = ['vol', 'pan', 'reverb'];
+  const MIX_KEYS = ['vol', 'pan', 'reverb', 'echo.mix'];
   const RAMP_KEYS = ['cut', 'res'];
   // o valor de uma opção que vai de a até b, em x (de 0 a 1): a frequência anda por igual em notas (cut, tune)
   function autoValue(au, x) {
@@ -346,7 +359,7 @@
       block = null;
       const cmd = ws[0].w;
       if (cmd === 'song') {
-        const { rest, opts } = splitOpts(ws.slice(1), ln, ['tempo', 'key', 'meter', 'seed', 'target', 'room'].concat(FEEL));
+        const { rest, opts } = splitOpts(ws.slice(1), ln, ['tempo', 'key', 'meter', 'seed', 'target', 'room', 'tape', 'vinyl'].concat(FEEL));
         checkFeel(opts, ln);
         if (opts.swing !== undefined) song.swing = Number(opts.swing);
         if (opts['swing.step'] !== undefined) song.swingStep = fraction(opts['swing.step']);
@@ -366,6 +379,12 @@
         song.seed = num(opts, 'seed', 1, ln);
         song.target = num(opts, 'target', -16, ln);
         song.room = num(opts, 'room', 2.2, ln);
+        // o som gasto da música inteira: a fita e o vinil, de 0 (nada) a 1
+        for (const k of ['tape', 'vinyl']) {
+          if (opts[k] === undefined) continue;
+          song[k] = num(opts, k, 0, ln);
+          if (song[k] < 0 || song[k] > 1) fail(ln, opts['@' + k], `${k}=${opts[k]}: vai de 0 (nada) a 1 (muito)`);
+        }
         if (song.room < 0.1 || song.room > 12) fail(ln, opts['@room'], `room=${song.room}: a sala dura de 0.1 a 12 segundos`);
         song.line = ln;
       } else if (cmd === 'inst') {
@@ -373,7 +392,7 @@
         const name = ws[1].w, type = ws[2].w;
         if (!INST_TYPES.includes(type)) fail(ln, ws[2].col, `tipo de instrumento "${type}" não existe. Use: ${INST_TYPES.join(', ')}`);
         if (insts[name]) fail(ln, ws[1].col, `o instrumento ${name} já existe (linha ${insts[name].line})`);
-        const known = INST_OPTS.common.concat(INST_OPTS[type]);
+        const known = [...new Set(INST_OPTS.common.concat(INST_OPTS[type], FX_OPTS))];
         const { rest, opts } = splitOpts(ws.slice(3), ln, known);
         for (const r of rest) {
           if (known.includes(r.w)) opts[r.w] = '1';
@@ -382,11 +401,23 @@
         const o = {};
         for (const k of known) {
           if (opts[k] === undefined) continue;
-          if (k !== 'wave') { o[k] = num(opts, k, 0, ln); continue; }
+          if (k === 'echo') {
+            const w = noteLen(opts[k]);
+            if (!(w >= 1 / 64 && w <= 1)) fail(ln, opts['@echo'], `echo=${opts[k]}: o eco é uma duração da música, de 1/64 a 1/1: echo=1/8, echo=1/8. (pontuada), echo=1/8t (de tercina)`);
+            o[k] = String(opts[k]);
+            continue;
+          }
+          if (k === 'duck') { o[k] = String(opts[k]); continue; } // o nome de outro instrumento: conferido no fim
+          if (k !== 'wave') {
+            o[k] = num(opts, k, 0, ln);
+            const r = FX_RANGE[k];
+            if (r && (o[k] < r[0] || o[k] > r[1]) && !(k === 'drive' && type === 'bass')) fail(ln, opts['@' + k], `${k}=${opts[k]}: ${r[2]} vai de ${r[0]} a ${r[1]}`);
+            continue;
+          }
           if (!waveOk(opts[k])) fail(ln, opts['@wave'] || ws[2].col, `wave=${opts[k]}: as ondas são ${WAVES.join(', ')}; duas juntas com + (wave=saw+square)`);
           o[k] = String(opts[k]);
         }
-        insts[name] = { name, type, opts: o, line: ln, drum: DRUMS.has(type), index: Object.keys(insts).length };
+        insts[name] = { name, type, opts: o, line: ln, drum: DRUMS.has(type), index: Object.keys(insts).length, cols: Object.fromEntries(Object.keys(o).map((k) => [k, opts['@' + k]])) };
       } else if (cmd === 'chords') {
         const cs = colonSplit(ws.slice(1));
         if (!cs) fail(ln, ws[0].col, 'chords precisa de nome e dois-pontos. Ex.: chords verso : i VI III VII');
@@ -726,13 +757,14 @@
         const inst = insts[it.inst];
         if (!inst) fail(it.line, it.instCol, `o instrumento ${it.inst} não existe. Crie com: inst ${it.inst} pad`);
         // as opções do timbre escritas aqui valem só nesta seção; com a>b, vão de a até b ao longo dela
-        const tone = INST_OPTS.common.concat(INST_OPTS[inst.type]);
+        const tone = [...new Set(INST_OPTS.common.concat(INST_OPTS[inst.type], FX_SECTION))];
         const genOpts = it.kind === 'gen' ? ['oct', 'vel', 'gate'].concat(FEEL) : [];
         for (const k of Object.keys(it.opts)) {
           if (k[0] === '@' || genOpts.includes(k)) continue;
           const col = it.opts['@' + k];
           if (!tone.includes(k)) {
-            if (occ[sx.w] === 1) warn(it.line, col, ['oct', 'vel', 'gate'].concat(FEEL).includes(k) ? `a opção ${k}= só vale numa linha com gerador (chord, arp, root); ela é ignorada` : `a opção ${k}= não existe aqui; ela é ignorada. Use as do gerador (oct, vel, gate, swing, loose) ou as do timbre ${inst.type}: ${tone.join(', ')}`);
+            if (occ[sx.w] === 1 && FX_OPTS.includes(k)) warn(it.line, col, `a opção ${k}= vale o instrumento inteiro: escreva na linha do inst ${it.inst}. Numa seção, da mesa de efeitos, só o echo.mix=, o drive= e o crush=`);
+            else if (occ[sx.w] === 1) warn(it.line, col, ['oct', 'vel', 'gate'].concat(FEEL).includes(k) ? `a opção ${k}= só vale numa linha com gerador (chord, arp, root); ela é ignorada` : `a opção ${k}= não existe aqui; ela é ignorada. Use as do gerador (oct, vel, gate, swing, loose) ou as do timbre ${inst.type}: ${tone.join(', ')}`);
             continue;
           }
           const parts = String(it.opts[k]).split('>');
@@ -946,6 +978,37 @@
         if (s.before.length) e.prev = s.before.reduce((m, x) => (Math.abs(x - e.midi) < Math.abs(m - e.midi) ? x : m));
       }
     }
+    // a mesa de efeitos: o duck= abaixa o volume quando outro instrumento toca; o eco que volta por cima de muitas
+    // notas diferentes embola a melodia
+    for (const n in insts) {
+      const o = insts[n].opts, cols = insts[n].cols || {};
+      if (o.duck !== undefined) {
+        if (!insts[o.duck]) fail(insts[n].line, cols.duck, `duck=${o.duck}: o instrumento ${o.duck} não existe. O duck= abaixa ${n} quando outro instrumento toca (duck=bumbo)`);
+        if (o.duck === n) fail(insts[n].line, cols.duck, `duck=${n}: ${n} não abaixa por ele mesmo. Escreva o instrumento que manda (duck=bumbo)`);
+        if (!events.some((e) => e.inst === o.duck)) warn(insts[n].line, cols.duck, `duck=${o.duck}: ${o.duck} não toca nenhuma nota, então ${n} nunca abaixa`);
+      } else if (o['duck.amount'] !== undefined) warn(insts[n].line, cols['duck.amount'], `duck.amount= sem duck=: escreva quem faz ${n} abaixar (duck=bumbo)`);
+      if (o.echo === undefined) {
+        for (const k of ['echo.mix', 'echo.feedback']) if (o[k] !== undefined) warn(insts[n].line, cols[k], `${k}= sem echo=: escreva o tamanho do eco (echo=1/8.)`);
+        const au = autos.find((x) => x.inst === n && x.key === 'echo.mix');
+        if (au) warn(au.line, au.col, `echo.mix= sem eco: ${n} não tem echo= no inst. Escreva o tamanho do eco lá (inst ${n} … echo=1/8.)`);
+        continue;
+      }
+      if (insts[n].drum) continue;
+      // cada nota volta até ficar uns 20 dB abaixo; nesse tempo, quantas notas diferentes ela cobre?
+      const d = noteLen(o.echo), mix = o['echo.mix'] ?? 0.3, fb = o['echo.feedback'] ?? 0.35;
+      const turns = mix <= 0.1 ? 0 : fb <= 0.01 ? 1 : Math.ceil(Math.log(0.1 / mix) / Math.log(fb));
+      const span = turns * d, mine = events.filter((e) => e.inst === n && e.midi !== null);
+      if (!mine.length || turns < 2) continue;
+      const onsets = [...new Set(mine.map((e) => e.t))];
+      let sum = 0;
+      for (const e of mine) {
+        const other = new Set();
+        for (const x of mine) if (x.t > e.t + 1e-9 && x.t < e.t + span - 1e-9 && x.midi !== e.midi) other.add(x.midi * 1000 + Math.round(x.t * 64));
+        sum += other.size;
+      }
+      const avg = sum / mine.length;
+      if (avg >= 6 && onsets.length > 4) warn(insts[n].line, cols.echo, `o eco de ${n} embola: cada nota volta ${turns} vezes e passa por cima de umas ${Math.round(avg)} notas diferentes. Diminua o echo.feedback= (ex.: 0.3) ou o echo.mix=, ou use um eco mais curto (echo=1/16)`);
+    }
     warnings.sort((a, b) => a.line - b.line || a.col - b.col);
     const conversa = { notes, choices: Object.values(chooses), locks: talk(text).locks };
     // o que foi escrito, para o estúdio da página (js/edit.js): as linhas de cada coisa, com as palavras e as colunas
@@ -955,5 +1018,5 @@
       layers: layers.map((l) => ({ name: l.name, insts: l.insts.map((x) => x.w), off: l.off, line: l.line })) };
   }
 
-  F.lang = { parse, talk, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, MIX_KEYS, RAMP_KEYS, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS };
+  F.lang = { parse, talk, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS };
 })(globalThis.Ferret = globalThis.Ferret || {});

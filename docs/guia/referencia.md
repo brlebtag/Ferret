@@ -76,6 +76,8 @@ song tempo=84 key=Dm meter=4/4 seed=7 target=-16lufs room=2.4
 | `swing=` | `0.5` | o balanço da música inteira: o segundo passo de cada par chega atrasado. De 0.5 (reto) a 0.75; 0.66 é o balanço de tercina. Veja [o balanço e o ritmo](#o-balanço-e-o-ritmo) |
 | `swing.step=` | `1/16` | a grade do balanço: com `1/16`, as semicolcheias balançam e as colcheias ficam no lugar; com `1/8`, as colcheias balançam (o jazz) |
 | `loose=` | `0` | o tempo um pouco solto, como de gente tocando: cada nota adianta ou atrasa, sorteado, até esse tanto (`loose=8ms`, ou em segundos, `0.008`; até 50ms) |
+| `tape=` | `0` | o som gasto da fita, de 0 a 1: a altura oscila de leve (uma volta lenta por compasso e um tremido rápido) e o agudo cai. `0.3` já se ouve |
+| `vinyl=` | `0` | o som do disco de vinil, de 0 a 1: o chiado de fundo e os estalos, sorteados pelo `seed=` (o mesmo arquivo, os mesmos estalos) |
 
 ## inst: os instrumentos
 
@@ -92,6 +94,21 @@ O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos timbres abaixo. Tudo
 | `vol=` | `0` | volume em dB: `-6` é a metade da força, `+6` o dobro |
 | `pan=` | `0` | de `-1` (todo à esquerda) a `1` (todo à direita) |
 | `reverb=` | `0.2` | quanto do instrumento vai para a sala (o eco), de 0 a 1 |
+
+**A mesa de efeitos** (também para todos; sem escrever, nada muda):
+
+| opção | padrão | o que faz |
+|---|---|---|
+| `echo=` | sem eco | o eco no tempo da música: uma duração, como no `step=`. `echo=1/8.` (a colcheia pontuada, o eco clássico), `echo=1/4`, `echo=1/8t` (de tercina). De 1/64 a 1/1 |
+| `echo.mix=` | `0.3` | quanto do som vai para o eco, de 0 a 1 |
+| `echo.feedback=` | `0.35` | quanto cada volta do eco volta de novo, de 0 a 0.9: `0.2` volta duas ou três vezes; `0.7`, muitas. Cada volta sai mais escura e sem o grave |
+| `duck=` | — | o nome de outro instrumento: este abaixa quando ele toca, e volta aos poucos até a batida seguinte. `inst baixo bass duck=bumbo` é o bombear da música de pista |
+| `duck.amount=` | `0.6` | o quanto abaixa, de 0 a 1 (`0.6` é uns 8 dB) |
+| `chorus=` | `0` | de 0 a 1: duas cópias que atrasam e adiantam de leve, uma de cada lado. O som ondula e abre (bom no `pad`, nas `strings`, no `keys`) |
+| `crush=` | sem crush | menos bits, de 2 a 16: `8` já é gasto, `4` é bem sujo. É o som do videogame antigo e do lo-fi |
+| `drive=` | `0` | a saturação, de 0 a 10: `2` esquenta, `6` é sujo. (O `bass` tem o drive dele, com padrão `1.6`) |
+
+O `crush=` e o `drive=` agem nota a nota e medem pelo volume do timbre: o mesmo `drive=2` soa igual com qualquer `vol=`. O eco, o duck e o chorus agem no instrumento depois das notas, antes do `vol=` e do `pan=`; o eco vai para a sala junto com o resto. Na folha de conferência, cada instrumento com `duck=` ganha uma faixa com o volume dele descendo a cada batida. Mudar a mesa, na página, não calcula as notas de novo.
 
 **Os timbres com nota** (tocam graus, nomes de nota e acordes):
 
@@ -308,9 +325,9 @@ section subida bars=4 chords=c
   play rufo linha
 ```
 
-- **Vale qualquer opção do timbre** daquele instrumento (as de `inst`, como `cut=`, `decay=`, `drive=`), e mais `vol=`, `pan=` e `reverb=`. A linha sem gerador (`baixo : cut=600`) só muda o timbre; o que toca vem dos outros geradores e dos `play` da seção.
+- **Vale qualquer opção do timbre** daquele instrumento (as de `inst`, como `cut=`, `decay=`, `drive=`), e mais `vol=`, `pan=` e `reverb=`. Da mesa de efeitos, valem o `echo.mix=` (o eco que cresce: `echo.mix=0.1>0.5`), o `drive=` e o `crush=`; o `echo=`, o `duck=` e o `chorus=` valem o instrumento inteiro, na linha do `inst`. A linha sem gerador (`baixo : cut=600`) só muda o timbre; o que toca vem dos outros geradores e dos `play` da seção.
 - **O número escrito é o valor, e não uma soma:** `vol=-22>-8` vai de −22 dB a −8 dB, seja qual for o `vol=` do `inst`. Fora da seção, volta o do `inst`.
-- **Como cada opção anda:** o `vol=`, o `pan=` e o `reverb=` giram como um botão, a cada instante (e a troca na virada de uma seção leva 10 ms, sem estalo). O `cut=` e o `res=` andam **dentro da nota**: um acorde segurado abre aos poucos. As outras (`decay=`, `bright=`, `drive=`…) valem nota a nota: cada nota pega o valor do momento em que começa.
+- **Como cada opção anda:** o `vol=`, o `pan=`, o `reverb=` e o `echo.mix=` giram como um botão, a cada instante (e a troca na virada de uma seção leva 10 ms, sem estalo). O `cut=` e o `res=` andam **dentro da nota**: um acorde segurado abre aos poucos. As outras (`decay=`, `bright=`, `drive=`…) valem nota a nota: cada nota pega o valor do momento em que começa.
 - **A frequência anda por igual, em notas:** `cut=400>4000` passa por 1265 Hz no meio da seção (a mesma distância de 400 a 1265 e de 1265 a 4000, como o ouvido sente), e não por 2200. As outras opções andam em linha reta.
 - **Cada vez que a seção toca, a curva começa de novo.** Uma opção escrita duas vezes para o mesmo instrumento na mesma seção é erro.
 - **Na música com loop**, o Ferret avisa quando quem soa no fim e no começo do loop volta, de uma vez, para outro timbre: a volta daria um salto que a música inteira não tem.
@@ -552,6 +569,8 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 - um pattern mais comprido que a seção (o fim dele não toca);
 - uma nota fora da faixa boa do timbre (um baixo no ré 5, um sino no dó 3);
 - na música com loop, um instrumento que soa no fim e no começo do loop com outro timbre (`cut=`, `vol=`… escritos numa seção): a volta dá um salto;
+- o eco que embola: cada nota volta tantas vezes que passa por cima de umas seis notas diferentes ou mais (o aviso sugere um `echo.feedback=` menor, um `echo.mix=` menor ou um eco mais curto);
+- um `duck=` de um instrumento que não toca nenhuma nota, um `echo.mix=` sem `echo=` e um `duck.amount=` sem `duck=`;
 - uma nota fora do tom e do acorde, longa (uma semínima ou mais), num tempo forte (o começo do compasso, ou o meio dele em 4/4). Quase sempre é um `#` ou um `b` que escapou. Nota de passagem curta, ou fora do tempo forte, não conta.
 
 **Avisos do som** (só com `--check` e `--contact`, ou na página, porque precisam calcular o som):
@@ -569,7 +588,7 @@ Seis comandos viram o som em texto e imagem. Servem para achar um problema antes
 
 ![A folha de conferência da floresta](../folha.png)
 
-De cima para baixo: as seções; os compassos com o acorde de cada um (um traço vermelho embaixo dos compassos que têm aviso); as notas de cada instrumento, na cor dele (piano roll; quanto mais forte a nota, mais viva a cor); a bateria (a altura do traço é a força); uma faixa para cada opção do timbre que muda numa seção (`cut=400>4000`), com o valor ao longo da música, forte onde a seção escreve e cinza onde vale o do `inst`; o espectrograma (o grave embaixo, o agudo em cima, o forte em amarelo); a curva de volume com a meta tracejada; a legenda com o volume de cada instrumento sozinho e a faixa em que ele soa; e os avisos por extenso. O tracejado verde marca o começo do loop, e o branco, o fim da música (depois é a cauda).
+De cima para baixo: as seções; os compassos com o acorde de cada um (um traço vermelho embaixo dos compassos que têm aviso); as notas de cada instrumento, na cor dele (piano roll; quanto mais forte a nota, mais viva a cor); a bateria (a altura do traço é a força); uma faixa para cada opção do timbre que muda numa seção (`cut=400>4000`), com o valor ao longo da música, forte onde a seção escreve e cinza onde vale o do `inst`; uma faixa para cada instrumento com `duck=`, com o volume dele (de 0 a −24 dB) descendo a cada batida; o espectrograma (o grave embaixo, o agudo em cima, o forte em amarelo); a curva de volume com a meta tracejada; a legenda com o volume de cada instrumento sozinho e a faixa em que ele soa; e os avisos por extenso. O tracejado verde marca o começo do loop, e o branco, o fim da música (depois é a cauda).
 
 **`--info`: a música em números.** Duração, volume, o loop; cada seção com os compassos, os acordes e o volume; cada instrumento com a linha, quantas notas, da mais grave à mais aguda, o volume sozinho e onde ele soa (em Hz).
 
