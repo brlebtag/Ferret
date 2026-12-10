@@ -1,6 +1,6 @@
 # Músicas longas, com menos memória
 
-**Situação:** ideia de 10/12/2026, de uma pergunta do usuário: "o Ferret não tem limite de tamanho da música?". O usuário deu o "pode fazer" em 10/12/2026, com as recomendações ("é preciso corrigir isso porque está consumindo uma memória absurda"). A etapa 1 (a mistura e o volume sem cópias, o aviso e o erro da música longa, a memória no `--info`) saiu na 0.21.0: gravar caiu de 252 para 77 MB por minuto, com o som igual, byte a byte. Veja "Como ficou", no fim.
+**Situação:** ideia de 10/12/2026, de uma pergunta do usuário: "o Ferret não tem limite de tamanho da música?". O usuário deu o "pode fazer" em 10/12/2026, com as recomendações ("é preciso corrigir isso porque está consumindo uma memória absurda"). A etapa 1 (a mistura e o volume sem cópias, o aviso e o erro da música longa, a memória no `--info`) saiu na 0.21.0: gravar caiu de 252 para 77 MB por minuto, com o som igual, byte a byte. A etapa 2 (as conferências em duas passadas, nas músicas longas) saiu na 0.22.0: conferir 10 minutos caiu de 2,3 GB para 0,7 GB, com os mesmos números. Veja "Como ficou", no fim.
 
 A linguagem não tem limite de tamanho. Uma seção aceita qualquer número de compassos, e o `arrange` repete as seções quantas vezes você quiser. O limite é a memória do computador, e hoje o Ferret gasta bem mais do que precisa.
 
@@ -177,3 +177,19 @@ Cada etapa é uma versão. O número sai quando a etapa começar, porque a orque
 - **O `--info`** diz `a conta: 14,5 s, pico de memória 1,2 GB` (no JSON, `calc`). O teste dos comandos esconde esses dois números, que mudam de máquina para máquina.
 - **Os testes:** os casos `e_musica_longa` (o erro) e `a_musica_longa` (o aviso). Com a linha nova `# só a escrita`, o teste não calcula o som de 1 h 23 min. E dois comandos, `musica-longa-demais` e `musica-longa`.
 - **O guia:** a parte "Quanto cabe" na referência (e "A partitura", que faltava no índice dela), o aviso na lista dos avisos, o `--info`, a ajuda, o README e a skill.
+
+### 0.22.0: as conferências em duas passadas, nas músicas longas
+
+- **Quando:** os canais de todos os instrumentos passariam de 1 GB (uns 6 minutos e meio com 7 instrumentos, ou 3 minutos com 15). Abaixo disso, tudo fica como antes.
+- **Como:** a primeira passada mistura a música sem guardar os canais e acha o ganho final. Os canais viram um objeto que calcula cada um de novo quando alguém pede, e guarda só o último. A segunda passada pede cada um uma vez e mede o volume dele e onde ele soa (a análise, agora feita um instrumento por vez). O limitador apertado (o aviso de quem pesa ali) pede de novo, e o `--at` e o `--notes` também, uma vez para todos os trechos.
+- **A medida do volume com um ganho** não faz mais a cópia do canal: o ganho entra na conta amostra a amostra, arredondado como na cópia (`Math.fround`). O volume de cada um sai igual, até a última casa.
+- **A memória,** no `--check` com o `--info` (os avisos, a análise e os números), na floresta esticada:
+
+  | | uma passada | duas passadas |
+  |---|---|---|
+  | 5 minutos | 1.188 MB, 27 s | 410 MB, 41 s |
+  | 10 minutos | 2.289 MB, 55 s | 739 MB, 53 s |
+
+  Os 5 minutos ficam com uma passada (os canais dão 830 MB). Nos 10 minutos, as duas passadas nem custaram tempo: guardar 1,6 GB de canais também custa.
+- **O teste:** cada exemplo e cada caso passa pelos dois caminhos, e a música, os avisos, o `--info`, o `--at` de um compasso do meio, o `--notes` e a análise de cada instrumento têm que sair iguais. Os exemplos vão pelo caminho da linha de comando (as notas tocadas de novo); os casos, pela memória das notas (só a mistura de novo), que leva menos tempo. Os testes dos casos foram de 103 s para 173 s.
+- **O guia:** "Quanto cabe" diz quando a conferência passa duas vezes.

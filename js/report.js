@@ -27,15 +27,19 @@
   const sampleOf = (score, out, sec) => Math.round(sec * out.sr);
   const barsText = (a, b) => (a === b ? `compasso ${a}` : `compassos ${a} a ${b}`);
 
-  // o volume (LUFS) de cada instrumento num trecho, no volume final
-  function stemLufsIn(score, out, a, b) {
-    const res = {};
-    for (const n in out.stems) res[n] = A.sliceLufs(out.stems[n].L, out.stems[n].R, out.sr, a, b, out.master.gainDb);
+  // o volume (LUFS) de cada instrumento em cada trecho ([a, b], em amostras), no volume final. Uma volta só pelos
+  // canais: numa música longa, cada canal é calculado de novo quando é pedido
+  function stemLufsIn(score, out, ranges) {
+    const res = ranges.map(() => ({}));
+    for (const n in out.stems) {
+      const s = out.stems[n];
+      ranges.forEach(([a, b], k) => { res[k][n] = A.sliceLufs(s.L, s.R, out.sr, a, b, out.master.gainDb); });
+    }
     return res;
   }
   // quem soa num trecho, do mais forte para o mais fraco: [{ name, lufs }]
-  const loudest = (score, out, a, b) => Object.entries(stemLufsIn(score, out, a, b)).filter(([, v]) => Number.isFinite(v))
-    .sort((x, y) => y[1] - x[1]).map(([name, lufs]) => ({ name, lufs }));
+  const byLoudness = (r) => Object.entries(r).filter(([, v]) => Number.isFinite(v)).sort((x, y) => y[1] - x[1]).map(([name, lufs]) => ({ name, lufs }));
+  const loudest = (score, out, a, b) => byLoudness(stemLufsIn(score, out, [[a, b]])[0]);
 
   // as linhas do código que tocam entre t0 e t1 (em semibreves), com as notas de cada uma
   function playingLines(score, text, t0, t1) {
@@ -397,13 +401,16 @@
       const last = Math.min(t.to, nb), sec = (i) => (score.tempoMap ? F.lang.barStart(score, i) * 240 / score.song.tempo : i * bs);
       const a = sampleOf(score, out, sec(t.from - 1)), b = sampleOf(score, out, sec(last));
       it.lufs = A.sliceLufs(out.L, out.R, out.sr, a, b);
-      it.insts = loudest(score, out, a, b);
+      // (os instrumentos de todas as notas são medidos juntos, depois)
+      it.insts = null; it.range = [a, b];
       it.lines = playingLines(score, text, F.lang.barStart(score, t.from - 1), F.lang.barStart(score, last)).map((g) => {
         const bars = g.evs.map((e) => F.lang.barAt(score, e.t) + 1);
         return { line: g.line, src: g.src, inst: g.inst, pattern: g.pattern, play: g.play, drum: g.drum, count: g.evs.length, from: Math.min(...bars), to: Math.max(...bars) };
       });
       return it;
     });
+    const asked = notes.filter((it) => it.range);
+    stemLufsIn(score, out, asked.map((it) => it.range)).forEach((r, k) => { asked[k].insts = byLoudness(r); delete asked[k].range; });
     const choices = score.talk.choices.map((c) => ({ line: c.line, name: c.name, versions: c.versions, use: c.use }));
     return { file: score.file, bars: nb, notes, choices };
   }

@@ -90,7 +90,8 @@
   // (docs/planos/memoria.md)
   const KB1 = [1.53512485958697, -2.69169618940638, 1.19839281085285], KA1 = [1, -1.69065929318241, 0.73248077421585];
   const KB2 = [1, -2, 1], KA2 = [1, -1.99004745483398, 0.99007225036621];
-  function loudness(L, R, sr) {
+  // k: um ganho, aplicado em cada amostra como numa cópia em Float32Array (o Math.fround), sem a cópia
+  function loudness(L, R, sr, k = 1) {
     if (sr !== 48000) throw new Error('o LUFS deste protótipo só conhece 48 kHz');
     const n = L.length, blk = Math.round(0.4 * sr), hop = Math.round(0.1 * sr);
     // P[k]: a soma até a amostra k·hop (o pre[k·hop] da conta de antes)
@@ -100,7 +101,7 @@
     let rx1 = 0, rx2 = 0, ry1 = 0, ry2 = 0, ru1 = 0, ru2 = 0, rw1 = 0, rw2 = 0;
     for (let i = 0; i < n; i++) {
       if (i % hop === 0) P[i / hop] = acc;
-      const xl = L[i];
+      const xl = k === 1 ? L[i] : Math.fround(L[i] * k);
       let v = KB1[0] * xl + KB1[1] * lx1 + KB1[2] * lx2 - KA1[1] * ly1 - KA1[2] * ly2;
       // zera o resto minúsculo: números "subnormais" deixam a conta até 100× mais lenta
       if (v > -1e-30 && v < 1e-30) v = 0;
@@ -108,7 +109,7 @@
       let w = KB2[0] * v + KB2[1] * lu1 + KB2[2] * lu2 - KA2[1] * lw1 - KA2[2] * lw2;
       if (w > -1e-30 && w < 1e-30) w = 0;
       lu2 = lu1; lu1 = v; lw2 = lw1; lw1 = w;
-      const xr = R[i];
+      const xr = k === 1 ? R[i] : Math.fround(R[i] * k);
       let vr = KB1[0] * xr + KB1[1] * rx1 + KB1[2] * rx2 - KA1[1] * ry1 - KA1[2] * ry2;
       if (vr > -1e-30 && vr < 1e-30) vr = 0;
       rx2 = rx1; rx1 = xr; ry2 = ry1; ry1 = vr;

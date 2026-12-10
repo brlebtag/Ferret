@@ -98,6 +98,27 @@ function writeOut(name, file, data) {
   fs.writeFileSync(path.join(OUT, `${name}.${file}`), data);
 }
 
+// As duas passadas (a música longa): a mistura sem os canais, e cada canal calculado de novo quando é pedido. A música,
+// os avisos e as medidas (o --info, o --at de um compasso do meio, o --notes e onde cada um soa) têm que sair iguais
+// aos do caminho de sempre. Os exemplos vão pelo caminho da linha de comando (cada canal toca as notas de novo); os
+// casos, pela memória das notas (cada canal só mistura de novo), que é o caminho da página e leva menos tempo
+const bytes = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength);
+function twoPassDiff(score, out, text, cli) {
+  const two = F.render.render(score, { loop: false, stems: true, twoPass: true, cache: cli ? null : F.render.makeCache() });
+  if (!two.twoPass) return 'o render com twoPass: true não fez as duas passadas';
+  two.loop = out.loop;
+  const mid = Math.max(1, Math.ceil(score.bars.length / 2));
+  const see = (o) => JSON.stringify({
+    som: md5(bytes(o.L)) + md5(bytes(o.R)), stemLufs: o.stemLufs, avisos: F.check.check(score, o).map((w) => w.message),
+    info: F.report.infoData(score, o), at: F.report.atData(score, o, F.report.parseAt(String(mid)), text), notes: F.report.notesData(score, o, text),
+    onde: Object.entries(F.analyze.analyze(score, o).insts).map(([n, a]) => [n, md5(bytes(a.spec)), md5(bytes(a.bars))]),
+  }, null, 1);
+  const a = see(out), b = see(two);
+  if (a === b) return null;
+  const d = firstDiff(a, b);
+  return `as duas passadas (a música longa) deram outros números (linha ${d.line}):\n  uma passada:  ${d.before}\n  duas:         ${d.now}`;
+}
+
 function runNormal(file) {
   const name = path.basename(file, '.ferret');
   const text = fs.readFileSync(file, 'utf8');
@@ -133,6 +154,8 @@ function runNormal(file) {
   }
   const want = JSON.parse(fs.readFileSync(refJson, 'utf8'));
   const problems = [];
+  const tp = out ? twoPassDiff(score, out, text, path.basename(path.dirname(file)) === 'exemplos') : null;
+  if (tp) problems.push(tp);
   const wantNotes = fs.readFileSync(refNotes, 'utf8');
   if (wantNotes !== notes) {
     const d = firstDiff(wantNotes, notes);

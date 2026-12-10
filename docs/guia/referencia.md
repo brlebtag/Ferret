@@ -1029,7 +1029,7 @@ Sem `--dir` (no GitHub Pages, ou com o `index.html` aberto direto do disco), o c
 Uma trilha de jogo tem de 1 a 5 minutos, e cabe com folga. O que muda com o tamanho é a memória:
 
 - **Gravar o som** (`-o`) gasta uns 75 MB por minuto de som, quase sem depender de quantos instrumentos a música tem. Uma hora de música cabe em uns 5 GB.
-- **Conferir** (`--check`, `--contact`, `--info`) guarda o som de cada instrumento sozinho, para medir cada um: uns 240 MB por minuto.
+- **Conferir** (`--check`, `--contact`, `--info`) mede o som de cada instrumento sozinho. Numa música curta, ele guarda o som de todos: uns 230 MB por minuto. Quando eles passariam de 1 GB (uns 6 minutos e meio com 7 instrumentos, ou 3 minutos com 15), a conta passa duas vezes: a primeira mistura a música, e a segunda calcula cada instrumento de novo, mede e joga fora. Fica em uns 75 MB por minuto, como gravar, e os números saem os mesmos.
 - **A página** guarda o som de cada instrumento, para tocar a mudança na hora: uns 400 MB por minuto.
 
 O `--info` diz quanto a conta gastou (`a conta: 12,6 s, pico de memória 390 MB`).

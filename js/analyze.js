@@ -66,9 +66,17 @@
   // Cada instrumento, quadro a quadro (4096 amostras, ~85 ms: resolução de 12 Hz, para o grave): a energia em cada oitava, somada por compasso,
   // e o espectro de tudo junto (para dizer onde ele soa). Mede o canal do instrumento já com vol= e pan=,
   // antes da sala, e no volume final (com o ganho do master).
+  // begin(score, out): a medida, um instrumento por vez (add), sem precisar de todos os canais juntos (as músicas
+  // longas, em que os canais são calculados de novo a cada pedido); done() devolve o que analyze(score, out) devolve
   const N = 4096;
   function analyze(score, out) {
     if (out.analysis) return out.analysis;
+    const a = begin(score, out);
+    for (const name in out.stems) { const s = out.stems[name]; a.add(name, s.L, s.R); }
+    out.analysis = a.done();
+    return out.analysis;
+  }
+  function begin(score, out) {
     const sr = out.sr, k2 = Math.pow(10, out.master.gainDb / 10);
     const secPerWn = 240 / score.song.tempo;
     const barN = score.bars.length;
@@ -83,8 +91,7 @@
       for (let k = 0; k < BANDS.length; k++) if (f >= BANDS[k] / Math.SQRT2 && f < BANDS[k] * Math.SQRT2) bandOf[b] = k;
     }
     const insts = {};
-    for (const name in out.stems) {
-      const { L, R } = out.stems[name];
+    function add(name, L, R) {
       const spec = new Float64Array(N / 2);
       const bars = new Float64Array(barN * BANDS.length);
       let bar = 0;
@@ -104,8 +111,7 @@
       }
       insts[name] = { spec, bars, range: specRange(spec, binHz) };
     }
-    out.analysis = { insts, bands: BANDS, barStart, songN, binHz };
-    return out.analysis;
+    return { add, done: () => ({ insts, bands: BANDS, barStart, songN, binHz }) };
   }
 
   // onde o instrumento soa: de onde a onde está o miolo da energia (10% a 90%) e o pico
@@ -181,10 +187,9 @@
   // o volume (LUFS) de um trecho [a, b) em amostras, de um par de canais; -Infinity se curto ou mudo
   function sliceLufs(L, R, sr, a, b, gainDb = 0) {
     if (b - a < sr * 0.4) return -Infinity;
-    let l = L.subarray(a, b), r = R.subarray(a, b);
-    if (gainDb) { const k = Math.pow(10, gainDb / 20); l = l.map((v) => v * k); r = r.map((v) => v * k); }
-    return FX.loudness(l, r, sr).integrated;
+    // (o ganho entra na conta, amostra a amostra, como numa cópia, sem a cópia)
+    return FX.loudness(L.subarray(a, b), R.subarray(a, b), sr, gainDb ? Math.pow(10, gainDb / 20) : 1).integrated;
   }
 
-  F.analyze = { fft, spectrogram, analyze, masking, sliceLufs, specRange, BANDS, bandName, fmtHz };
+  F.analyze = { fft, spectrogram, analyze, begin, masking, sliceLufs, specRange, BANDS, bandName, fmtHz };
 })(globalThis.Ferret = globalThis.Ferret || {});

@@ -103,18 +103,27 @@
     return t;
   }
 
+  // o tamanho da conta de [from, fim]: a música, a cauda (a sala e o eco) e as amostras
+  function sizeOf(score, from = 0) {
+    const secPerWn = 240 / score.song.tempo;
+    const songSec = (score.totalWn - from) * secPerWn;
+    const tailSec = Math.max(2.5 + score.song.room, echoTailSec(score, secPerWn));
+    return { songSec, tailSec, N: Math.ceil((songSec + tailSec) * SR) };
+  }
+
   // Calcula o som de [from, fim] (em semibreves). Devolve o mix sem o tratamento final, os canais e os tempos.
   // cache: a memória das notas; mute: os instrumentos que não entram (mudo e solo, na página);
   // stems: devolver o canal de cada instrumento (com o volume e o pan dele); noise: o chiado do vinil (os canais do
   // --stems vêm sem ele, e ele vira um canal só dele).
   // origin: a amostra da música inteira em que este pedaço começa (os trechos do jogo): cada nota cai na amostra
-  // dela na música, e a sala segue o mesmo relógio, então os trechos somados dão a música de novo
-  function renderMix(score, from = 0, { cache = null, mute = null, stems: wantStems = true, origin = null, wrapWn = 0, noise = true } = {}) {
+  // dela na música, e a sala segue o mesmo relógio, então os trechos somados dão a música de novo.
+  // only: o nome de um instrumento: só o canal dele (com o volume e o pan), sem a mistura e sem a sala
+  function renderMix(score, from = 0, { cache = null, mute = null, stems: wantStems = true, origin = null, wrapWn = 0, noise = true, only = null } = {}) {
     const { song, insts } = score;
     const secPerWn = 240 / song.tempo;
-    const songSec = (score.totalWn - from) * secPerWn;
-    const tailSec = Math.max(2.5 + song.room, echoTailSec(score, secPerWn));
-    const N = Math.ceil((songSec + tailSec) * SR);
+    const { songSec, tailSec, N } = sizeOf(score, from);
+    const mixing = only === null;
+    if (!mixing) wantStems = true;
     const timing = {};
 
     // as notas, no canal de cada instrumento (cada canal só recebe as dele, na ordem da partitura). Elas são
@@ -146,14 +155,14 @@
     // fica guardado se alguém pediu os canais (stems)
     timing.notes = 0; timing.mix = 0;
     let t = now();
-    let dryL = new Float32Array(N), dryR = new Float32Array(N);
-    const sendL = new Float32Array(N), sendR = new Float32Array(N);
+    let dryL = mixing ? new Float32Array(N) : null, dryR = mixing ? new Float32Array(N) : null;
+    const sendL = mixing ? new Float32Array(N) : null, sendR = mixing ? new Float32Array(N) : null;
     const stems = {};
     // a amostra da música em que este pedaço começa (os botões e a mesa de efeitos seguem esse relógio)
     const F0 = origin === null ? from * secPerWn * SR : origin;
     timing.mix += now() - t;
     for (const name in insts) {
-      if (mute && mute.has(name)) continue;
+      if ((mute && mute.has(name)) || (!mixing && name !== only)) continue;
       t = now();
       const raw = notesOf(name);
       timing.notes += now() - t;
@@ -190,6 +199,7 @@
           }
           const l = s.L[i] * l1, r = s.R[i] * r1;
           if (d) { d.L[i] = l; d.R[i] = r; }
+          if (!mixing) continue;
           dryL[i] += l; dryR[i] += r;
           sendL[i] += l * s1; sendR[i] += r * s1;
         }
@@ -197,7 +207,10 @@
         timing.mix += now() - t;
         continue;
       }
-      if (d) {
+      if (d && !mixing) {
+        for (let i = 0; i < N; i++) { d.L[i] = s.L[i] * gl; d.R[i] = s.R[i] * gr; }
+        stems[name] = d;
+      } else if (d) {
         for (let i = 0; i < N; i++) {
           const l = s.L[i] * gl, r = s.R[i] * gr;
           d.L[i] = l; d.R[i] = r;
@@ -214,6 +227,7 @@
       }
       timing.mix += now() - t;
     }
+    if (!mixing) return { stems, songSec, tailSec, timing, N };
 
     t = now();
     const wet = FX.reverb(sendL, sendR, SR, { t60: song.room, at: origin || 0 });
@@ -267,27 +281,63 @@
   }
 
   // o volume de cada instrumento sozinho (LUFS, com o mesmo corte de silêncio): "quanto ele soa quando toca"
+  // (o ganho entra na conta amostra a amostra, como numa cópia, sem a cópia; cada canal é pedido uma vez)
   function stemLoudness(stems, gainDb) {
     const k = Math.pow(10, gainDb / 20), out = {};
-    for (const name in stems) {
-      const L = stems[name].L.map((v) => v * k), R = stems[name].R.map((v) => v * k);
-      out[name] = FX.loudness(L, R, SR).integrated;
+    for (const name in stems) { const s = stems[name]; out[name] = FX.loudness(s.L, s.R, SR, k).integrated; }
+    return out;
+  }
+
+  // Os canais de cada instrumento sem guardar todos juntos (as músicas longas): cada um é calculado de novo quando
+  // alguém pede (com a memória das notas, sem tocar as notas de novo), e só o último fica guardado. Os números saem
+  // iguais, byte a byte; quem lê os canais pede cada um uma vez (const s = out.stems[nome])
+  function lazyStems(score, names, cache) {
+    const out = {};
+    let last = null, lastName = null;
+    for (const name of names) {
+      Object.defineProperty(out, name, {
+        enumerable: true,
+        get() {
+          if (lastName !== name) { last = null; lastName = null; try { last = renderMix(score, 0, { cache, only: name }).stems[name]; } catch (e) { throw noRoom(score, e); } lastName = name; }
+          return last;
+        },
+      });
     }
     return out;
   }
+  // acima disso, os canais (de todos os instrumentos, do tamanho da música) não ficam guardados: 1 GB
+  const STEMS_BYTES = 1024 * 1024 * 1024;
+  // os canais guardariam mais que STEMS_BYTES? (twoPass: true ou false força um dos caminhos, para os testes)
+  const longMix = (score, twoPass = null) => (twoPass !== null ? twoPass : Object.keys(score.insts).length * sizeOf(score).N * 8 > STEMS_BYTES);
 
   // Tudo de uma vez: a música (com a cauda) e, se o arrange tem loop=, o loop. stems: true guarda os canais;
   // cache: a memória das notas (o som sai igual, byte a byte, com ou sem ela).
   // limiter: guardar o ganho do limitador (out.limiter), para os canais do --stems.
-  function render(score, { loop = true, stems = false, cache = null, limiter = false } = {}) {
-    const mix = renderMix(score, 0, { cache, stems });
+  // Numa música longa (os canais passariam de 1 GB), as conferências fazem duas passadas: a primeira mistura a
+  // música e acha o ganho final; os canais são calculados de novo, um por vez, quando alguém pede, e a segunda passada
+  // já mede o volume e onde cada um soa. Os números saem iguais (twoPass: forçar um dos caminhos, para os testes)
+  function render(score, { loop = true, stems = false, cache = null, limiter = false, twoPass = null } = {}) {
+    const lazy = stems && longMix(score, twoPass);
+    const mix = renderMix(score, 0, { cache, stems: stems && !lazy });
     const gains = limiter ? new Float32Array(mix.N) : null;
     const m = master(mix.L, mix.R, score.song.target, null, gains);
     const out = {
       sr: SR, L: mix.L, R: mix.R, master: m, songSec: mix.songSec, tailSec: mix.tailSec,
       timing: Object.assign({}, mix.timing, { master: m.time }), loop: null,
     };
-    if (stems) { out.stems = mix.stems; out.stemLufs = stemLoudness(mix.stems, m.gainDb); }
+    if (stems && lazy) {
+      // a segunda passada: cada canal uma vez, para o volume dele e para a análise (onde ele soa, quem cobre quem)
+      out.stems = lazyStems(score, Object.keys(score.insts), cache);
+      out.stemLufs = {};
+      const an = F.analyze ? F.analyze.begin(score, out) : null, k = Math.pow(10, m.gainDb / 20);
+      for (const name in out.stems) {
+        const s = out.stems[name];
+        out.stemLufs[name] = FX.loudness(s.L, s.R, SR, k).integrated;
+        if (an) an.add(name, s.L, s.R);
+      }
+      if (an) out.analysis = an.done();
+      out.twoPass = true;
+    } else if (stems) { out.stems = mix.stems; out.stemLufs = stemLoudness(mix.stems, m.gainDb); }
     if (gains) out.limiter = gains;
     if (loop && score.loopStart !== null) out.loop = renderLoop(score, m.gainDb, { cache });
     return out;
@@ -332,6 +382,6 @@
 
   F.render = {
     SR, render: guard(render), renderMix: guard(renderMix), master, renderLoop: guard(renderLoop), renderStems: guard(renderStems),
-    stemLoudness, remix: guard(remix), makeCache, prune, mixCurve, duckGain, noRoom,
+    stemLoudness, remix: guard(remix), makeCache, prune, mixCurve, duckGain, noRoom, lazyStems, longMix, sizeOf, STEMS_BYTES,
   };
 })(globalThis.Ferret = globalThis.Ferret || {});

@@ -54,7 +54,7 @@
       const i = out.master.limiterAt;
       let who = null, most = 0;
       for (const n in out.stems) {
-        const v = Math.abs(out.stems[n].L[i] || 0) + Math.abs(out.stems[n].R[i] || 0);
+        const s = out.stems[n], v = Math.abs(s.L[i] || 0) + Math.abs(s.R[i] || 0);
         if (v > most) { most = v; who = n; }
       }
       const sec = i / out.sr;
