@@ -450,3 +450,75 @@ arrange i iv v loop=i
 A curva vale no `pluck`, no `synth` e nos nomes prontos dele (o `lead` de um solo, o `sub` do 808 que desce), no `fm`, no `pad`, no `bass`, nas cordas e nos sopros da orquestra. O mesmo `>` serve para a música árabe e a indiana, em que a voz e o violino deslizam de uma nota para a outra (`5>4` com `bend=0.4`, devagar). Na folha, a nota é desenhada subindo; no MIDI, vai no pitch bend; na partitura, vira o glissando, que o MuseScore toca. O `exemplos/blues.ferret` é a música inteira, com o órgão e o chimbal.
 
 O `glide=` do `synth` é outra coisa: ele escorrega da nota de antes até a nova (o slide). O `>` curva a própria nota. Os dois andam juntos: a nota que vem depois de uma curva escorrega de onde a curva chegou.
+
+## O rock: a guitarra com o amplificador
+
+A guitarra do rock é uma corda, um captador e um amplificador que distorce. No Ferret, ela é o `guitar`, e o amplificador é o `drive=`: `0` é limpo, `3` já suja, `8` é pesado. O acorde do rock é o de quinta: a fundamental, a quinta e a oitava, sem a terça. É o `chord power`.
+
+```ferret
+# Rock: duas guitarras pesadas em acordes de quinta (abafadas no verso, abertas no refrão), o baixo, a bateria e
+# um solo com a distorção mais baixa. O amplificador é o drive=: 0 é limpo, 3 suja, 8 é pesado. O chord power toca
+# a fundamental, a quinta e a oitava do acorde de cada compasso; o art=mute é o abafado com a palma da mão.
+song tempo=132 key=E mode=minor seed=7 room=0.8
+
+chords verso : i i VI VII
+chords refrao : VI VII i i
+
+inst base   guitar drive=8 pan=-0.45 vol=-1
+inst dobra  guitar drive=8 pan=0.45 vol=-1
+inst solo   guitar drive=4 reverb=0.3 echo=1/8. echo.mix=0.15
+inst baixo  bass cut=700 vol=-2
+inst bumbo  kick
+inst caixa  snare vol=-1
+inst chimbal hat vol=-6
+inst prato  cymbal vol=-9
+
+pattern batida
+  bumbo   : x . . . . . x . x . x . . . . .
+  caixa   : . . . . X . . . . . . . X . . .
+  chimbal : x . x . x . x . x . x . x . x .
+pattern entrada
+  prato   : X . . . . . . . . . . . . . . .
+pattern frase step=1/8
+  solo : 5 . 7 8 7 - 5 . | 3 5 3 . 1 - - . | 5 . 7 8 7 - 8 . | 10 - 8 7 5b>5 - - .
+
+section verso bars=4 chords=verso
+  play batida
+  play entrada
+  base  : chord power x x x x x x x x art=mute
+  dobra : chord power x x x x x x x x art=mute
+  baixo : root 1/8
+section refrao bars=4 chords=refrao
+  play batida
+  play entrada
+  play frase
+  base  : chord power x - - - x - x -
+  dobra : chord power x - - - x - x -
+  baixo : root 1/8
+
+arrange verso refrao loop=verso
+```
+
+- **`chord power x x x x x x x x`** toca o acorde de quinta de cada compasso, no ritmo escrito. Ele sai do acorde da seção (`i`, `VI`, `VII`): mude o `chords=`, e a guitarra muda junto. A fundamental fica entre o mi 2 e o ré# 3, onde a guitarra toca o acorde de quinta; `oct=3` sobe uma oitava.
+- **`art=mute`** é o abafado: a palma encosta nas cordas perto da ponte, e a nota para logo, escura. No verso, o abafado; no refrão, o acorde aberto, que segura (`x - - -`).
+- **As duas guitarras** tocam o mesmo, uma de cada lado (`pan=-0.45` e `pan=0.45`): cada nota sai do seu sorteio, e as duas soam como dois guitarristas.
+- **O solo** tem menos distorção (`drive=4`), o eco do rock (`echo=1/8.`) e uma nota que se curva no fim (`5b>5`).
+- **Na folha**, a guitarra fica do médio para cima (de uns 600 a 2.800 Hz): a caixa do amplificador corta o grave, e o baixo e o bumbo ficam com ele.
+
+## As cordas do mundo
+
+As outras cordas beliscadas têm o corpo de cada instrumento. Elas tocam como qualquer timbre: num pattern, num arpejo, no `strum`.
+
+```text
+inst violao   nylon               # o violão de náilon: a bossa, o choro, a música clássica
+inst folk     steel               # o violão de aço: o folk, o sertanejo
+inst cavaco   cavaco              # o samba e o choro
+inst banjo    banjo               # o bluegrass, o country
+inst bandolim mandolin            # o choro, a música italiana
+inst sitar    sitar buzz=0.6      # a Índia: a ponte que zumbe
+inst koto     koto                # o Japão
+inst oud      oud                 # o mundo árabe e a Turquia
+inst kalimba  kalimba             # a África, e a trilha de jogo calma
+```
+
+O fim da nota escrita abafa a corda: `1 - - -` soa a semínima inteira, e `1 . . .` só o passo. O `decay=` diz quanto tempo ela soa sem abafar, e o `bright=`, o dedo (`0`, macio) ou a palheta (`1`). O sitar e o oud combinam com a nota que se curva (`5>4` com `bend=0.3`). A [referência](referencia.md#as-cordas-beliscadas-e-a-guitarra) tem o que cada uma tem de seu.

@@ -47,11 +47,12 @@ const name = (m) => F.theory.noteName(F.theory.parseKey('C'), m);
 
 const only = process.argv[2];
 const problems = [];
-for (const type of [...Object.keys(F.lang.ORCH), ...Object.keys(F.lang.PERC).filter((t) => F.lang.RANGE[t])]) {
+for (const type of [...Object.keys(F.lang.ORCH), ...Object.keys(F.lang.PERC).filter((t) => F.lang.RANGE[t]), ...F.lang.PLUCKED]) {
   if (only && type !== only) continue;
   const [lo, hi] = F.lang.RANGE[type];
   const fam = F.lang.ORCH[type] ? F.lang.ORCH[type].family : 'perc';
-  for (const art of fam === 'bowed' ? [undefined, 'pizz'] : fam === 'brass' ? [undefined, 'mute'] : [undefined]) {
+  // (as cordas beliscadas também com o abafado: art=mute)
+  for (const art of fam === 'bowed' ? [undefined, 'pizz'] : fam === 'brass' || (F.lang.PLUCKED.includes(type) && type !== 'kalimba') ? [undefined, 'mute'] : [undefined]) {
     const rows = [];
     for (let m = lo; m <= hi; m += 2) {
       // a nota batida ou beliscada (o pizz, a percussão): a altura e o volume do começo dela

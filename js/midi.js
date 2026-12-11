@@ -228,8 +228,8 @@
         }
       }
       tracks.push(track(evs));
-      // o instrumento de verdade: o do midi=, ou o do timbre da orquestra (violins)
-      const real = o.midi !== undefined ? o.midi : F.lang.STAGE[score.insts[name].type] ? score.insts[name].type : undefined;
+      // o instrumento de verdade: o do midi=, ou o do timbre que é um instrumento (violins, guitar)
+      const ty = score.insts[name].type, real = o.midi !== undefined ? o.midi : F.lang.STAGE[ty] || F.lang.MIDI_INST[ty] ? ty : undefined;
       info.push(Object.assign({ name, notes: notes.length, channel: ch + 1 }, drum ? { drum: true } : { program }, real !== undefined ? { midi: real } : {}, dynOn ? { dyn: true } : {}, bent.length ? { bends: bent.length } : {}));
     }
     const headChunk = [...text('MThd'), ...u32(6), 0, 1, (tracks.length >> 8) & 255, tracks.length & 255, (PPQ >> 8) & 255, PPQ & 255];

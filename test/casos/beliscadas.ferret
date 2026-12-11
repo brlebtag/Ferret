@@ -1,0 +1,32 @@
+# As cordas beliscadas e a guitarra: cada uma toca a frase, o abafado (art=mute), o acorde de quinta dedilhado
+# (strum power), o drive= que muda numa seção (o amplificador), a ponte do sitar (buzz=) e a nota que se curva no koto
+song tempo=110 key=D seed=3
+chords c : I IV V I
+inst gtr guitar drive=2
+inst nylon nylon
+inst steel steel pan=0.3
+inst cav cavaco
+inst banjo banjo
+inst band mandolin
+inst sitar sitar buzz=0.8
+inst koto koto
+inst oud oud
+inst kal kalimba
+pattern frase step=1/8
+  nylon : 1 3 5 3 8 5 3 1
+  cav   : 8 . 10 . 12 . 10 .
+  banjo : 5 3 1 3 5 8 5 3
+  band  : 8 9 10 9 8 . 5 .
+  sitar : 1 - 2 3 4 - 3b>3 -
+  koto  : 5 - 6 - 5>6>5 - - .
+  oud   : 1 2 3 4 5 4 3 2
+  kal   : 8 5 3 5 8 10 12 .
+section a bars=2 chords=c
+  play frase
+  gtr : chord power x x x x x x x x art=mute
+  steel : strum 1/4
+section b bars=2 chords=c
+  play frase
+  gtr : strum power x - x - x x - x drive=8
+  steel : strum x . x x . x . x
+arrange a b

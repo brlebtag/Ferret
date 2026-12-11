@@ -1,0 +1,41 @@
+# Rock: duas guitarras pesadas em acordes de quinta (abafadas no verso, abertas no refrão), o baixo, a bateria e
+# um solo com a distorção mais baixa. O amplificador é o drive=: 0 é limpo, 3 suja, 8 é pesado. O chord power toca
+# a fundamental, a quinta e a oitava do acorde de cada compasso; o art=mute é o abafado com a palma da mão.
+song tempo=132 key=E mode=minor seed=7 room=0.8
+
+chords verso : i i VI VII
+chords refrao : VI VII i i
+
+inst base   guitar drive=8 pan=-0.45 vol=-1
+inst dobra  guitar drive=8 pan=0.45 vol=-1
+inst solo   guitar drive=4 reverb=0.3 echo=1/8. echo.mix=0.15
+inst baixo  bass cut=700 vol=-2
+inst bumbo  kick
+inst caixa  snare vol=-1
+inst chimbal hat vol=-6
+inst prato  cymbal vol=-9
+
+pattern batida
+  bumbo   : x . . . . . x . x . x . . . . .
+  caixa   : . . . . X . . . . . . . X . . .
+  chimbal : x . x . x . x . x . x . x . x .
+pattern entrada
+  prato   : X . . . . . . . . . . . . . . .
+pattern frase step=1/8
+  solo : 5 . 7 8 7 - 5 . | 3 5 3 . 1 - - . | 5 . 7 8 7 - 8 . | 10 - 8 7 5b>5 - - .
+
+section verso bars=4 chords=verso
+  play batida
+  play entrada
+  base  : chord power x x x x x x x x art=mute
+  dobra : chord power x x x x x x x x art=mute
+  baixo : root 1/8
+section refrao bars=4 chords=refrao
+  play batida
+  play entrada
+  play frase
+  base  : chord power x - - - x - x -
+  dobra : chord power x - - - x - x -
+  baixo : root 1/8
+
+arrange verso refrao loop=verso

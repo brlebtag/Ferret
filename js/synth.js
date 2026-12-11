@@ -47,7 +47,9 @@
     timpani: 1.58, harp: 1.26, celesta: 1.41, glockenspiel: 1.41, chimes: 1.26, bassdrum: 0.5, cymbals: 0.35, triangle: 0.1,
     // a percussão do mundo: cada uma sozinha no volume do tom, com a mesma frase (X . x . em semicolcheias, a 100 bpm)
     surdo: 3.1, zabumba: 3.46, alfaia: 3.33, tamborim: 3.34, pandeiro: 3.5, cuica: 2.53, agogo: 3.13, conga: 3.46, bongo: 3.27, 
-    cajon: 3.36, djembe: 3.3, tabla: 3.08, darbuka: 3.32, bodhran: 3.46, taiko: 2.75 };
+    cajon: 3.36, djembe: 3.3, tabla: 3.08, darbuka: 3.32, bodhran: 3.46, taiko: 2.75,
+    // as cordas beliscadas e a guitarra (a mesma frase do timbres.ferret)
+    guitar: 0.97, nylon: 1.366, steel: 1.366, cavaco: 1.379, banjo: 1.377, mandolin: 1.379, sitar: 1.366, koto: 1.368, oud: 1.372, kalimba: 1.26 };
 
   // shape: o drive= e o crush= da nota que está tocando (null: o som passa como está)
   let shape = null;
@@ -889,6 +891,8 @@
   const MALLET = {
     celesta: { ref: 440, decay: 1.4, parts: [[1, 1, 1], [2, 0.08, 0.5], [3.98, 0.12, 0.25], [10.2, 0.03, 0.08]], click: [2500, 0.003, 0.12] },
     glockenspiel: { ref: 880, decay: 2.6, parts: [[1, 1, 1], [2.76, 0.22, 0.45], [5.4, 0.12, 0.25], [8.93, 0.05, 0.12]], click: [9000, 0.002, 0.35] },
+    // a kalimba: a lingueta de metal presa numa ponta (o parcial de cima, uns 6× a nota) sobre a caixa de madeira
+    kalimba: { ref: 523, decay: 1.8, parts: [[1, 1, 1], [5.95, 0.1, 0.25], [15.4, 0.03, 0.08]], click: [3200, 0.002, 0.25] },
     chimes: { ref: 440, decay: 5, parts: [[0.617, 0.12, 1], [1, 0.2, 0.9], [1.21, 0.25, 0.85], [2, 0.7, 0.7], [2.99, 0.5, 0.6], [4.17, 0.35, 0.45], [5.55, 0.18, 0.3]].map(([r, v, d]) => [r * 0.9868, v, d]), click: [5000, 0.003, 0.3] },
   };
   const malletCore = (kind) => (o, ev, sr, rng) => {
@@ -1135,6 +1139,132 @@
     };
   }
 
+  // ---------- as cordas beliscadas e a guitarra (o plano todos-os-estilos, etapa 7) ----------
+  // A corda é a do pluck (Karplus-Strong): o dedo (um ruído filtrado), o lugar onde ela é tocada e o tempo de queda.
+  // A diferença: o dedo abafa a corda no fim da nota escrita (stopN: dali, ela cai em stopT60 segundos). Devolve o som
+  // em escala 1 (o pico do dedo é 1), vezes a força
+  function kstring(f, sr, rng, { t60, bright, vel, pick, total, bend = null, minF = f, stopN = Infinity, stopT60 = 0.1 }) {
+    let period = sr / f;
+    const rho = Math.pow(10, -3 / (t60 * f)), rhoStop = Math.pow(10, -3 / (Math.max(0.01, stopT60) * f));
+    const len = Math.max(2, Math.floor(period - 0.6) + 1), exc = new Float64Array(len);
+    for (let i = 0; i < len; i++) exc[i] = rng() * 2 - 1;
+    const fc = Math.min(sr * 0.45, Math.max(3 * f, 150 * Math.pow(2, bright * 7.5) * (0.55 + 0.45 * vel))), a = Math.exp(-TAU * fc / sr);
+    for (let pass = 0; pass < 2; pass++) { let y = 0; for (let i = 0; i < len; i++) { y = (1 - a) * exc[i] + a * y; exc[i] = y; } }
+    const P = Math.max(1, Math.round(pick * len));
+    for (let i = len - 1; i >= P; i--) exc[i] -= exc[i - P];
+    let mean = 0, peak = 0;
+    for (let i = 0; i < len; i++) mean += exc[i];
+    mean /= len;
+    for (let i = 0; i < len; i++) { exc[i] -= mean; peak = Math.max(peak, Math.abs(exc[i])); }
+    const amp = Math.pow(vel, 1.3) / (peak || 1);
+    const M = Math.floor(sr / minF) + 4, line = new Float64Array(M), out = new Float32Array(total);
+    let w = 0, dc = 0, dcY = 0, apX = 0, apY = 0;
+    let N = Math.floor(period - 0.6), C = (1 - (period - 0.5 - N)) / (1 + (period - 0.5 - N));
+    for (let n = 0; n < total; n++) {
+      if (bend && (n & 15) === 0) {
+        period = sr / (f * Math.pow(2, bend(n / sr) / 12));
+        N = Math.min(M - 3, Math.floor(period - 0.6)); const fr = period - 0.5 - N; C = (1 - fr) / (1 + fr);
+      }
+      const x1 = line[(w - N + M) % M], x2 = line[(w - N - 1 + M) % M], avg = 0.5 * (x1 + x2);
+      const ap = C * avg + apX - C * apY; apX = avg; apY = ap;
+      let y = (n >= stopN ? rhoStop : rho) * ap + (n < len ? exc[n] : 0);
+      if (y > -1e-30 && y < 1e-30) y = 0;
+      line[w] = y; w = (w + 1) % M;
+      dcY = y - dc + 0.995 * dcY; dc = y;
+      out[n] = dcY * amp;
+    }
+    return out;
+  }
+  // A ponte curva do sitar (jawari): a corda encosta nela no alto de cada volta, e o pedaço que passa do ponto de
+  // contato vira um zumbido agudo. O ponto de contato sobe com o tempo (a corda balança menos e encosta menos), e o
+  // zumbido muda de cor enquanto a nota cai. buzz= é o quanto ela encosta (0: sem ponte)
+  function bridge(x, sr, buzz) {
+    const hp = new SVF(sr), rel = Math.exp(-1 / (0.05 * sr));
+    hp.set(1200, 0.1);
+    let env = 0;
+    for (let i = 0; i < x.length; i++) {
+      const v = x[i], av = Math.abs(v);
+      env = av > env ? av : env * rel;
+      const th = env * (0.1 + 0.6 * (1 - Math.exp(-i / (0.8 * sr))));
+      hp.run(v > th ? v - th : 0);
+      x[i] = v + buzz * 5 * hp.high;
+    }
+  }
+  // cada corda: o tempo de queda na nota ref (no grave, mais), o dedo (bright), onde a corda é tocada (pick), o corpo
+  // (a escala das ressonâncias do corpo do violino; o banjo é uma pele, mais aguda), as cordas em par (courses:
+  // quantas e quantos centésimos de diferença: o bandolim e o oud), o captador da guitarra (onde ele fica, na
+  // corda) e o tempo que a corda leva para parar quando o dedo abafa (stop)
+  const PLUCKED = {
+    guitar: { decay: 3.5, ref: 110, bright: 0.62, pick: 0.12, pickup: 0.11, stop: 0.06 },
+    nylon: { decay: 3, ref: 110, bright: 0.36, pick: 0.2, body: 0.4, stop: 0.25 },
+    steel: { decay: 3.5, ref: 110, bright: 0.6, pick: 0.15, body: 0.43, stop: 0.25 },
+    cavaco: { decay: 1.6, ref: 330, bright: 0.66, pick: 0.13, body: 0.75, stop: 0.12 },
+    banjo: { decay: 0.9, ref: 196, bright: 0.78, pick: 0.1, body: 1.5, stop: 0.08 },
+    mandolin: { decay: 1.4, ref: 330, bright: 0.66, pick: 0.12, body: 0.85, courses: [2, 4], stop: 0.12 },
+    sitar: { decay: 4, ref: 220, bright: 0.75, pick: 0.08, body: 0.5, buzz: 0.5, stop: 0.8 },
+    koto: { decay: 2.4, ref: 220, bright: 0.7, pick: 0.15, body: 0.3, stop: 0.4 },
+    oud: { decay: 1.7, ref: 110, bright: 0.42, pick: 0.16, body: 0.36, courses: [2, 3], stop: 0.2 },
+  };
+  const plucked = (type) => (o, ev, sr, rng) => {
+    const S = PLUCKED[type], f = mtof(ev.midi), mute = ev.art === 'mute';
+    // o abafado com a palma (art=mute): a corda para logo e fica escura
+    const t60 = mute ? 0.16 * Math.pow(110 / f, 0.2) : Math.max(0.1, o.decay ?? S.decay) * Math.pow(S.ref / f, 0.35);
+    const bright = Math.max(0, Math.min(1, (o.bright ?? S.bright) - (mute ? 0.3 : 0))), buzz = o.buzz ?? S.buzz ?? 0;
+    const stopN = Math.floor(Math.max(0.02, ev.durSec) * sr), stop = mute ? 0.04 : S.stop;
+    const total = Math.min(Math.ceil((Math.min(t60, ev.durSec + stop) + 0.08) * sr), 12 * sr);
+    const bend = ev.path ? F.lang.bendCurve(ev, ev.durSec) : null, minF = bend ? mtof(Math.min(ev.midi, ...ev.path)) : f;
+    const [nc, cents] = S.courses || [1, 0], out = new Float32Array(total);
+    for (let c = 0; c < nc; c++) {
+      const k = nc > 1 ? Math.pow(2, ((c / (nc - 1)) - 0.5) * cents / 1200) : 1;
+      const x = kstring(f * k, sr, rng, { t60, bright, vel: Math.max(0.05, ev.vel), pick: S.pick, total, bend, minF: minF * k * 0.98, stopN, stopT60: stop });
+      for (let i = 0; i < total; i++) out[i] += x[i] / nc;
+    }
+    if (buzz > 0) bridge(out, sr, Math.min(1, buzz));
+    // o captador da guitarra, perto da ponte: um pente que tira os harmônicos do lugar dele
+    if (S.pickup) {
+      const P = Math.max(1, Math.round(S.pickup * sr / f));
+      for (let i = total - 1; i >= P; i--) out[i] -= 0.6 * out[i - P];
+    }
+    if (S.body) {
+      const body = bodyFilter(sr, S.body, mute);
+      for (let i = 0; i < total; i++) out[i] = body(out[i]);
+    }
+    // o fim: sem estalo
+    const fade = Math.min(total, Math.floor(0.01 * sr));
+    for (let i = 0; i < fade; i++) out[total - 1 - i] *= i / fade;
+    return out;
+  };
+  // O amplificador da guitarra: o canal inteiro passa por ele (o acorde distorce junto, como no amplificador de
+  // verdade). O drive= é o ganho de entrada: 0 é limpo, 3 já suja, 8 é o metal. A curva achata o pico (um lado um
+  // pouco mais que o outro), o médio-agudo distorce mais, e a caixa do alto-falante corta o grave e o agudo (o que
+  // faz a distorção soar guitarra, e não chiado). O volume fica parecido com qualquer drive= (medido: ampLevel)
+  // drives: [amostra, drive] na ordem (o drive= de cada nota, que uma seção pode mudar)
+  const AMP_IN = 1 / (0.3 * 1.3); // o canal na escala da distorção (a nota de pico vai perto de 1)
+  // (o volume que a distorção tira: medido de 0 a 10, a menos de 1 dB do limpo)
+  function ampMakeup(drive) { const g = Math.pow(10, drive * 0.28); return Math.sqrt(1 + 0.072 * 0.072 * g * g); }
+  function guitarAmp(L, R, sr, drives) {
+    const st = [L, R].map(() => ({ pre: new SVF(sr), hp: new SVF(sr), pk: new SVF(sr), lp1: new SVF(sr), lp2: new SVF(sr) }));
+    for (const s of st) { s.pre.set(700, 0.1); s.hp.set(90, 0); s.pk.set(1900, 0.55); s.lp1.set(4800, 0.2); s.lp2.set(5200, 0.1); }
+    let di = 0, drive = drives.length ? drives[0][1] : 0;
+    const n = L.length;
+    for (let i = 0; i < n; i++) {
+      while (di < drives.length && drives[di][0] <= i) drive = drives[di++][1];
+      const g = Math.pow(10, drive * 0.28), tb = Math.tanh(0.15), norm = 1 / (g * (1 - tb * tb)), mk = ampMakeup(drive);
+      for (let c = 0; c < 2; c++) {
+        const s = st[c], buf = c ? R : L;
+        let x = buf[i] * AMP_IN * 0.5;
+        if (drive > 0) {
+          s.pre.run(x); x += s.pre.high * (drive / 10) * 1.5;
+          x = (Math.tanh(g * x + 0.15) - tb) * norm;
+        }
+        s.hp.run(x); x = s.hp.high;
+        s.pk.run(x); x += s.pk.band * 0.6;
+        x = s.lp2.run(s.lp1.run(x));
+        buf[i] = x * mk * 2 / AMP_IN;
+      }
+    }
+  }
+
   const VOICES = { pluck, bell, pad, bass, kick, snare, clap, hat, tom, cymbal, shaker, perc, riser, bassdrum, cymbals, triangle,
     synth: synthVoice('synth'), lead: synthVoice('lead'), strings: synthVoice('strings'), chip: synthVoice('chip'),
     supersaw: synthVoice('supersaw'), wobble: synthVoice('wobble'), reese: synthVoice('reese'), acid: synthVoice('acid'), sub: synthVoice('sub'),
@@ -1145,6 +1275,8 @@
   VOICES.harp = hitVoice('harp', harpCore, true);
   for (const t of ['celesta', 'glockenspiel', 'chimes']) VOICES[t] = hitVoice(t, malletCore(t));
   for (const t in SKIN) VOICES[t] = skinVoice(t);
+  for (const t in PLUCKED) VOICES[t] = hitVoice(t, plucked(t), true);
+  VOICES.kalimba = hitVoice('kalimba', malletCore('kalimba'));
 
   // ---------- os efeitos (sfx): ondas simples, a altura e o filtro indo de um valor a outro ----------
   // e: { waves, pitch:[de, para] (Hz), time, attack, cut:[de, para] ou null, res, duty }. rng: o sorteio do ruído.
@@ -1189,7 +1321,7 @@
   // o drive= (a saturação) e o crush= (menos bits) de qualquer timbre, nota a nota: o som da nota é medido pelo
   // volume do timbre (GAIN), então o efeito soa igual com qualquer vol=. O bass tem o drive= dele, dentro da voz
   function shapeOf(type, o) {
-    const drive = type === 'bass' ? 0 : o.drive || 0, bits = o.crush || 0;
+    const drive = type === 'bass' || type === 'guitar' ? 0 : o.drive || 0, bits = o.crush || 0;
     if (!(drive > 0) && !(bits >= 2)) return null;
     const G = GAIN[type] || 0.3, td = drive > 0 ? Math.tanh(drive) : 1, q = bits >= 2 ? Math.pow(2, Math.min(16, bits) - 1) : 0;
     return (v) => {
@@ -1205,5 +1337,5 @@
     try { VOICES[inst.type](o, ev, sr, rng, L, R, at); } finally { shape = null; }
   }
 
-  F.synth = { playNote, SVF, GAIN, PRESETS, sfxSound, param, blep };
+  F.synth = { playNote, guitarAmp, PLUCKED, SVF, GAIN, PRESETS, sfxSound, param, blep };
 })(globalThis.Ferret = globalThis.Ferret || {});

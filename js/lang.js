@@ -10,6 +10,7 @@
     'violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses',
     'piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba',
     'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes',
+    'guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'oud', 'kalimba',
     'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle',
     'surdo', 'zabumba', 'alfaia', 'tamborim', 'pandeiro', 'cuica', 'agogo', 'conga', 'bongo', 'cajon', 'djembe', 'tabla', 'darbuka', 'bodhran', 'taiko'];
   // a percussão do Brasil e do mundo (js/synth.js): cada uma tem dois toques, o X (o aberto, o grave, o do centro) e o x
@@ -20,7 +21,9 @@
   const BASE = { lead: 'synth', strings: 'synth', chip: 'synth', keys: 'fm', organ: 'fm',
     supersaw: 'synth', wobble: 'synth', reese: 'synth', acid: 'synth', sub: 'synth' };
   // a nota que se curva (3b>3): os timbres que não curvam (o metal e a corda que só se tocam e soam sozinhos)
-  const NO_BEND = new Set(['bell', 'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes']);
+  const NO_BEND = new Set(['bell', 'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', 'kalimba']);
+  // as cordas beliscadas e a guitarra (o plano todos-os-estilos, etapa 7; o som, em js/synth.js)
+  const PLUCKED = ['guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'oud', 'kalimba'];
   // a nota que se curva (3b>3, 5>6>5): onde ela está, em semitons acima da primeira, t segundos depois do começo.
   // A nota se divide em partes iguais, uma por trecho; cada trecho anda nos primeiros bend= segundos dele (sem o
   // bend=, num quarto da nota), numa curva suave, e segura a nota de chegada até o trecho seguinte
@@ -107,6 +110,9 @@
   for (const t in ORCH) INST_OPTS[t] = ['players', 'vibrato', 'attack', 'release', 'bright'];
   for (const t of ['timpani', 'harp', 'celesta', 'glockenspiel', 'chimes']) INST_OPTS[t] = ['decay', 'bright'];
   Object.assign(INST_OPTS, { bassdrum: ['tune', 'decay'], cymbals: ['decay', 'tone'], triangle: ['decay', 'tone'] });
+  for (const t of PLUCKED) INST_OPTS[t] = ['decay', 'bright'];
+  INST_OPTS.guitar = ['decay', 'bright', 'drive'];
+  INST_OPTS.sitar = ['decay', 'bright', 'buzz'];
   // a faixa em que cada timbre soa bem (MIDI); fora dela o --check avisa
   const RANGE = { bass: [24, 60], pad: [36, 96], pluck: [36, 96], bell: [55, 108],
     synth: [24, 108], fm: [24, 108], lead: [48, 96], keys: [36, 96], organ: [36, 96], strings: [36, 96], chip: [36, 108],
@@ -170,6 +176,13 @@
     marimba: [12, 45, 96, 'a marimba'], vibraphone: [11, 53, 89, 'o vibrafone'], xylophone: [13, 65, 108, 'o xilofone'],
     englishhorn: [69, 52, 81, 'o corne inglês'], bassclarinet: [71, 37, 75, 'o clarone'],
   });
+  // os instrumentos que os Muse Sounds não têm, e que o Ferret calcula (o timbre com o mesmo nome)
+  const OTHER_MIDI = {
+    cavaco: [24, 62, 93, 'o cavaquinho'], banjo: [105, 48, 88, 'o banjo'], mandolin: [25, 55, 91, 'o bandolim'], sitar: [104, 48, 84, 'o sitar'],
+    koto: [107, 55, 89, 'o koto'], oud: [24, 40, 77, 'o oud'], kalimba: [108, 60, 88, 'a kalimba'],
+  };
+  const MUSE_NAMES = Object.keys(MIDI_INST).filter((x) => !ORCH_MIDI.includes(x));
+  Object.assign(MIDI_INST, OTHER_MIDI);
   // o naipe (voice=) do sax e do coro: o programa, a faixa e o nome de cada um. O sax sem voice= é o alto; o coro
   // pede o naipe (o MuseScore não tem o coro inteiro numa pauta: ele escolhe um naipe sozinho)
   const VOICES = {
@@ -192,7 +205,7 @@
     return mi ? [mi[1], mi[2]] : RANGE[inst.type];
   }
   for (const t in ORCH) RANGE[t] = MIDI_INST[t].slice(1, 3);
-  for (const t of ['timpani', 'harp', 'celesta', 'glockenspiel', 'chimes']) RANGE[t] = MIDI_INST[t].slice(1, 3);
+  for (const t of ['timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', ...PLUCKED]) RANGE[t] = MIDI_INST[t].slice(1, 3);
   const MIDI_DRUM = { bassdrum: [35, 'o bumbo da orquestra'], cymbals: [49, 'os pratos'], triangle: [81, 'o triângulo'] };
   const ORCH_DRUMS = Object.keys(MIDI_DRUM);
   // a percussão dos Muse Sounds: cada uma é um instrumento na partitura (e a nota dela no canal 10 do MIDI)
@@ -863,13 +876,14 @@
             if (drum ? !MIDI_DRUM[w] : !MIDI_INST[w] && !(n >= 1 && n <= 128)) {
               fail(ln, opts['@midi'], drum ? `midi=${w}: na bateria, o midi= é uma peça da orquestra (${ORCH_DRUMS.join(', ')}), da bateria (${Object.keys(KIT_MIDI).join(', ')}) ou da percussão (${[...Object.keys(PERC_MUSE), ...Object.keys(WORLD)].join(', ')})`
                 : MIDI_DRUM[w] ? `midi=${w}: ${MIDI_DRUM[w][1]} não ${/^(os|as) /.test(MIDI_DRUM[w][1]) ? 'têm' : 'tem'} nota: vai num instrumento de bateria (inst ${name} ${SKIN_TYPES.has(w) ? w : `${PERC_MUSE[w] ? 'perc' : KIT_MIDI[w] ? KIT_MIDI[w][2] : 'kick'} midi=${w}`})`
-                  : `midi=${w}: use um instrumento da orquestra (${ORCH_MIDI.join(', ')}), um dos Muse Sounds (${Object.keys(MIDI_INST).filter((x) => !ORCH_MIDI.includes(x)).join(', ')}) ou o número do General MIDI, de 1 a 128`);
+                  : `midi=${w}: use um instrumento da orquestra (${ORCH_MIDI.join(', ')}), um dos Muse Sounds (${MUSE_NAMES.join(', ')}), outro instrumento (${Object.keys(OTHER_MIDI).join(', ')}) ou o número do General MIDI, de 1 a 128`);
             }
             o[k] = w;
             continue;
           }
           if (k !== 'wave') {
             o[k] = num(opts, k, 0, ln);
+            if (k === 'buzz' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@buzz'], `buzz=${opts[k]}: a ponte do sitar vai de 0 (sem ponte) a 1 (zumbe muito); o de partida é 0.5`);
             if (k === 'players' && !(Number.isInteger(o[k]) && o[k] >= 1 && o[k] <= 16)) fail(ln, opts['@players'], `players=${opts[k]}: quantos músicos tocam, um número inteiro de 1 a 16 (o naipe de violinos tem ${ORCH.violins.players}; 1 é o solista)`);
             const r = FX_RANGE[k];
             if (r && (o[k] < r[0] || o[k] > r[1]) && !(k === 'drive' && type === 'bass')) fail(ln, opts['@' + k], `${k}=${opts[k]}: ${r[2]} vai de ${r[0]} a ${r[1]}`);
@@ -1582,7 +1596,17 @@
           autos.push(Object.assign({ inst: it.inst, key: k, a: vals[0], b: vals[vals.length - 1], t0, t1: t0 + len, line: it.line, col }, it.grp ? { grp: it.grp.name } : {}));
         }
         if (it.kind === 'set') continue;
+        // o acorde de quinta (chord power 1/8, strum power x . x x): a fundamental, a quinta e a oitava, sempre nessa
+        // ordem, do acorde de cada compasso (o rock, o punk, o metal)
+        if (it.power === undefined) {
+          it.power = ['chord', 'strum'].includes(it.gen[0].w) && !!it.gen[1] && it.gen[1].w === 'power';
+          if (it.power) it.gen.splice(1, 1);
+          if (it.power && it.grp) fail(it.line, it.gen[0].col, `o grupo ${it.grp.name} reparte o acorde entre os instrumentos dele: o power vale na linha de um instrumento só (guitarra : chord power 1/8)`);
+        }
         const g = it.gen.map((x) => x.w);
+        // (a fundamental do acorde de quinta, do mi da oitava para cima: oct=2 vai do mi 2 ao ré# 3, como na guitarra)
+        const voice = it.power ? (ch, prev, low) => { const lo = low - 3, r = lo + ((ch.root - lo) % 12 + 12) % 12; return [r, r + 7, r + 12]; } : T.voiceChord;
+        const octP = it.power ? 2 : 3;
         const vel = velOpt(it.opts, it.line, 0.8);
         const pick = () => vel[0] + (vel[1] - vel[0]) * rng();
         const kind = g[0];
@@ -1601,11 +1625,11 @@
         if (rhy) {
           // chord x . . x . . x . : o acorde (ou a fundamental, ou o dedilhado) nas batidas do ritmo, compasso a compasso
           const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : 0.85;
-          const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : (kind === 'root' ? 2 : 3);
+          const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : (kind === 'root' ? 2 : octP);
           const feel = feelOf(it.opts, rhy.step);
           let prev = null;
           for (let b = 0; b < nBars; b++) {
-            const ch = chordAt(b), v = kind === 'root' ? [rootIn(ch, oct)] : it.grp ? [groupChord(it, b)] : T.voiceChord(ch, prev, 12 * (oct + 1) + 7);
+            const ch = chordAt(b), v = kind === 'root' ? [rootIn(ch, oct)] : it.grp ? [groupChord(it, b)] : voice(ch, prev, 12 * (oct + 1) + 7);
             if (kind !== 'root') prev = v;
             const c0 = (b % rhy.cycle) * rhy.per;
             for (const h of rhy.hits) {
@@ -1619,11 +1643,11 @@
           const rate = fraction(g[1] || '1/4');
           if (!(rate > 0)) fail(it.line, it.gen[1].col, `strum ${g[1]}: use uma duração (strum 1/4) ou um ritmo (strum x . x x . x . x)`);
           const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : 0.85;
-          const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : 3;
+          const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : octP;
           const feel = feelOf(it.opts, rate);
           let prev = null;
           for (let b = 0; b < nBars; b++) {
-            const v = T.voiceChord(chordAt(b), prev, 12 * (oct + 1) + 7);
+            const v = voice(chordAt(b), prev, 12 * (oct + 1) + 7);
             prev = v;
             let k = 0;
             for (let s = 0; s < barWn - 1e-9; s += rate, k++) strumAt(v, t0 + b * barWn + s, rate * gate, pick(), k % 2 === 1, rate, feel);
@@ -1645,11 +1669,11 @@
           const rate = g[1] === 'hold' || g[1] === undefined ? barWn : fraction(g[1]);
           if (!(rate > 0)) fail(it.line, it.gen[1].col, `chord ${g[1]}: use hold ou uma duração (1/4, 1/8)`);
           const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : (g[1] === 'hold' || g[1] === undefined ? 1 : 0.8);
-          const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : 3;
+          const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : octP;
           let prev = null;
           const feel = feelOf(it.opts, rate);
           for (let b = 0; b < nBars; b++) {
-            const v = it.grp ? [groupChord(it, b)] : T.voiceChord(chordAt(b), prev, 12 * (oct + 1) + 7);
+            const v = it.grp ? [groupChord(it, b)] : voice(chordAt(b), prev, 12 * (oct + 1) + 7);
             prev = v;
             for (let s = 0; s < barWn - 1e-9; s += rate) {
               const vv = accent(s, pick());
@@ -2158,5 +2182,5 @@
     return { i: lo, start: mu(bs[lo]), len: wl(bs[lo]) };
   }
 
-  F.lang = { NO_BEND, bendCurve, SKIN_TYPES, WORLD, STROKES, RHYTHMS, rhythmPart, LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, meterOf, beatOf, muBar, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
+  F.lang = { NO_BEND, PLUCKED, OTHER_MIDI, bendCurve, SKIN_TYPES, WORLD, STROKES, RHYTHMS, rhythmPart, LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, meterOf, beatOf, muBar, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
 })(globalThis.Ferret = globalThis.Ferret || {});

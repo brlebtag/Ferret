@@ -189,6 +189,11 @@
         const rng = mulberry32(hash(`${song.seed}|${ev.inst}|${ev.t.toFixed(6)}|${ev.midi}`));
         playNote(inst, e, SR, rng, st.L, st.R, origin === null ? Math.round(tSec * SR) : Math.round(ev.t * secPerWn * SR) - origin);
       }
+      // a guitarra: o canal inteiro passa pelo amplificador (o drive= de cada nota vale dali em diante)
+      if (insts[name].type === 'guitar') {
+        const o = insts[name].opts, drives = byInst[name].map((ev) => [origin === null ? Math.round((ev.t - from) * secPerWn * SR) : Math.round(ev.t * secPerWn * SR) - origin, (ev.o && ev.o.drive) ?? o.drive ?? 0]);
+        F.synth.guitarAmp(st.L, st.R, SR, drives);
+      }
       if (cache) cache.map.set(key, { raw: st, gen: cache.gen });
       return st;
     }

@@ -1,0 +1,9 @@
+# espera: e_power_grupo.ferret:8:12 erro: o grupo cordas reparte o acorde entre os instrumentos dele: o power vale na linha de um instrumento só
+song tempo=100
+chords c : I V
+inst a guitar
+inst b guitar
+group cordas : a b
+section s bars=2 chords=c
+  cordas : chord power 1/4
+arrange s
