@@ -1,0 +1,16 @@
+# saída: 0
+compasso 3 de 10 · seção b · em 7/8 (2+2+3) · acorde Am · de 0:04,3 a 0:06,2
+volume ali: -14,8 LUFS; cada um sozinho: piano -18, bumbo -21, baixo -22, chimbal -23, caixa -51
+em 0:06,0 (tempo 7 do compasso) soam: chimbal x, baixo A1, piano C4+E4+A4+E6
+
+as linhas que tocam aqui:
+  linha 15: bumbo : euclid 3 7   (pattern sete, tocado pela linha 28)
+    3 batidas
+  linha 16: chimbal : x x x x x x x   (pattern sete, tocado pela linha 28)
+    7 batidas
+  linha 25: piano : chord 1/8 vel=0.6
+    21 notas: C4+E4+A4 C4+E4+A4 C4+E4+A4 C4+E4+A4 C4+E4+A4 C4+E4+A4 C4+E4+A4
+  linha 26: piano : arp up 1/8 oct=5 vel=0.5
+    7 notas: A5 C6 E6 A6 A5 C6 E6
+  linha 27: baixo : root 1/8
+    7 notas: A1 A1 A1 A1 A1 A1 A1

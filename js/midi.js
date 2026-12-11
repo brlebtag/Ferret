@@ -110,8 +110,15 @@
     const tick = (t) => Math.max(0, Math.round(ck.music(t) * WN));
     // a trilha do maestro: o nome, o compasso, o tom, o andamento e as seções
     const head = [[0, 0, meta(0x03, text(title))]];
-    const [num, den] = song.meter;
-    head.push([0, 1, meta(0x58, [num, Math.round(Math.log2(den)), 24, 8])]);
+    // o compasso: o do começo e, a cada seção com outro (meter=7/8), a troca na barra
+    const ts = ([num, den]) => meta(0x58, [num, Math.round(Math.log2(den)), 24, 8]);
+    let prevM = F.lang.meterOf(score, score.bars[0]).meter;
+    head.push([0, 1, ts(prevM)]);
+    score.bars.forEach((b, i) => {
+      const m = F.lang.meterOf(score, b).meter;
+      if (i && (m[0] !== prevM[0] || m[1] !== prevM[1])) head.push([tick(b.start), 1, ts(m)]);
+      prevM = m;
+    });
     const sig = (key) => { const k = keySig(key); return meta(0x59, [k.sf & 255, k.mi]); };
     // a armadura vai também em cada trilha de notas: o MuseScore lê a de cada trilha e, sem ela, adivinha o tom
     const keys = [[0, 2, sig(song.key)]];

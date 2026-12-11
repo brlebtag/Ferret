@@ -1,0 +1,7 @@
+# espera: e_fermata_faixa.ferret:5:27 erro: fermata=12: quantos tempos o último tempo da seção segura a mais, de 0.5 a 8. Ex.: fermata=2 (o último tempo dura três)
+song key=Am
+inst p keys
+chords c : i v
+section a bars=2 chords=c fermata=12
+  p : chord 1/4
+arrange a

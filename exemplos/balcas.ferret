@@ -1,0 +1,46 @@
+# Dança dos Bálcãs: uma introdução livre, uma dança em 7/8 contada 2+2+3 e um fim que segura
+# O meter= e o beats= valem só na seção: a dança é 7/8 e o resto é 4/4. Com os grupos, o acorde, o arpejo e o
+# euclid acentuam o começo de cada um (um-dois, um-dois, um-dois-três). O rubato= faz o andamento respirar dentro de
+# cada frase de quatro compassos, e cada frase dura o mesmo que sem ele; a fermata= segura o último tempo da seção,
+# com todos juntos. A partitura (-o danca.musicxml) leva o 7/8 escrito 2+2+3 e o sinal da fermata.
+song tempo=120 key=Dm seed=9 room=1.6
+
+inst clarinete clarinet art=legato
+inst sanfona   organ  pan=-0.25 vol=-5
+inst baixo     bass   cut=500 vol=-4
+inst darbuka   darbuka pan=0.2 vol=-6
+inst pandeiro  pandeiro pan=0.35 vol=-14
+
+chords livre : i iv V i
+chords roda  : i i iv V | i VII III V
+chords final : V i
+
+# a introdução: o clarinete canta solto, sobre a sanfona segurando o acorde (o 7# é o dó sustenido, a sensível)
+pattern canto step=1/8 oct=4
+  clarinete : 5 - - 6 5 4 3 - | 4 - 6 - 1' - - 7 | 7# - 2' - 1' 7 6 5 | 5 - - - - - - .
+
+# a dança: sete colcheias por compasso, nos grupos 2+2+3
+pattern tema step=1/8 oct=4
+  clarinete : 1' . 7# 1' 2' 1' 7# | 6 . 5 6 7# 6 5 | 4 . 5 6 5 4 3 | 2 3 4 5 6 7# . | 1' . 7# 1' 2' 1' 7# | 6 . 5 4 3 2 1 | 3 . 4 5 6 5 3 | 7# - 1' 7# 6 7# .
+
+pattern tambor step=1/8
+  darbuka  : X . x . X x x
+  pandeiro : euclid 3 7
+
+section intro bars=4 chords=livre rubato=0.25
+  sanfona : chord hold oct=3 vel=0.35
+  baixo   : root hold
+  play canto
+
+section danca bars=8 chords=roda meter=7/8 beats=2+2+3
+  sanfona : chord . x . x . x x oct=3 vel=0.55 gate=0.6
+  baixo   : root x . x . x . . gate=0.6
+  play tema
+  play tambor
+
+section fim bars=2 chords=final tempo=120>90 fermata=2
+  sanfona : chord hold oct=3 vel=0.4
+  clarinete : root hold oct=4 vel=0.5
+  baixo   : root hold
+
+arrange intro danca fim

@@ -1,6 +1,6 @@
 # O máximo de estilos, em código ou pelos Muse Sounds
 
-**Situação:** em andamento. A etapa 0 foi feita em 10/12/2026 (seção 9): ela não muda a ordem, e muda alguns detalhes da etapa 2. A etapa 1, o som que balança, saiu na 0.25.0 (seção 10): o balanço `cut=300~2400@1/8`, o `lfo=`, o `chop=` e os nomes prontos da eletrônica; o som espera o seu ouvido. A etapa 2, os Muse Sounds, saiu na 0.26.0 (seção 11): o `midi=` com os nomes dos Muse Sounds e o `voice=`, a bateria numa pauta (o grupo de bateria) e o `--musescore-check` parte por parte. A etapa 3, os ritmos com nome e a percussão do Brasil e do mundo, saiu na 0.27.0 (seção 12): quinze tambores com dois toques (o `X` aberto, o `x` abafado) e o `rhythm samba`, com dez ritmos; o som e as levadas esperam o seu ouvido. Seguem as etapas, uma versão por vez.
+**Situação:** em andamento. A etapa 0 foi feita em 10/12/2026 (seção 9): ela não muda a ordem, e muda alguns detalhes da etapa 2. A etapa 1, o som que balança, saiu na 0.25.0 (seção 10): o balanço `cut=300~2400@1/8`, o `lfo=`, o `chop=` e os nomes prontos da eletrônica; o som espera o seu ouvido. A etapa 2, os Muse Sounds, saiu na 0.26.0 (seção 11): o `midi=` com os nomes dos Muse Sounds e o `voice=`, a bateria numa pauta (o grupo de bateria) e o `--musescore-check` parte por parte. A etapa 3, os ritmos com nome e a percussão do Brasil e do mundo, saiu na 0.27.0 (seção 12): quinze tambores com dois toques (o `X` aberto, o `x` abafado) e o `rhythm samba`, com dez ritmos; o som e as levadas esperam o seu ouvido. A etapa 4, o compasso e o andamento livres, saiu na 0.28.0 (seção 13): o `meter=` e o `beats=` numa seção, com os acentos nos grupos, o `rubato=` e a `fermata=`, no MIDI, na partitura e no jogo; o rubato, os acentos e a fermata esperam o seu ouvido. Seguem as etapas, uma versão por vez.
 
 **O pedido.** Você perguntou se o Ferret faz EDM e trance, e depois quais estilos ele não faria. A resposta teve três grupos: o que pede a voz, o que pede um instrumento que o Ferret não tem (a guitarra com o amplificador, o piano, o pandeiro, a sanfona) e o que a linguagem não diz (o filtro que balança no tempo, o compasso que muda, a nota que se curva, as notas entre as notas). Então você pediu: "escreva um plano que abrange o máximo de estilos musicais mas que continue sendo feita via código ou usando o Muse Sounds".
 
@@ -470,3 +470,35 @@ As claves do son e da rumba, o tresillo, o sino e o tamborim do samba e o partid
 - **Cada tambor:** `test/casos/percussao_mundo.ferret` toca os quinze, dois compassos cada grupo. O `X` e o `x` de cada um são diferentes o bastante? O surdo é grave e redondo, o tamborim seco, o pandeiro tem as platinelas, a cuíca geme?
 - **Cada ritmo:** `test/casos/ritmos.ferret` (dois compassos de cada: samba, partido, baião, as claves, a bossa, o one drop, o dembow) e `test/casos/bulerias.ferret`. Os que eu escrevi (a zabumba, o cajón, a cuíca, o pandeiro) soam como o estilo?
 - **O samba:** `exemplos/samba.ferret`, na página (Arquivo › Exemplos). A bateria balança como samba, ou soa como uma máquina?
+
+## 13. A etapa 4: o compasso e o andamento livres (0.28.0, 10/12/2026)
+
+### Como ficou
+
+- **O compasso de uma seção:** `section danca meter=7/8 beats=2+2+3`. O `meter=` vale só na seção; as outras ficam no do `song`. O `beats=` (também no `song`) diz os grupos, e precisa somar o número de cima do compasso. O pattern tocado na seção conta os passos no compasso dela, e o aviso diz qual é ("7 por compasso no 7/8"); o `chop=` é conferido em cada compasso que a música usa.
+- **Os acentos:** no começo de cada grupo, o `chord` (também com o ritmo escrito) e o `arp` tocam 0.2 mais forte, e o `euclid` toca `X`. Sem `beats=`, nada muda.
+- **O rubato:** `rubato=0.2`, no `song` ou na seção (`rubato=0` desliga o do `song` ali). Cada frase de quatro compassos ganha uma curva de andamento sorteada pelo `seed=`: a soma de três ondas, que segura no começo, corre no meio e segura no fim, em oito pedaços por compasso. Depois, a frase inteira é acertada para durar o mesmo que sem rubato: medido no `test/casos/rubato.ferret`, a seção com `rubato=0.3 tempo=96>72` dura 11,507 s, com ou sem o rubato.
+- **A fermata:** `fermata=2` faz o último tempo da seção durar três. O tempo é a figura de baixo do compasso, a semínima pontuada no 6/8 ou o último grupo do `beats=`. O andamento cai ali, então todos seguram juntos; com o `tempo=96>72`, ela vem depois do rit.
+- **A tabela de andamento:** o rubato e a fermata são mais pedaços dela, com o andamento em linha reta, como o `tempo=96>72`. Uma seção com `meter=`, `rubato=` ou `fermata=` liga a tabela (com ela, cada compasso sabe onde começa); sem eles, nada muda.
+- **A folha** mostra na faixa da seção o compasso quando ele muda (`danca 7/8 (2+2+3)`), o rubato e a fermata. O `--at` diz `em 7/8 (2+2+3)` e conta o tempo no compasso do trecho; o `--info` mostra cada seção com o dela; o JSON do WAV leva o `meter`, o `rubato` e a `fermata` (com o fim da seção).
+- **No MIDI,** a fórmula de compasso muda na barra de cada seção; o rubato e a fermata vão no andamento, a cada semicolcheia.
+- **Na partitura,** o compasso muda na barra, com os grupos em cima (`2+2+3` sobre o `8`); o rubato ganha a palavra e o andamento escondido em cada tempo. **A fermata vai na barra do fim da seção.** Medido no MuseScore 4.7.8: na nota, ele dobra o tempo dela (a semínima de 0,5 s passou a durar 1 s), além do andamento escondido; na barra, ele mostra o sinal e não muda o tempo. No `--musescore-check` do exemplo, as seções ficaram a menos de 2 dB do Ferret.
+- **Uma correção na partitura:** a nota que solta pouco antes da próxima era esticada até ela (para esconder o `gate=`), e isso também valia para a nota segurada até a barra, quando o compasso seguinte começa com uma pausa curta. Agora a nota que acaba bem na barra fica, e a pausa aparece. Das partituras de antes, só a da bossa muda: no compasso 12, o tema escreve `. 6 - 7…`, e o dó do compasso 11 não é mais ligado por cima da pausa. O som não muda.
+- **Na música do jogo,** o `.import` de cada trecho conta as batidas do compasso dele (o 7/8 a 240 colcheias por minuto, sete por compasso). A fermata conta como o andamento que muda (o `-o .tres` avisa), e o rubato ganha uma linha: a troca cai certa no fim de cada frase.
+- **No estúdio,** a seção ganhou o compasso (a lista ganhou o 5/8 e o 9/8), os grupos, o rubato e a fermata; a música, os grupos e o rubato. A grade do pattern conta os passos no compasso da seção que toca ele.
+- **O exemplo `balcas`** (`exemplos/balcas.ferret`): a introdução livre (`rubato=0.25`), a dança em 7/8 contada 2+2+3, com o clarinete, a sanfona, a darbuka e o pandeiro, e o fim que freia e segura (`fermata=2`). O capítulo 9 do guia ganhou "A dança dos Bálcãs"; a referência, "O compasso, o rubato e a fermata".
+- **Os casos:** `test/casos/compasso_secao.ferret` (o 4/4, o 7/8 em 2+2+3, o 3/4 e o 5/4 em 3+2, com o loop no 7/8), `rubato.ferret` (o rubato do `song`, o de uma seção com rit. e fermata, e a fermata no 6/8), seis erros e dois avisos em `test/casos/erros/`, e duas linhas em `test/comandos.txt`. O `test/saidas.js` lê o compasso de cada compasso da partitura. As músicas de antes soam igual, byte a byte, e o MIDI delas também.
+
+### Ficou de fora
+
+- **O agrupamento das colcheias na partitura:** a partitura não escreve as barras que juntam as colcheias, e o MuseScore junta o 7/8 do jeito dele, sem seguir o 2+2+3. Escrever o agrupamento fica para quando incomodar na leitura.
+- **O compasso que muda no meio de uma seção:** cada seção tem um compasso. Para trocar, divida em duas seções.
+- **A fermata numa nota só** (a melodia segura e o resto continua): a fermata é da seção inteira.
+- **O tamanho da frase do rubato** é fixo, quatro compassos.
+
+### O que ouvir
+
+- **O exemplo:** `exemplos/balcas.ferret`, na página (Arquivo › Exemplos › Dança dos Bálcãs). A introdução respira como um músico ou parece arrastada? O `rubato=0.25` é muito? A dança balança no um-dois, um-dois, um-dois-três?
+- **Os acentos:** no começo de cada grupo, o acorde e o arpejo tocam 0.2 mais forte. Dá para ouvir os grupos? É demais?
+- **A fermata:** no fim, depois do rit., o último tempo dura três. Soa natural, ou o fim fica comprido?
+- **Os casos:** `test/casos/rubato.ferret` (o rubato leve na música, o forte numa seção) e `test/casos/compasso_secao.ferret` (o 7/8, o 3/4 e o 5/4 em seguida).

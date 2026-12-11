@@ -16,6 +16,8 @@ conversa-igual: test/casos/conversa.ferret --diff test/casos/diff/conversa_sem.f
 conversa-trava: test/casos/diff/trava.ferret --diff test/casos/conversa.ferret
 compasso-info-json: test/casos/compasso.ferret --info --json
 compasso-at-json: test/casos/compasso.ferret --at 0:02 --json
+secao-sete-at: test/casos/compasso_secao.ferret --at 0:06
+rubato-info-json: test/casos/rubato.ferret --info --json
 diff-json: test/casos/diff/depois.ferret --diff test/casos/diff/antes.ferret --json
 check-json: test/casos/erros/a_quieto.ferret --check --json
 erro-json: test/casos/erros/e_aspas.ferret --json

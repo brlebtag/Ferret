@@ -71,7 +71,9 @@
       const b0 = barOf(score, s.start);
       const a = sampleOf(score, out, s.start * 240 / song.tempo);
       const b = score.tempoMap ? sampleOf(score, out, s.end * 240 / song.tempo) : a + sampleOf(score, out, s.bars * barSec(score));
-      d.sections.push({ name: s.name, from: b0 + 1, to: b0 + s.bars, chords: bars.slice(b0, b0 + s.bars).map((x) => x.chord || ''), lufs: A.sliceLufs(out.L, out.R, out.sr, a, b) });
+      // (o compasso da seção, o rubato e a fermata, só quando ela tem)
+      d.sections.push(Object.assign({ name: s.name, from: b0 + 1, to: b0 + s.bars, chords: bars.slice(b0, b0 + s.bars).map((x) => x.chord || ''), lufs: A.sliceLufs(out.L, out.R, out.sr, a, b) },
+        s.meter ? { meter: s.meter.join('/') } : {}, s.beats && s.meter ? { beats: s.beats.join('+') } : {}, s.rubato ? { rubato: s.rubato } : {}, s.fermata ? { fermata: s.fermata } : {}));
     }
     for (const n in insts) {
       const evs = events.filter((e) => e.inst === n);
@@ -100,7 +102,8 @@
 
     L.push('', 'seções, na ordem do arrange');
     const sr = [['compassos', 'seção', 'acordes', 'volume']];
-    for (const s of d.sections) sr.push([s.to > s.from ? `${s.from} a ${s.to}` : `${s.from}`, s.name, s.chords.map((c) => c || '—').join(' '), `${fmt(s.lufs)} LUFS`]);
+    const extra = (s) => [s.meter ? `${s.meter}${s.beats ? ` em ${s.beats}` : ''}` : '', s.rubato ? `rubato ${s.rubato}` : '', s.fermata ? `fermata ${s.fermata}` : ''].filter(Boolean).join(', ');
+    for (const s of d.sections) sr.push([s.to > s.from ? `${s.from} a ${s.to}` : `${s.from}`, extra(s) ? `${s.name} (${extra(s)})` : s.name, s.chords.map((c) => c || '—').join(' '), `${fmt(s.lufs)} LUFS`]);
     L.push(...table(sr));
 
     L.push('', 'instrumentos');
@@ -135,20 +138,23 @@
       occurrence: secs.length > 1 ? secs.findIndex((s) => bi >= barOf(score, s.start) && bi < barOf(score, s.start) + s.bars) + 1 : null,
       chord: bar.chord || '', from: a, to: b,
     };
+    // o compasso de outro tamanho (meter= na seção): 7/8, e os grupos
+    if (bar.meter || bar.beats) { const m = F.lang.meterOf(score, bar); d.meter = m.meter.join('/') + (m.beats ? ` (${m.beats.join('+')})` : ''); }
     // o volume ali e quem soa mais
     const sa = sampleOf(score, out, a), sb = sampleOf(score, out, b);
     d.lufs = A.sliceLufs(out.L, out.R, out.sr, sa, sb);
     d.insts = loudest(score, out, sa, sb);
     // no instante pedido: o que soa
     if (tw !== null) {
-      const beatWn = 1 / song.meter[1];
+      // o tempo no compasso dele (no 7/8 de uma seção, a colcheia)
+      const bm = F.lang.meterOf(score, bar).meter, beatWn = 1 / bm[1], bw = bm[0] / bm[1];
       const sounding = new Map();
       for (const e of events) {
         if (!(e.t * 240 / song.tempo <= tw + 1e-9 && tw < (e.t + e.dur) * 240 / song.tempo)) continue;
         if (!sounding.has(e.inst)) sounding.set(e.inst, []);
         sounding.get(e.inst).push(e.midi === null ? 'x' : noteName(song.key, e.midi));
       }
-      d.at = { sec: tw, beat: Math.floor((score.tempoMap ? (tw - a) / (b - a) : tw / bs - bi) * score.barWn / beatWn + 1e-9) + 1, sounding: [...sounding].map(([inst, notes]) => ({ inst, notes })) };
+      d.at = { sec: tw, beat: Math.floor((score.tempoMap ? (tw - a) / (b - a) : tw / bs - bi) * bw / beatWn + 1e-9) + 1, sounding: [...sounding].map(([inst, notes]) => ({ inst, notes })) };
     }
     // o timbre que uma seção muda neste compasso (cut=400>4000): de quanto a quanto ele vai aqui
     const AV = F.lang.autoValue, w0 = F.lang.barStart(score, bi), w1 = F.lang.barStart(score, bi + 1);
@@ -185,7 +191,7 @@
     if (d.error) return d;
     if (d.tail) return { text: `${clock(d.sec)} já é a cauda: a música acaba em ${clock(d.songSec)} (o fim do compasso ${d.bars}), e a cauda vai até ${clock(d.songSec + d.tailSec)}.` };
     const R = [];
-    R.push(`compasso ${d.bar} de ${d.bars} · seção ${d.section}${d.occurrence ? `, a ${d.occurrence}ª vez dela` : ''} · acorde ${d.chord || '—'} · de ${clock(d.from)} a ${clock(d.to)}`);
+    R.push(`compasso ${d.bar} de ${d.bars} · seção ${d.section}${d.occurrence ? `, a ${d.occurrence}ª vez dela` : ''} ${d.meter ? `· em ${d.meter} ` : ''}· acorde ${d.chord || '—'} · de ${clock(d.from)} a ${clock(d.to)}`);
     R.push(`volume ali: ${fmt(d.lufs)} LUFS; cada um sozinho: ${d.insts.map((i) => `${i.name} ${fmt(i.lufs, 0)}`).join(', ') || 'ninguém'}`);
     if (d.at) R.push(`em ${clock(d.at.sec)} (tempo ${d.at.beat} do compasso) soam: ${d.at.sounding.map((s) => `${s.inst} ${s.notes.join('+')}`).join(', ') || 'nada (pausa)'}`);
     R.push('', 'as linhas que tocam aqui:');

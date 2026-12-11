@@ -1,0 +1,10 @@
+# espera: a_pattern_compasso.ferret:5:3 aviso: p/s tem 8 passos de 1/8: não fecha o compasso (7 por compasso no 7/8)
+song key=Dm
+inst s bell
+pattern p step=1/8 oct=5
+  s : 1 2 3 4 5 6 7 8
+section a bars=2
+  play p
+section b bars=2 meter=7/8
+  play p
+arrange a b

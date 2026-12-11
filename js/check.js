@@ -41,7 +41,7 @@
         const where = b === a + 1 ? `nos compassos ${a} e ${b}` : `nos compassos ${a} a ${b}`;
         const over = Math.round(r.over.reduce((x, y) => x + y, 0) / r.over.length);
         // com a força (dyn=), o aviso diz a de cada um no meio do trecho (a flauta p debaixo das trompas f)
-        const mid = score.bars[r.bars[Math.floor(r.bars.length / 2)]].start + score.barWn / 2;
+        const mid = score.bars[r.bars[Math.floor(r.bars.length / 2)]].start + (score.bars[r.bars[Math.floor(r.bars.length / 2)]].len || score.barWn) / 2;
         const dynOf = (n) => (score.insts[n].opts.dyn !== undefined || (score.autos || []).some((x) => x.inst === n && x.key === 'dyn') ? F.lang.optAt(score, n, 'dyn', mid) ?? F.lang.DYN_MF : null);
         const tag = (n) => { const d = dynOf(n); if (d === null) return n; const D = F.lang.DYN, k = Object.keys(D).reduce((x, y) => (Math.abs(D[y] - d) < Math.abs(D[x] - d) ? y : x)); return `${n} (${k})`; };
         const lower = dynOf(who[0]) !== null ? 'a força (dyn=)' : 'o vol=';

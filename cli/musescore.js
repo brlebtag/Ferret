@@ -195,7 +195,7 @@ function checkIn(dir, xml, wav, score, res, musescore, kit) {
   // as seções, no relógio do Ferret: a partitura leva o andamento de cada tempo (também no rit. e no accel.), e o
   // MuseScore toca no mesmo relógio
   const spw = 240 / score.song.tempo, ck = F.midi.clocks(score);
-  const spans = score.sections.map((s) => { const u = s.mu !== undefined ? s.mu : s.start; return [ck.wall(u) * spw, ck.wall(u + s.bars * score.barWn) * spw]; });
+  const spans = score.sections.map((s) => { const u = s.mu !== undefined ? s.mu : s.start; return [ck.wall(u) * spw, ck.wall(u + s.bars * (s.barWn || score.barWn)) * spw]; });
   const fl = sectionLevels(res.L, res.R, spans), ml = sectionLevels(L, R, spans);
   let bar = 1;
   const sections = score.sections.map((s, i) => { const x = { name: s.name, from: bar, to: bar + s.bars - 1, ferret: fl[i], musescore: ml[i] }; bar += s.bars; return x; });

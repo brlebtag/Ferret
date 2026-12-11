@@ -1,0 +1,7 @@
+# espera: e_beats_secao_sem_meter.ferret:5:27 erro: beats=3+3+3: os grupos somam 9, e o compasso 4/4 tem 4. Ex.: beats=2+2
+song key=Am
+inst p keys
+chords c : i v
+section a bars=2 chords=c beats=3+3+3
+  p : chord 1/4
+arrange a

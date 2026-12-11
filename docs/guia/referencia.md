@@ -74,7 +74,9 @@ song tempo=84 key=Dm meter=4/4 seed=7 target=-16lufs room=2.4
 | `tempo=` | `100` | batidas por minuto (semínimas), de 20 a 400 |
 | `key=` | `C` | o tom: `D` (ré maior), `Dm` (ré menor), `F#m`, `Bb`… Os graus e os acordes em romano contam a partir dele |
 | `mode=` | (o do tom) | o modo: a escala que os graus usam, a partir da nota do `key=`. `dorian` (menor com o 6 maior), `phrygian` (menor com o 2 meio tom abaixo), `lydian` (maior com o 4 meio tom acima), `mixolydian` (maior com o 7 meio tom abaixo), `locrian`, e as menores `harmonic` (com o 7 meio tom acima) e `melodic` (com o 6 e o 7 acima). Também `major` e `minor`. Com o modo, o `m` do `key=` não conta: `key=D mode=dorian` |
-| `meter=` | `4/4` | a fórmula de compasso: `3/4`, `6/8`, `5/4`… (a de baixo: 1, 2, 4, 8 ou 16) |
+| `meter=` | `4/4` | a fórmula de compasso: `3/4`, `6/8`, `5/4`… (a de baixo: 1, 2, 4, 8 ou 16). Uma seção pode ter o dela (veja [O compasso, o rubato e a fermata](#o-compasso-o-rubato-e-a-fermata)) |
+| `beats=` | (nenhum) | os grupos do compasso, somados com `+`: `beats=2+2+3` no 7/8, `3+3+2` no 8/8. O começo de cada grupo é o tempo forte: o acorde, o arpejo e o `euclid` acentuam ali |
+| `rubato=` | `0` | o andamento que respira na música inteira, de 0 a 0.5: corre um pouco no meio de cada frase de quatro compassos e segura no começo e no fim. Cada frase dura o mesmo que sem ele. `0.1` é de leve |
 | `seed=` | `1` | o número do sorteio. Outro número, outras forças de nota e fases; o mesmo número, o mesmo som |
 | `target=` | `-16` | o volume final, em LUFS (`-16lufs` também vale). −16 é bom para jogo; −14 é o das plataformas de música |
 | `room=` | `2.2` | o tamanho da sala: quantos segundos o eco leva para sumir, de 0.1 a 12. A música ganha uma cauda de `2.5 + room` segundos no fim |
@@ -329,6 +331,9 @@ section nome bars=4 chords=nome
 | `chords=` | (nenhum) | a lista de acordes do trecho. Os geradores precisam dela |
 | `key=` `mode=` | os do `song` | outro tom (ou modo) só nesta seção: os graus dos patterns e os acordes escritos em graus mudam de nota; os escritos com nome (`Dm`, `A4`) ficam. Veja [O tom e o andamento de uma seção](#o-tom-e-o-andamento-de-uma-seção) |
 | `tempo=` | o do `song` | outro andamento só nesta seção (`tempo=96`), ou um que muda ao longo dela (`tempo=96>70`: freia; `tempo=90>120`: acelera) |
+| `meter=` `beats=` | os do `song` | outro compasso só nesta seção (`meter=7/8`), e os grupos dele (`beats=2+2+3`). Veja [O compasso, o rubato e a fermata](#o-compasso-o-rubato-e-a-fermata) |
+| `rubato=` | o do `song` | o andamento que respira só nesta seção, de 0 a 0.5 (`rubato=0` desliga o do `song` aqui) |
+| `fermata=` | (nenhuma) | o último tempo da seção segura mais estes tempos, com todos os instrumentos juntos, de 0.5 a 8: `fermata=2` faz ele durar três |
 
 Dentro da seção, cada linha recuada é um **gerador** (o Ferret escreve as notas a partir dos acordes), um **`play`** (toca patterns escritos à mão) ou uma linha que só muda o timbre naquela seção (`baixo : cut=400>4000`, em [O timbre numa seção](#o-timbre-numa-seção)). No lugar do instrumento, um grupo (`cordas : chord hold`) reparte o acorde entre os instrumentos dele (em [group](#group-o-acorde-repartido)).
 
@@ -379,6 +384,42 @@ section fim bars=4 chords=jazz tempo=96>72       # o andamento freando até o fi
 - **O tom da seção** muda os graus (dos patterns e dos acordes em romano) e a escala do `up=` e do `follow=chord`. O aviso de nota fora do tom olha o tom de cada compasso.
 - **O andamento da seção** muda o tamanho dos compassos dela: a folha, o `--at`, o `--info` e o estúdio contam os compassos pela tabela dos começos. O `tempo=96>72` anda em linha reta, tempo a tempo, de um ao outro. O balanço e o tempo solto contam no andamento de cada compasso. O eco no tempo (`echo=1/8.`) e o chorus seguem o andamento do `song`.
 - **Na música do jogo**, cada trecho ganha o andamento da seção dele no `.import` (a troca no compasso funciona). No `tempo=96>72`, o Godot conta os compassos com um andamento só: a fila emenda no fim do trecho, mas `trecho()` e `camada()` no meio dele não caem no compasso, e o `-o musica.tres` avisa.
+
+### O compasso, o rubato e a fermata
+
+```ferret
+# uma introdução livre, uma dança em 7/8 e um fim que segura
+song tempo=120 key=Dm
+inst sanfona organ
+inst baixo   bass
+inst darbuka darbuka
+chords roda : i iv V i
+
+pattern tambor step=1/8
+  darbuka : X . x . X x x
+
+section intro bars=4 chords=roda rubato=0.25
+  sanfona : chord hold
+  baixo   : root hold
+
+section danca bars=4 chords=roda meter=7/8 beats=2+2+3
+  sanfona : chord . x . x . x x oct=4
+  baixo   : root x . x . x . .
+  play tambor
+
+section fim bars=1 chords=roda fermata=2
+  sanfona : chord hold
+  baixo   : root hold
+
+arrange intro danca fim
+```
+
+- **O compasso da seção** (`meter=7/8`) vale só nela: as outras ficam no do `song`. O pattern tocado nela conta os passos no compasso dela (sete colcheias no 7/8), e o aviso diz quando um pattern não fecha ("7 por compasso no 7/8"). O `chord 1/8`, o `arp` e o ritmo escrito (`chord . x . x . x x`) também contam no compasso dela.
+- **Os grupos** (`beats=2+2+3`) dizem onde caem os tempos fortes: um-dois, um-dois, um-dois-três. No começo de cada grupo, o acorde e o arpejo tocam um pouco mais forte, e o `euclid` toca forte (`X`). Os grupos precisam somar o número de cima do compasso. Sem `meter=` na seção, o `beats=` dela vale no compasso do `song`.
+- **O rubato** (`rubato=0.25`) faz o andamento respirar, como um músico tocando sozinho: em cada frase de quatro compassos, ele segura no começo, corre no meio e segura de novo no fim. A curva de cada frase é sorteada pelo `seed=`. Cada frase dura o mesmo que sem rubato, então o loop, as camadas e as seções seguintes não andam. O `rubato=` do `song` vale em toda seção que não tem o dela.
+- **A fermata** (`fermata=2`) segura o último tempo da seção: o andamento cai ali, então todos os instrumentos seguram juntos, e a seção seguinte começa depois. O tempo é a figura de baixo do compasso (a semínima no 4/4), a semínima pontuada no 6/8, ou o último grupo do `beats=`. Junto com o `tempo=96>72`, a fermata vem depois do rit.
+- **A folha** mostra o compasso da seção na faixa dela quando ele muda (`danca 7/8 (2+2+3)`), e também o rubato e a fermata. O `--at` diz o compasso do trecho (`em 7/8 (2+2+3)`) e conta o tempo nele; o `--info` mostra cada seção com o dela.
+- **Na música do jogo**, o `.import` de cada trecho conta as batidas do compasso dele (sete no 7/8). A fermata conta como o andamento que muda (o `-o musica.tres` avisa); no rubato, cada frase de quatro compassos acaba no lugar certo, e só no meio dela a troca cai um pouco antes ou depois do compasso.
 
 ### O timbre numa seção
 
@@ -938,7 +979,7 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 
 **Avisos da escrita** (aparecem sempre):
 
-- um compasso do pattern com passos demais ou de menos (com `|`), ou um pattern que não fecha o compasso;
+- um compasso do pattern com passos demais ou de menos (com `|`), ou um pattern que não fecha o compasso (o da seção que toca ele: "7 por compasso no 7/8");
 - um `-` no começo de uma linha, que não segura nada;
 - uma opção que não existe ali (`brilho=` no lugar de `bright=`; numa linha da seção, uma opção que não é do gerador nem do timbre daquele instrumento);
 - um instrumento, pattern, lista de acordes, seção ou grupo que foi escrito e não toca;
@@ -1030,7 +1071,7 @@ ferret musica.ferret -o musica.mid      as notas em MIDI (não calcula o som)
 **O MIDI (`-o musica.mid`)** leva as notas para um programa com instrumentos de verdade (piano, orquestra):
 
 - Uma trilha por instrumento, com o nome dele, e uma trilha com o andamento, o compasso, o tom (a armadura) e o nome de cada seção (a do loop leva "(loop)").
-- **O andamento de cada seção** vai junto: `tempo=100` muda no compasso da seção, e `tempo=96>70` muda a cada semicolcheia, no mesmo relógio do Ferret. O tom de cada seção (`key=E`) também. A armadura vai também em cada trilha de notas: o MuseScore lê a de cada trilha e, sem ela, adivinha o tom.
+- **O andamento de cada seção** vai junto: `tempo=100` muda no compasso da seção, e `tempo=96>70` muda a cada semicolcheia, no mesmo relógio do Ferret. O rubato e a fermata também vão no andamento, a cada semicolcheia. O compasso de cada seção (`meter=7/8`) muda no compasso dela, e o tom de cada seção (`key=E`) também. A armadura vai também em cada trilha de notas: o MuseScore lê a de cada trilha e, sem ela, adivinha o tom.
 - Cada nota no instante em que o Ferret toca, com o balanço (`swing=`), o tempo solto (`loose=`) e a força (`vel=`). O `x?` já vem sorteado.
 - **A orquestra:** com `midi=`, a trilha leva o instrumento escrito. Com `dyn=` (no `inst` ou numa seção), a força de cada nota é a do `dyn=` no começo dela, vezes o `vel=` (o `0.8` é o normal): `pp` dá 32, `mf` 79 e `ff` 111, como o MuseScore toca o p e o f da partitura. A força que muda vai também no CC1, a cada semicolcheia: é o controle de força das bibliotecas de orquestra. O legato encosta cada nota ligada 20 ms na seguinte, que é como as bibliotecas reconhecem a nota ligada. Nas cordas, o `pizz` e o `tremolo` trocam o instrumento da trilha (Pizzicato Strings e Tremolo Strings) e voltam na primeira nota sem eles; no trompete, o `mute` troca para o trompete com surdina.
 - A bateria vai no canal 10, cada peça numa nota do General MIDI: `kick` 36, `snare` 38, `clap` 39, `hat` 42 (46 com `decay=` longo), `cymbal` 49, `shaker` 70, `tom` de 41 a 50 (pelo `tune=`), `perc` 56 (o cowbell, `tone=` alto) ou 63 e 64 (a conga). O `riser` não tem nota, e fica de fora.
@@ -1052,7 +1093,7 @@ ferret musica.ferret -o musica.musicxml --musescore-check   e o MuseScore Studio
 - **A clave** vem do instrumento (o violino em sol, a viola em dó, o celo e a tuba em fá) ou, nos outros, de onde as notas caem. A harpa, a celesta, o piano, o `keys`, o `organ` e o `pad` ganham duas pautas (a nota a partir do dó central vai na de cima). Cada peça da bateria ganha uma linha só, a não ser num [grupo de bateria](#group-o-acorde-repartido): aí as peças vão juntas numa pauta de cinco linhas, o "Drumset", cada uma na sua altura e com a sua cabeça (o `x` dos pratos), com o nome do General MIDI ("Ride Cymbal 1", "Closed Hi-Hat"), que o MuseScore reconhece.
 - **Os instrumentos dos Muse Sounds** (`midi=piano`, `sax`, `choir`, `conga`…, [a lista](#os-instrumentos-dos-muse-sounds)) vão com o nome e a identidade que o MuseScore reconhece ("Tenor Saxophone", `wind.reed.saxophone.tenor`). O nome decide: com outro nome, ele cai no som básico.
 - **A nota que o músico lê:** o clarinete e o trompete saem escritos um tom acima do som, a trompa uma quinta acima, o flautim e a celesta uma oitava abaixo, o glockenspiel duas, e o contrabaixo uma oitava acima, como nas partituras de verdade. Nos dos Muse Sounds, o sax soprano um tom acima, o alto uma sexta, o tenor uma nona, o barítono uma oitava e uma sexta; a guitarra, o violão, o baixo elétrico e o tenor do coro, uma oitava acima; o corne inglês uma quinta, o clarone uma nona, e o xilofone uma oitava abaixo. A armadura de cada um acompanha (a trompa em Fá, numa música em Si bemol, leva um bemol só).
-- **O compasso, o tom e o andamento** de cada seção, e o nome da seção em cima, como letra de ensaio (a do loop leva "(loop)"). O `tempo=96>72` vira "rit." (ou "accel."), e cada tempo leva um andamento escondido, que o MuseScore toca: a partitura dura o mesmo que o Ferret.
+- **O compasso, o tom e o andamento** de cada seção, e o nome da seção em cima, como letra de ensaio (a do loop leva "(loop)"). O `tempo=96>72` vira "rit." (ou "accel."), e cada tempo leva um andamento escondido, que o MuseScore toca: a partitura dura o mesmo que o Ferret. O compasso muda na barra da seção, com os grupos em cima (`2+2+3` sobre o `8`). O rubato ganha a palavra "rubato" e o andamento escondido em cada tempo. A fermata vai na barra do fim da seção, em todas as pautas, e o andamento escondido segura o último tempo (na nota, o MuseScore dobraria a nota além disso; na barra, ele só mostra).
 - **As figuras:** cada nota no tempo escrito, com a ligadura quando passa da barra; o `step=1/12` vira tercinas. Notas do mesmo instrumento que começam juntas e acabam em tempos diferentes vão em vozes separadas (até quatro por pauta). Na bateria, cada toque vai até o seguinte, sem passar do tempo dele (uma colcheia, e não uma semicolcheia com pausas).
 - **A força** (`dyn=`): as marcas de `ppp` a `fff` onde a força muda, e o sinal de crescendo (ou diminuendo) do `dyn=pp>f`, que o MuseScore toca. Quem não tem `dyn=` não ganha marca.
 - **Os jeitos de tocar** (`art=`): o ponto do `staccato`, o acento do `marcato`, a ligadura do `legato`, os três riscos do `tremolo` (também o rufo do tímpano), as palavras "pizz." e "arco", "con sord." e "senza sord." (a surdina). O `strum` vira o sinal do arpejo (a linha ondulada antes do acorde).
@@ -1111,9 +1152,9 @@ A aba **Estúdio** mostra a música alinhada pelos compassos, e cada gesto vira 
 
 À direita, o quadro **Propriedades** mostra o que está escolhido:
 
-- **a música** (quando nada está escolhido): o andamento, o tom, o modo, o compasso, a sala, o volume final e o `seed=`, com o botão **outro**, que sorteia de novo;
+- **a música** (quando nada está escolhido): o andamento, o tom, o modo, o compasso e os grupos dele, o rubato, a sala, o volume final e o `seed=`, com o botão **outro**, que sorteia de novo;
 - **um instrumento:** o timbre e cada opção dele, num controle deslizante, e o **▶ nota de teste**, que toca uma nota só dele;
-- **uma seção:** os compassos, a lista de acordes, o tom, o modo e o andamento só dela, e as linhas dela;
+- **uma seção:** os compassos, a lista de acordes, o tom, o modo, o andamento, o compasso, os grupos, o rubato e a fermata só dela, e as linhas dela. Na grade do pattern, os passos de um compasso são os do compasso da seção que toca ele;
 - **uma linha de gerador:** o tipo (`chord hold`, `chord x . . x . . x .`, `strum 1/4`, `arp up 1/8`, `root 1/4`, `walk 1/4`…), a oitava, a força, o `gate=` e o botão **fixar em pattern** (mais abaixo; o `strum` não vira pattern, porque o pattern não tem o dedilhado). Numa linha de grupo, só os tipos do `chord`, sem a oitava; o fixar dá uma linha do pattern para cada instrumento;
 - **uma linha de `play`:** os patterns dela, **tocar com** (`with=`: outro instrumento, ou um grupo) e os **graus acima** (`up=`);
 - **uma linha de pattern:** o passo, **os graus** (no tom ou no acorde, o `follow=chord`), a oitava, a força e o `gate=` do pattern (ou os da própria linha, quando ela escreve os seus).

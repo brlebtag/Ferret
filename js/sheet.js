@@ -110,16 +110,19 @@
 
     // título
     const m = out.master;
-    g.text(`${score.file}  ·  ${song.tempo} bpm${score.tempoMap ? ' (e o das seções)' : ''}  ·  ${song.key.name}  ·  ${song.meter.join('/')}  ·  ${bars.length} compassos  ·  ${fmt(out.songSec)} s + ${fmt(out.tailSec)} s de cauda`, left, 18, TEXT, S);
+    g.text(`${score.file}  ·  ${song.tempo} bpm${sections.some((x) => x.tempo && (x.tempo[0] !== song.tempo || x.tempo[1] !== song.tempo)) ? ' (e o das seções)' : ''}  ·  ${song.key.name}  ·  ${song.meter.join('/')}${sections.some((x) => x.meter) ? ' (e o das seções)' : ''}  ·  ${bars.length} compassos  ·  ${fmt(out.songSec)} s + ${fmt(out.tailSec)} s de cauda`, left, 18, TEXT, S);
     let sub = `volume ${fmt(m.lufs)} LUFS (meta ${song.target})  ·  pico ${fmt(m.peak)} dBFS  ·  limitador ${fmt(m.limiterDb)} dB  ·  seed ${song.seed}`;
     if (out.loop) sub += `  ·  loop ${fmt(out.loop.loopSec)} s, ${out.loop.seam.ok ? 'sem estalo' : 'PODE ESTALAR'}`;
     g.text(sub, left, 40, DIM, S);
 
     // seções
+    // (o compasso da seção, quando muda: b 7/8; e o rubato e a fermata dela)
     sections.forEach((s, i) => {
       const a = x(s.start * secPerWn), b = x(F.lang.secEnd(score, s) * secPerWn);
+      const m = s.meter || song.meter, pm = i ? sections[i - 1].meter || song.meter : song.meter;
+      const tag = (m[0] !== pm[0] || m[1] !== pm[1] ? ` ${m.join('/')}${s.beats ? ` (${s.beats.join('+')})` : ''}` : '') + (s.rubato ? ' rubato' : '') + (s.fermata ? ' fermata' : '');
       g.rect(a, Y.sec, b - a - 1, 22, SEC_COLORS[i % SEC_COLORS.length]);
-      g.text(s.name, a + 6, Y.sec + 11, TEXT, S);
+      g.text(s.name + tag, a + 6, Y.sec + 11, TEXT, S);
     });
     g.text('seção', 8, Y.sec + 11, FAINT, S);
     g.text('comp.', 8, Y.bar, FAINT, S);

@@ -1,0 +1,9 @@
+# espera: a_chop_compasso.ferret:3:17 aviso: chop=x.xx.xx.x.xx.xx.: são 16 passos num compasso de 7/8
+song key=Dm
+inst t supersaw chop=x.xx.xx.x.xx.xx.
+chords c : i iv
+section a bars=2 chords=c
+  t : chord hold
+section b bars=2 chords=c meter=7/8
+  t : chord hold
+arrange a b

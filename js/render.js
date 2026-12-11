@@ -77,7 +77,7 @@
   function chopGain(score, name, secPerWn) {
     const base = score.insts[name].opts.chop;
     // tudo no tempo escrito (na seção com tempo=140>110, o relógio volta por ele): o recorte segue o compasso
-    const mu = score.tempoInv || ((t) => t), bw = score.barWn;
+    const mu = score.tempoInv || ((t) => t);
     const list = (score.autos || []).filter((a) => a.inst === name && a.key === 'chop').map((a) => ({ v: a.a, u0: mu(a.t0), u1: mu(a.t1) }));
     if (base === undefined && !list.length) return null;
     const pats = new Map(), pat = (v) => { if (!pats.has(v)) pats.set(v, F.lang.parseChop(v)); return pats.get(v); };
@@ -87,7 +87,8 @@
     const step = (u) => {
       const a = list.find((q) => u >= q.u0 - 1e-9 && u < q.u1 - 1e-9) || (u >= endU - 1e-9 && list.find((q) => Math.abs(q.u1 - endU) < 1e-9));
       const v = a ? a.v : base;
-      const bi = Math.floor(u / bw + 1e-9), b0 = bi * bw;
+      // o compasso de u (no meter=7/8 de uma seção, o compasso é menor)
+      const wb = F.lang.muBar(score, u), bi = wb.i, b0 = wb.start, bw = wb.len;
       if (v === undefined) return { start: b0, end: b0 + bw, g: 1 };
       const p = pat(v), k = Math.max(0, Math.min(p.length - 1, Math.floor(((u - b0) / bw) * p.length + 1e-9)));
       const g = p[k] === 0.5 ? (mulberry32(hash(`${seed}|${name}|chop|${bi}|${k}`))() < 0.5 ? 1 : 0) : p[k];

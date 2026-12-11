@@ -1,0 +1,36 @@
+# o compasso de cada seção (meter=) e os grupos (beats=): o 4/4, o 7/8 em 2+2+3, o 3/4 e o 5/4 em 3+2, com o loop
+# numa seção de outro tamanho. O acorde, o arpejo e o euclid acentuam o começo de cada grupo
+song tempo=112 key=Am seed=5
+inst piano keys
+inst baixo bass
+inst bumbo kick
+inst caixa snare
+inst chimbal hat
+chords base : i iv v i
+chords danca : i i VII v
+pattern quatro
+  bumbo : x . . . x . . . x . . . x . . .
+  caixa : . . . . x . . . . . . . x . . .
+pattern sete step=1/8
+  bumbo : euclid 3 7
+  chimbal : x x x x x x x
+pattern tres step=1/8
+  bumbo : x . . . . .
+  caixa : . . x . x .
+section a bars=2 chords=base
+  piano : chord 1/4 vel=0.7
+  baixo : root 1/4
+  play quatro
+section b bars=4 meter=7/8 beats=2+2+3 chords=danca
+  piano : chord 1/8 vel=0.6
+  piano : arp up 1/8 oct=5 vel=0.5
+  baixo : root 1/8
+  play sete
+section c bars=2 meter=3/4 chords=base
+  piano : chord x - x - x - vel=0.6
+  baixo : root 1/4
+  play tres
+section d bars=2 meter=5/4 beats=3+2 chords=base
+  piano : chord 1/4 vel=0.6
+  baixo : root 1/4
+arrange a b c d loop=b

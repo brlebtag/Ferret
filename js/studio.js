@@ -128,7 +128,11 @@
   const MODE_CHOICES = ['dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian', 'harmonic', 'melodic'];
   const MODE_TIP = 'a escala: dorian (menor com o 6 maior), phrygian (menor com o 2 meio tom abaixo), lydian (maior com o 4 meio tom acima), mixolydian (maior com o 7 meio tom abaixo), locrian, e as menores harmonic e melodic';
   const tempoOk = (v) => v === '' || (/^\d+(\.\d+)?(>\d+(\.\d+)?)?$/.test(v) && v.split('>').every((x) => Number(x) >= 20 && Number(x) <= 400));
-  const METERS = ['4/4', '3/4', '2/4', '6/8', '5/4', '7/8', '12/8'];
+  const METERS = ['4/4', '3/4', '2/4', '6/8', '5/4', '7/8', '5/8', '9/8', '12/8'];
+  // os grupos do compasso (beats=) e o rubato, nas propriedades da música e da seção
+  const BEATS_TIP = 'os grupos do compasso, somados com +: 2+2+3 no 7/8, 3+3+2 no 8/8. O começo de cada grupo é o tempo forte. Vazio: sem grupos';
+  const beatsOk = (v) => v === '' || /^\d+(\+\d+)+$/.test(v);
+  const RUBATO_TIP = 'o andamento respira: corre e segura um pouco dentro de cada frase de quatro compassos, e cada frase dura o mesmo. 0.1 é de leve, 0.3 é muito';
   const GENS = ['chord hold', 'chord 1/2', 'chord 1/4', 'chord 1/8', 'chord x . . x . . x .', 'chord x . . x . . x . . . x . x . . .', 'strum 1/2', 'strum 1/4', 'strum 1/8', 'strum x . x x . x . x', 'arp up 1/8', 'arp up 1/16', 'arp down 1/8', 'arp down 1/16', 'arp updown 1/8', 'arp updown 1/16', 'root hold', 'root 1/2', 'root 1/4', 'root 1/8', 'root x . . x . . x .', 'walk 1/4', 'walk 1/8'];
   // o gerador com um ritmo escrito (chord x . . x)
   const isRhythm = (w) => /^[xX.|-]$/.test(w || '');
@@ -570,10 +574,20 @@
     if (!inst) return null;
     return { p, tr, inst, drum: inst.drum };
   }
+  // o compasso em que o pattern toca: o da primeira seção com meter= que dá play nele (ou na versão dele), senão o da música
+  function patBarWn(p) {
+    const base = p.name.split(':')[0];
+    for (const x of Object.values(score.defs.sections)) {
+      if (!x.opts.meter || !x.items.some((it) => it.kind === 'play' && it.pats.some((q) => q.w === p.name || q.w === base))) continue;
+      const m = String(x.opts.meter).split('/').map(Number);
+      if (m[0] > 0 && m[1] > 0) return m[0] / m[1];
+    }
+    return score.barWn;
+  }
   function trackGeo(p, tr) {
     const o = Object.assign({}, p.opts, tr.opts);
     const step = o.step !== undefined ? F.lang.fraction(o.step) : 1 / 16;
-    const spb = Math.max(1, Math.round(score.barWn / step));
+    const spb = Math.max(1, Math.round(patBarWn(p) / step));
     return { step, spb, oct: o.oct !== undefined ? Number(o.oct) : 4 };
   }
   const stepsOf = (n) => { const s = E.steps(lineText(n)); return s ? s.steps.map((x) => x.w) : []; };
@@ -913,6 +927,8 @@
     box.appendChild(choice('tom', KEYS, s.key.modeName ? s.key.name.split(' ')[0] : s.key.name, (v) => setOpt(n, 'key', v === 'C' ? null : v), Object.assign({ tip: 'm no fim é menor: Dm é ré menor' }, dis)));
     box.appendChild(choice('modo', [{ value: '', label: '(maior ou menor, pelo tom)' }, ...MODE_CHOICES], s.key.modeName || '', (v) => setOpt(n, 'mode', v || null), Object.assign({ tip: MODE_TIP }, dis)));
     box.appendChild(choice('compasso', METERS, `${s.meter[0]}/${s.meter[1]}`, (v) => setOpt(n, 'meter', v === '4/4' ? null : v), dis));
+    box.appendChild(field('grupos', s.beats ? s.beats.join('+') : '', (v) => setOpt(n, 'beats', v || null), Object.assign({ tip: BEATS_TIP, check: beatsOk, width: 8 }, dis)));
+    box.appendChild(slider('rubato', [0, 0.5, 0.05, 0, ''], s.rubato || 0, (v) => setOpt(n, 'rubato', num(v), 0), Object.assign({ tip: RUBATO_TIP }, dis)));
     box.appendChild(slider('sala', [0.1, 12, 0.1, 2.2, 's'], s.room, (v) => setOpt(n, 'room', num(v), 2.2), Object.assign({ tip: 'quanto tempo o eco leva para sumir' }, dis)));
     box.appendChild(slider('volume final', [-30, -6, 0.5, -16, 'LUFS'], s.target, (v) => setOpt(n, 'target', num(v), -16), Object.assign({ tip: 'a meta: −16 é bom para jogo' }, dis)));
     const sd = field('sorteio (seed)', String(s.seed), (v) => setOpt(n, 'seed', Number(v), 1), Object.assign({ tip: 'muda a força sorteada das notas (vel=0.4..0.7)', check: (v) => /^\d+$/.test(v) }, dis));
@@ -1083,6 +1099,10 @@
     box.appendChild(choice('acordes', [{ value: '', label: '(nenhum)' }, ...Object.keys(d.chords)], s.opts.chords || '', (v) => setOpt(n, 'chords', v || null), { disabled: lk }));
     box.appendChild(choice('tom', [{ value: '', label: '(o da música)' }, ...KEYS], s.opts.key || '', (v) => setOpt(n, 'key', v || null), { disabled: lk, tip: 'outro tom só nesta seção: os graus e os acordes escritos em graus mudam de nota' }));
     box.appendChild(choice('modo', [{ value: '', label: '(o da música)' }, ...MODE_CHOICES], s.opts.mode || '', (v) => setOpt(n, 'mode', v || null), { disabled: lk, tip: `só nesta seção. ${MODE_TIP}` }));
+    box.appendChild(choice('compasso', [{ value: '', label: '(o da música)' }, ...METERS], s.opts.meter || '', (v) => setOpt(n, 'meter', v || null), { disabled: lk, tip: 'outro compasso só nesta seção: 7/8 numa dança, 3/4 numa valsa no meio' }));
+    box.appendChild(field('grupos', s.opts.beats || '', (v) => setOpt(n, 'beats', v || null), { disabled: lk, check: beatsOk, width: 8, tip: BEATS_TIP }));
+    box.appendChild(slider('rubato', [0, 0.5, 0.05, 0, ''], s.opts.rubato !== undefined ? Number(s.opts.rubato) : 0, (v) => setOpt(n, 'rubato', num(v), 0), { disabled: lk, tip: RUBATO_TIP }));
+    box.appendChild(field('fermata', s.opts.fermata || '', (v) => setOpt(n, 'fermata', v || null), { disabled: lk, check: (v) => v === '' || (/^\d*\.?\d+$/.test(v) && Number(v) >= 0.5 && Number(v) <= 8), width: 4, tip: 'o último tempo da seção segura mais estes tempos, com todos juntos: 2 faz ele durar três. Vazio: sem fermata' }));
     box.appendChild(field('andamento', s.opts.tempo || '', (v) => setOpt(n, 'tempo', v === '' ? null : v), { disabled: lk, check: tempoOk, width: 8, tip: 'vazio: o da música. Um número (96), ou dois, de um ao outro ao longo da seção (96>70: freia)' }));
     if (!where.length) box.appendChild(el('p', 'pNote', 'Esta seção não está no arrange: ela não toca. O + do arranjo põe ela no fim.'));
     const ul = el('ul', 'pLines');

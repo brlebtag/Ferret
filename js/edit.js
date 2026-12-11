@@ -208,7 +208,7 @@
     const where = score.sections.find((s) => s.name === secName);
     if (!where) return { error: `a seção ${secName} não toca (não está no arrange)` };
     // com tempo= nas seções, as notas guardam o tempo escrito (mu), na grade da música
-    const barWn = score.barWn, t0 = where.mu !== undefined ? where.mu : where.start, t1 = t0 + where.bars * barWn;
+    const barWn = where.barWn || score.barWn, t0 = where.mu !== undefined ? where.mu : where.start, t1 = t0 + where.bars * barWn;
     const g = it.gen.map((x) => x.w), kind = g[0];
     if (kind === 'strum') return { error: 'o strum não vira pattern: o pattern não tem o dedilhado. Use chord no lugar dele, e fixe' };
     const fr = (s) => F.lang.fraction(s);

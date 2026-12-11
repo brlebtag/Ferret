@@ -306,3 +306,52 @@ pattern reggae
 O `rhythm` tem o samba, o partido-alto (`partido`), o baião (`baiao`), as claves do son e da rumba (com o lado `3-2` ou `2-3`), o `tresillo`, a `bossa`, o reggae (`onedrop`), o reggaeton (`dembow`) e a bulería do flamenco (`bulerias`, em 12/8, com as palmas e o `cajon`). Os tambores são quinze: os do Brasil (o `surdo`, a `zabumba`, a `alfaia`, o `tamborim`, o `pandeiro`, a `cuica`, o `agogo`) e os do mundo (a `conga` e o `bongo` de Cuba, o `cajon`, o `djembe`, a `tabla`, a `darbuka`, o `bodhran` e o `taiko`). A lista inteira, com as partes de cada ritmo, está na [referência](referencia.md#os-ritmos-com-nome).
 
 Na partitura, cada tambor ganha a sua pauta, e o MuseScore toca 11 dos 15 com os Muse Sounds (o agogô, o cajón, o djembê e a tabla, com o som básico dele).
+
+## A dança dos Bálcãs: o compasso ímpar, o rubato e a fermata
+
+Muita música do mundo não cabe no 4/4. Nos Bálcãs, a dança é em 7/8, contada em grupos: um-dois, um-dois, um-dois-três. E a música começa solta, sem andamento fixo, e acaba segurando a última nota. O `meter=` e o `beats=` numa seção mudam o compasso só nela; o `rubato=` faz o andamento respirar; a `fermata=` segura o último tempo:
+
+```ferret
+# Uma introdução livre, uma dança em 7/8 contada 2+2+3 e um fim que segura
+song tempo=120 key=Dm seed=9
+inst clarinete clarinet art=legato
+inst sanfona   organ vol=-5
+inst baixo     bass cut=500 vol=-4
+inst darbuka   darbuka vol=-6
+
+chords livre : i iv V i
+chords roda  : i i iv V
+chords final : V i
+
+pattern canto step=1/8 oct=4
+  clarinete : 5 - - 6 5 4 3 - | 4 - 6 - 1' - - 7 | 7# - 2' - 1' 7 6 5 | 5 - - - - - - .
+
+pattern tema step=1/8 oct=4
+  clarinete : 1' . 7# 1' 2' 1' 7# | 6 . 5 6 7# 6 5 | 4 . 5 6 5 4 3 | 2 3 4 5 6 7# .
+  darbuka   : X . x . X x x
+
+section intro bars=4 chords=livre rubato=0.25
+  sanfona : chord hold oct=3 vel=0.35
+  baixo   : root hold
+  play canto
+
+section danca bars=4 chords=roda meter=7/8 beats=2+2+3
+  sanfona : chord . x . x . x x oct=3 vel=0.55 gate=0.6
+  baixo   : root x . x . x . . gate=0.6
+  play tema
+
+section fim bars=2 chords=final tempo=120>90 fermata=2
+  sanfona : chord hold oct=3 vel=0.4
+  baixo   : root hold
+
+arrange intro danca fim
+```
+
+- **`meter=7/8`** vale só na dança: a introdução e o fim ficam no 4/4 do `song`. O pattern da dança tem sete colcheias por compasso, e o ritmo escrito do acorde (`. x . x . x x`) também.
+- **`beats=2+2+3`** diz onde caem os tempos fortes. No começo de cada grupo, o acorde toca um pouco mais forte, e o `euclid` toca forte. Os grupos somam sete, o número de cima do compasso. Outras contas comuns: `beats=3+2+2` (o 7/8 começando pelo grupo longo), `beats=2+2+2+3` (o 9/8 dos Bálcãs), `beats=3+3+2` (o 8/8 que soa como o tresillo).
+- **`rubato=0.25`** faz a introdução respirar: em cada frase de quatro compassos, o andamento segura no começo, corre no meio e segura no fim, numa curva sorteada pelo `seed=`. A frase dura o mesmo que sem rubato, então a dança começa no mesmo lugar. `0.1` é de leve; `0.3`, muito.
+- **`fermata=2`** segura o último tempo do fim: ele dura três. O andamento cai ali, então todos os instrumentos seguram juntos. Com o `tempo=120>90`, a música freia e depois segura.
+
+Na folha, a faixa das seções mostra `danca 7/8 (2+2+3)`, `intro rubato` e `fim fermata`, e os compassos da dança ficam mais curtos. Na partitura, o 7/8 vai escrito com os grupos em cima, o rubato com a palavra e a fermata no fim, e o MuseScore toca no mesmo relógio do Ferret. O `exemplos/balcas.ferret` é a música inteira, com a darbuka e o pandeiro.
+
+Os compassos ímpares têm um cuidado: o pattern de 4/4 (dezesseis semicolcheias) não cabe no 7/8, e o Ferret avisa ("7 por compasso no 7/8"). Escreva um pattern para cada compasso, ou use o `euclid`, que fecha o compasso sozinho (`euclid 3 7`).

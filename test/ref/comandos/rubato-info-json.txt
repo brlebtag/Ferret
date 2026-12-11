@@ -1,0 +1,109 @@
+# saída: 0
+{
+  "file": "rubato.ferret",
+  "warnings": [],
+  "info": {
+    "file": "rubato.ferret",
+    "tempo": 96,
+    "key": "F",
+    "meter": "4/4",
+    "seed": 2,
+    "bars": 10,
+    "songSec": 29.48,
+    "tailSec": 4.7,
+    "lufs": -16,
+    "target": -16,
+    "peak": -1.52,
+    "limiterDb": 0,
+    "loop": null,
+    "sections": [
+      {
+        "name": "a",
+        "from": 1,
+        "to": 4,
+        "chords": [
+          "F",
+          "Dm",
+          "Gm",
+          "C"
+        ],
+        "lufs": -14.13,
+        "rubato": 0.1
+      },
+      {
+        "name": "b",
+        "from": 5,
+        "to": 8,
+        "chords": [
+          "F",
+          "Dm",
+          "Gm",
+          "C"
+        ],
+        "lufs": -17.33,
+        "rubato": 0.3,
+        "fermata": 1.5
+      },
+      {
+        "name": "c",
+        "from": 9,
+        "to": 10,
+        "chords": [
+          "F",
+          "Dm"
+        ],
+        "lufs": -17.5,
+        "meter": "6/8",
+        "fermata": 3
+      }
+    ],
+    "insts": [
+      {
+        "name": "piano",
+        "type": "keys",
+        "line": 4,
+        "drum": false,
+        "notes": 76,
+        "low": "C4",
+        "high": "G5",
+        "lufs": -20.11,
+        "hz": {
+          "lo": 292.97,
+          "hi": 878.91,
+          "peak": 363.28
+        }
+      },
+      {
+        "name": "cello",
+        "type": "strings",
+        "line": 5,
+        "drum": false,
+        "notes": 24,
+        "low": "C3",
+        "high": "C5",
+        "lufs": -19.98,
+        "hz": {
+          "lo": 140.63,
+          "hi": 1042.97,
+          "peak": 140.63
+        }
+      },
+      {
+        "name": "bumbo",
+        "type": "kick",
+        "line": 6,
+        "drum": true,
+        "notes": 8,
+        "low": null,
+        "high": null,
+        "lufs": -14.86,
+        "hz": {
+          "lo": 46.88,
+          "hi": 128.91,
+          "peak": 58.59
+        }
+      }
+    ],
+    "calc": "…"
+  }
+}

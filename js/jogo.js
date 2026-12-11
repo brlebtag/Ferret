@@ -9,8 +9,8 @@
 
   // o tempo do Godot: uma batida é a figura de baixo do compasso (a semínima no 4/4, a colcheia no 6/8), então o
   // compasso tem sempre um número inteiro de batidas (o Godot pede pelo menos 2)
-  function beat(score, tempo = score.song.tempo) {
-    const [n, d] = score.song.meter;
+  function beat(score, tempo = score.song.tempo, meter = score.song.meter) {
+    const [n, d] = meter;
     let bpm = tempo * d / 4, barBeats = n;
     while (barBeats < 2) { bpm *= 2; barBeats *= 2; }
     return { bpm, barBeats };
@@ -31,8 +31,11 @@
         taken.add(name);
       }
       const c = { name, section: s.name, start: s.start, bars: s.bars, line: s.line, next: -1 };
-      // com tempo= nas seções: onde o trecho acaba e o andamento dele
+      // com tempo= nas seções: onde o trecho acaba e o andamento dele; o compasso dele (meter=), o rubato e a fermata
       if (score.tempoMap) { c.end = s.end; if (s.tempo) c.tempo = s.tempo; }
+      if (s.meter) c.meter = s.meter;
+      if (s.rubato) c.rubato = s.rubato;
+      if (s.fermata) c.fermata = s.fermata;
       out.push(c);
     }
     const loop = score.loopStart === null ? -1 : out.findIndex((c) => Math.abs(c.start - score.loopStart) < 1e-9);
@@ -153,19 +156,22 @@
     const { bpm, barBeats } = beat(score);
     // o andamento de um trecho: o da seção (tempo=96); no que muda aos poucos (tempo=96>70), o que dá o tamanho
     // certo do trecho, então a fila emenda no fim dele, mas a troca no meio não cai bem no compasso
+    // (no compasso de outro tamanho, as batidas dele; na fermata, como no que muda aos poucos: o que dá o tamanho)
+    const clipBeat = (c) => beat(score, c.tempo ? c.tempo[0] : score.song.tempo, c.meter);
     const clipBpm = (c, barsN) => {
-      if (!c.tempo) return bpm;
-      if (c.tempo[0] === c.tempo[1]) return beat(score, c.tempo[0]).bpm;
-      return c.bars * barBeats * 60 / (barsN / F.render.SR);
+      if (!c.tempo && !c.meter && !c.fermata) return bpm;
+      if ((!c.tempo || c.tempo[0] === c.tempo[1]) && !c.fermata) return clipBeat(c).bpm;
+      return c.bars * clipBeat(c).barBeats * 60 / (barsN / F.render.SR);
     };
-    for (const c of cl) if (c.tempo) c.bpm = c.tempo[0] === c.tempo[1] ? beat(score, c.tempo[0]).bpm : null;
+    for (const c of cl) if (c.tempo || c.meter || c.fermata) c.bpm = (!c.tempo || c.tempo[0] === c.tempo[1]) && !c.fermata ? clipBeat(c).bpm : null;
     const files = [], barN = [], tailN = [], parts = [];
     for (const c of cl) {
       const want = layers ? layers.map((l) => ({ file: `${base}_${c.name}_${l.name}.ogg`, only: l.insts })) : [{ file: `${base}_${c.name}.ogg`, only: null }];
       let tail = 0, bars = 0;
       for (const p of want) {
         const r = renderClip(score, c, gainDb, p.only);
-        onPart({ file: p.file, L: r.L, R: r.R, import: importText('ogg', { bpm: clipBpm(c, r.barsN), beatCount: c.bars * barBeats, barBeats }) });
+        const bb = c.meter ? clipBeat(c).barBeats : barBeats;
+        onPart({ file: p.file, L: r.L, R: r.R, import: importText('ogg', { bpm: clipBpm(c, r.barsN), beatCount: c.bars * bb, barBeats: bb }) });
         parts.push({ file: p.file, sec: r.L.length / F.render.SR });
         bars = r.barsN; tail = Math.max(tail, r.L.length - r.barsN);
       }

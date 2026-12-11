@@ -616,6 +616,27 @@
       if (!Number.isFinite(v)) fail(line, opts['@' + k], `${k}=${opts[k]} não é um número`);
       return v;
     };
+    // o compasso (meter=7/8): [7, 8]
+    const readMeter = (opts, ln) => {
+      const m = /^(\d+)\/(\d+)$/.exec(opts.meter);
+      if (!m || !(Number(m[1]) > 0) || ![1, 2, 4, 8, 16].includes(Number(m[2]))) fail(ln, opts['@meter'], `meter=${opts.meter}: use a fórmula de compasso, como 4/4, 3/4 ou 6/8`);
+      return [Number(m[1]), Number(m[2])];
+    };
+    // os grupos do compasso (beats=2+2+3): somam o número de cima do compasso
+    const beatsOf = (v, ln, col, meter) => {
+      const n = meter[0], ex = n % 2 === 0 ? Array(n / 2).fill(2).join('+') : Array((n - 3) / 2).fill(2).concat(3).join('+');
+      const p = String(v).split('+').map(Number);
+      if (p.length < 2 || p.some((x) => !Number.isInteger(x) || x < 1)) fail(ln, col, `beats=${v}: os grupos do compasso, somados com +. Ex.: beats=${n >= 4 ? ex : '2+2+3'}${n >= 4 ? ` (no ${meter.join('/')})` : ' (no 7/8)'}`);
+      const sum = p.reduce((a, b) => a + b, 0);
+      if (sum !== n) fail(ln, col, `beats=${v}: os grupos somam ${sum}, e o compasso ${meter.join('/')} tem ${n}.${n >= 4 ? ` Ex.: beats=${ex}` : ' Num compasso tão curto, não precisa de grupos'}`);
+      return p;
+    };
+    // o andamento que respira, de 0 (nada) a 0.5 (muito)
+    const rubatoOf = (opts, ln) => {
+      const v = Number(opts.rubato);
+      if (!(v >= 0 && v <= 0.5)) fail(ln, opts['@rubato'], `rubato=${opts.rubato}: o quanto o andamento respira, de 0 (nada) a 0.5 (muito). Ex.: rubato=0.15`);
+      return v;
+    };
     // o balanço escrito (cut=300~2400@1/8): confere e devolve { a, b, p0, p1, key, text }. inSection: o tempo pode andar
     const lfoOf = (k, v, line, col, inSection, quiet = false) => {
       const s = String(v);
@@ -742,7 +763,7 @@
       block = null;
       const cmd = ws[0].w;
       if (cmd === 'song') {
-        const { rest, opts } = splitOpts(ws.slice(1), ln, ['tempo', 'key', 'mode', 'meter', 'seed', 'target', 'room', 'tape', 'vinyl'].concat(FEEL));
+        const { rest, opts } = splitOpts(ws.slice(1), ln, ['tempo', 'key', 'mode', 'meter', 'beats', 'rubato', 'seed', 'target', 'room', 'tape', 'vinyl'].concat(FEEL));
         checkFeel(opts, ln);
         if (opts.swing !== undefined) song.swing = Number(opts.swing);
         if (opts['swing.step'] !== undefined) song.swingStep = fraction(opts['swing.step']);
@@ -751,11 +772,11 @@
         song.tempo = num(opts, 'tempo', 100, ln);
         if (song.tempo < 20 || song.tempo > 400) fail(ln, opts['@tempo'], `tempo=${song.tempo} fora da faixa (20 a 400 batidas por minuto)`);
         song.key = readKey(opts, ln, song.key);
-        if (opts.meter !== undefined) {
-          const m = /^(\d+)\/(\d+)$/.exec(opts.meter);
-          if (!m || !(Number(m[1]) > 0) || ![1, 2, 4, 8, 16].includes(Number(m[2]))) fail(ln, opts['@meter'], `meter=${opts.meter}: use a fórmula de compasso, como 4/4, 3/4 ou 6/8`);
-          song.meter = [Number(m[1]), Number(m[2])];
-        }
+        if (opts.meter !== undefined) song.meter = readMeter(opts, ln);
+        // os grupos do compasso (beats=2+2+3, no 7/8): os tempos fortes da música
+        if (opts.beats !== undefined) song.beats = beatsOf(opts.beats, ln, opts['@beats'], song.meter);
+        // o andamento que respira (rubato=0.15), em toda seção que não escreve o dela
+        if (opts.rubato !== undefined) song.rubato = rubatoOf(opts, ln);
         song.seed = num(opts, 'seed', 1, ln);
         song.target = num(opts, 'target', -16, ln);
         song.room = num(opts, 'room', 2.2, ln);
@@ -882,8 +903,18 @@
         patterns[block.name] = block;
       } else if (cmd === 'section') {
         if (ws.length < 2) fail(ln, ws[0].col, 'section precisa de nome. Ex.: section a bars=8 chords=verso');
-        const { opts } = splitOpts(ws.slice(2), ln, ['bars', 'chords', 'key', 'mode', 'tempo']);
+        const { opts } = splitOpts(ws.slice(2), ln, ['bars', 'chords', 'key', 'mode', 'tempo', 'meter', 'beats', 'rubato', 'fermata']);
         block = { kind: 'section', name: ws[1].w, opts, items: [], line: ln, col: ws[1].col };
+        // outro compasso só nesta seção (meter=7/8), com os grupos dele (beats=2+2+3; eles são conferidos na conta,
+        // quando o compasso da música já foi lido)
+        if (opts.meter !== undefined) block.meter = readMeter(opts, ln);
+        // o andamento que respira nesta seção (rubato=0.15), e o último tempo dela que segura (fermata=2)
+        if (opts.rubato !== undefined) block.rubato = rubatoOf(opts, ln);
+        if (opts.fermata !== undefined) {
+          const v = Number(opts.fermata);
+          if (!(v >= 0.5 && v <= 8)) fail(ln, opts['@fermata'], `fermata=${opts.fermata}: quantos tempos o último tempo da seção segura a mais, de 0.5 a 8. Ex.: fermata=2 (o último tempo dura três)`);
+          block.fermata = v;
+        }
         // outro tom só nesta seção (key=E, mode=lydian); o mode= sozinho usa a nota do tom da música
         if (opts.key !== undefined || opts.mode !== undefined) block.key = readKey(opts, ln, song.key);
         // outro andamento só nesta seção (tempo=96), ou um que muda ao longo dela (tempo=96>70)
@@ -1068,8 +1099,20 @@
     if (arrange && !arrange.list.length) fail(arrange.line, 1, 'o arrange está vazio. Ex.: arrange intro a b a');
 
     // ---------- da escrita para as notas ----------
-    const [mNum, mDen] = song.meter;
-    const barWn = mNum / mDen; // um compasso, em semibreves
+    // o compasso e os grupos dele mudam de seção para seção (meter=7/8 beats=2+2+3): mNum, mDen, barWn e mGroups são os
+    // da seção que está sendo escrita; fora das seções, os da música. SBW é o compasso da música
+    let [mNum, mDen] = song.meter;
+    let barWn = mNum / mDen; // um compasso, em semibreves
+    let mGroups = song.beats || null;
+    const SBW = barWn;
+    // onde começa cada grupo do compasso (em semibreves, do começo do compasso)
+    const groupStarts = (gs, den) => { const out = []; let a = 0; for (const g of gs) { out.push(a); a += g / den; } return out; };
+    const strongPos = (s) => !!mGroups && groupStarts(mGroups, mDen).some((x) => Math.abs(x - s) < 1e-9);
+    // o acento do começo de cada grupo, no chord, no arp e no euclid
+    const accent = (s, v) => (strongPos(s) ? Math.min(1, v + 0.2) : v);
+    // o tamanho escrito de uma seção e de um compasso
+    const secWl = (s) => s.bars * (s.barWn || SBW);
+    const bwOf = (b) => (b.meter ? b.meter[0] / b.meter[1] : SBW);
     const events = [], bars = [], secList = [];
     // as opções do timbre escritas numa seção: { inst, key, a, b, t0, t1 } (de a até b, de t0 a t1, em semibreves)
     const autos = [];
@@ -1109,7 +1152,8 @@
     // um pattern vira notas: devolve { length (semibreves), notes:[{inst,t,dur,midi,vel,line}] }
     const patCache = {};
     function patternNotes(p) {
-      const ck = `${p.kind}:${p.name}`, free = p.kind === 'stinger';
+      // (o mesmo pattern num compasso de outro tamanho é outra conta)
+      const ck = `${p.kind}:${p.name}|${mNum}/${mDen}|${mGroups ? mGroups.join('+') : ''}`, free = p.kind === 'stinger';
       if (patCache[ck]) return patCache[ck];
       const notes = [];
       let length = 0, followed = false;
@@ -1168,7 +1212,8 @@
           while (total % spbN && total < 4 * spbN) total += n;
           if (total % spbN) total = Math.ceil(n / spbN) * spbN;
           toks = [];
-          for (let i = 0; i < total; i++) toks.push({ w: cyc[i % n] ? 'x' : '.', col: e.col });
+          // (com beats=, a batida no começo de um grupo é forte)
+          for (let i = 0; i < total; i++) toks.push({ w: cyc[i % n] ? (strongPos((i % spbN) * step) ? 'X' : 'x') : '.', col: e.col });
         }
 
         // conferir os compassos marcados com |
@@ -1237,7 +1282,7 @@
         checkGroup(group, true);
         if (gate !== 1) for (let k = first; k < notes.length; k++) notes[k].dur *= gate;
         if (!free && !sawBar && idx % Math.round(spb) !== 0) {
-          warn(tr.line, tr.instCol, `${p.name}/${tr.inst} tem ${idx} passos de ${fmtFrac(step)}: não fecha o compasso (${Math.round(spb)} por compasso)`);
+          warn(tr.line, tr.instCol, `${p.name}/${tr.inst} tem ${idx} passos de ${fmtFrac(step)}: não fecha o compasso (${Math.round(spb)} por compasso${mNum !== song.meter[0] || mDen !== song.meter[1] ? ` no ${mNum}/${mDen}` : ''})`);
         }
         length = Math.max(length, idx * step);
       }
@@ -1305,8 +1350,8 @@
     // o andamento no tempo da música (em semibreves escritas): o do song, ou o da seção (que pode andar de a até b)
     const tempoAt = (u) => {
       for (const s of secList) {
-        if (!s.tempo || u < s.start - 1e-9 || u >= s.start + s.bars * barWn - 1e-9) continue;
-        return s.tempo[0] + (s.tempo[1] - s.tempo[0]) * (u - s.start) / (s.bars * barWn);
+        if (!s.tempo || u < s.start - 1e-9 || u >= s.start + secWl(s) - 1e-9) continue;
+        return s.tempo[0] + (s.tempo[1] - s.tempo[0]) * (u - s.start) / secWl(s);
       }
       return song.tempo;
     };
@@ -1321,7 +1366,7 @@
       for (const sx of arrange.list) {
         const s = sections[sx.w], n = s ? Number(s.opts.bars || 4) : NaN;
         if (!(n >= 1) || !Number.isInteger(n)) continue;
-        const L = n * barWn, [a, b] = s.tempo || [song.tempo, song.tempo];
+        const L = n * (s.meter ? s.meter[0] / s.meter[1] : barWn), [a, b] = s.tempo || [song.tempo, song.tempo];
         sec += Math.abs(b - a) < 1e-9 ? L * 240 / a : 240 * L / (b - a) * Math.log(b / a);
         nb += n; per[sx.w] = (per[sx.w] || 0) + n;
       }
@@ -1344,6 +1389,13 @@
       occ[sx.w] = (occ[sx.w] || 0) + 1;
       const nBars = Number(sec.opts.bars || 4);
       if (!(nBars >= 1) || !Number.isInteger(nBars)) fail(sec.line, sec.opts['@bars'], `bars=${sec.opts.bars} deve ser um número inteiro, 1 ou mais`);
+      // o compasso desta seção (meter=7/8) e os grupos dele (beats=2+2+3). Sem meter=, os da música; com um meter=
+      // diferente do da música e sem beats=, nenhum grupo
+      [mNum, mDen] = sec.meter || song.meter;
+      barWn = mNum / mDen;
+      const sameMeter = !sec.meter || (sec.meter[0] === song.meter[0] && sec.meter[1] === song.meter[1]);
+      mGroups = sec.opts.beats !== undefined ? beatsOf(sec.opts.beats, sec.line, sec.opts['@beats'], [mNum, mDen]) : sameMeter ? song.beats || null : null;
+      const rub = sec.rubato !== undefined ? sec.rubato : song.rubato || 0;
       const len = nBars * barWn;
       let prog = null;
       if (sec.opts.chords) {
@@ -1356,10 +1408,17 @@
       const sl = { name: sec.name, start: t0, bars: nBars, line: sec.line };
       if (sec.tempo) sl.tempo = sec.tempo;
       if (sec.key) sl.key = skey;
+      if (sec.meter) { sl.meter = [mNum, mDen]; sl.barWn = barWn; }
+      if (mGroups) sl.beats = mGroups;
+      if (rub > 0) sl.rubato = rub;
+      if (sec.fermata) sl.fermata = sec.fermata;
       secList.push(sl);
       for (let b = 0; b < nBars; b++) {
         const ch = chordAt(b);
-        bars.push({ start: t0 + b * barWn, section: sec.name, chord: ch ? ch.name : '', pcs: ch ? [...new Set(ch.ints.map((i) => (ch.root + i) % 12))] : null });
+        const bo = { start: t0 + b * barWn, section: sec.name, chord: ch ? ch.name : '', pcs: ch ? [...new Set(ch.ints.map((i) => (ch.root + i) % 12))] : null };
+        // o compasso de cada compasso, quando a seção escreve o dela (sem ele, o da música: song.meter, song.beats)
+        if (sec.meter || sec.opts.beats !== undefined) { bo.meter = [mNum, mDen]; if (mGroups) bo.beats = mGroups; }
+        bars.push(bo);
         if (sec.key) barKeys[bars.length - 1] = skey;
       }
       // o acorde depois do último compasso: o primeiro da seção seguinte (ou da do loop, no fim)
@@ -1503,7 +1562,7 @@
               if (h.i < c0 || h.i >= c0 + rhy.per) continue;
               const t = t0 + b * barWn + (h.i - c0) * rhy.step, dur = Math.min(h.len * rhy.step * gate, t0 + len - t), vv = pick();
               if (kind === 'strum') strumAt(v, t, dur, h.strong ? 1 : vv, (h.i - c0) % 2 === 1, rhy.step, feel);
-              else for (const midi of v) events.push(withFeel({ inst: it.inst, t, dur, midi, vel: h.strong ? 1 : vv, line: it.line, kind: 'gen' }, feel));
+              else for (const midi of v) events.push(withFeel({ inst: it.inst, t, dur, midi, vel: h.strong ? 1 : kind === 'chord' ? accent((h.i - c0) * rhy.step, vv) : vv, line: it.line, kind: 'gen' }, feel));
             }
           }
         } else if (kind === 'strum') {
@@ -1543,7 +1602,7 @@
             const v = it.grp ? [groupChord(it, b)] : T.voiceChord(chordAt(b), prev, 12 * (oct + 1) + 7);
             prev = v;
             for (let s = 0; s < barWn - 1e-9; s += rate) {
-              const vv = pick();
+              const vv = accent(s, pick());
               for (const midi of v) events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi, vel: vv, line: it.line, kind: 'gen' }, feel));
             }
           }
@@ -1572,14 +1631,30 @@
             }
             let k = 0;
             for (let s = 0; s < barWn - 1e-9; s += rate, k++) {
-              events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi: seq[k % seq.length], vel: pick(), line: it.line, kind: 'gen' }, feel));
+              events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi: seq[k % seq.length], vel: kind === 'arp' ? accent(s, pick()) : pick(), line: it.line, kind: 'gen' }, feel));
             }
           }
         }
       }
       t0 += len;
     }
+    // fora das seções (os stingers, as conferências), o compasso da música
+    [mNum, mDen] = song.meter;
+    barWn = SBW;
+    mGroups = song.beats || null;
     if (arrange && arrange.opts.loop !== undefined && loopStart === null) fail(arrange.line, arrange.opts['@loop'], `loop=${arrange.opts.loop}: essa seção não está no arrange`);
+    // o compasso do tempo escrito u (antes do relógio): { i, start, len }. Sem compasso nas seções, a conta de sempre
+    const varBars = secList.some((s) => s.meter);
+    function wbar(u) {
+      const n = bars.length;
+      if (!varBars || !n) { const i = Math.floor(u / SBW + 1e-9); return { i, start: i * SBW, len: SBW }; }
+      const last = bars[n - 1], lw = bwOf(last), end = last.start + lw;
+      if (u >= end - 1e-9) { const k = Math.floor((u - end) / lw + 1e-9); return { i: n + k, start: end + k * lw, len: lw }; }
+      if (u < bars[0].start - 1e-9) { const fw = bwOf(bars[0]), k = Math.floor((u - bars[0].start) / fw + 1e-9); return { i: k, start: bars[0].start + k * fw, len: fw }; }
+      let lo = 0, hi = n - 1;
+      while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].start <= u + 1e-9) lo = m; else hi = m - 1; }
+      return { i: lo, start: bars[lo].start, len: bwOf(bars[lo]) };
+    }
 
     // os stingers: as notas de cada um, a partir do 0
     const stingerList = Object.values(stingers).map((st) => {
@@ -1591,9 +1666,9 @@
     // o balanço: o segundo passo de cada par (na grade g) chega atrasado. O par de 2g vira amt·2g e (1−amt)·2g;
     // conta dentro do compasso, e um par que não cabe inteiro no fim do compasso fica reto
     function warpT(t, [amt, g]) {
-      const b0 = Math.floor(t / barWn + 1e-9) * barWn, p = t - b0, pair = 2 * g;
+      const wb = wbar(t), b0 = wb.start, p = t - b0, pair = 2 * g;
       const k = Math.floor(p / pair + 1e-9), q = p - k * pair;
-      if ((k + 1) * pair > barWn + 1e-9) return t;
+      if ((k + 1) * pair > wb.len + 1e-9) return t;
       return b0 + k * pair + (q < g - 1e-9 ? q * 2 * amt : 2 * g * amt + (q - g) * 2 * (1 - amt));
     }
     // o balanço e o tempo solto mudam o tempo de uma nota (tq guarda o tempo escrito, para o estúdio, e dq o tamanho
@@ -1606,7 +1681,7 @@
         e.tq = e.t; e.t = t; e.dur = end - t;
       }
       if (e.loose) {
-        const t = e.tq !== undefined ? e.tq : e.t, b0 = Math.floor(t / barWn + 1e-9) * barWn;
+        const t = e.tq !== undefined ? e.tq : e.t, b0 = wbar(t).start;
         const r = mulberry32(hash(`${song.seed}|solto|${e.inst}|${t.toFixed(6)}|${e.midi}`))();
         e.tq = t;
         e.t = Math.max(b0, e.t + (r * 2 - 1) * e.loose * tempoAt(t) / 240);
@@ -1647,7 +1722,7 @@
       if (seen.has(k)) continue;
       seen.add(k);
       const fix = e.midi < r[0] ? 'Suba com oct= maior.' : 'Desça com oct= menor.';
-      const bar = Math.floor(e.t / barWn + 1e-9) + 1;
+      const bar = wbar(e.t).i + 1;
       const pl = mi && /^(os|as) /.test(mi[3]);
       if (mi) warn(e.line, 1, `o instrumento ${e.inst} (${insts[e.inst].opts.midi !== undefined ? `midi=${insts[e.inst].opts.midi}` : type}) toca ${T.noteName(key, e.midi)} no compasso ${bar}, e ${mi[3]} ${e.midi < r[0] ? `não ${pl ? 'descem' : 'desce'} abaixo de ${T.noteName(null, r[0])}` : `não ${pl ? 'sobem' : 'sobe'} acima de ${T.noteName(null, r[1])}`}. ${fix}`, { bars: [bar, bar] });
       else warn(e.line, 1, `o instrumento ${e.inst} (${type}) toca ${T.noteName(key, e.midi)} no compasso ${bar}, fora da faixa boa dele (${T.noteName(null, r[0])} a ${T.noteName(null, r[1])}). ${fix}`, { bars: [bar, bar] });
@@ -1655,12 +1730,14 @@
 
     // ---------- nota fora do tom e do acorde, longa, num tempo forte (um aviso por passo escrito) ----------
     const scalePcs = new Set(key.scale.map((d) => (key.tonic + d) % 12));
-    const half = mNum % 2 === 0 && mNum >= 4 ? barWn / 2 : null;
     const seenOut = new Set();
     for (const e of events) {
       if (e.kind !== 'pat' || e.midi === null || e.dur < 0.25 - 1e-9) continue;
-      const bi = Math.floor(e.t / barWn + 1e-9), pos = e.t - bi * barWn;
-      const strong = Math.abs(pos) < 1e-9 || (half !== null && Math.abs(pos - half) < 1e-9);
+      const wb = wbar(e.t), bi = wb.i, pos = e.t - wb.start;
+      // os tempos fortes: o começo do compasso e, num compasso par de 4 ou mais tempos, o meio; com beats=, o começo
+      // de cada grupo
+      const own = bars[bi] && bars[bi].meter, [bn, bd] = own ? bars[bi].meter : song.meter, bg = own ? bars[bi].beats : song.beats;
+      const strong = Math.abs(pos) < 1e-9 || (bg ? groupStarts(bg, bd).some((x) => Math.abs(x - pos) < 1e-9) : bn % 2 === 0 && bn >= 4 && Math.abs(pos - wb.len / 2) < 1e-9);
       const pcs = bars[bi] && bars[bi].pcs, kk = barKeys[bi] || key;
       const pc = ((e.midi % 12) + 12) % 12;
       if (!strong || !pcs || (kk === key ? scalePcs : new Set(kk.scale.map((d) => (kk.tonic + d) % 12))).has(pc) || pcs.includes(pc)) continue;
@@ -1674,7 +1751,7 @@
     for (const n in insts) {
       for (const k in insts[n].lfo || {}) {
         for (const s of secList) {
-          const s0 = s.start, s1 = s.start + s.bars * barWn;
+          const s0 = s.start, s1 = s.start + secWl(s);
           if (autos.some((a) => a.inst === n && a.key === k && a.t0 < s1 - 1e-9 && a.t1 > s0 + 1e-9)) continue;
           autos.push({ inst: n, key: k, a: insts[n].lfo[k].a, b: insts[n].lfo[k].a, t0: s0, t1: s1, line: insts[n].line, col: (insts[n].cols || {})[k] || 1, lfo: Object.assign({}, insts[n].lfo[k]), whole: true });
         }
@@ -1723,6 +1800,7 @@
       const fv = (v) => (v === undefined ? 'do inst' : typeof v !== 'number' ? String(v) : String(+v.toFixed(3))); // o wave= é uma palavra
       const fk = (k, v) => (k === 'dyn' && typeof v === 'number' ? dynName(v) : fv(v)); // a força, pelo nome (dyn=p)
       const sounds = (nm, a, b) => events.some((e) => e.inst === nm && e.t < b - 1e-9 && e.t + e.dur > a + 1e-9);
+      const lastBw = bars.length ? bwOf(bars[bars.length - 1]) : SBW, loopBw = wbar(loopStart).len;
       const jumps = new Map(); // a linha que avisa -> os saltos dela
       for (const ik of new Set(autos.map((a) => `${a.inst}|${a.key}`))) {
         const [nm, k] = ik.split('|'), list = autos.filter((a) => a.inst === nm && a.key === k);
@@ -1732,7 +1810,7 @@
         const base = insts[nm].opts[k] !== undefined ? insts[nm].opts[k] : preset[k];
         if (k === 'glide' || k === 'art') continue; // o glide= e o art= são o jeito de ir de uma nota à outra: não saltam
         if (k === 'lfo') continue; // o jeito do balanço: quem avisa é o balanço, logo abaixo
-        if (!sounds(nm, t0 - barWn, t0) || !sounds(nm, loopStart, loopStart + barWn)) continue;
+        if (!sounds(nm, t0 - lastBw, t0) || !sounds(nm, loopStart, loopStart + loopBw)) continue;
         const inA = list.find((a) => loopStart >= a.t0 - 1e-9 && loopStart < a.t1 - 1e-9);
         const v0 = inA ? autoValue(inA, (loopStart - inA.t0) / (inA.t1 - inA.t0)) : base;
         const last = list.find((a) => Math.abs(a.t1 - t0) < 1e-9), v1 = last ? last.b : base;
@@ -1756,11 +1834,12 @@
     // o balanço na volta do loop: a fase do fim da música precisa ser a do começo do loop, senão a volta dá um salto
     if (loopStart !== null) {
       const sounds = (nm, a, b) => events.some((e) => e.inst === nm && e.t < b - 1e-9 && e.t + e.dur > a + 1e-9);
+      const lastBw = bars.length ? bwOf(bars[bars.length - 1]) : SBW, loopBw = wbar(loopStart).len;
       for (const ik of new Set(autos.filter((a) => a.lfo).map((a) => `${a.inst}|${a.key}`))) {
         const [nm, k] = ik.split('|'), list = autos.filter((a) => a.inst === nm && a.key === k);
         const inA = list.find((a) => loopStart >= a.t0 - 1e-9 && loopStart < a.t1 - 1e-9), last = list.find((a) => Math.abs(a.t1 - t0) < 1e-9);
         if (!inA || !last || !(inA.lfo || last.lfo)) continue;
-        if (!sounds(nm, t0 - barWn, t0) || !sounds(nm, loopStart, loopStart + barWn)) continue;
+        if (!sounds(nm, t0 - lastBw, t0) || !sounds(nm, loopStart, loopStart + loopBw)) continue;
         const A = inA.lfo, B = last.lfo;
         if (A && B && A.a === B.a && A.b === B.b && A.shape === B.shape) {
           const d = lfoPhase(A, loopStart) - lfoPhase(B, t0);
@@ -1777,20 +1856,66 @@
     }
     for (const e of events) applyFeel(e);
     for (const st of stingerList) for (const e of st.events) applyFeel(e);
-    // ---------- o andamento de cada seção (tempo=96, tempo=96>70) ----------
+    // ---------- o andamento de cada seção (tempo=96, tempo=96>70), o rubato e a fermata ----------
     // As notas foram escritas no tempo da música; aqui elas vão para o relógio, ainda contado em semibreves do
     // andamento do song: o compasso de uma seção mais lenta ocupa mais. No tempo=a>b, o andamento anda em linha reta
-    // ao longo dos tempos escritos. Sem tempo= nas seções, nada muda
+    // ao longo dos tempos escritos. O rubato e a fermata são mais pedaços na mesma tabela, cada um com o andamento
+    // em linha reta. Sem tempo=, meter=, rubato= e fermata= nas seções, nada muda (o compasso de outro tamanho também
+    // usa a tabela: com ela, cada compasso sabe onde começa)
+    // O rubato: cada frase de quatro compassos (a última pode ser menor) ganha uma curva de andamento sorteada pelo
+    // seed=, que corre na frente no meio da frase e respira no começo e no fim: a soma de três ondas (a primeira
+    // sempre para a frente), do tamanho rubato= no ponto mais longe. Depois, a frase inteira é acertada para durar
+    // o mesmo que sem o rubato: o loop e as camadas do jogo não andam. Oito pedaços por compasso, cada um com o
+    // andamento em linha reta
+    function rubatoPieces(x, L, a, b, span) {
+      const bw = x.barWn || SBW, P = 4 * bw, out = [];
+      const base = (u) => a + (b - a) * u / L;
+      for (let p0 = 0, ph = 0; p0 < L - 1e-9; p0 += P, ph++) {
+        const pl = Math.min(P, L - p0), K = Math.max(4, Math.round(pl / bw * 8));
+        const r = mulberry32(hash(`${song.seed}|rubato|${x.name}|${ph}`));
+        const A = 0.5 + 0.5 * r(), B = (r() * 2 - 1) * 0.5, C = (r() * 2 - 1) * 0.3;
+        const d = (s) => A * Math.sin(Math.PI * s) + B * Math.sin(2 * Math.PI * s) + C * Math.sin(3 * Math.PI * s);
+        let mx = 0;
+        for (let j = 0; j <= 64; j++) mx = Math.max(mx, Math.abs(d(j / 64)));
+        const tk = [];
+        for (let j = 0; j <= K; j++) tk.push(base(p0 + pl * j / K) * (1 + x.rubato * d(j / K) / (mx || 1)));
+        let Wr = 0;
+        for (let j = 0; j < K; j++) Wr += span(pl / K, pl / K, tk[j], tk[j + 1]);
+        const k = Wr / span(pl, pl, base(p0), base(p0 + pl));
+        for (let j = 0; j < K; j++) out.push({ start: x.start + p0 + pl * j / K, len: pl / K, a: tk[j] * k, b: tk[j + 1] * k });
+      }
+      return out;
+    }
+    // A fermata: o último tempo da seção (o último grupo do beats=; a semínima pontuada no 6/8; senão, a figura de
+    // baixo do compasso) dura fermata= tempos a mais. O andamento cai ali, então todos os instrumentos seguram juntos
+    function fermataPieces(x, L, pcs) {
+      const [n, d] = x.meter || song.meter, beat = x.beats ? x.beats[x.beats.length - 1] / d : d === 8 && n % 3 === 0 ? 3 / 8 : 1 / d;
+      const u = x.start + L - Math.min(beat, L), out = [], k = 1 + x.fermata;
+      for (const g of pcs) {
+        if (g.start + g.len <= u + 1e-12) { out.push(g); continue; }
+        if (g.start < u - 1e-12) {
+          const m = g.a + (g.b - g.a) * (u - g.start) / g.len;
+          out.push({ start: g.start, len: u - g.start, a: g.a, b: m });
+          out.push({ start: u, len: g.start + g.len - u, a: m / k, b: g.b / k });
+        } else out.push({ start: g.start, len: g.len, a: g.a / k, b: g.b / k });
+      }
+      return out;
+    }
     let tempoMap = null, tempoInv = null, endWn = t0;
-    if (secList.some((x) => x.tempo && (x.tempo[0] !== song.tempo || x.tempo[1] !== song.tempo))) {
+    if (secList.some((x) => (x.tempo && (x.tempo[0] !== song.tempo || x.tempo[1] !== song.tempo)) || x.meter || x.rubato || x.fermata)) {
       const T0 = song.tempo;
       const span = (x, L, a, b) => (Math.abs(b - a) < 1e-9 ? x * T0 / a : T0 * L / (b - a) * Math.log(1 + (b - a) * x / (a * L)));
       tempoMap = [];
       let w = 0;
       for (const x of secList) {
-        const [a, b] = x.tempo || [T0, T0], L = x.bars * barWn;
-        tempoMap.push({ start: x.start, len: L, w, a, b });
-        w += span(L, L, a, b);
+        const [a, b] = x.tempo || [T0, T0], L = secWl(x);
+        let pcs = [{ start: x.start, len: L, a, b }];
+        if (x.rubato) pcs = rubatoPieces(x, L, a, b, span);
+        if (x.fermata) pcs = fermataPieces(x, L, pcs);
+        for (const g of pcs) {
+          tempoMap.push({ start: g.start, len: g.len, w, a: g.a, b: g.b });
+          w += span(g.len, g.len, g.a, g.b);
+        }
       }
       const segs = tempoMap, lastS = segs[segs.length - 1];
       const M = (u) => {
@@ -1807,8 +1932,8 @@
         if (e.ramp) for (const k in e.ramp) { const r = e.ramp[k]; e.ramp[k] = [r[0], r[1], M(r[2]), M(r[3])]; }
         e.t = t; e.dur = end - t;
       }
-      for (const b of bars) { const a = M(b.start); b.mu = b.start; b.len = M(b.start + barWn) - a; b.start = a; }
-      for (const x of secList) { x.mu = x.start; x.end = M(x.start + x.bars * barWn); x.start = M(x.start); }
+      for (const b of bars) { const a = M(b.start); b.mu = b.start; b.len = M(b.start + bwOf(b)) - a; b.start = a; }
+      for (const x of secList) { x.mu = x.start; x.end = M(x.start + secWl(x)); x.start = M(x.start); }
       // o caminho de volta, do relógio ao tempo escrito: o balanço e o recorte seguem o compasso, também na seção
       // que freia (o lfo.t0 e o lfo.t1 ficam no tempo escrito)
       const endW = lastS.w + span(lastS.len, lastS.len, lastS.a, lastS.b);
@@ -1908,16 +2033,24 @@
       const avg = sum / mine.length;
       if (avg >= 6 && onsets.length > 4) warn(insts[n].line, cols.echo, `o eco de ${n} embola: cada nota volta ${turns} vezes e passa por cima de umas ${Math.round(avg)} notas diferentes. Diminua o echo.feedback= (ex.: 0.3) ou o echo.mix=, ou use um eco mais curto (echo=1/16)`);
     }
-    // o recorte que não cai na batida: cada passo precisa durar uma nota (1/16, 1/8, 1/12…)
-    const chopWarn = (v, line, col) => {
-      const n = parseChop(v).length;
-      if (chopFits(n, barWn)) return;
-      const ok = [4, 8, 16, 32, 3, 6, 12, 24].map((x) => x * barWn).filter((x) => Number.isInteger(Math.round(x * 1e9) / 1e9) && chopFits(Math.round(x), barWn)).map((x) => Math.round(x));
-      warn(line, col, `chop=${v}: são ${n} passos num compasso de ${song.meter ? song.meter.join('/') : '4/4'}, e o recorte não cai nas batidas. Use ${[...new Set(ok)].sort((a, b) => a - b).join(', ')} letras (16, no 4/4, são semicolcheias)`);
+    // o recorte que não cai na batida: cada passo precisa durar uma nota (1/16, 1/8, 1/12…). O do inst vale em
+    // todo compasso da música (um aviso para o primeiro que não cabe); o de uma seção, no compasso dela
+    const chopWarn = (v, line, col, meter) => {
+      const n = parseChop(v).length, bw = meter[0] / meter[1];
+      if (chopFits(n, bw)) return true;
+      const ok = [4, 8, 16, 32, 3, 6, 12, 24].map((x) => x * bw).filter((x) => Number.isInteger(Math.round(x * 1e9) / 1e9) && chopFits(Math.round(x), bw)).map((x) => Math.round(x));
+      warn(line, col, `chop=${v}: são ${n} passos num compasso de ${meter.join('/')}, e o recorte não cai nas batidas. Use ${[...new Set(ok)].sort((a, b) => a - b).join(', ')} letras (16, no 4/4, são semicolcheias)`);
+      return false;
     };
-    for (const n in insts) if (insts[n].opts.chop !== undefined) chopWarn(insts[n].opts.chop, insts[n].line, insts[n].cols.chop);
+    const meters = [song.meter].concat(secList.filter((s) => s.meter).map((s) => s.meter)).filter((m, i, all) => all.findIndex((x) => x[0] === m[0] && x[1] === m[1]) === i);
+    for (const n in insts) if (insts[n].opts.chop !== undefined) meters.every((m) => chopWarn(insts[n].opts.chop, insts[n].line, insts[n].cols.chop, m));
     const chopSeen = new Set();
-    for (const a of autos) if (a.key === 'chop' && !chopSeen.has(`${a.line}|${a.col}`)) { chopSeen.add(`${a.line}|${a.col}`); chopWarn(a.a, a.line, a.col); }
+    for (const a of autos) {
+      if (a.key !== 'chop' || chopSeen.has(`${a.line}|${a.col}`)) continue;
+      chopSeen.add(`${a.line}|${a.col}`);
+      const s = secList.find((x) => Math.abs(x.start - a.t0) < 1e-6);
+      chopWarn(a.a, a.line, a.col, (s && s.meter) || song.meter);
+    }
     warnings.sort((a, b) => a.line - b.line || a.col - b.col);
     const conversa = { notes, choices: Object.values(chooses), locks: talk(text).locks };
     // o que foi escrito, para o estúdio da página (js/edit.js): as linhas de cada coisa, com as palavras e as colunas
@@ -1955,6 +2088,23 @@
   }
   // onde acaba uma seção
   const secEnd = (score, s) => (score.tempoMap ? s.end : s.start + s.bars * score.barWn);
+  // o compasso de um compasso (meter=7/8 numa seção): { meter, beats }. Sem meter= na seção, os da música
+  const meterOf = (score, b) => (b && b.meter ? { meter: b.meter, beats: b.beats || null } : { meter: score.song.meter, beats: score.song.beats || null });
+  // o tempo de um compasso (a figura que conta): o último grupo do beats=, a semínima pontuada no 6/8, senão a de
+  // baixo do compasso
+  const beatOf = (meter) => (meter[1] === 8 && meter[0] % 3 === 0 ? 3 / 8 : 1 / meter[1]);
+  // o compasso no tempo escrito u (em semibreves escritas): { i, start, len }. Sem compasso nas seções, a conta de sempre
+  function muBar(score, u) {
+    const bs = score.bars, n = bs.length, SB = score.barWn;
+    if (!n || !score.tempoMap || !bs.some((b) => b.meter)) { const i = Math.floor(u / SB + 1e-9); return { i, start: i * SB, len: SB }; }
+    const mu = (b) => (b.mu !== undefined ? b.mu : b.start), wl = (b) => (b.meter ? b.meter[0] / b.meter[1] : SB);
+    const last = bs[n - 1], end = mu(last) + wl(last);
+    if (u >= end - 1e-9) { const k = Math.floor((u - end) / wl(last) + 1e-9); return { i: n + k, start: end + k * wl(last), len: wl(last) }; }
+    if (u < mu(bs[0]) - 1e-9) { const k = Math.floor((u - mu(bs[0])) / wl(bs[0]) + 1e-9); return { i: k, start: mu(bs[0]) + k * wl(bs[0]), len: wl(bs[0]) }; }
+    let lo = 0, hi = n - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (mu(bs[m]) <= u + 1e-9) lo = m; else hi = m - 1; }
+    return { i: lo, start: mu(bs[lo]), len: wl(bs[lo]) };
+  }
 
-  F.lang = { SKIN_TYPES, WORLD, STROKES, RHYTHMS, rhythmPart, LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
+  F.lang = { SKIN_TYPES, WORLD, STROKES, RHYTHMS, rhythmPart, LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, meterOf, beatOf, muBar, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
 })(globalThis.Ferret = globalThis.Ferret || {});

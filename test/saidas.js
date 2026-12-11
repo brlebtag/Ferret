@@ -24,7 +24,7 @@ const ROOT = path.join(__dirname, '..');
 const REF = path.join(__dirname, 'ref', 'saidas', 'saidas.json');
 const UPDATE = process.argv.includes('--update');
 const STEMS = ['test/casos/mesa.ferret', 'test/casos/eletronica.ferret'];
-const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', 'test/casos/eletronica.ferret', 'test/casos/forca.ferret', 'test/casos/grupo.ferret', 'test/casos/cordas.ferret', 'test/casos/sopros.ferret', 'test/casos/percussao.ferret', 'test/casos/muse.ferret', 'test/casos/percussao_mundo.ferret', 'test/casos/ritmos.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
+const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', 'test/casos/eletronica.ferret', 'test/casos/forca.ferret', 'test/casos/grupo.ferret', 'test/casos/cordas.ferret', 'test/casos/sopros.ferret', 'test/casos/percussao.ferret', 'test/casos/muse.ferret', 'test/casos/percussao_mundo.ferret', 'test/casos/ritmos.ferret', 'test/casos/compasso_secao.ferret', 'test/casos/rubato.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
 const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
 const ref = UPDATE || !fs.existsSync(REF) ? { stems: {}, midi: {}, musicxml: {} } : JSON.parse(fs.readFileSync(REF, 'utf8'));
 const got = { stems: {}, midi: {}, musicxml: {} };
@@ -218,16 +218,22 @@ for (const file of MIDI) {
     check(p.measures.length === score.bars.length, `${name}.musicxml: ${info.name} tem ${p.measures.length} compassos, e a música ${score.bars.length}`);
     const tr = info.transpose ? info.transpose[1] + 12 * info.transpose[2] : 0;
     const ons = new Map();
-    let bad = null;
+    let bad = null, start = 0, BARm = BAR;
     for (const m of p.measures) {
+      // o tamanho do compasso: o do <time> da partitura (2+2+3 em cima soma 7), que é o do Ferret (meter= da seção)
+      const tm = m.items.find((i) => i.kind === 'attributes' && i.body.includes('<time>'));
+      if (tm) BARm = Math.round(String(x.tag(tm.body, 'beats')).split('+').reduce((a, b) => a + Number(b), 0) / Number(x.tag(tm.body, 'beat-type')) * F.partitura.D);
+      const fm = F.lang.meterOf(score, score.bars[m.number - 1]);
+      if (!bad && BARm !== Math.round(fm.meter[0] / fm.meter[1] * F.partitura.D)) bad = `o compasso ${m.number} está em ${BARm} divisões, e o Ferret diz ${fm.meter.join('/')}`;
+      if (!bad && tm && fm.beats && x.tag(tm.body, 'beats') !== fm.beats.join('+')) bad = `o compasso ${m.number} tem os grupos ${x.tag(tm.body, 'beats')}, e o Ferret diz ${fm.beats.join('+')}`;
       // cada voz (de um backup ao outro) enche o compasso
       let cur = 0, pass = 0, prevStart = 0;
-      const close = () => { if (pass !== BAR && !bad) bad = `o compasso ${m.number} tem uma voz de ${pass} divisões, e o compasso ${BAR}`; };
+      const close = () => { if (pass !== BARm && !bad) bad = `o compasso ${m.number} tem uma voz de ${pass} divisões, e o compasso ${BARm}`; };
       for (const it of m.items) {
         if (it.kind === 'backup') { close(); cur -= it.dur; pass = 0; continue; }
         if (it.kind === 'direction' && k === 0) {
           const q = /<sound tempo="([\d.]+)"/.exec(it.body);
-          if (q) tempos.push({ u: (m.number - 1) * BAR + cur + Number(x.tag(it.body, 'offset') || 0), q: Number(q[1]) });
+          if (q) tempos.push({ u: start + cur + Number(x.tag(it.body, 'offset') || 0), q: Number(q[1]) });
         }
         if (it.kind !== 'note') continue;
         const chord = it.body.includes('<chord/>');
@@ -235,7 +241,7 @@ for (const file of MIDI) {
         if (!chord) { prevStart = cur; cur += it.dur; pass += it.dur; }
         if (it.body.includes('<rest')) continue;
         if (/<tie type="stop"\/>/.test(it.body)) continue;
-        const u = (m.number - 1) * BAR + at;
+        const u = start + at;
         let midi = null;
         if (info.kit) midi = Number((/<instrument id="P\d+-I(\d+)"/.exec(it.body) || [])[1]) - 1;
         else if (!inst.drum) {
@@ -245,6 +251,7 @@ for (const file of MIDI) {
         ons.set(`${u}|${midi}`, true);
       }
       close();
+      start += BARm;
     }
     check(!bad, `${name}.musicxml: ${info.name}: ${bad}`);
     // o Ferret: o começo escrito de cada nota (sem o balanço, o tempo solto e o dedilhado), e a altura
@@ -269,7 +276,8 @@ for (const file of MIDI) {
   const spw2 = 240 / score.song.tempo;
   for (const sct of score.sections) {
     const u0 = sct.mu !== undefined ? sct.mu : sct.start;
-    for (const [u, w] of [[u0, ck.wall(u0)], [u0 + sct.bars * score.barWn, ck.wall(u0 + sct.bars * score.barWn)]]) {
+    const u1 = u0 + sct.bars * (sct.barWn || score.barWn);
+    for (const [u, w] of [[u0, ck.wall(u0)], [u1, ck.wall(u1)]]) {
       const got2 = secAt(Math.round(u * F.partitura.D)), want2 = w * spw2;
       check(Math.abs(got2 - want2) < 0.005, `${name}.musicxml: na partitura, a seção ${sct.name} passa por ${got2.toFixed(3)} s, e no Ferret por ${want2.toFixed(3)} s`);
     }

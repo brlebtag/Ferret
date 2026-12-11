@@ -145,9 +145,19 @@
   function encode(score, title = 'ferret') {
     const { song, insts } = score;
     const ck = F.midi.clocks(score);
-    const BAR = Math.round(score.barWn * D), nBars = score.bars.length, END = nBars * BAR;
+    const BAR = Math.round(score.barWn * D), nBars = score.bars.length;
     // o tempo (a batida): a semínima no 4/4, a semínima pontuada no 6/8
     const [mN, mD] = song.meter, BEAT = mD === 8 && mN % 3 === 0 ? 3 * D / 8 : D / mD;
+    // cada compasso: onde começa (M0), o tamanho (ML), o compasso escrito (MS) e o tempo (MB). Sem meter= nas seções,
+    // todos iguais, como sempre; com ele, cada um no da sua seção
+    const varM = score.bars.some((b) => b.meter);
+    const MS = score.bars.map((b) => F.lang.meterOf(score, b));
+    const M0 = score.bars.map((b, i) => (varM ? Math.round((b.mu !== undefined ? b.mu : b.start) * D) : i * BAR));
+    const ML = MS.map((m) => (varM ? Math.round(m.meter[0] / m.meter[1] * D) : BAR));
+    const MB = MS.map((m) => (varM ? Math.round(F.lang.beatOf(m.meter) * D) : BEAT));
+    const END = nBars ? M0[nBars - 1] + ML[nBars - 1] : 0;
+    // o compasso de uma posição (em divisões)
+    const measureAt = (p) => { let lo = 0, hi = nBars - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (M0[m] <= p) lo = m; else hi = m - 1; } return lo; };
     const T0 = song.tempo;
     // o tempo escrito de uma nota (sem o balanço, sem o tempo solto, sem o dedilhado) e o tamanho escrito
     const wOn = (e) => (e.w0 !== undefined ? e.w0 : score.tempoMap ? e.mu : e.tq !== undefined ? e.tq : e.t);
@@ -161,10 +171,15 @@
     // o tom de cada compasso
     const keyAt = [];
     let k0 = song.key;
+    // o primeiro compasso de cada seção
+    const secBar = (s) => (varM ? measureAt(Math.round(wSec(s) * D)) : Math.round(wSec(s) / score.barWn));
     for (const s of score.sections) {
-      const b0 = Math.round(wSec(s) / score.barWn);
+      const b0 = secBar(s);
       for (let b = b0; b < b0 + s.bars && b < nBars; b++) keyAt[b] = s.key || song.key;
     }
+    // a fermata: o último compasso de cada seção com fermata= leva o sinal na barra do fim. Na nota, o MuseScore
+    // dobraria o tempo dela (medido no 4.7.8), além do andamento escondido; na barra, ele mostra e não muda o tempo
+    const fermatas = new Set(score.sections.filter((s) => s.fermata).map((s) => secBar(s) + s.bars - 1));
     for (let b = 0; b < nBars; b++) { if (!keyAt[b]) keyAt[b] = k0; k0 = keyAt[b]; }
     const fifthsAt = keyAt.map((k) => F.midi.keySig(k)), modeOf = (k) => (F.midi.keySig(k).mi ? 'minor' : 'major');
 
@@ -214,12 +229,17 @@
       notes = notes.filter((n) => { const k = `${n.on}|${n.midi}`, p = seen.get(k); if (p) { p.endRaw = Math.max(p.endRaw, n.endRaw); return false; } seen.set(k, n); return true; })
         .filter((n) => n.on < END).sort((a, b) => a.on - b.on || a.midi - b.midi);
       const onsets = [...new Set(notes.map((n) => n.on))];
+      // (a nota que acaba bem na barra de outro compasso foi segurada até o fim: a pausa depois dela é de verdade)
+      const atBar = (p, on) => { const i = measureAt(Math.round(p)); return i > measureAt(on) && Math.abs(M0[i] - p) < 1e-6; };
       // o fim: a nota que solta pouco antes da próxima (o gate=) vai até ela; as outras, na grade. Na bateria, cada
       // toque vai até o seguinte, sem passar do tempo dele (como o baterista lê: uma colcheia, e não semicolcheia e pausas)
       for (const n of notes) {
         const next = onsets.find((o) => o > n.on);
-        if (drum) n.end = Math.max(n.on + G, Math.min(next !== undefined ? next : END, (Math.floor(n.on / BEAT + 1e-9) + 1) * BEAT));
-        else if (next !== undefined && n.endRaw <= next + 1e-6 && next - n.endRaw <= 0.35 * (next - n.on)) n.end = next;
+        if (drum) {
+          const mi = varM ? measureAt(n.on) : 0, b0 = varM ? M0[mi] : 0, B = varM ? MB[mi] : BEAT;
+          n.end = Math.max(n.on + G, Math.min(next !== undefined ? next : END, b0 + (Math.floor((n.on - b0) / B + 1e-9) + 1) * B));
+        }
+        else if (next !== undefined && n.endRaw <= next + 1e-6 && next - n.endRaw <= 0.35 * (next - n.on) && !atBar(n.endRaw, n.on)) n.end = next;
         else n.end = Math.max(n.on + G, Math.round(n.endRaw / G) * G);
         n.end = Math.min(n.end, END);
       }
@@ -297,19 +317,22 @@
           const at = Math.round(wSec(s) * D), [a, b] = s.tempo || [T0, T0];
           const loop = score.loopStart !== null && Math.abs(s.start - score.loopStart) < 1e-9;
           dir(at, `<rehearsal>${esc(loop ? `${s.name} (loop)` : s.name)}</rehearsal>`, 'above');
-          // o andamento que muda (rit., accel.): a palavra, e um andamento escondido em cada tempo, que o programa de
-          // partitura toca (cada tempo dura o mesmo que no Ferret)
-          const per = (u) => { const sec = (ck.wall((u + BEAT) / D) - ck.wall(u / D)) * 240 / T0; return Math.round(BEAT / D * 4 * 60 / sec * 100) / 100; };
-          if (a !== cur || a !== b) dir(at, `<metronome><beat-unit>quarter</beat-unit><per-minute>${a}</per-minute></metronome>`, 'above', `<sound tempo="${a !== b ? per(at) : a}"/>`);
-          if (a !== b) {
-            dir(at, `<words>${b < a ? 'rit.' : 'accel.'}</words>`, 'above');
-            for (let u = at + BEAT; u < at + s.bars * BAR - 1e-9; u += BEAT) {
+          // o andamento que muda (rit., accel., o rubato, a fermata): a palavra, e um andamento escondido em cada
+          // tempo, que o programa de partitura toca (cada tempo dura o mesmo que no Ferret)
+          const b0 = secBar(s), SB = varM ? MB[b0] : BEAT, sLen = varM ? M0[Math.min(nBars - 1, b0 + s.bars - 1)] + ML[Math.min(nBars - 1, b0 + s.bars - 1)] - M0[b0] : s.bars * BAR;
+          const per = (u) => { const sec = (ck.wall((u + SB) / D) - ck.wall(u / D)) * 240 / T0; return Math.round(SB / D * 4 * 60 / sec * 100) / 100; };
+          const moving = a !== b || s.rubato || s.fermata;
+          if (a !== cur || moving) dir(at, `<metronome><beat-unit>quarter</beat-unit><per-minute>${a}</per-minute></metronome>`, 'above', `<sound tempo="${moving ? per(at) : a}"/>`);
+          if (moving) {
+            if (a !== b) dir(at, `<words>${b < a ? 'rit.' : 'accel.'}</words>`, 'above');
+            if (s.rubato) dir(at, '<words>rubato</words>', 'above');
+            for (let u = at + SB; u < at + sLen - 1e-9; u += SB) {
               const q = per(u);
               dir(u, `<metronome print-object="no"><beat-unit>quarter</beat-unit><per-minute>${q}</per-minute></metronome>`, 'above', `<sound tempo="${q}"/>`);
             }
           }
-          // depois de um rit., o andamento da seção seguinte vai escrito de novo (a tempo)
-          cur = a !== b ? null : b;
+          // depois de um rit. (do rubato, da fermata), o andamento da seção seguinte vai escrito de novo (a tempo)
+          cur = moving ? null : b;
         }
         if (song.swing > 0.5 + 1e-9) {
           const first = Math.round(song.swing * 100), type = song.swingStep >= 1 / 8 - 1e-9 ? 'eighth' : '16th';
@@ -326,17 +349,23 @@
       const W = (s) => out.push(s);
       W(`  <part id="${id}">`);
       let noteCount = 0;
+      // a fórmula de compasso (com os grupos: 2+2+3 em cima)
+      const timeXml = (m) => `<time><beats>${m.beats ? m.beats.join('+') : m.meter[0]}</beats><beat-type>${m.meter[1]}</beat-type></time>`;
+      const sameTime = (x, y) => x.meter[0] === y.meter[0] && x.meter[1] === y.meter[1] && String(x.beats) === String(y.beats);
       for (let b = 0; b < nBars; b++) {
-        const m0 = b * BAR, m1 = m0 + BAR;
+        const m0 = M0[b], m1 = m0 + ML[b], BARm = ML[b];
         W(`    <measure number="${b + 1}">`);
         const attrs = [];
         if (b === 0) {
-          attrs.push(`<divisions>${D / 4}</divisions>`, keyXml(0), `<time><beats>${song.meter[0]}</beats><beat-type>${song.meter[1]}</beat-type></time>`);
+          attrs.push(`<divisions>${D / 4}</divisions>`, keyXml(0), varM || song.beats ? timeXml(MS[0]) : `<time><beats>${song.meter[0]}</beats><beat-type>${song.meter[1]}</beat-type></time>`);
           if (staves > 1) attrs.push('<staves>2</staves>', clefXml('G', 1), clefXml('F', 2));
           else attrs.push(clefXml(clef));
           if (drum && !kit) attrs.push('<staff-details><staff-lines>1</staff-lines></staff-details>');
           if (tr) attrs.push(`<transpose><diatonic>${tr[0]}</diatonic><chromatic>${tr[1]}</chromatic>${tr[2] ? `<octave-change>${tr[2]}</octave-change>` : ''}</transpose>`);
-        } else if (!drum && keyAt[b] !== keyAt[b - 1] && keyAt[b].name !== keyAt[b - 1].name) attrs.push(keyXml(b));
+        } else {
+          if (!drum && keyAt[b] !== keyAt[b - 1] && keyAt[b].name !== keyAt[b - 1].name) attrs.push(keyXml(b));
+          if (varM && !sameTime(MS[b], MS[b - 1])) attrs.push(timeXml(MS[b]));
+        }
         if (attrs.length) W(`      <attributes>${attrs.join('')}</attributes>`);
         const fifths = writtenFifths(fifthsAt[b].sf, tr), minor = fifthsAt[b].mi === 1;
         const mdirs = dirs.filter((d) => (d.pos >= m0 && d.pos < m1) || (b === nBars - 1 && d.pos === m1));
@@ -356,7 +385,7 @@
           // (a voz de baixo de cada pauta escreve as pausas; as outras, só os compassos em que tocam)
           if (!has && v.voice % 4 !== 1) continue;
           if (cur < m1) segs.push({ p: cur, len: m1 - cur });
-          if (!first) W(`      <backup><duration>${BAR}</duration></backup>`);
+          if (!first) W(`      <backup><duration>${BARm}</duration></backup>`);
           first = false;
           const lead = v.voice === 1, hidden = v.voice % 4 !== 1;
           let di = 0;
@@ -369,8 +398,8 @@
           };
           // a voz que só descansa o compasso inteiro: a pausa de compasso
           if (!has) {
-            flush(m0, BAR);
-            W(`      <note${hidden ? ' print-object="no"' : ''}><rest measure="yes"/><duration>${BAR}</duration><voice>${v.voice}</voice>${staves > 1 ? `<staff>${v.staff}</staff>` : ''}</note>`);
+            flush(m0, BARm);
+            W(`      <note${hidden ? ' print-object="no"' : ''}><rest measure="yes"/><duration>${BARm}</duration><voice>${v.voice}</voice>${staves > 1 ? `<staff>${v.staff}</staff>` : ''}</note>`);
             continue;
           }
           // as figuras de cada pedaço, e as chaves das tercinas
@@ -430,9 +459,10 @@
           flush(m1, 0);
         }
         // a barra dupla no fim de cada seção, e a final no fim da música
-        const secEnd = score.sections.some((s) => Math.round((wSec(s) / score.barWn) + s.bars) === b + 1);
-        if (b === nBars - 1) W('      <barline location="right"><bar-style>light-heavy</bar-style></barline>');
-        else if (secEnd) W('      <barline location="right"><bar-style>light-light</bar-style></barline>');
+        const secEnd = score.sections.some((s) => secBar(s) + s.bars === b + 1);
+        const fm = fermatas.has(b) ? '<fermata type="upright"/>' : '';
+        if (b === nBars - 1) W(`      <barline location="right"><bar-style>light-heavy</bar-style>${fm}</barline>`);
+        else if (secEnd) W(`      <barline location="right"><bar-style>light-light</bar-style>${fm}</barline>`);
         W('    </measure>');
       }
       W('  </part>');

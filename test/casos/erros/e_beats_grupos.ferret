@@ -1,0 +1,7 @@
+# espera: e_beats_grupos.ferret:2:23 erro: beats=7: os grupos do compasso, somados com +. Ex.: beats=2+2+3 (no 7/8)
+song key=Am meter=7/8 beats=7
+inst p keys
+chords c : i v
+section a bars=2 chords=c
+  p : chord 1/8
+arrange a

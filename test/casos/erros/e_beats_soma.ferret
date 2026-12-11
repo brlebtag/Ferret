@@ -1,0 +1,7 @@
+# espera: e_beats_soma.ferret:5:37 erro: beats=2+2+2: os grupos somam 6, e o compasso 7/8 tem 7. Ex.: beats=2+2+3
+song key=Am
+inst p keys
+chords c : i v
+section a bars=2 chords=c meter=7/8 beats=2+2+2
+  p : chord 1/8
+arrange a

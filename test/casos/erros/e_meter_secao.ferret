@@ -1,0 +1,7 @@
+# espera: e_meter_secao.ferret:5:27 erro: meter=7/9: use a fórmula de compasso, como 4/4, 3/4 ou 6/8
+song key=Am
+inst p keys
+chords c : i v
+section a bars=2 chords=c meter=7/9
+  p : chord 1/4
+arrange a

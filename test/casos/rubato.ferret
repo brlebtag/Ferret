@@ -1,0 +1,20 @@
+# o andamento livre: o rubato da música (rubato=0.1), o de uma seção (rubato=0.3, com o rit. dela) e a fermata no
+# fim de uma seção do meio (fermata=1.5) e no fim da música (fermata=3, no 6/8: a semínima pontuada segura)
+song tempo=96 key=F rubato=0.1 seed=2
+inst piano keys
+inst cello strings midi=cellos
+inst bumbo kick
+chords tema : I vi ii V
+pattern pulso
+  bumbo : x . . . . . . . x . . . . . . .
+section a bars=4 chords=tema
+  piano : arp up 1/8 vel=0.5
+  cello : root 1/2 oct=3
+  play pulso
+section b bars=4 chords=tema rubato=0.3 tempo=96>72 fermata=1.5
+  piano : arp updown 1/8 vel=0.5
+  cello : chord hold vel=0.4
+section c bars=2 chords=tema meter=6/8 fermata=3 rubato=0
+  piano : chord 3/8 vel=0.5
+  cello : root 3/8 oct=3
+arrange a b c

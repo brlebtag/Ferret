@@ -1,0 +1,7 @@
+# espera: e_rubato_faixa.ferret:5:27 erro: rubato=0.8: o quanto o andamento respira, de 0 (nada) a 0.5 (muito). Ex.: rubato=0.15
+song key=Am
+inst p keys
+chords c : i v
+section a bars=2 chords=c rubato=0.8
+  p : chord 1/4
+arrange a
