@@ -221,3 +221,5 @@ Você achou 1 GB muito. As conferências passam duas vezes quando os canais pass
 
 A página ficou com o limite dela, de 1 GB (`CACHE_BYTES`), porque ali o preço é o tempo de cada mudança. Medido com o mesmo trabalho da página, na floresta de 5 minutos, duas vezes Ctrl+Enter: com 1 GB, 1.594 MB, e cada mudança leva 8 s; com 512 MB, seriam 757 MB, e cada mudança levaria 21 s.
 
+
+**Decidido em 10/12/2026:** a página fica em 1 GB. Cada mudança rápida (8 s na floresta de 5 minutos) vale mais que a memória que sobraria.
