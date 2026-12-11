@@ -1,0 +1,2 @@
+# saída: 2
+ferret: o --bars 9..12 escolhe os compassos da folha: use junto com o --contact (--contact olhar.png --bars 9..12)

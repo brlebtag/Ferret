@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="docs/logo.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <script>try{var p=localStorage.getItem('ferret.theme'),v=localStorage.getItem('ferret.view'),h=document.documentElement;h.dataset.theme=p==='light'||(p==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';h.dataset.view=v==='code'||v==='studio'?v:'split'}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.view='split'}</script>
-<link rel="stylesheet" href="css/style.css?v=0.52.0">
+<link rel="stylesheet" href="css/style.css?v=0.53.0">
 </head>
 <body>
 <header class="top">
@@ -79,17 +79,20 @@
 <section id="sheetBox" class="sheetBox" aria-label="O estúdio e a folha de conferência">
   <div id="tabs" class="tabs" role="tablist" aria-label="O que mostrar embaixo">
     <button type="button" role="tab" data-tab="studio" title="As seções, os acordes e uma faixa por instrumento: mude a música com o mouse">Estúdio</button>
+    <span id="sheetZoom" class="sheetZoom" hidden><button type="button" id="zoomOut" title="Menos zoom na folha: mais compassos na tela (Ctrl+roda do mouse em cima da folha)" aria-label="Menos zoom">−</button><span id="zoomVal" class="zoomVal" title="O zoom da folha: 100% cabe a música inteira (até 42 compassos; uma música mais longa já abre com rolagem)">100%</span><button type="button" id="zoomIn" title="Mais zoom na folha: cada compasso mais largo, com rolagem (Ctrl+roda do mouse em cima da folha)" aria-label="Mais zoom">+</button></span>
     <button type="button" role="tab" data-tab="sheet" title="A folha de conferência: as notas, a bateria, o espectrograma e o volume, do som calculado">Folha</button>
   </div>
   <div id="studio" class="studio" role="tabpanel"></div>
   <div id="sheetPane" role="tabpanel">
   <div id="mix" class="mix"></div>
   <div id="sheetEmpty" class="sheetEmpty">A folha de conferência aparece aqui depois de tocar. Clique num compasso para tocar dali, arraste para repetir um trecho, clique numa nota para ir à linha que a escreveu.</div>
+  <div id="sheetScroll" class="sheetScroll">
   <div id="sheetWrap" class="sheetWrap" hidden>
     <canvas id="sheet" aria-label="A folha de conferência: seções, compassos, notas, bateria, espectrograma e volume"></canvas>
     <canvas id="marks" class="marks" aria-hidden="true"></canvas>
     <div id="sel" class="sel" hidden></div>
     <div id="head" class="head" hidden></div>
+  </div>
   </div>
   </div>
 </section>
@@ -167,31 +170,31 @@ section a bars=4 chords=c
   <button id="barWarn" type="button" class="warnBtn" hidden></button>
 </footer>
 
-<script src="js/theory.js?v=0.52.0"></script>
-<script src="js/lang.js?v=0.52.0"></script>
-<script src="js/edit.js?v=0.52.0"></script>
-<script src="js/synth.js?v=0.52.0"></script>
-<script src="js/fx.js?v=0.52.0"></script>
-<script src="js/render.js?v=0.52.0"></script>
-<script src="js/efeitos.js?v=0.52.0"></script>
-<script src="js/jogo.js?v=0.52.0"></script>
-<script src="js/midi.js?v=0.52.0"></script>
-<script src="js/partitura.js?v=0.52.0"></script>
-<script src="js/musescore.js?v=0.52.0"></script>
-<script src="js/analyze.js?v=0.52.0"></script>
-<script src="js/check.js?v=0.52.0"></script>
-<script src="js/font.js?v=0.52.0"></script>
-<script src="js/raster.js?v=0.52.0"></script>
-<script src="js/sheet.js?v=0.52.0"></script>
-<script src="js/job.js?v=0.52.0"></script>
-<script src="js/examples.js?v=0.52.0"></script>
-<script src="js/theme.js?v=0.52.0"></script>
-<script src="js/menu.js?v=0.52.0"></script>
-<script src="js/atalhos.js?v=0.52.0"></script>
-<script src="js/pasta.js?v=0.52.0"></script>
-<script src="js/studio.js?v=0.52.0"></script>
-<script src="js/zip.js?v=0.52.0"></script>
-<script src="js/musicas.js?v=0.52.0"></script>
-<script src="js/app.js?v=0.52.0"></script>
+<script src="js/theory.js?v=0.53.0"></script>
+<script src="js/lang.js?v=0.53.0"></script>
+<script src="js/edit.js?v=0.53.0"></script>
+<script src="js/synth.js?v=0.53.0"></script>
+<script src="js/fx.js?v=0.53.0"></script>
+<script src="js/render.js?v=0.53.0"></script>
+<script src="js/efeitos.js?v=0.53.0"></script>
+<script src="js/jogo.js?v=0.53.0"></script>
+<script src="js/midi.js?v=0.53.0"></script>
+<script src="js/partitura.js?v=0.53.0"></script>
+<script src="js/musescore.js?v=0.53.0"></script>
+<script src="js/analyze.js?v=0.53.0"></script>
+<script src="js/check.js?v=0.53.0"></script>
+<script src="js/font.js?v=0.53.0"></script>
+<script src="js/raster.js?v=0.53.0"></script>
+<script src="js/sheet.js?v=0.53.0"></script>
+<script src="js/job.js?v=0.53.0"></script>
+<script src="js/examples.js?v=0.53.0"></script>
+<script src="js/theme.js?v=0.53.0"></script>
+<script src="js/menu.js?v=0.53.0"></script>
+<script src="js/atalhos.js?v=0.53.0"></script>
+<script src="js/pasta.js?v=0.53.0"></script>
+<script src="js/studio.js?v=0.53.0"></script>
+<script src="js/zip.js?v=0.53.0"></script>
+<script src="js/musicas.js?v=0.53.0"></script>
+<script src="js/app.js?v=0.53.0"></script>
 </body>
 </html>

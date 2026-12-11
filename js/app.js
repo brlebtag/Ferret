@@ -11,7 +11,7 @@
   const $ = (id) => document.getElementById(id);
   const code = $('code'), gutter = $('gutter'), playBtn = $('play'), stopBtn = $('stop'), loopMode = $('loopMode');
   const posEl = $('pos'), pickEl = $('pick'), pickText = $('pickText'), statusEl = $('status'), msgs = $('msgs'), dl = $('dl'), dlLoop = $('dlLoop');
-  const sheetBox = $('sheetBox'), sheetWrap = $('sheetWrap'), canvas = $('sheet'), marksEl = $('marks'), headEl = $('head'), selEl = $('sel');
+  const sheetScroll = $('sheetScroll'), sheetBox = $('sheetBox'), sheetWrap = $('sheetWrap'), canvas = $('sheet'), marksEl = $('marks'), headEl = $('head'), selEl = $('sel');
   const mixEl = $('mix'), emptyEl = $('sheetEmpty'), splitEl = $('split');
   const fileSel = $('fileSel'), openFile = $('openFile');
   const barSave = $('barSave'), barCursor = $('barCursor'), barLufs = $('barLufs'), barWarn = $('barWarn');
@@ -624,6 +624,9 @@ arrange a loop=a
     result.warnings = m.warnings;
     sheet = { layout: m.layout, bars: result.bars, barWn: result.barWn };
     canvas.width = m.sheet.w; canvas.height = m.sheet.h;
+    // a folha mais larga que a de sempre (o zoom, ou a música longa) fica do tamanho dela, com rolagem
+    sheetWrap.style.width = m.sheet.w > SHEET_W ? `${(m.sheet.w / SHEET_W) * 100}%` : '';
+    if (zoomAt) { const z = zoomAt; zoomAt = null; requestAnimationFrame(() => { sheetScroll.scrollLeft = z.x * k() - z.px; }); }
     canvas.getContext('2d').putImageData(new ImageData(m.sheet.data, m.sheet.w, m.sheet.h), 0, 0);
     marksEl.width = m.sheet.w; marksEl.height = m.sheet.h;
     showSheet();
@@ -678,7 +681,7 @@ arrange a loop=a
     reqId = id;
     const ok = await new Promise((resolve) => {
       waiting = resolve;
-      send({ type: 'run', id, text: code.value, file: fileLabel(), listen: listenPlain() });
+      send({ type: 'run', id, text: code.value, file: fileLabel(), listen: listenPlain(), zoom });
     });
     busy = false; playBtn.disabled = false;
     // o código mudou enquanto calculava (o arquivo foi recarregado): calcula de novo
@@ -810,6 +813,35 @@ arrange a loop=a
     raf = requestAnimationFrame(tick);
   }
 
+  // ---------- o zoom da folha: − e +, e Ctrl+roda em cima dela ----------
+  // (cada passo desenha a folha de novo, mais larga, sem calcular o som; o texto fica do mesmo tamanho)
+  const SHEET_W = 1800, ZOOMS = [1, 1.5, 2, 3, 4, 6, 8], KEY_ZOOM = 'ferret.sheetZoom';
+  let zoom = ZOOMS.includes(Number(store.get(KEY_ZOOM))) ? Number(store.get(KEY_ZOOM)) : 1, zoomAt = null;
+  const zoomOut = $('zoomOut'), zoomIn = $('zoomIn'), zoomVal = $('zoomVal');
+  function showZoom() {
+    zoomVal.textContent = `${Math.round(zoom * 100)}%`;
+    zoomOut.disabled = zoom === ZOOMS[0];
+    zoomIn.disabled = zoom === ZOOMS[ZOOMS.length - 1];
+  }
+  // dir: +1 ou −1; px: onde, na tela, fica parado (o meio da folha, ou o mouse)
+  function setZoom(dir, px = sheetScroll.clientWidth / 2) {
+    const z = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(zoom) + dir))];
+    if (z === zoom) return;
+    if (sheet && canvas.clientWidth) { const xs = (sheetScroll.scrollLeft + px) / k(); zoomAt = { x: sheet.layout.left + (xs - sheet.layout.left) * z / zoom, px }; }
+    zoom = z;
+    store.set(KEY_ZOOM, String(z));
+    showZoom();
+    if (result && result.sheetReady) { sheetBox.classList.add('stale'); send({ type: 'zoom', id: result.id, zoom }); }
+  }
+  zoomOut.addEventListener('click', () => setZoom(-1));
+  zoomIn.addEventListener('click', () => setZoom(1));
+  sheetWrap.addEventListener('wheel', (ev) => {
+    if (!ev.ctrlKey) return;
+    ev.preventDefault();
+    setZoom(ev.deltaY < 0 ? 1 : -1, ev.clientX - sheetScroll.getBoundingClientRect().left);
+  }, { passive: false });
+  showZoom();
+
   // ---------- a folha: onde está cada coisa ----------
   const k = () => canvas.clientWidth / canvas.width; // pixels da tela por pixel da folha
   const xOf = (sec) => sheet.layout.left + sec / sheet.layout.totalSec * sheet.layout.plotW;
@@ -817,7 +849,11 @@ arrange a loop=a
     if (!sheet || sheetWrap.hidden || !canvas.clientWidth) { headEl.hidden = true; return; }
     const L = sheet.layout, s = k();
     headEl.hidden = false;
-    headEl.style.left = `${xOf(Math.min(t, L.totalSec)) * s}px`;
+    const hx = xOf(Math.min(t, L.totalSec)) * s;
+    headEl.style.left = `${hx}px`;
+    // a folha mais larga que a tela anda junto: o compasso que toca fica à vista
+    const sc = sheetScroll;
+    if (src && sc.scrollWidth > sc.clientWidth + 1 && (hx < sc.scrollLeft || hx > sc.scrollLeft + sc.clientWidth - 40)) sc.scrollLeft = Math.max(0, hx - 80);
     headEl.style.top = `${L.Y.sec * s}px`;
     headEl.style.height = `${(L.loudBottom - L.Y.sec) * s}px`;
   }

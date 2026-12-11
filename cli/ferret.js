@@ -39,6 +39,7 @@ uso:
                                        peças numa pauta; com --musescore-check, o MuseScore toca e o Ferret mede
   ferret musica.ferret --check         só confere: lê, calcula o som e mostra os avisos (não grava nada)
   ferret musica.ferret --contact       a folha de conferência, musica.png (e os avisos)
+  ferret musica.ferret --contact x.png --bars 9..16   a folha só dos compassos 9 a 16
   ferret musica.ferret --info          a música em números: seções, volume, cada instrumento e onde ele soa
   ferret musica.ferret --at 9          o compasso 9: as linhas que tocam ali e quem soa mais
   ferret musica.ferret --at 0:42       o mesmo, no instante 0:42 (e o que soa nele)
@@ -72,6 +73,7 @@ opções:
   --check          conferir sem gravar: os avisos do código e os do som (instrumento que mal se ouve,
                    instrumentos que brigam, limitador apertando, estalo na emenda do loop)
   --contact [x.png]  a folha de conferência: notas, bateria, espectrograma, volume, legenda e avisos
+  --bars 9..16     com o --contact: a folha só desses compassos, na largura inteira (o zoom do trecho)
   --info           seções, volume e cada instrumento (notas, volume sozinho, faixa de frequência),
                    e a conta: quanto tempo levou e o pico de memória
   --at N | M:SS    um compasso (9) ou um instante (0:42, 42s): as linhas que tocam ali (e o timbre que a seção muda)
@@ -216,7 +218,7 @@ function checkInGodot(tres, o) {
 function main(argv) {
   let file = null, text = null, out = null, loop = true, quiet = false, asJson = false;
   let ffmpegAt = null, godotAt = null, godotCheck = false, ouvir = false, wantStems = false, musescoreAt = null, musescoreCheck = false;
-  const want = { check: false, contact: null, info: false, at: null, diff: null, notes: false };
+  const want = { check: false, contact: null, info: false, at: null, diff: null, notes: false, bars: null };
   // o que a linha de comando não faria calada: os arquivos pedidos (um por vez), as opções com valor repetidas
   // (vale a última) e a palavra logo depois do --contact que não termina em .png (ela vira a música)
   const sources = [], given = new Map();
@@ -233,6 +235,13 @@ function main(argv) {
     else if (a === '--contact') {
       want.contact = argv[i + 1] && /\.png$/i.test(argv[i + 1]) ? argv[++i] : true;
       if (want.contact !== true) note('--contact', `--contact ${want.contact}`);
+    }
+    else if (a === '--bars') {
+      // só uns compassos na folha: --bars 9..16 (ou --bars 9, um só)
+      const v = argv[++i], mm = /^(\d+)(?:\.\.(\d+))?$/.exec(v || '');
+      if (!mm || +mm[1] < 1 || (mm[2] && +mm[2] < +mm[1])) { console.error(`ferret: --bars ${v || ''}: diga os compassos, do primeiro ao último: --bars 9..16 (ou --bars 9, um só)`); return 2; }
+      want.bars = [+mm[1], +(mm[2] || mm[1])];
+      note('--bars', `--bars ${v}`);
     }
     else if (a === '--info') want.info = true;
     else if (a === '--notes') want.notes = true;
@@ -273,6 +282,7 @@ function main(argv) {
     return 2;
   }
   if (!file) { console.error(HELP); return 2; }
+  if (want.bars && !want.contact) { console.error(`ferret: o --bars ${want.bars.join('..')} escolhe os compassos da folha: use junto com o --contact (--contact olhar.png --bars ${want.bars.join('..')})`); return 2; }
   const name = file === '-e' || file === '-' ? 'ferret' : path.basename(file).replace(/\.ferret$/i, '');
   const label = file === '-e' || file === '-' ? file : path.basename(file);
   const inspect = want.check || want.contact || want.info || want.at || want.diff || want.notes;
@@ -408,7 +418,8 @@ function main(argv) {
     if (blocks.length) console.log(blocks.join('\n\n'));
     if (want.contact) {
       const png = typeof want.contact === 'string' ? want.contact : `${name}.png`;
-      const img = F.sheet.draw(score, res, score.warnings.concat(more));
+      if (want.bars && want.bars[1] > score.bars.length) { console.error(`ferret: --bars ${want.bars.join('..')}: a música tem ${score.bars.length} compassos`); return 2; }
+      const img = F.sheet.draw(score, res, score.warnings.concat(more), want.bars ? { bars: want.bars } : {});
       fs.mkdirSync(path.dirname(path.resolve(png)), { recursive: true });
       fs.writeFileSync(png, encodePng(img));
       doc.contact = { png, w: img.w, h: img.h };

@@ -32,7 +32,9 @@
       try { fn(); } catch (e) { post({ type: 'erro', id, stage, error: { message: e.memoria ? e.message : `erro dentro do Ferret (${stage}): ${e.message}`, line: 0, col: 0 }, warnings: [] }); }
     }, 0);
 
-    function run(id, text, file, listen) {
+    let zoom = 1; // o zoom da folha na página (1: a largura de sempre)
+    function run(id, text, file, listen, z) {
+      if (z) zoom = z;
       latest = id;
       const t0 = performance.now();
       let score;
@@ -116,20 +118,30 @@
     // 3. o volume de cada um, os avisos do som e a folha (a mesma do --contact)
     function sheet(id) {
       if (id !== latest || !cur) return;
-      const t0 = performance.now();
       const { score, out } = cur;
       // (cada canal uma vez: o volume dele e onde ele soa; a folha e os avisos usam o que foi medido)
       F.render.measureStems(score, out);
       const warnings = score.warnings.concat(F.check.check(score, out));
-      const g = F.sheet.draw(score, out, warnings);
+      cur.warnings = warnings;
+      draw(id);
+      // o resto não precisa mais ficar: a memória das notas guarda o que vale guardar. A mistura (out.L, out.R) e
+      // a medida de cada um (out.analysis) ficam, para o zoom desenhar a folha de novo sem calcular o som
+      F.render.prune(cache);
+      out.stems = null;
+    }
+    function draw(id) {
+      const { score, out, warnings } = cur, t0 = performance.now();
+      const g = F.sheet.draw(score, out, warnings, { plotW: F.sheet.plotWidth(score, zoom) });
       post({
         type: 'folha', id, warnings: warnings.map(plain), stemLufs: out.stemLufs,
         sheet: { w: g.w, h: g.h, data: g.data }, layout: g.layout, seconds: (performance.now() - t0) / 1000,
       }, [g.data.buffer]);
-      // o resto não precisa mais ficar: a memória das notas guarda o que vale guardar
-      F.render.prune(cache);
-      out.L = out.R = out.stems = null;
-      out.analysis = null;
+    }
+    // o zoom mudou: a mesma folha, mais larga ou mais estreita (sem calcular o som de novo)
+    function rezoom(id, z) {
+      zoom = z;
+      if (!cur || cur.id !== id || !cur.warnings) return;
+      later(id, 'na folha', () => { if (cur && cur.id === id) draw(id); });
     }
 
     // mudo e solo: a mesma música sem os calados, com o mesmo ganho final (os outros não sobem de volume);
@@ -153,7 +165,8 @@
 
     function handle(m) {
       try {
-        if (m.type === 'run') run(m.id, m.text, m.file, m.listen);
+        if (m.type === 'run') run(m.id, m.text, m.file, m.listen, m.zoom);
+        else if (m.type === 'zoom') rezoom(m.id, m.zoom);
         else if (m.type === 'mudo') mute(m.id, m.listen);
         else if (m.type === 'musescoreSom') {
           museSounds.set(m.xml, { L: m.L, R: m.R });

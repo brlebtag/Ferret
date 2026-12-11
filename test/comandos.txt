@@ -10,6 +10,8 @@ compasso-at2: test/casos/compasso.ferret --at bar=2
 diff: test/casos/diff/depois.ferret --diff test/casos/diff/antes.ferret
 diff-igual: test/casos/diff/antes.ferret --diff test/casos/diff/antes.ferret
 uso-at: exemplos/floresta.ferret --at amanhã
+uso-bars: exemplos/floresta.ferret --bars 9..12
+uso-bars-ordem: exemplos/floresta.ferret --contact x.png --bars 12..9
 conversa-notas: test/casos/conversa.ferret --notes
 conversa-notas-json: test/casos/conversa.ferret --notes --json
 conversa-igual: test/casos/conversa.ferret --diff test/casos/diff/conversa_sem.ferret

@@ -97,3 +97,14 @@ As decisões do §6, pelas recomendações: o nome é `role=lead` (1), e ele val
 - **Ficou para você (a decisão 4):** o ambiente (a harpa ou o sino?) e a orquestra (a flauta ou a celesta?) continuam sem `role=lead`. Medido: com `role=lead` na harpa do ambiente, o sino cobre ela nos compassos 5 a 7 e no 12 (14 e 19 dB); com a celesta da orquestra, os violinos e as trompas cobrem ela nos compassos 1, 3 e 4 e no 10.
 - **Os testes:** `test/casos/erros/a_melodia_perde.ferret` (o aviso) e `test/casos/melodia_por_secao.ferret` (a melodia que passa da flauta ao oboé).
 - **O guia:** o capítulo 10 ganhou "A melodia na frente (role=lead)", com o exemplo da harpa; o 22, a regra dos 9 dB; a referência, a linha do `role=` e a melodia de uma seção; a skill e o README.
+
+### Etapa 2: o zoom da folha (0.53.0)
+
+A decisão 3, pela recomendação 4: a folha do `--contact` não muda de largura, nem na música longa. Ela fica para o `--bars`, e as referências dos testes ficaram iguais.
+
+- **Na página:** os botões **−** e **+**, à direita das abas (só com a Folha à vista), e Ctrl+roda do mouse em cima da folha: 100%, 150%, 200%, 300%, 400%, 600% e 800%. Cada passo desenha a folha de novo, mais larga, sem calcular o som: a conta guarda a mistura (o `out.L` e o `out.R`) e a medida de cada um, e solta o canal de cada instrumento, como antes. O texto fica do mesmo tamanho. Com Ctrl+roda, o ponto debaixo do mouse fica parado. O zoom fica guardado no navegador.
+- **A rolagem:** só a folha rola para o lado (um `.sheetScroll` em volta dela); as abas e os botões de mudo e solo ficam parados. Enquanto a música toca, a folha anda junto e deixa o compasso que toca à vista.
+- **A música longa:** na página, o 100% dá pelo menos 40 pontos a cada compasso (mais de 42 compassos), com rolagem.
+- **Na linha de comando:** `--contact trecho.png --bars 9..12` (ou `--bars 9`) desenha só aqueles compassos, na largura inteira: as notas, a bateria, as curvas, o espectrograma e o volume, cortados na janela. O cabeçalho diz "só os compassos 9 a 12". O `--bars` sem o `--contact`, ao contrário (`12..9`) ou depois do fim da música é erro, com o comando certo.
+- **Os testes:** `uso-bars` e `uso-bars-ordem` em `test/comandos.txt`. A folha de sempre saiu igual, byte a byte (o md5 de cada exemplo).
+- **O guia:** o capítulo 22 ganhou "Só uns compassos: `--bars`"; o 25 e a referência, o zoom; a ajuda da linha de comando, os atalhos (Ctrl+roda), a skill e o README.

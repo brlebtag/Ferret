@@ -194,6 +194,7 @@
     for (const b of els.tabs.querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
     els.studio.hidden = tab !== 'studio';
     els.sheetPane.hidden = tab !== 'sheet';
+    $('sheetZoom').hidden = tab !== 'sheet';
     if (api.tabChanged) api.tabChanged(tab);
     drawStudio();
   }

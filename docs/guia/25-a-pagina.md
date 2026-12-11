@@ -74,6 +74,7 @@ A aba **Folha** mostra a folha de conferência, a mesma do `--contact` do [capí
 - **Clicar numa nota** põe o cursor na linha e na coluna que a escreveu. Passar o mouse mostra o instrumento, a nota e a linha (e, num pattern, a linha do `play`).
 - **O cursor acende as notas.** Com o cursor numa linha do código, as notas que ela escreve (ou que o `play` dela toca) ganham um contorno branco, e a nota debaixo do cursor fica cheia de branco. Numa linha `section`, os compassos dela ficam marcados. A barra de baixo diz a linha, o instrumento e os compassos.
 - **Os números de linha** do código também conversam com a folha: as linhas com aviso ficam marcadas, e, enquanto a música toca, acendem as linhas que estão soando naquele instante.
+- **O zoom:** os botões **−** e **+**, à direita das abas (ou Ctrl+roda do mouse em cima da folha), alargam cada compasso, de 100% a 800%. O texto fica do mesmo tamanho; a folha rola para o lado, e enquanto a música toca ela anda junto, com o compasso que toca à vista. Numa música de mais de 42 compassos, o 100% já abre com 40 pontos por compasso, com rolagem. A folha é desenhada de novo, sem calcular o som.
 - **Mudo e solo**, em cima da folha: o **M** cala um instrumento, o **S** deixa só ele. Os outros continuam no mesmo volume (o ganho final é o da música inteira). É só para ouvir: o WAV baixado sai sempre inteiro, e nada muda no código.
 
 ## O estúdio

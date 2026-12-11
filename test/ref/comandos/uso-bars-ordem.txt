@@ -1,0 +1,2 @@
+# saída: 2
+ferret: --bars 12..9: diga os compassos, do primeiro ao último: --bars 9..16 (ou --bars 9, um só)

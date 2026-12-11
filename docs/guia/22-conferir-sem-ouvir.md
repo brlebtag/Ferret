@@ -338,7 +338,17 @@ De cima para baixo:
 - **O volume sem buracos:** a curva perto da meta. Uma intro mais calma fica abaixo dela (na floresta, a intro só tem a caixinha e o pad), mas não deve sumir.
 - **A legenda:** um instrumento muitos LUFS abaixo dos outros some. Na folha de um sino com `vol=-26`, a legenda mostra `sino (bell) -44 LUFS`, contra -19 do baixo, e os dois avisos aparecem embaixo, em vermelho.
 
-Na página, a aba **Folha** mostra a mesma imagem, e ela muda a cada mudança no código. Clicar num compasso toca dali em diante.
+### Só uns compassos: `--bars`
+
+Numa música longa, cada compasso fica estreito, e o acorde some do rótulo. Para olhar um trecho de perto, `--bars` desenha só aqueles compassos, na largura inteira:
+
+```text
+ferret floresta.ferret --contact trecho.png --bars 9..12
+```
+
+É a mesma folha, cortada nos compassos 9 a 12: as notas, a bateria, o espectrograma e o volume só ali (o cabeçalho diz "só os compassos 9 a 12"). Um compasso só também vale: `--bars 9`. O `--at 9` dá o trecho em texto, e o `--bars`, em imagem.
+
+Na página, a aba **Folha** mostra a mesma imagem, e ela muda a cada mudança no código. Clicar num compasso toca dali em diante. Os botões **−** e **+** (ou Ctrl+roda do mouse em cima da folha) mudam o zoom, e a folha mais larga rola para o lado, seguindo a música enquanto ela toca.
 
 ## Os comandos de conferir
 
@@ -486,7 +496,7 @@ Juntos, os comandos fazem um caminho:
 | comando | o que diz |
 |---|---|
 | `--check` | os avisos da escrita e os do som; a duração, o volume e o pico |
-| `--contact` (`--contact x.png`) | a folha: as seções, as notas, a bateria, o timbre que muda, o espectrograma, o volume, a legenda e os avisos |
+| `--contact` (`--contact x.png`) | a folha: as seções, as notas, a bateria, o timbre que muda, o espectrograma, o volume, a legenda e os avisos; com `--bars 9..12`, só aqueles compassos |
 | `--info` | as seções, cada instrumento com as notas, o volume sozinho e onde soa; a conta |
 | `--at 9`, `--at bar=9`, `--at 0:42`, `--at 42s` | as linhas que tocam num compasso, e o que soa num instante |
 | `--diff antes.ferret`, `--diff HEAD` | o que mudou, nas notas e no som |

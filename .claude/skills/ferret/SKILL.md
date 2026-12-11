@@ -18,6 +18,7 @@ node cli/ferret.js musica.ferret --check          # os avisos da escrita e do so
 node cli/ferret.js musica.ferret --contact        # a folha de conferência, musica.png: LEIA a imagem
 node cli/ferret.js musica.ferret --info           # duração, volume, cada seção e cada instrumento, e a memória da conta
 node cli/ferret.js musica.ferret --at 9           # o compasso 9: as linhas que tocam ali e quem soa mais
+node cli/ferret.js musica.ferret --contact trecho.png --bars 9..12   # a folha só desses compassos: o zoom do trecho (LEIA o PNG)
 node cli/ferret.js musica.ferret --diff antes.ferret   # o que mudou, em notas e em som
 node cli/ferret.js musica.ferret --diff HEAD      # o que mudou desde o último commit (o que o usuário fez)
 node cli/ferret.js musica.ferret --notes          # a conversa: o que o usuário apontou e respondeu
@@ -129,7 +130,7 @@ pattern tema step=1/8 lock                     o que ele já aprovou
 **Comece pelo `--notes`.** Ele separa o que é **para você** (as notas abertas e os pedidos respondidos) do que **espera o usuário**, e diz, para cada trecho, o volume de cada instrumento e as linhas que tocam ali.
 
 **Para resolver uma nota:**
-1. Leia o que toca ali (`--notes` já mostra; `--at 9` dá as notas).
+1. Leia o que toca ali (`--notes` já mostra; `--at 9` dá as notas; `--contact trecho.png --bars 9..12` dá a imagem do trecho).
 2. Mude o código, confira (`--check`, a folha) e veja com `--diff antes.ferret` que mudou o que devia.
 3. Marque a nota: `done="subi a harpa 3 dB e tirei o pad do 11"`, curto, dizendo o que mudou. **Não apague a nota:** quem apaga é o usuário, depois de ouvir. Se ele tirar o `done`, ela voltou para você.
 

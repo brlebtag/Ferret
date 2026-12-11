@@ -1218,6 +1218,8 @@ Seis comandos viram o som em texto e imagem. Servem para achar um problema antes
 
 De cima para baixo: as seções; os compassos com o acorde de cada um (um traço vermelho embaixo dos compassos que têm aviso); as notas de cada instrumento, na cor dele (piano roll; quanto mais forte a nota, mais viva a cor); a bateria (a altura do traço é a força); uma faixa para cada opção do timbre que muda numa seção (`cut=400>4000`) ou que balança (`cut=300~2400@1/8`, com a onda desenhada), com o valor ao longo da música, forte onde a seção escreve e cinza onde vale o do `inst`; uma faixa para cada instrumento com `duck=`, com o volume dele (de 0 a −24 dB) descendo a cada batida; uma faixa para cada instrumento com `chop=`, com o volume abrindo (em cima) e fechando (embaixo); o espectrograma (o grave embaixo, o agudo em cima, o forte em amarelo); a curva de volume com a meta tracejada; a legenda com o volume de cada instrumento sozinho e a faixa em que ele soa; e os avisos por extenso. O tracejado verde marca o começo do loop, e o branco, o fim da música (depois é a cauda).
 
+**`--bars 9..12`: só uns compassos.** Junto com o `--contact`, a folha desenha só os compassos 9 a 12, na largura inteira (`--bars 9`: um só). O cabeçalho diz "só os compassos 9 a 12". É o zoom do trecho: o `--at` dá o texto, e o `--bars`, a imagem. Sem o `--contact`, é erro.
+
 **`--info`: a música em números.** Duração, volume, o loop; cada seção com os compassos, os acordes e o volume; cada instrumento com a linha, quantas notas, da mais grave à mais aguda, o volume sozinho e onde ele soa (em Hz). Na linha de comando, ele diz também quanto a conta gastou: `a conta: 12,6 s, pico de memória 390 MB` (no `--json`, em `calc`). A página não diz, porque o navegador não conta a memória de verdade.
 
 **`--at`: um compasso ou um instante.** `--at 9` (ou `--at bar=9`) mostra o compasso 9: a seção, o acorde, o volume ali e de cada instrumento, e **as linhas do arquivo que tocam nele**, com as notas. Quando uma seção muda o timbre ali (`cut=400>4000`), ele diz de quanto a quanto a opção vai naquele compasso; quando ela balança (`cut=300~2400@1/8`), quantas voltas dá ali; o balanço escrito no `inst` vem numa lista à parte, "o balanço escrito no inst". `--at 0:42` (ou `--at 42s`) faz o mesmo para o compasso desse instante e diz o que soa naquele momento.
@@ -1357,7 +1359,7 @@ Com `sound=musescore`, o som daquela parte vem do MuseScore Studio, com os Muse 
 
 A página é o mesmo Ferret: o mesmo código dá o mesmo som, byte a byte. O que ela tem a mais é para ouvir, apontar e mexer com o mouse. Embaixo há duas abas: o **Estúdio** (mais abaixo) e a **Folha**.
 
-- **A folha de conferência, na aba Folha**, a mesma do `--contact`. Clicar num compasso toca dali em diante; arrastar por vários repete o trecho em volta, até parar. O Ctrl+Enter toca de novo do mesmo ponto (o botão **do começo** volta ao normal).
+- **A folha de conferência, na aba Folha**, a mesma do `--contact`. Os botões **−** e **+** à direita das abas (ou Ctrl+roda do mouse em cima da folha) mudam o zoom, de 100% a 800%: cada compasso mais largo, com o texto do mesmo tamanho, e a folha rola para o lado, seguindo a música enquanto toca. Numa música de mais de 42 compassos, o 100% já dá 40 pontos a cada compasso, com rolagem. Clicar num compasso toca dali em diante; arrastar por vários repete o trecho em volta, até parar. O Ctrl+Enter toca de novo do mesmo ponto (o botão **do começo** volta ao normal).
 - **Clicar numa nota** põe o cursor na linha e na coluna que a escreveu. Passar o mouse mostra o instrumento, a nota e a linha (e, num pattern, a linha do `play`).
 - **Os números de linha.** As linhas com aviso ficam marcadas; enquanto a música toca, acendem as linhas que estão soando naquele instante.
 - **Mudo e solo**, em cima da folha: **M** cala um instrumento, **S** deixa só ele. Os outros continuam no mesmo volume (o ganho final é o da música inteira). É só para ouvir: o WAV baixado sai sempre inteiro, e nada muda no código.
@@ -1500,6 +1502,7 @@ ferret musica.ferret -o godot/trilha.tres   a música do jogo, para o Godot 4
 ferret godot/trilha.tres --godot-check   o Godot abre a música; com --ouvir, toca e compara
 ferret musica.ferret --check         só confere: lê, calcula o som e mostra os avisos (não grava nada)
 ferret musica.ferret --contact       a folha de conferência, musica.png (e os avisos)
+ferret musica.ferret --contact x.png --bars 9..16   a folha só dos compassos 9 a 16
 ferret musica.ferret --info          a música em números
 ferret musica.ferret --at 9          o compasso 9: as linhas que tocam ali
 ferret musica.ferret --diff antes.ferret   o que mudou
@@ -1522,6 +1525,7 @@ ferret - < musica.ferret             lê da entrada padrão
 | `--musescore caminho` | onde está o MuseScore Studio 4 (ou a variável `FERRET_MUSESCORE`; sem elas, o do lugar de sempre), para o `--musescore-check` e para as partes com `sound=musescore`, cujo som fica em `musica.musescore/` |
 | `--check` | conferir sem gravar: os avisos da escrita e os do som |
 | `--contact` | a folha de conferência em PNG; `--contact folha.png` escolhe o nome (logo depois, terminando em `.png`) |
+| `--bars 9..12` | com o `--contact`: a folha só desses compassos, na largura inteira (`--bars 9`, um só) |
 | `--info` | seções, volume e cada instrumento |
 | `--at 9`, `--at 0:42` | um compasso ou um instante: as linhas que tocam ali |
 | `--diff antes.ferret` | o que mudou nas notas e no som; `--diff HEAD` compara com a versão do git |

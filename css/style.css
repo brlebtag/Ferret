@@ -180,6 +180,8 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
 .chip button.on.s { background: #f2cc60; border-color: #f2cc60; color: #1b1408; }
 .mix .note { color: var(--faint); font-size: 12px; align-self: center; margin-left: 4px; }
 .sheetEmpty { padding: 28px 18px; color: var(--faint); }
+/* a folha mais larga que a tela (o zoom, a música longa) rola para o lado sozinha; as abas e os botões ficam */
+.sheetScroll { overflow-x: auto; overflow-y: hidden; }
 .sheetWrap { position: relative; background: var(--sheet-bg); }
 #sheet { display: block; width: 100%; height: auto; cursor: pointer; }
 .sheetBox.stale #sheet { opacity: .45; }
@@ -191,6 +193,12 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
 /* as abas de baixo: o Estúdio e a Folha */
 .tabs { position: sticky; top: 0; left: 0; z-index: 5; display: flex; gap: 2px; height: 30px; align-items: flex-end; padding: 0 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
 .tabs button { border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; background: none; padding: 3px 14px; font-size: 13px; color: var(--dim); margin-bottom: -1px; }
+/* o zoom da folha, à direita das abas (só com a folha à vista) */
+.sheetZoom { order: 9; margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 4px; }
+.sheetZoom[hidden] { display: none; }
+.tabs .sheetZoom button { border: 1px solid var(--line); border-radius: 6px; margin: 0; padding: 0 9px; font: 600 13px/20px var(--mono); color: var(--text); }
+.tabs .sheetZoom button:disabled { opacity: .4; }
+.zoomVal { min-width: 5ch; text-align: center; font: 12px var(--mono); color: var(--dim); }
 .tabs button[aria-selected="true"] { background: var(--bg); border-color: var(--line); color: var(--text); font-weight: 600; }
 
 /* o estúdio (js/studio.js): a régua, o arranjo, os acordes e uma faixa por instrumento, alinhados pelos compassos */

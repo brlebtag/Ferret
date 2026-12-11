@@ -27,6 +27,7 @@
       { k: 'clique num compasso', d: 'toca dali', w: 'na folha' },
       { k: 'arrastar por vários compassos', d: 'repete o trecho, em volta', w: 'na folha' },
       { k: 'clique numa nota', d: 'leva à linha que escreveu a nota', w: 'na folha' },
+      { k: 'Ctrl+roda do mouse', d: 'muda o zoom da folha (os botões − e +, à direita das abas)', w: 'na folha' },
     ] },
     { title: 'No estúdio', items: [
       { k: 'arrastar uma seção', d: 'muda a ordem do arrange', w: 'no estúdio' },

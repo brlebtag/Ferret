@@ -32,14 +32,24 @@
     return out;
   }
 
+  // a largura do desenho das notas: 1688 pontos, ou 40 por compasso quando a música é longa (mais de 42 compassos),
+  // vezes o zoom da página
+  const PLOT_W = 1688, MIN_BAR = 40;
+  const plotWidth = (score, zoom = 1) => Math.round(Math.max(PLOT_W, score.bars.length * MIN_BAR) * zoom);
+
   // score: a partitura (F.lang.parse); out: o som (F.render.render com stems); warnings: os avisos (opcional)
-  function draw(score, out, warnings = []) {
+  // opts.plotW: a largura do desenho (o zoom da página); opts.bars: [9, 16], só esses compassos (o --bars)
+  function draw(score, out, warnings = [], opts = {}) {
     const { song, insts, events, bars, sections } = score;
     const an = A.analyze(score, out);
     const secPerWn = 240 / song.tempo;
     const totalSec = out.L.length / out.sr;
-    const W = 1800, left = 92, right = 20, plotW = W - left - right;
-    const x = (sec) => left + sec / totalSec * plotW;
+    const left = 92, right = 20, plotW = opts.plotW || PLOT_W, W = left + plotW + right;
+    // a janela de tempo desenhada: a música inteira, ou só os compassos do opts.bars (o que sai dela é cortado)
+    const win = opts.bars ? barWindow(score, opts.bars, secPerWn) : null;
+    const t0 = win ? win[0] : 0, span = win ? win[1] - win[0] : totalSec;
+    const x = win ? (sec) => left + Math.max(0, Math.min(1, (sec - t0) / span)) * plotW : (sec) => left + (sec - t0) / span * plotW;
+    const inWin = (a, b) => !win || (b > win[0] + 1e-9 && a < win[1] - 1e-9);
     const S = 2; // tamanho da fonte
 
     const pitched = events.filter((e) => e.midi !== null);
@@ -96,12 +106,12 @@
     let row = [], rowW = 0;
     for (const it of legend) {
       const w = 22 + Raster.textWidth(it.label, S) + 36;
-      if (rowW + w > plotW && row.length) { legendRows.push(row); row = []; rowW = 0; }
+      if (rowW + w > PLOT_W && row.length) { legendRows.push(row); row = []; rowW = 0; }
       row.push(it); rowW += w;
     }
     if (row.length) legendRows.push(row);
     const warnLines = [];
-    for (const w of warnings) wrap(`! ${w.message}`, W - left - right, S).forEach((l, i) => warnLines.push({ text: i ? `  ${l}` : l }));
+    for (const w of warnings) wrap(`! ${w.message}`, PLOT_W, S).forEach((l, i) => warnLines.push({ text: i ? `  ${l}` : l }));
     Y.warn = Y.legend + legendRows.length * 26 + 14;
     const H = Y.warn + (warnLines.length ? warnLines.length * 22 + 14 : 0) + 6;
 
@@ -114,11 +124,13 @@
     g.text(`${score.file}  ·  ${song.tempo} bpm${sections.some((x) => x.tempo && (x.tempo[0] !== song.tempo || x.tempo[1] !== song.tempo)) ? ' (e o das seções)' : ''}  ·  ${song.key.name}  ·  ${song.meter.join('/')}${sections.some((x) => x.meter) ? ' (e o das seções)' : ''}  ·  ${bars.length} compassos  ·  ${fmt(out.songSec)} s + ${fmt(out.tailSec)} s de cauda`, left, 18, TEXT, S);
     let sub = `volume ${fmt(m.lufs)} LUFS (meta ${song.target})  ·  pico ${fmt(m.peak)} dBFS  ·  limitador ${fmt(m.limiterDb)} dB  ·  seed ${song.seed}`;
     if (out.loop) sub += `  ·  loop ${fmt(out.loop.loopSec)} s, ${out.loop.seam.ok ? 'sem estalo' : 'PODE ESTALAR'}`;
+    if (win) sub += `  ·  só os compassos ${opts.bars[0]} a ${opts.bars[1]}`;
     g.text(sub, left, 40, DIM, S);
 
     // seções
     // (o compasso da seção, quando muda: b 7/8; e o rubato e a fermata dela)
     sections.forEach((s, i) => {
+      if (!inWin(s.start * secPerWn, F.lang.secEnd(score, s) * secPerWn)) return;
       const a = x(s.start * secPerWn), b = x(F.lang.secEnd(score, s) * secPerWn);
       const m = s.meter || song.meter, pm = i ? sections[i - 1].meter || song.meter : song.meter;
       const tag = (m[0] !== pm[0] || m[1] !== pm[1] ? ` ${m.join('/')}${s.beats ? ` (${s.beats.join('+')})` : ''}` : '') + (s.rubato ? ' rubato' : '') + (s.fermata ? ' fermata' : '');
@@ -129,17 +141,17 @@
     g.text('comp.', 8, Y.bar, FAINT, S);
 
     // compassos e acordes: o rótulo de cada um, se couber; senão, a cada tantos
-    const barW = plotW * (score.tempoMap ? Math.min(...bars.map((b) => b.len)) : score.barWn) * secPerWn / totalSec;
+    const barW = plotW * (score.tempoMap ? Math.min(...bars.map((b) => b.len)) : score.barWn) * secPerWn / span;
     const widest = bars.reduce((mx, b, i) => Math.max(mx, Raster.textWidth(`${i + 1} ${b.chord}`, S)), 0) + 10;
     const every = barW >= widest ? 1 : [2, 4, 8, 16, 32].find((k) => barW * k >= Raster.textWidth(String(bars.length), S) + 10) || 64;
     bars.forEach((b, i) => {
-      if (i % every) return;
+      if (i % every || !inWin(b.start * secPerWn, (b.start + (b.len || score.barWn)) * secPerWn)) return;
       const a = x(b.start * secPerWn);
       g.text(every === 1 ? `${i + 1} ${b.chord}` : String(i + 1), a + 4, Y.bar, '#cfcac2', S);
     });
     // os compassos com aviso: um traço vermelho embaixo do rótulo
     for (const w of warnings) {
-      if (!w.bars) continue;
+      if (!w.bars || !bars[w.bars[0] - 1]) continue;
       const a = x(bars[w.bars[0] - 1].start * secPerWn);
       const lastB = bars[Math.min(bars.length, w.bars[1]) - 1];
       const b = x((lastB.start + (lastB.len || score.barWn)) * secPerWn);
@@ -160,25 +172,28 @@
     // as linhas dos compassos (as das seções mais claras)
     const secStarts = new Set(sections.map((s) => s.start.toFixed(6)));
     bars.forEach((b) => {
+      if (win && (b.start * secPerWn < win[0] - 1e-9 || b.start * secPerWn > win[1] + 1e-9)) return;
       g.rect(Math.round(x(b.start * secPerWn)), Y.roll, 1, Y.drum + drumNames.length * 22 - Y.roll, secStarts.has(b.start.toFixed(6)) ? '#6b7080' : '#343846');
     });
     // as notas (as da melodia, role=lead, por cima das outras)
     const leads = new Set(score.roles ? score.roles.insts.concat(...Object.values(score.roles.bySection)) : []);
     for (const e of leads.size ? [...pitched].sort((p, q) => leads.has(p.inst) - leads.has(q.inst)) : pitched) {
+      if (!inWin(e.t * secPerWn, (e.t + e.dur) * secPerWn)) continue;
       const a = x(e.t * secPerWn), w = Math.max(2, x((e.t + e.dur) * secPerWn) - a - 1);
       // (a melodia, role=lead, ganha um contorno claro em volta: se acha de longe)
       if (leads.has(e.inst)) g.rect(a - 1, yOf(e.midi), w + 2, Math.max(2, rowH - 2) + 2, '#f4efe6', 0.85);
       if (!e.path) { g.rect(a, yOf(e.midi) + 1, w, Math.max(2, rowH - 2), colorOf[e.inst], 0.35 + 0.65 * Math.min(1, e.vel)); continue; }
       // a nota que se curva (3b>3): um pedaço a cada dois pontos, na altura de cada momento
-      const dSec = e.dur * secPerWn, curve = F.lang.bendCurve(e, dSec);
-      for (let p = 0; p < w; p += 2) g.rect(a + p, yOf(e.midi + curve(p / w * dSec)) + 1, Math.min(2, w - p), Math.max(2, rowH - 2), colorOf[e.inst], 0.35 + 0.65 * Math.min(1, e.vel));
+      // (na janela, a nota cortada no começo continua a curva de onde ela está)
+      const dSec = e.dur * secPerWn, curve = F.lang.bendCurve(e, dSec), skip = win ? Math.max(0, t0 - e.t * secPerWn) : 0;
+      for (let p = 0; p < w; p += 2) g.rect(a + p, yOf(e.midi + curve(skip + p / w * (dSec - skip))) + 1, Math.min(2, w - p), Math.max(2, rowH - 2), colorOf[e.inst], 0.35 + 0.65 * Math.min(1, e.vel));
     }
     // a bateria: uma faixa por instrumento, a altura é a força
     drumNames.forEach((n, i) => {
       const y0 = Y.drum + i * 22;
       g.rect(left, y0, plotW, 20, LANE);
       g.text(n, 8, y0 + 10, FAINT, S);
-      for (const e of events) if (e.inst === n) {
+      for (const e of events) if (e.inst === n && inWin(e.t * secPerWn, e.t * secPerWn + 1e-6)) {
         const hgt = Math.max(3, 18 * Math.min(1, e.vel));
         g.rect(x(e.t * secPerWn), y0 + 19 - hgt, 3, hgt, colorOf[n]);
       }
@@ -197,7 +212,7 @@
       const yv = (v) => y0 + 17 - (hi > lo ? (tr(v) - lo) / (hi - lo) : 0.5) * 14;
       const mix = F.lang.MIX_KEYS.includes(k) ? F.render.mixCurve(score, n, k, base ?? ({ reverb: 0.2, 'echo.mix': 0.3 }[k] ?? 0), secPerWn) : null;
       for (let px = 0; px < plotW; px += wave ? 1 : 2) {
-        const tw = (px / plotW) * totalSec / secPerWn;
+        const tw = (t0 + (px / plotW) * span) / secPerWn;
         const a = list.find((q) => tw >= q.t0 - 1e-9 && tw < q.t1 - 1e-9);
         const v = mix ? mix(tw) : a ? F.lang.autoValue(a, (tw - a.t0) / (a.t1 - a.t0)) : base;
         if (v === undefined || tw > score.totalWn + 1e-9) continue;
@@ -208,7 +223,7 @@
         const fv = k === 'dyn' ? F.lang.dynName : fmtN;
         const lab = `${grp || n} ${a.lfo ? `${a.lfo.text}${a.lfo.shape !== 'sine' ? ` ${a.lfo.shape}` : ''}` : a.a === a.b ? fv(a.a) : `${fv(a.a)}>${fv(a.b)}`}`;
         // o mesmo balanço seguido (o do inst, seção após seção) leva o nome uma vez só
-        if (!(prev && prev.lab === lab && Math.abs(prev.t1 - a.t0) < 1e-9)) {
+        if (!(prev && prev.lab === lab && Math.abs(prev.t1 - a.t0) < 1e-9) && inWin(a.t0 * secPerWn, a.t1 * secPerWn)) {
           // o nome leva o fundo da faixa, para não ficar por cima da linha (nem da onda)
           g.rect(Math.round(x(a.t0 * secPerWn)) + 2, y0 + 3, Raster.textWidth(lab, S) + 4, 14, LANE);
           g.text(lab, Math.round(x(a.t0 * secPerWn)) + 4, y0 + 10, TEXT, S);
@@ -223,7 +238,7 @@
       if (!dk) return;
       // 0 dB em cima, −24 dB embaixo
       for (let px = 0; px < plotW; px++) {
-        const ts = (px / plotW) * totalSec;
+        const ts = t0 + (px / plotW) * span;
         if (ts > score.totalWn * secPerWn + 1e-9) break;
         const db = Math.max(-24, 20 * Math.log10(Math.max(1e-6, dk(ts * F.render.SR))));
         g.rect(left + px, Math.round(y0 + 2 - (db / 24) * 15), 1, 2, colorOf[n]);
@@ -235,12 +250,12 @@
       g.rect(left, y0, plotW, 20, LANE);
       g.text('chop', 8, y0 + 10, colorOf[n], S);
       // aberto em cima, fechado embaixo; um ponto por pixel, pegando o mais aberto (um passo curto não some)
-      const songEnd = score.totalWn * secPerWn, spp = totalSec / plotW;
+      const songEnd = score.totalWn * secPerWn, spp = span / plotW;
       for (let px = 0; px < plotW; px++) {
-        const t0 = px * spp;
-        if (t0 > songEnd + 1e-9) break;
+        const tp = t0 + px * spp;
+        if (tp > songEnd + 1e-9) break;
         let gmax = 0, gmin = 1;
-        for (let k = 0; k < 4; k++) { const gg = ch(Math.round((t0 + (k + 0.5) * spp / 4) * F.render.SR)); gmax = Math.max(gmax, gg); gmin = Math.min(gmin, gg); }
+        for (let k = 0; k < 4; k++) { const gg = ch(Math.round((tp + (k + 0.5) * spp / 4) * F.render.SR)); gmax = Math.max(gmax, gg); gmin = Math.min(gmin, gg); }
         const y1 = Math.round(y0 + 17 - gmax * 14), y2 = Math.round(y0 + 17 - gmin * 14);
         g.rect(left + px, y1, 1, Math.max(2, y2 - y1 + 2), colorOf[n]);
       }
@@ -249,15 +264,17 @@
     });
     // o começo do loop e o fim da música (o resto é cauda)
     const dashed = (px, color, w) => { for (let y = Y.sec; y < Y.loud + LH; y += 8) g.rect(px, y, w, 4, color); };
-    if (score.loopStart !== null) {
+    const seen = (sec) => !win || (sec >= win[0] - 1e-9 && sec <= win[1] + 1e-9);
+    if (score.loopStart !== null && seen(score.loopStart * secPerWn)) {
       const lx = Math.round(x(score.loopStart * secPerWn));
       dashed(lx, '#7ee787', 2);
       g.text('loop', lx + 6, Y.roll + 12, '#7ee787', S);
     }
-    dashed(Math.round(x(score.totalWn * secPerWn)), TEXT, 1);
+    if (seen(score.totalWn * secPerWn)) dashed(Math.round(x(score.totalWn * secPerWn)), TEXT, 1);
 
     // o espectrograma (frequência em oitavas)
-    const sp = A.spectrogram(out.L, out.R, out.sr, plotW, SH);
+    const i0 = Math.round(t0 * out.sr), i1 = win ? Math.min(out.L.length, Math.round(win[1] * out.sr)) : out.L.length;
+    const sp = win ? A.spectrogram(out.L.subarray(i0, i1), out.R.subarray(i0, i1), out.sr, plotW, SH) : A.spectrogram(out.L, out.R, out.sr, plotW, SH);
     const img = new Uint8ClampedArray(plotW * SH * 4);
     for (let i = 0; i < plotW * SH; i++) {
       const c = colormap((sp.data[i] - (sp.max - 85)) / 85);
@@ -281,7 +298,7 @@
     }
     g.text('LUFS', 8, Y.loud + 10, FAINT, S);
     for (let xx = left; xx < left + plotW; xx += 10) g.rect(xx, Math.round(ly(song.target)), 5, 1, WARN);
-    g.path(m.momentary.map((v, i) => [x(m.times[i]), ly(v)]), '#6ec6ff', 2);
+    g.path(m.momentary.map((v, i) => [m.times[i], v]).filter(([t], i, a) => seen(t) || (a[i + 1] && seen(a[i + 1][0])) || (a[i - 1] && seen(a[i - 1][0]))).map(([t, v]) => [x(t), ly(v)]), '#6ec6ff', 2);
 
     // a legenda: cor, nome, tipo, volume sozinho e onde soa
     legendRows.forEach((r, ri) => {
@@ -297,11 +314,17 @@
     warnLines.forEach((l, i) => g.text(l.text, left, Y.warn + i * 22, WARN, S));
     // onde ficou cada coisa, para a página saber o que foi clicado (não muda os pixels)
     g.layout = {
-      W, H, left, plotW, totalSec, secPerWn, Y: Object.assign({}, Y), lo, hi, rowH, laneH: 22, drumNames, autoKeys, duckNames, chopNames,
+      W, H, left, plotW, totalSec, t0, span, secPerWn, Y: Object.assign({}, Y), lo, hi, rowH, laneH: 22, drumNames, autoKeys, duckNames, chopNames,
       rollBottom: Y.drum + drumNames.length * 22, loudBottom: Y.loud + LH, colors: colorOf,
     };
     return g;
   }
 
-  F.sheet = { draw, colormap, wrap, COLORS };
+  // os compassos a..b (contando de 1) em segundos: [começo, fim]
+  function barWindow(score, [a, b], secPerWn) {
+    const bs = score.bars, last = bs[b - 1];
+    return [bs[a - 1].start * secPerWn, (last.start + (last.len || score.barWn)) * secPerWn];
+  }
+
+  F.sheet = { draw, colormap, wrap, COLORS, PLOT_W, MIN_BAR, plotWidth };
 })(globalThis.Ferret = globalThis.Ferret || {});
