@@ -181,6 +181,8 @@ As opções das máquinas:
 
 **As cordas beliscadas e a guitarra:** `guitar` (a guitarra elétrica, com o amplificador: `drive=`), `nylon` e `steel` (o violão de náilon e o de aço), `cavaco`, `banjo`, `mandolin` (o bandolim), `sitar` (com a ponte que zumbe: `buzz=`), `koto`, `oud` e `kalimba`, com `decay=` e `bright=`. O fim da nota escrita abafa a corda, e `art=mute` é o abafado com a palma. Veja [as cordas beliscadas e a guitarra](#as-cordas-beliscadas-e-a-guitarra).
 
+**Os teclados:** `piano` (o piano acústico, com o pedal: `pedal=`), `harpsichord` (o cravo), `clavinet` (o clavinete), `marimba`, `vibraphone` (o vibrafone, com o motor: `motor=`), `xylophone` (o xilofone), `gamelan` (o metalofone do gamelão) e `gong` (o gongo), com `decay=` e `bright=`. Veja [os teclados](#os-teclados).
+
 **A bateria** (toca só em `pattern`, com `x` e `X`):
 
 | tipo | o som | opções (padrão) |
@@ -215,6 +217,7 @@ Cada timbre tem uma faixa em que soa bem; uma nota fora dela dá aviso (veja [os
 | as cordas da orquestra | a do instrumento de verdade: `violin` G3 a E7, `viola` C3 a E6, `cello` C2 a A5, `contrabass` E1 a G4 (o naipe, a mesma) |
 | os sopros e a percussão da orquestra, a harpa | a do instrumento de verdade (veja [os sopros](#os-sopros-da-orquestra) e [a percussão](#a-percussão-da-orquestra-e-a-harpa)) |
 | as cordas beliscadas e a guitarra | a do instrumento de verdade: `guitar` E2 a D6, `nylon` e `steel` E2 a B5, `cavaco` D4 a A6, `banjo` C3 a E6, `mandolin` G3 a G6, `sitar` C3 a C6, `koto` G3 a F6, `oud` E2 a F5, `kalimba` C4 a E6 |
+| os teclados | a do instrumento de verdade: `piano` A0 a C8, `harpsichord` e `clavinet` F1 a F6, `marimba` A2 a C7, `vibraphone` F3 a F6, `xylophone` F4 a C8, `gamelan` G3 a E6, `gong` C2 a C5 |
 
 ## chords: os acordes
 
@@ -784,6 +787,33 @@ A corda é a do `pluck` (o dedo, onde a corda é tocada, o tempo de queda), com 
 - **`chord power`** é o acorde de quinta ([os geradores](#section-um-trecho-da-música)). Com a guitarra pesada, ele soa cheio sem embolar: a terça, distorcida, bate com a fundamental.
 - **A nota que se curva** (`3b>3`) vale em todas, menos na kalimba: a guitarra e o koto puxam a corda, o oud e o sitar deslizam.
 - **No MIDI e na partitura**, cada uma é o instrumento de verdade: a guitarra, o violão, o banjo, o sitar, o koto e a kalimba do General MIDI. Os Muse Sounds têm a guitarra e os violões; os outros tocam com o som básico do MuseScore.
+
+### Os teclados
+
+```text
+inst esquerda piano pedal=1        # o pedal inteiro: a corda soa até sumir
+inst direita  piano pedal=0.5      # o meio pedal
+inst clav     clavinet             # o teclado do funk (art=mute: o abafado)
+inst vibra    vibraphone motor=6   # o motor mais rápido; motor=0 desliga
+inst gamelao  gamelan              # o bronze, as duas barras que batem
+```
+
+| tipo | o instrumento | o que tem de seu | `decay=` |
+|---|---|---|---|
+| `piano` | o piano acústico | a corda dura (os parciais um pouco acima da série), duas ou três cordas por nota, o martelo e o pedal (`pedal=`) | `12` (no dó 4) |
+| `harpsichord` | o cravo | a pena belisca duas cordas; brilhante | `3` |
+| `clavinet` | o clavinete, o teclado do funk | a corda batida perto do captador: curto e anasalado | `1.5` |
+| `marimba` | a marimba | a barra de madeira (afinada em 1, 4 e 10) e a baqueta macia | `1.1` |
+| `vibraphone` | o vibrafone | a barra de alumínio, longa, com o motor (`motor=4.5`) | `4.5` |
+| `xylophone` | o xilofone | a barra afinada em 1 e 3, a baqueta dura, curto | `0.7` |
+| `gamelan` | o metalofone do gamelão (o gangsa, o saron) | o bronze; duas barras por nota, 5 Hz uma da outra, que batem (o ombak) | `3.5` |
+| `gong` | o gongo | o grave longo, que bate devagar | `7` |
+
+- **O piano:** a nota forte acende os agudos (o martelo duro), e o `bright=` muda o martelo. O fim da nota abafa a corda (o abafador), menos nas teclas de cima, que não têm abafador. **`pedal=`** vai de `0` (sem pedal) a `1` (a corda soa até sumir); `0.5` é o meio pedal. Numa seção, `piano : pedal=0` tira o pedal ali. O `decay=` é o tempo que a corda soa, sem o abafador, no dó 4; no grave, mais. A nota de 1 s custa uns 14 ms de conta; com o pedal, uns 34 (a corda soa mais).
+- **`motor=`** (no vibrafone) é o motor, em voltas por segundo: os discos abrem e fecham os tubos, e o volume ondula. `0` desliga; o de partida é `4.5`.
+- **O cravo e o clavinete** são cordas beliscadas: o fim da nota abafa a corda, e `art=mute` abafa logo (o clavinete do funk). As barras (a marimba, o vibrafone, o xilofone, o gamelão, o gongo) soam até sumir, como a celesta; `art=staccato` abafa a barra no fim da nota.
+- **A nota que se curva** (`3b>3`) não vale nos teclados: o Ferret avisa e toca a primeira.
+- **No MIDI e na partitura,** cada um é o instrumento de verdade: o piano, o cravo, a marimba, o vibrafone e o xilofone dos Muse Sounds; o clavinete, o gamelão (na pauta do vibrafone) e o gongo (na pauta dos sinos), com o som básico do MuseScore. O pelog e o slendro, as escalas do gamelão, ficam para a etapa das notas entre as notas.
 
 ## group: o acorde repartido
 

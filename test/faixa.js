@@ -41,18 +41,18 @@ function peak(x, f) {
   for (let c = -60; c <= 60; c++) { const m = mag(f * Math.pow(2, c / 1200)); if (m > bm) { bm = m; best = c; } }
   return { f: f * Math.pow(2, best / 1200) };
 }
-const PEAK = new Set(['timpani', 'glockenspiel']);
+const PEAK = new Set(['timpani', 'glockenspiel', 'gamelan', 'gong']);
 const median = (xs) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const name = (m) => F.theory.noteName(F.theory.parseKey('C'), m);
 
 const only = process.argv[2];
 const problems = [];
-for (const type of [...Object.keys(F.lang.ORCH), ...Object.keys(F.lang.PERC).filter((t) => F.lang.RANGE[t]), ...F.lang.PLUCKED]) {
+for (const type of [...Object.keys(F.lang.ORCH), ...Object.keys(F.lang.PERC).filter((t) => F.lang.RANGE[t]), ...F.lang.PLUCKED, ...F.lang.KEYBOARDS]) {
   if (only && type !== only) continue;
   const [lo, hi] = F.lang.RANGE[type];
   const fam = F.lang.ORCH[type] ? F.lang.ORCH[type].family : 'perc';
   // (as cordas beliscadas também com o abafado: art=mute)
-  for (const art of fam === 'bowed' ? [undefined, 'pizz'] : fam === 'brass' || (F.lang.PLUCKED.includes(type) && type !== 'kalimba') ? [undefined, 'mute'] : [undefined]) {
+  for (const art of fam === 'bowed' ? [undefined, 'pizz'] : fam === 'brass' || (F.lang.PLUCKED.includes(type) && type !== 'kalimba') || type === 'clavinet' ? [undefined, 'mute'] : [undefined]) {
     const rows = [];
     for (let m = lo; m <= hi; m += 2) {
       // a nota batida ou beliscada (o pizz, a percussão): a altura e o volume do começo dela

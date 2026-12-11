@@ -1,0 +1,8 @@
+# espera: e_pedal_valor.ferret:3:14 erro: pedal=2: o pedal do piano vai de 0
+song tempo=100
+inst p piano pedal=2
+pattern a step=1/4
+  p : 1 3 5 8
+section s bars=1
+  play a
+arrange s

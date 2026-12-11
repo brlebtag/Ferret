@@ -49,6 +49,10 @@
   SPEC.guitar.drive = [0, 10, 0.1, 0, ''];
   SPEC.sitar.buzz = [0, 1, 0.05, 0.5, ''];
   SPEC.kalimba = { decay: [0.2, 8, 0.1, 1.8, 's'], bright: [0, 1, 0.05, 0.5, ''] };
+  // os teclados (o cravo e o clavinete já vieram com as cordas beliscadas)
+  SPEC.piano = { decay: [1, 30, 0.5, 12, 's'], bright: [0, 1, 0.05, 0.5, ''], pedal: [0, 1, 0.05, 0, ''] };
+  for (const [t, d] of [['marimba', 1.1], ['xylophone', 0.7], ['vibraphone', 4.5], ['gamelan', 3.5], ['gong', 7]]) SPEC[t] = { decay: [0.2, 12, 0.1, d, 's'], bright: [0, 1, 0.05, 0.5, ''] };
+  SPEC.vibraphone.motor = [0, 12, 0.1, 4.5, 'Hz'];
   // a percussão do mundo: a nota da pele (o toque X), o tempo que ela soa e o brilho do toque
   for (const [t, tu, dc] of [['surdo', [40, 90, 1, 58], [0.2, 3, 0.05, 1.1]], ['zabumba', [50, 120, 1, 78], [0.1, 1.5, 0.05, 0.5]],
     ['alfaia', [50, 140, 1, 88], [0.1, 2, 0.05, 0.6]], ['tamborim', [400, 1000, 5, 620], [0.05, 0.5, 0.01, 0.16]],
@@ -109,6 +113,8 @@
     harp: { bright: 'o dedo: de 0 (macio, escuro) a 1 (a unha, brilhante)', decay: 'quanto tempo a corda soa (no grave, mais)' },
     triangle: { tone: 'o brilho: de 0 (mais redondo) a 1 (mais agudo)' },
     guitar: { drive: 'o amplificador: 0 é a guitarra limpa, 3 já suja (o blues, o rock de garagem), 8 é o metal. O acorde distorce junto', bright: 'a palheta: de 0 (o dedo, escuro) a 1 (a palheta dura, brilhante)' },
+    piano: { pedal: 'o pedal: 0 é sem pedal (o fim da nota abafa a corda), 1 é a corda que soa até sumir, 0.5 o meio pedal', decay: 'quanto tempo a corda soa no dó 4, sem o abafador (no grave, mais)', bright: 'o martelo: de 0 (macio) a 1 (duro); a força da nota também acende os agudos' },
+    vibraphone: { motor: 'o motor: as voltas por segundo dos discos que abrem e fecham os tubos (o volume ondula); 0 desliga' },
     sitar: { buzz: 'a ponte que zumbe: de 0 (sem ponte, uma corda lisa) a 1 (zumbe muito). O zumbido muda de cor enquanto a nota cai' } };
   for (const t of ['nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'koto', 'oud']) TIP_OF[t] = Object.assign({ bright: 'o dedo ou a palheta: de 0 (macio, escuro) a 1 (brilhante)', decay: 'quanto tempo a corda soa (no grave, mais); o fim da nota escrita abafa a corda' }, TIP_OF[t]);
   for (const t of F.lang.SKIN_TYPES) {
@@ -135,7 +141,9 @@
     bongo: 'os dois tamborzinhos de Cuba', cajon: 'a caixa de madeira do flamenco', djembe: 'o tambor da África do Oeste',
     tabla: 'os tambores da Índia', darbuka: 'o tambor do mundo árabe', bodhran: 'o tambor da Irlanda', taiko: 'o tambor grande do Japão',
     guitar: 'guitarra elétrica, com o amplificador', nylon: 'violão de náilon', steel: 'violão de aço', cavaco: 'cavaquinho', banjo: 'banjo',
-    mandolin: 'bandolim', sitar: 'sitar, a corda que zumbe', koto: 'koto, a harpa deitada do Japão', oud: 'oud, o alaúde árabe', kalimba: 'kalimba, as linguetas de metal' };
+    mandolin: 'bandolim', sitar: 'sitar, a corda que zumbe', koto: 'koto, a harpa deitada do Japão', oud: 'oud, o alaúde árabe', kalimba: 'kalimba, as linguetas de metal',
+    piano: 'piano acústico', harpsichord: 'cravo', clavinet: 'clavinete, o teclado do funk', marimba: 'marimba', vibraphone: 'vibrafone, com o motor',
+    xylophone: 'xilofone', gamelan: 'metalofone do gamelão', gong: 'gongo' };
   const KEYS = 'C C# D Eb E F F# G Ab A Bb B Cm C#m Dm Ebm Em Fm F#m Gm G#m Am Bbm Bm'.split(' ');
   // os modos (mode=): a escala do tom
   const MODE_CHOICES = ['dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian', 'harmonic', 'melodic'];

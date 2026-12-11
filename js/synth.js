@@ -49,7 +49,9 @@
     surdo: 3.1, zabumba: 3.46, alfaia: 3.33, tamborim: 3.34, pandeiro: 3.5, cuica: 2.53, agogo: 3.13, conga: 3.46, bongo: 3.27, 
     cajon: 3.36, djembe: 3.3, tabla: 3.08, darbuka: 3.32, bodhran: 3.46, taiko: 2.75,
     // as cordas beliscadas e a guitarra (a mesma frase do timbres.ferret)
-    guitar: 0.97, nylon: 1.366, steel: 1.366, cavaco: 1.379, banjo: 1.377, mandolin: 1.379, sitar: 1.366, koto: 1.368, oud: 1.372, kalimba: 1.26 };
+    guitar: 0.97, nylon: 1.366, steel: 1.366, cavaco: 1.379, banjo: 1.377, mandolin: 1.379, sitar: 1.366, koto: 1.368, oud: 1.372, kalimba: 1.26,
+    // os teclados (etapa 8)
+    piano: 1.379, harpsichord: 1.374, clavinet: 1.377, marimba: 1.352, xylophone: 1.374, vibraphone: 1.017, gamelan: 1.132, gong: 1.172 };
 
   // shape: o drive= e o crush= da nota que está tocando (null: o som passa como está)
   let shape = null;
@@ -892,6 +894,14 @@
     celesta: { ref: 440, decay: 1.4, parts: [[1, 1, 1], [2, 0.08, 0.5], [3.98, 0.12, 0.25], [10.2, 0.03, 0.08]], click: [2500, 0.003, 0.12] },
     glockenspiel: { ref: 880, decay: 2.6, parts: [[1, 1, 1], [2.76, 0.22, 0.45], [5.4, 0.12, 0.25], [8.93, 0.05, 0.12]], click: [9000, 0.002, 0.35] },
     // a kalimba: a lingueta de metal presa numa ponta (o parcial de cima, uns 6× a nota) sobre a caixa de madeira
+    // os teclados de barra (o plano todos-os-estilos, etapa 8): a marimba (a barra de madeira afinada em 1, 4 e 10,
+    // o tubo embaixo, a baqueta macia), o xilofone (afinado em 1 e 3, a baqueta dura, curto), o vibrafone (o alumínio,
+    // longo, com o motor), o metalofone do gamelão (o bronze, com as duas barras que batem) e o gongo (o grave longo)
+    marimba: { ref: 440, decay: 1.1, parts: [[1, 1, 1], [3.99, 0.22, 0.3], [9.9, 0.04, 0.1]], click: [1400, 0.004, 0.25] },
+    xylophone: { ref: 880, decay: 0.7, parts: [[1, 1, 1], [3.0, 0.45, 0.45], [6.1, 0.12, 0.2]], click: [7000, 0.002, 0.4] },
+    vibraphone: { ref: 440, decay: 4.5, parts: [[1, 1, 1], [4.0, 0.18, 0.3], [10.0, 0.05, 0.12]], click: [3500, 0.002, 0.12], motor: true },
+    gamelan: { ref: 523, decay: 3.5, parts: [[1, 1, 1], [2.74, 0.3, 0.4], [5.6, 0.12, 0.2]], click: [4000, 0.002, 0.35], beat: 5 },
+    gong: { ref: 110, decay: 7, parts: [[1, 1, 1], [2.0, 0.4, 0.6], [2.95, 0.2, 0.4], [4.1, 0.12, 0.25], [5.3, 0.06, 0.15]], click: [600, 0.01, 0.3], beat: 1.2 },
     kalimba: { ref: 523, decay: 1.8, parts: [[1, 1, 1], [5.95, 0.1, 0.25], [15.4, 0.03, 0.08]], click: [3200, 0.002, 0.25] },
     chimes: { ref: 440, decay: 5, parts: [[0.617, 0.12, 1], [1, 0.2, 0.9], [1.21, 0.25, 0.85], [2, 0.7, 0.7], [2.99, 0.5, 0.6], [4.17, 0.35, 0.45], [5.55, 0.18, 0.3]].map(([r, v, d]) => [r * 0.9868, v, d]), click: [5000, 0.003, 0.3] },
   };
@@ -901,8 +911,13 @@
     const endN = ev.art === 'staccato' ? Math.floor(Math.max(0.02, ev.durSec) * sr) : Infinity;
     const total = Math.min(Math.ceil((Math.min(t60, endN / sr) + (endN < Infinity ? 0.15 : 0.05)) * sr), 14 * sr);
     const base = kind === 'chimes' ? 1 : 0; // o parcial da nota: o bright= não mexe nele
-    const osc = modes(M.parts.map(([r, v, d], i) => [r, i === base ? v : v * b, d]), f, sr, t60), kDamp = Math.pow(10, -3 / (0.1 * sr));
+    const parts = M.parts.map(([r, v, d], i) => [r, i === base ? v : v * b, d]), kDamp = Math.pow(10, -3 / (0.1 * sr));
+    let osc = modes(parts, f, sr, t60);
+    // o gamelão: cada nota são duas barras, uma uns Hz acima da outra, que batem (o ombak, a onda do som)
+    if (M.beat) { osc = modes(parts, f - M.beat / 2, sr, t60).concat(modes(parts, f + M.beat / 2, sr, t60)); for (const p of osc) p.g *= 0.5; }
     for (const p of osc) p.x = p.g;
+    // o motor do vibrafone (motor=, voltas por segundo): os discos abrem e fecham o tubo, e o volume ondula
+    const motor = M.motor ? Math.max(0, o.motor ?? 4.5) : 0;
     const lp = new SVF(sr), out = new Float32Array(total), [cHz, cT, cA] = M.click;
     lp.set(Math.min(sr * 0.45, cHz), 0);
     const fade = Math.floor(0.02 * sr);
@@ -912,6 +927,7 @@
         const k = n >= endN ? kDamp : p.k, x = (p.x * p.c - p.y * p.s) * k, y = (p.x * p.s + p.y * p.c) * k;
         p.x = x; p.y = y; s += y;
       }
+      if (motor) s *= 1 - 0.35 * (0.5 - 0.5 * Math.cos(TAU * motor * n / sr));
       if (n < 6 * cT * sr) s += lp.run(rng() * 2 - 1) * cA * b * Math.exp(-n / (cT * sr));
       if (n > total - fade) s *= (total - n) / fade;
       out[n] = s;
@@ -1190,6 +1206,54 @@
       x[i] = v + buzz * 5 * hp.high;
     }
   }
+  // O piano (o plano todos-os-estilos, etapa 8): a corda dura estica os parciais (o parcial k fica em
+  // k·f·√(1 + B·k²), um pouco acima da série: é o que faz o piano soar piano); duas ou três cordas por nota, um
+  // fio desafinadas, dão o batimento e a cauda que cai em dois tempos; o martelo forte acende os agudos (a força e
+  // o bright=); os parciais de cima caem mais rápido. O abafador para a corda no fim da nota, menos com o pedal
+  // (pedal=1: soa até sumir; 0.5, o meio pedal) e nas teclas de cima, que não têm abafador. decay= é o tempo de queda
+  // no dó 4 (no grave, mais). Cada parcial é um oscilador que gira (sem tabela), e o parcial fraco demais fica de fora
+  const pianoCore = (o, ev, sr, rng) => {
+    const m = ev.midi, f0 = mtof(m), vel = Math.max(0.05, Math.min(1, ev.vel)), bright = o.bright ?? 0.5;
+    const B = Math.min(0.004, 0.00012 * Math.pow(2, (m - 60) / 13)) * (m < 40 ? 0.6 : 1);
+    const tau0 = Math.max(0.2, o.decay ?? 12) / 6.9 * Math.min(3, Math.pow(2, -(m - 60) / 18));
+    const hard = Math.min(1.2, (0.35 + 0.65 * vel) * (0.6 + 0.8 * bright));
+    const fh = f0 * (3 + 14 * hard * hard) + 600 * hard;
+    const nStr = m < 34 ? 1 : m < 46 ? 2 : 3;
+    const pedal = Math.max(0, Math.min(1, o.pedal ?? 0)), free = m >= 89;
+    const off = Math.floor(Math.max(0.02, ev.durSec) * sr);
+    const dampT = free ? Infinity : 0.07 + pedal * pedal * 30;
+    const ringSec = Math.min(10, 6.9 * tau0 * 1.3), total = Math.min(Math.ceil((Math.min(ringSec, ev.durSec + Math.min(dampT * 1.2, ringSec)) + 0.05) * sr), 10 * sr);
+    const out = new Float32Array(total), kDamp = Number.isFinite(dampT) ? Math.exp(-6.9 / (dampT * sr)) : 1;
+    let a1 = 0;
+    for (let k = 1; k <= 48; k++) {
+      const fk = k * f0 * Math.sqrt(1 + B * k * k);
+      if (fk > sr * 0.42) break;
+      const a = Math.pow(k, -0.9) * Math.exp(-fk / fh);
+      if (k === 1) a1 = a;
+      if (a < 1e-4 * a1) continue;
+      const tau = tau0 / (1 + 0.00035 * fk + 0.0000002 * fk * fk);
+      const n = Math.min(total, Math.ceil(Math.min(9.2 * tau, 10) * sr) + off);
+      for (let s = 0; s < nStr; s++) {
+        const cents = nStr === 1 ? 0 : (s - (nStr - 1) / 2) * 0.9 + (rng() - 0.5) * 0.3;
+        const w = TAU * fk * Math.pow(2, cents / 1200) / sr, c = Math.cos(w), sn = Math.sin(w);
+        const kd = Math.exp(-1 / (tau * sr));
+        let re = 1, im = 0, env = a / nStr;
+        for (let i = 0; i < n; i++) {
+          out[i] += env * im;
+          const r2 = re * c - im * sn; im = re * sn + im * c; re = r2;
+          env *= i < off ? kd : kd * kDamp;
+          if (env < 3e-5 * a1) break;
+        }
+      }
+    }
+    // a pancada do martelo: um estalo curto e escuro
+    const thump = new SVF(sr);
+    thump.set(400 + 2500 * vel, 0);
+    for (let i = 0; i < Math.min(total, Math.floor(0.012 * sr)); i++) out[i] += thump.run((rng() * 2 - 1) * Math.exp(-i / (0.0025 * sr))) * 0.15 * vel * a1;
+    const fade = Math.min(total, Math.floor(0.02 * sr));
+    for (let i = 0; i < fade; i++) out[total - 1 - i] *= i / fade;
+    return out;
+  };
   // cada corda: o tempo de queda na nota ref (no grave, mais), o dedo (bright), onde a corda é tocada (pick), o corpo
   // (a escala das ressonâncias do corpo do violino; o banjo é uma pele, mais aguda), as cordas em par (courses:
   // quantas e quantos centésimos de diferença: o bandolim e o oud), o captador da guitarra (onde ele fica, na
@@ -1204,6 +1268,10 @@
     sitar: { decay: 4, ref: 220, bright: 0.75, pick: 0.08, body: 0.5, buzz: 0.5, stop: 0.8 },
     koto: { decay: 2.4, ref: 220, bright: 0.7, pick: 0.15, body: 0.3, stop: 0.4 },
     oud: { decay: 1.7, ref: 110, bright: 0.42, pick: 0.16, body: 0.36, courses: [2, 3], stop: 0.2 },
+    // os teclados de corda beliscada e de captador (etapa 8): o cravo (a pena belisca duas cordas, brilhante, e o
+    // abafador para a corda quando a tecla sobe) e o clavinete (a corda batida perto do captador: curto e anasalado)
+    harpsichord: { decay: 3, ref: 220, bright: 0.9, pick: 0.07, body: 0.6, courses: [2, 3], stop: 0.06 },
+    clavinet: { decay: 1.5, ref: 220, bright: 0.85, pick: 0.06, pickup: 0.09, stop: 0.03 },
   };
   const plucked = (type) => (o, ev, sr, rng) => {
     const S = PLUCKED[type], f = mtof(ev.midi), mute = ev.art === 'mute';
@@ -1276,7 +1344,8 @@
   for (const t of ['celesta', 'glockenspiel', 'chimes']) VOICES[t] = hitVoice(t, malletCore(t));
   for (const t in SKIN) VOICES[t] = skinVoice(t);
   for (const t in PLUCKED) VOICES[t] = hitVoice(t, plucked(t), true);
-  VOICES.kalimba = hitVoice('kalimba', malletCore('kalimba'));
+  for (const t of ['kalimba', 'marimba', 'xylophone', 'vibraphone', 'gamelan', 'gong']) VOICES[t] = hitVoice(t, malletCore(t));
+  VOICES.piano = hitVoice('piano', pianoCore);
 
   // ---------- os efeitos (sfx): ondas simples, a altura e o filtro indo de um valor a outro ----------
   // e: { waves, pitch:[de, para] (Hz), time, attack, cut:[de, para] ou null, res, duty }. rng: o sorteio do ruído.

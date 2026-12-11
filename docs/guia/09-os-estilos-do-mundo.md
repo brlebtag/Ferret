@@ -522,3 +522,58 @@ inst kalimba  kalimba             # a África, e a trilha de jogo calma
 ```
 
 O fim da nota escrita abafa a corda: `1 - - -` soa a semínima inteira, e `1 . . .` só o passo. O `decay=` diz quanto tempo ela soa sem abafar, e o `bright=`, o dedo (`0`, macio) ou a palheta (`1`). O sitar e o oud combinam com a nota que se curva (`5>4` com `bend=0.3`). A [referência](referencia.md#as-cordas-beliscadas-e-a-guitarra) tem o que cada uma tem de seu.
+
+## O piano: a corda dura e o pedal
+
+O piano é uma corda batida por um martelo. A corda dele é grossa e dura: os harmônicos ficam um pouco acima do lugar, e é isso que faz o piano soar piano. Cada nota tem duas ou três cordas, um fio desafinadas, e o som cai em dois tempos. No Ferret, ele é o `piano`, e o pedal é o `pedal=`.
+
+```ferret
+# Piano: a mão esquerda no arpejo com o pedal, a direita canta o tema, e o andamento respira (rubato=). O piano é
+# a corda dura (os parciais um pouco acima da série), duas ou três cordas por nota e o martelo: a nota forte é
+# mais brilhante. O pedal= deixa a corda soar depois do fim da nota: 1 é o pedal inteiro, 0.5 o meio pedal.
+song tempo=76 key=Eb seed=5 rubato=0.15 room=1.6
+
+chords a : I vi IV V
+chords b : ii V I vi
+chords fim : IV V I I
+
+inst esquerda piano pedal=1 vol=-4 pan=-0.15
+inst direita  piano pedal=0.5 pan=0.15
+
+pattern tema1 step=1/8 oct=5
+  direita : 5 - - 3 2 - 1 - | 6, - - 1 3 - - - | 4 - - 3 2 - 1 2 | 7, - - - 5, - - - vel=0.5..0.75
+pattern tema2 step=1/8 oct=5
+  direita : 4 - 3 - 2 - 6, - | 5, - - 7, 2 - 5 - | 3 - - 2 3 4 5 6 | 8 - - - 6 - - - vel=0.55..0.85
+pattern final step=1/8 oct=5
+  direita : 6 - 5 - 4 - 3 - | 2 - - - 7, - - - | 1 - - - - - - - | - - - - - - - - vel=0.4..0.6
+
+section a bars=4 chords=a
+  esquerda : arp up 1/8 oct=3 vel=0.35..0.5
+  play tema1
+section b bars=4 chords=b
+  esquerda : arp up 1/8 oct=3 vel=0.4..0.55
+  play tema2
+section fim bars=4 chords=fim fermata=4
+  esquerda : arp up 1/8 oct=3 vel=0.3..0.45
+  play final
+
+arrange a b a fim
+```
+
+- **`pedal=1`** na mão esquerda deixa as notas do arpejo soarem juntas, como o pianista que segura o pedal. Sem ele, o fim de cada nota abafa a corda. A mão direita tem o meio pedal (`pedal=0.5`): a nota segura um pouco depois do fim, sem embolar o tema.
+- **A força** (`vel=0.5..0.75`) muda o volume e o brilho: o martelo forte acende os agudos. O tema da segunda parte é mais forte e mais brilhante.
+- **O `rubato=`** faz o andamento respirar em cada frase de quatro compassos, e a **`fermata=4`** segura o último tempo da música.
+
+## Os outros teclados: o funk, o minimalismo e o gamelão
+
+```text
+inst clav   clavinet               # o funk: o clavinete picado (art=mute, o abafado)
+inst cravo  harpsichord            # o barroco
+inst mar    marimba                # o minimalismo: a marimba no arpejo rápido (arp up 1/16)
+inst vibra  vibraphone motor=4.5   # o jazz e o lounge: o vibrafone com o motor
+inst xil    xylophone              # o desenho animado
+inst gam    gamelan                # Bali e Java: o bronze que bate
+inst gong   gong                   # o gongo do fim da frase
+```
+
+O clavinete e o cravo são cordas: o fim da nota abafa a corda. As barras (a marimba, o vibrafone, o xilofone, o gamelão e o gongo) soam até sumir, como a celesta. No gamelão, cada nota são duas barras, uma um pouco acima da outra, e o som ondula (o ombak); as escalas dele, o pelog e o slendro, ainda não estão no Ferret. A [referência](referencia.md#os-teclados) tem o que cada um tem de seu.

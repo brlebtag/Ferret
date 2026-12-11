@@ -11,6 +11,7 @@
     'piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba',
     'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes',
     'guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'oud', 'kalimba',
+    'piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong',
     'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle',
     'surdo', 'zabumba', 'alfaia', 'tamborim', 'pandeiro', 'cuica', 'agogo', 'conga', 'bongo', 'cajon', 'djembe', 'tabla', 'darbuka', 'bodhran', 'taiko'];
   // a percussão do Brasil e do mundo (js/synth.js): cada uma tem dois toques, o X (o aberto, o grave, o do centro) e o x
@@ -21,9 +22,13 @@
   const BASE = { lead: 'synth', strings: 'synth', chip: 'synth', keys: 'fm', organ: 'fm',
     supersaw: 'synth', wobble: 'synth', reese: 'synth', acid: 'synth', sub: 'synth' };
   // a nota que se curva (3b>3): os timbres que não curvam (o metal e a corda que só se tocam e soam sozinhos)
-  const NO_BEND = new Set(['bell', 'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', 'kalimba']);
+  const NO_BEND = new Set(['bell', 'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', 'kalimba',
+    'piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong']);
   // as cordas beliscadas e a guitarra (o plano todos-os-estilos, etapa 7; o som, em js/synth.js)
   const PLUCKED = ['guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'oud', 'kalimba'];
+  // os teclados (etapa 8): o piano, o cravo, o clavinete e os de barra (a marimba, o vibrafone, o xilofone, o
+  // metalofone do gamelão e o gongo)
+  const KEYBOARDS = ['piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong'];
   // a nota que se curva (3b>3, 5>6>5): onde ela está, em semitons acima da primeira, t segundos depois do começo.
   // A nota se divide em partes iguais, uma por trecho; cada trecho anda nos primeiros bend= segundos dele (sem o
   // bend=, num quarto da nota), numa curva suave, e segura a nota de chegada até o trecho seguinte
@@ -113,6 +118,9 @@
   for (const t of PLUCKED) INST_OPTS[t] = ['decay', 'bright'];
   INST_OPTS.guitar = ['decay', 'bright', 'drive'];
   INST_OPTS.sitar = ['decay', 'bright', 'buzz'];
+  for (const t of KEYBOARDS) INST_OPTS[t] = ['decay', 'bright'];
+  INST_OPTS.piano = ['decay', 'bright', 'pedal'];
+  INST_OPTS.vibraphone = ['decay', 'bright', 'motor'];
   // a faixa em que cada timbre soa bem (MIDI); fora dela o --check avisa
   const RANGE = { bass: [24, 60], pad: [36, 96], pluck: [36, 96], bell: [55, 108],
     synth: [24, 108], fm: [24, 108], lead: [48, 96], keys: [36, 96], organ: [36, 96], strings: [36, 96], chip: [36, 108],
@@ -180,6 +188,7 @@
   const OTHER_MIDI = {
     cavaco: [24, 62, 93, 'o cavaquinho'], banjo: [105, 48, 88, 'o banjo'], mandolin: [25, 55, 91, 'o bandolim'], sitar: [104, 48, 84, 'o sitar'],
     koto: [107, 55, 89, 'o koto'], oud: [24, 40, 77, 'o oud'], kalimba: [108, 60, 88, 'a kalimba'],
+    clavinet: [7, 29, 89, 'o clavinete'], gamelan: [11, 55, 88, 'o metalofone do gamelão'], gong: [14, 36, 72, 'o gongo'],
   };
   const MUSE_NAMES = Object.keys(MIDI_INST).filter((x) => !ORCH_MIDI.includes(x));
   Object.assign(MIDI_INST, OTHER_MIDI);
@@ -205,7 +214,7 @@
     return mi ? [mi[1], mi[2]] : RANGE[inst.type];
   }
   for (const t in ORCH) RANGE[t] = MIDI_INST[t].slice(1, 3);
-  for (const t of ['timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', ...PLUCKED]) RANGE[t] = MIDI_INST[t].slice(1, 3);
+  for (const t of ['timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', ...PLUCKED, ...KEYBOARDS]) RANGE[t] = MIDI_INST[t].slice(1, 3);
   const MIDI_DRUM = { bassdrum: [35, 'o bumbo da orquestra'], cymbals: [49, 'os pratos'], triangle: [81, 'o triângulo'] };
   const ORCH_DRUMS = Object.keys(MIDI_DRUM);
   // a percussão dos Muse Sounds: cada uma é um instrumento na partitura (e a nota dela no canal 10 do MIDI)
@@ -883,6 +892,8 @@
           }
           if (k !== 'wave') {
             o[k] = num(opts, k, 0, ln);
+            if (k === 'pedal' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@pedal'], `pedal=${opts[k]}: o pedal do piano vai de 0 (sem pedal: o fim da nota abafa a corda) a 1 (a corda soa até sumir); 0.5 é o meio pedal`);
+            if (k === 'motor' && !(o[k] >= 0 && o[k] <= 12)) fail(ln, opts['@motor'], `motor=${opts[k]}: o motor do vibrafone, em voltas por segundo, vai de 0 (desligado) a 12; o de partida é 4.5`);
             if (k === 'buzz' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@buzz'], `buzz=${opts[k]}: a ponte do sitar vai de 0 (sem ponte) a 1 (zumbe muito); o de partida é 0.5`);
             if (k === 'players' && !(Number.isInteger(o[k]) && o[k] >= 1 && o[k] <= 16)) fail(ln, opts['@players'], `players=${opts[k]}: quantos músicos tocam, um número inteiro de 1 a 16 (o naipe de violinos tem ${ORCH.violins.players}; 1 é o solista)`);
             const r = FX_RANGE[k];
@@ -1330,7 +1341,7 @@
             const far = pts.find((x) => Math.abs(x.midi - midi) > 24);
             if (far) fail(tr.line, s.col, `${s.w}: a nota que se curva vai até duas oitavas (24 semitons) longe da primeira`);
             if (pts.some((x, k) => k && x.midi === pts[k - 1].midi)) warn1(tr.line, s.col, `${s.w}: as duas notas de um > são a mesma, e ali a nota não se curva`);
-            if (NO_BEND.has(inst.type)) warn1(tr.line, s.col, `${tr.inst} é ${inst.type}, que não curva a nota: o ${s.w} toca só a primeira. A nota se curva no synth (e nos nomes prontos dele), no fm, no pluck, no pad, no bass, nas cordas e nos sopros`);
+            if (NO_BEND.has(inst.type)) warn1(tr.line, s.col, `${tr.inst} é ${inst.type}, que não curva a nota: o ${s.w} toca só a primeira. A nota se curva no synth (e nos nomes prontos dele), no fm, no pluck, no pad, no bass, nas cordas e nos sopros da orquestra e nas cordas beliscadas (a guitarra, o violão, o sitar…)`);
             cur.path = pts.slice(1).map((x) => x.midi);
             if (bend !== null) cur.bend = bend;
             Object.defineProperty(cur, 'pp', { value: pts.slice(1) });
@@ -2182,5 +2193,5 @@
     return { i: lo, start: mu(bs[lo]), len: wl(bs[lo]) };
   }
 
-  F.lang = { NO_BEND, PLUCKED, OTHER_MIDI, bendCurve, SKIN_TYPES, WORLD, STROKES, RHYTHMS, rhythmPart, LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, meterOf, beatOf, muBar, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
+  F.lang = { NO_BEND, PLUCKED, KEYBOARDS, OTHER_MIDI, bendCurve, SKIN_TYPES, WORLD, STROKES, RHYTHMS, rhythmPart, LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, meterOf, beatOf, muBar, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
 })(globalThis.Ferret = globalThis.Ferret || {});

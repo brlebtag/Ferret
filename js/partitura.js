@@ -43,6 +43,10 @@
     cavaco: ['Cavaquinho', 'Cav.', 'pluck.guitar', 'G'], banjo: ['Banjo', 'Bjo.', 'pluck.banjo', 'G', [0, 0, -1]],
     mandolin: ['Mandolin', 'Mdn.', 'pluck.mandolin', 'G'], sitar: ['Sitar', 'Sit.', 'pluck.sitar', 'G'], koto: ['Koto', 'Ko.', 'pluck.koto', 'G'],
     oud: ['Oud', 'Oud', 'pluck.oud', 'G', [0, 0, -1]], kalimba: ['Kalimba', 'Kal.', 'pitched-percussion.kalimba', 'G'],
+    // os teclados que os Muse Sounds não têm: o clavinete, o metalofone do gamelão e o gongo (na pauta do vibrafone e
+    // dos sinos)
+    clavinet: ['Clavinet', 'Clav.', 'keyboard.clavichord.synth', 'GF'], gamelan: ['Gamelan', 'Gam.', 'pitched-percussion.vibraphone', 'G'],
+    gong: ['Gong', 'Gong', 'pitched-percussion.tubular-bells', 'F'],
     englishhorn: ['English Horn', 'E.H.', 'wind.reed.english-horn', 'G', [-4, -7, 0]], bassclarinet: ['Bass Clarinet', 'B. Cl.', 'wind.reed.clarinet.bass', 'G', [-1, -2, -1]],
   };
   // a bateria: uma pauta de uma linha por instrumento
