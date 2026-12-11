@@ -254,3 +254,15 @@ O `tools/figuras.js` ganhou cinco tipos de imagem:
   - a orquestra já vem com o lado e a sala de cada naipe; a `guitar` tem o `drive=` dela;
   - os menus da página: Baixar todas, Renomear, Excluir, Baixar a partitura, Do começo e Repetir o loop; as Propriedades da música: o balanço, o tempo solto, a fita e o vinil.
 - **O que ficou de fora:** a saída do `--diff HEAD` no capítulo 23 foi montada a partir de duas saídas de verdade (o exemplo fica numa pasta que o git ignora). O `--godot-check` e o `--ouvir` citam a saída da referência, porque o Godot não estava nesta máquina.
+
+### Etapa 7 (0.42.0): a Parte 3 e a troca
+
+- **Como ficou:** três capítulos de receitas, 1.300 linhas, 28 músicas inteiras e 19 imagens:
+  - "26. A eletrônica": o lo-fi, o house, o trance, o dubstep, o drum and bass, o acid, o trap, o chiptune e o ambiente;
+  - "27. O Brasil e as Américas": o samba, a bossa, o forró, a salsa, o reggae, o jazz, o blues, o rock e o funk;
+  - "28. O mundo e a orquestra": a dança dos Bálcãs, o flamenco, a música celta, o maqam, o raga, o gamelão, o Japão, o coro, a orquestra e o piano.
+- **As receitas novas,** que o guia velho não tinha e você nunca ouviu: a salsa, o reggae, o funk, o flamenco, a música celta, o raga, o gamelão e o Japão. Elas passam em todas as conferências, mas o balanço e o gosto pedem o seu ouvido.
+- **A troca:** os nove capítulos velhos saíram. O que eles tinham entrou nos novos: os exemplos, a ordem de fazer e os estilos. O `docs/guia/README.md` lista as três partes; o README, a skill `ferret` e o `CLAUDE.md` apontam para os capítulos novos.
+- **O guia inteiro:** 28 capítulos, 11.700 linhas, 254 exemplos com o link Tocar e 137 imagens geradas. É mais que o plano previa (8 a 10 mil linhas).
+- **O que os capítulos acharam** e ficou para depois virou o plano [O que o guia novo achou](o-que-o-guia-achou.md): o que a linguagem não faz e os músicos esperam (o `C/E`, dois acordes num compasso, o ponto e a tercina no passo, o `bVII` do tom menor), os avisos que não avisam e as imagens que faltaram.
+- **O que falta:** ouvir. Nenhum exemplo foi ouvido por quem escreveu; todos passaram no `--check` e nos avisos do som.

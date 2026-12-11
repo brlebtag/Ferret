@@ -117,7 +117,7 @@ Os modos que o Ferret conhece:
 | `harmonic` | a menor com o 7 meio tom acima | a menor harmônica: o V maior, que puxa forte para a casa |
 | `melodic` | a menor com o 6 e o 7 acima | a menor melódica: o jazz |
 
-Há também os **maqams** da música árabe e os **ragas** da Índia, com as **notas entre as notas** (o quarto de tom): `rast`, `bayati`, `saba`, `hijaz`, `nahawand`, `kurd`, `bhairav`, `yaman` e `kafi`. Escreva como os outros: `key=D mode=rast`. A [referência](referencia.md#as-notas-entre-as-notas) tem as notas de cada um, e o capítulo 28 tem a receita do maqam.
+Há também os **maqams** da música árabe e os **ragas** da Índia, com as **notas entre as notas** (o quarto de tom): `rast`, `bayati`, `saba`, `hijaz`, `nahawand`, `kurd`, `bhairav`, `yaman` e `kafi`. Escreva como os outros: `key=D mode=rast`. A [referência](referencia.md#as-notas-entre-as-notas) tem as notas de cada um, e o [capítulo 28](28-receitas-do-mundo.md) tem a receita do maqam.
 
 ## O compasso: `meter=` e `beats=`
 
@@ -171,7 +171,7 @@ arrange a
 
 O baixo e o tambor marcam o começo dos grupos (o 1, o 3 e o 5), e a sanfona responde entre eles. No começo de cada grupo, o acorde e o arpejo tocam um pouco mais forte, e o `euclid` acentua. Os grupos precisam somar o número de cima do compasso: `2+2+3` no 7/8, `3+3+2` no 8/8.
 
-O 7/8 da dança dos Bálcãs está no capítulo 28.
+O 7/8 da dança dos Bálcãs está no [capítulo 28](28-receitas-do-mundo.md).
 
 ## O andamento que respira: `rubato=`
 
@@ -344,7 +344,7 @@ arrange a
 
 [▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=XY_BasMwDIbvfoofdmlh6zrWLSWQww477AV2V2y3VeNYwXKz5O1HmnTQIQyS-Cx9esAHDpwJHgLHaqWEoGOKAlHLgeA8gu89Vpk6X203u_XjlbYnJidTqvCaKYjiwJZaRMHhEp1g1XMcQ7XdvK2NSjwi-7aTqtij8WP1WeM2En8g9Ifjccr2hqPmxaXxo851TTwIalJFL6F6el3al7YWNGybubbEA0EjJT9z78aeJDlFEkco8dXSuUDPBZgLfBemo5x9iqgpsyODZWSJAZu7GJa3hMGyrLwj_v-YSPU2s0QQakpa7TArVZOSwXJqOXdxkuAmi-u9JZJIxsvzbuICjTdNSoni0YPMLw&nome=guia-13-a-musica-11)
 
-É o som do lo-fi: a receita inteira está no capítulo 26. No `--stems`, o chiado do vinil sai num arquivo à parte (o `_vinil`).
+É o som do lo-fi: a receita inteira está no [capítulo 26](26-receitas-eletronicas.md). No `--stems`, o chiado do vinil sai num arquivo à parte (o `_vinil`).
 
 ## A afinação: `tuning=`
 
@@ -370,7 +370,7 @@ arrange a
 
 O `--at` mostra onde cada nota caiu, com os centésimos (o centésimo de meio tom): no compasso 1, o metal toca `C4 C#4+20c D#4-30c G4-30c G#4-15c…`. Nenhuma delas cai numa tecla do piano. Com o `pelog` e o `slendro`, o `mode=` fica de fora (o Ferret avisa).
 
-O `tuning=` vale a música inteira: escreva no `song`. O gamelão inteiro está no capítulo 28.
+O `tuning=` vale a música inteira: escreva no `song`. O gamelão inteiro está no [capítulo 28](28-receitas-do-mundo.md).
 
 ## Em resumo
 

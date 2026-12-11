@@ -392,4 +392,4 @@ Quando essa memória passaria de 1 GB, a página calcula sem ela, e a barra de b
 6. No exemplo da conversa, troque a versão do tema para `b` e responda o pedido do Claude com **sim**. Olhe as duas linhas mudarem no fim do código.
 7. Aperte Shift+F1 e procure "loop" na busca dos atalhos.
 
-**Próximo:** a Parte 3, as receitas de estilo: 26. Receitas eletrônicas.
+**Próximo:** a Parte 3, as receitas de estilo: [26. Receitas eletrônicas](26-receitas-eletronicas.md).

@@ -1,58 +1,54 @@
 # O guia do Ferret
 
-O Ferret faz música por código: você escreve a música num arquivo de texto (`.ferret`), e ele toca e grava o som. O guia começa do zero, sem pedir que você saiba música, e termina na música de um jogo.
+O Ferret faz música por código: você escreve a música num arquivo de texto (`.ferret`), e ele toca e grava o som. Este guia é um livro em três partes. Ele começa do zero, sem pedir que você saiba música nem programação.
 
-Leia na ordem. Cada exemplo tem um link **▶ Tocar na página**, que abre o exemplo na página publicada, ao lado das suas músicas: é só apertar Ctrl+Enter. Algumas ideias têm uma imagem: o teclado com as notas, ou o piano roll do exemplo, com as notas que o Ferret calcula.
+Cada exemplo tem um link **▶ Tocar na página**, que abre o exemplo na página publicada, ao lado das suas músicas: é só apertar Ctrl+Enter. As imagens (o teclado, a pauta, a grade do ritmo, o piano roll, a forma da onda) saem do próprio código do guia, com as notas e o som que o Ferret calcula.
 
-1. [A primeira música](01-primeira-musica.md): abrir a página, cinco linhas que tocam, mudar e ouvir de novo, gravar o WAV.
-2. [Os acordes e quem toca](02-acordes.md): os graus, os geradores (`chord`, `arp`, `root`) e três instrumentos juntos.
-3. [A melodia e a bateria](03-melodia-e-bateria.md): o `pattern`, nota por nota, e a batida com `x`.
-4. [Os timbres e a mistura](04-timbres-e-mistura.md): os oito timbres, o volume, o lado e a sala.
-5. [A música do jogo](05-musica-do-jogo.md): a introdução e o loop, o Godot, as camadas e os efeitos.
-6. [Conferir e conversar com o Claude](06-conferir-e-conversar.md): a folha, os comandos de conferir e a conversa no arquivo.
-7. [Outros estilos](07-outros-estilos.md): o balanço do lo-fi, os ritmos que se espalham sozinhos (`euclid`), o som que muda aos poucos, os timbres e a mesa de efeitos de cada estilo, a bossa e o jazz, e os canais e o MIDI para levar a música a outro programa.
-8. [A orquestra](08-orquestra.md): o instrumento de verdade de cada trilha (`midi=`), a força do músico (`dyn=pp>f`), os jeitos de tocar (`art=staccato`, `legato`, `pizz`) e a música levada ao MuseScore Studio.
-9. [Os estilos do mundo](09-os-estilos-do-mundo.md): o som que balança no tempo da música (`cut=300~2400@1/8`, `lfo=`), o recorte (`chop=x.xx.`) e os nomes prontos da eletrônica: o trance, o dubstep, o drum and bass, o acid e o trap; os Muse Sounds no MuseScore (o jazz); os tambores do Brasil e do mundo e os ritmos com nome (`rhythm samba`); o compasso de cada seção (`meter=7/8 beats=2+2+3`), o andamento que respira (`rubato=`) e o tempo que segura (`fermata=`), na dança dos Bálcãs; a nota que se curva (`3b>3`, `bend=`), no blues; a guitarra com o amplificador (`guitar drive=8`, `chord power`), no rock, e as cordas do mundo (`nylon`, `cavaco`, `sitar`, `koto`, `oud`…); o piano com o pedal (`piano pedal=1`) e os outros teclados (`clavinet`, `marimba`, `vibraphone`, `gamelan`…); a sanfona do forró (`accordion`), o sax, o bandoneón e os sopros do mundo; o coro sem letra (`vox vowel=a>o`); o maqam com o quarto de tom (`mode=rast`) e o gamelão (`tuning=pelog`).
+## Parte 1 · A música, do zero
 
+A teoria que o Ferret usa, para quem nunca estudou música. Cada ideia começa por um exemplo que toca. Quem já sabe música pode pular para a Parte 2.
 
+1. [O som](01-o-som.md)
+2. [As notas](02-as-notas.md)
+3. [Os intervalos](03-os-intervalos.md)
+4. [As escalas e o tom](04-as-escalas-e-o-tom.md)
+5. [Os acordes](05-os-acordes.md)
+6. [O ritmo](06-o-ritmo.md)
+7. [A melodia](07-a-melodia.md)
+8. [O arranjo e a forma](08-o-arranjo-e-a-forma.md)
+9. [Os instrumentos e o timbre](09-os-instrumentos-e-o-timbre.md)
+10. [A mistura](10-a-mistura.md)
+11. [Ler e escrever música](11-ler-e-escrever-musica.md)
 
+## Parte 2 · O Ferret, tudo o que ele faz
 
+Cada função do Ferret, uma por uma, na ordem em que uma música é escrita. Juntos, estes capítulos falam de tudo o que a referência tem, e o `npm test` confere.
 
-## O guia novo (em construção)
+12. [Começar](12-comecar.md)
+13. [A música (`song`)](13-a-musica.md)
+14. [Os instrumentos (`inst`)](14-os-instrumentos-no-ferret.md)
+15. [O catálogo de timbres](15-o-catalogo-de-timbres.md)
+16. [Os acordes (`chords`)](16-os-acordes-no-ferret.md)
+17. [Nota por nota (`pattern`)](17-nota-por-nota.md)
+18. [Os geradores](18-os-geradores.md)
+19. [As seções (`section`)](19-as-secoes.md)
+20. [A orquestra](20-a-orquestra.md)
+21. [A forma (`arrange`) e o jogo](21-a-forma-e-o-jogo.md)
+22. [Conferir sem ouvir](22-conferir-sem-ouvir.md)
+23. [A conversa no arquivo](23-a-conversa-no-arquivo.md)
+24. [Para fora](24-para-fora.md)
+25. [A página](25-a-pagina.md)
 
-O guia está sendo reescrito, mais devagar e com a teoria da música desde o começo. Os capítulos prontos:
+## Parte 3 · As receitas de estilo
 
-**Parte 1 · A música, do zero**
+Uma música inteira por estilo, com o que faz aquele estilo soar daquele jeito, e o capítulo onde cada ideia é explicada.
 
-- [1. O som](01-o-som.md)
-- [2. As notas](02-as-notas.md)
-- [3. Os intervalos](03-os-intervalos.md)
-- [4. As escalas e o tom](04-as-escalas-e-o-tom.md)
-- [5. Os acordes](05-os-acordes.md)
-- [6. O ritmo](06-o-ritmo.md)
-- [7. A melodia](07-a-melodia.md)
-- [8. O arranjo e a forma](08-o-arranjo-e-a-forma.md)
-- [9. Os instrumentos e o timbre](09-os-instrumentos-e-o-timbre.md)
-- [10. A mistura](10-a-mistura.md)
-- [11. Ler e escrever música](11-ler-e-escrever-musica.md)
+26. [Receitas: a eletrônica](26-receitas-eletronicas.md)
+27. [Receitas: o Brasil e as Américas](27-receitas-do-brasil-e-das-americas.md)
+28. [Receitas: o mundo e a orquestra](28-receitas-do-mundo.md)
 
-**Parte 2 · O Ferret, tudo o que ele faz**
+## Para consultar
 
-- [12. Começar](12-comecar.md)
-- [13. A música (`song`)](13-a-musica.md)
-- [14. Os instrumentos (`inst`)](14-os-instrumentos-no-ferret.md)
-- [15. O catálogo de timbres](15-o-catalogo-de-timbres.md)
-- [16. Os acordes (`chords`)](16-os-acordes-no-ferret.md)
-- [17. Nota por nota (`pattern`)](17-nota-por-nota.md)
-- [18. Os geradores](18-os-geradores.md)
-- [19. As seções (`section`)](19-as-secoes.md)
-- [20. A orquestra](20-a-orquestra.md)
-- [21. A forma (`arrange`) e o jogo](21-a-forma-e-o-jogo.md)
-- [22. Conferir sem ouvir](22-conferir-sem-ouvir.md)
-- [23. A conversa no arquivo](23-a-conversa-no-arquivo.md)
-- [24. Para fora](24-para-fora.md)
-- [25. A página](25-a-pagina.md)
-
-Depois do guia, a [referência](referencia.md) tem tudo o que o Ferret entende: cada comando, cada opção e os padrões.
+A [referência](referencia.md) tem tudo o que o Ferret entende: cada comando, cada opção e os padrões.
 
 Os exemplos do guia são conferidos pelo `npm test`: cada um toca sem aviso nenhum.

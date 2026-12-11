@@ -338,7 +338,7 @@ arrange cravo clav mar vib xilo gam gongo
 
 [▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=fZLNToQwFIX3PMVJ3I46-DMxJKxcuXLn_lIqNEIvaTvIPI-P4ouZS8uMDhMXNPQrp-fcE67w6sH74NgjaNVRzX6Dmo2H4n4g79lDUU0FGMrRyBt56Wg0Vge9AaEnZ_qKhI-mcvTOVstmMh0v7w31uvv-YmjZsG0482wbBN0PXObbLT70oXzOjPUh2qAlN3ijWnZ1wh2NOFpj5K683sWjnhywBIloNBUQAw0tW42eA7syCSQbMB06ng8jbKgHYlSyCUnUec3mJB4KBV7wlnmtgmGbwlbkfHmH-E2pMiRegNyA_VDzp0V-m-_AKpQPJ7XMdEEsuIgEE24wpVWevzfI6OsLhC7eyG-fzkRSzlokdDFtuavPRHNna9WMf3mlGR-POql1LRP6T8JY_AXZzAs45nAKeZ-Rc2QbnWqf-5MOZKQ5oNjF_-4H&nome=guia-15-o-catalogo-de-timbres-8)
 
-O vibrafone ganhou `motor=6`: o volume ondula mais rápido que o de partida. O gamelão tem as afinações dele, o pelog e o slendro: o `tuning=` do [capítulo 13](13-a-musica.md#a-afinação-tuning) e a receita do capítulo 28.
+O vibrafone ganhou `motor=6`: o volume ondula mais rápido que o de partida. O gamelão tem as afinações dele, o pelog e o slendro: o `tuning=` do [capítulo 13](13-a-musica.md#a-afinação-tuning) e a receita do [capítulo 28](28-receitas-do-mundo.md).
 
 ## As cordas da orquestra
 

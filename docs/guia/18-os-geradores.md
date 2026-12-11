@@ -357,7 +357,7 @@ Os dez ritmos, e as partes de cada um (sem o nome da parte, o timbre escolhe: o 
 | `dembow` | o dembow (o reggaeton) | `kick`, `snare`, `hat` | 4/4 |
 | `bulerias` | a bulería (o flamenco) | `clap` (as palmas nos 12 tempos), `cajon` | 12/8, 6/8 ou 3/4 |
 
-O nome da parte vai depois do ritmo quando o timbre não diz qual é (`segunda : rhythm samba segunda`), e o lado da clave também (`clave : rhythm son 2-3`). A [referência](referencia.md#a-percussão-do-brasil-e-do-mundo) diz quem toca cada parte sem o nome, e o capítulo 27 tem as receitas.
+O nome da parte vai depois do ritmo quando o timbre não diz qual é (`segunda : rhythm samba segunda`), e o lado da clave também (`clave : rhythm son 2-3`). A [referência](referencia.md#a-percussão-do-brasil-e-do-mundo) diz quem toca cada parte sem o nome, e o [capítulo 27](27-receitas-do-brasil-e-das-americas.md) tem as receitas.
 
 ```ferret
 # A bateria que se escreve sozinha: o euclid espalha as batidas, e o rhythm toca a parte de cada um no samba
