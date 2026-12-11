@@ -472,12 +472,12 @@ function figPagina(p) {
   let s = p.titulo ? texto(10, 18, p.titulo, { size: 14, peso: 600 }) : '';
   const T = p.titulo ? 30 : 0;
   s += caixa(10, T + 10, W - 20, 44, 1, 'A barra do alto', []);
-  s += texto(160, T + 37, 'Ferret 0.x · Arquivo Editar Tocar Exibir Ajuda · a lista das músicas ▾ · Código | Dividido | Estúdio', { size: 12, cor: SOFT });
-  s += caixa(10, T + 64, 470, 250, 2, 'O código', ['o .ferret, com os números de linha', 'e as cores da linguagem', '', 'o aviso sublinha a linha que ele aponta'], '#fff');
+  s += texto(160, T + 37, 'Ferret 0.x · Arquivo Editar Tocar Exibir Ajuda · (no modo pasta, a pasta) · Código | Dividido | Estúdio', { size: 12, cor: SOFT });
+  s += caixa(10, T + 64, 470, 250, 2, 'O código', ['em cima, a lista das músicas ▾ e os ícones', '(nova, renomear, excluir, baixar todas)', '', 'o .ferret, com os números de linha', 'e as cores da linguagem'], '#fff');
   s += caixa(490, T + 64, W - 500, 250, 3, 'A coluna da direita', ['▶ Tocar  ■ Parar  ☐ Repetir o loop', 'o compasso que toca, e o que a página fez', 'Baixar WAV · Baixar o loop', 'os avisos', 'as Propriedades', 'o Mixer', 'A conversa']);
   s += caixa(10, T + 324, W - 20, 140, 4, 'Embaixo, duas abas: o Estúdio e a Folha', ['o Estúdio: as seções em ordem, os acordes, uma faixa por instrumento e o editor de notas', 'a Folha: a folha de conferência, a mesma do --contact; clique num compasso para tocar dali']);
   s += caixa(10, T + 474, W - 20, 36, 5, 'A barra de baixo', []);
-  s += texto(200, T + 497, 'gravado · linha 12, coluna 5 · -16,0 LUFS · 2 avisos', { size: 12, cor: SOFT });
+  s += texto(200, T + 497, '(no Estúdio, o nome da música) · gravado · linha 12, coluna 5 · -16,0 LUFS · 2 avisos', { size: 12, cor: SOFT });
   return svgDoc(W, T + Hh, s);
 }
 

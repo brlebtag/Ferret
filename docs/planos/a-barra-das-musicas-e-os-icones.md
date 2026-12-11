@@ -77,3 +77,15 @@ Nada.
 
 1. A barra de cima ganha o botão **Baixar** em destaque, como o Exportar do Weasel e o Download do Wombat?
 2. Na vista Estúdio, basta o nome da música na barra de baixo, ou a barra das músicas fica visível em cima do Estúdio?
+
+## 6. Como ficou
+
+As decisões do §5, pelas recomendações: sem o botão **Baixar** na barra de cima (1), e, na vista Estúdio, o nome da música na barra de baixo (2).
+
+### Etapa 1: a barra das músicas (0.54.0)
+
+- **A barra:** `<div class="filebar">` no alto da coluna do código, com a lista e os ícones, e o código numa `codeBody` embaixo dela. A barra de cima ficou com o nome, os menus e as vistas.
+- **O modo pasta:** a barra de cima ganhou a etiqueta da pasta (o ícone de pasta e o nome, como o `folderTag` do Wombat).
+- **A vista Estúdio:** o nome da música aberta aparece na barra de baixo, antes do "guardado neste navegador" (nas outras vistas, ele fica escondido: a lista já está à vista).
+- **Conferido no navegador:** a vista Dividido nos dois temas, a Estúdio e o modo pasta.
+- **O guia:** o capítulo 25 (as partes da tela, a figura `25-pagina.svg`, a lista das músicas), o 12, a referência e a ajuda da página.

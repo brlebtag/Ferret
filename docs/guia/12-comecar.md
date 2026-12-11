@@ -30,7 +30,7 @@ As divisórias entre as partes se arrastam; dois cliques numa delas voltam ao ta
 
 A tecla <kbd>F1</kbd> abre a ajuda num painel à direita: a linguagem em um minuto, com um exemplo. <kbd>Shift</kbd>+<kbd>F1</kbd> abre os atalhos do teclado.
 
-**As suas músicas ficam guardadas no navegador.** A lista no alto tem todas. Os ícones ao lado dela criam uma música nova, renomeiam a aberta, excluem e baixam todas num `.zip`. O menu **Arquivo › Exemplos** abre os exemplos do Ferret ao lado das suas, sem apagar nada.
+**As suas músicas ficam guardadas no navegador.** A lista em cima do código tem todas. Os ícones ao lado dela criam uma música nova, renomeiam a aberta, excluem e baixam todas num `.zip`. O menu **Arquivo › Exemplos** abre os exemplos do Ferret ao lado das suas, sem apagar nada.
 
 **Os exemplos deste guia tocam na página.** Depois de cada exemplo há um link **▶ Tocar na página**. Ele leva o código dentro do próprio endereço: a página abre o exemplo como uma música nova, ao lado das suas.
 

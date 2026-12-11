@@ -307,6 +307,11 @@ arrange a loop=a
     fileSel.title = pasta ? `Os arquivos .ferret da pasta ${pasta.name} (Ctrl+O)` : 'As músicas guardadas neste navegador (Arquivo › Salvar baixa a aberta)';
     fileSel.value = pasta ? curPath || '' : curFile();
     document.title = `${pasta ? curPath || pasta.name : curFile()} — Ferret`;
+    // a música aberta na barra de baixo (só se vê na vista Estúdio), e a pasta na barra de cima
+    $('barFile').textContent = pasta ? curPath || `${pasta.name}/` : curFile();
+    const tag = $('folderTag');
+    tag.hidden = !pasta;
+    if (pasta) tag.lastChild.textContent = pasta.name;
     if (!pasta) showSaveLocal();
   }
 

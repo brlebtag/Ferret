@@ -25,11 +25,11 @@ De cima para baixo, e da esquerda para a direita:
 <!-- figura: pagina -->
 ![As cinco partes da página: a barra do alto, o código à esquerda, a coluna da direita, as abas do Estúdio e da Folha embaixo, e a barra de baixo](img/25-pagina.svg)
 
-- **A barra do alto:** o nome e a versão do Ferret; os **menus** (Arquivo, Editar, Tocar, Exibir, Ajuda); a **lista das músicas**, com quatro ícones ao lado; e, à direita, os botões das **três vistas** (Código, Dividido, Estúdio).
-- **O código,** à esquerda, com os números de linha.
+- **A barra do alto:** o nome e a versão do Ferret; os **menus** (Arquivo, Editar, Tocar, Exibir, Ajuda); no modo pasta, o nome da pasta; e, à direita, os botões das **três vistas** (Código, Dividido, Estúdio).
+- **O código,** à esquerda, com os números de linha. Em cima dele, a **barra das músicas**: a lista, com quatro ícones ao lado, como no Weasel e no Wombat.
 - **A coluna da direita:** o **▶ Tocar**, o **■ Parar** e a caixa **Repetir o loop**; o compasso que está tocando; uma linha que diz o que a página fez; **Baixar WAV** e **Baixar o loop**; a lista dos avisos; o quadro **Propriedades**; o **Mixer**; e **A conversa**.
 - **Embaixo,** duas abas: o **Estúdio** e a **Folha**.
-- **A barra de baixo:** se o código está gravado, onde está o cursor (linha e coluna), o volume da música e um botão com os avisos (clicar leva ao primeiro).
+- **A barra de baixo:** na vista Estúdio, que esconde o código, o nome da música aberta; se o código está gravado, onde está o cursor (linha e coluna), o volume da música e um botão com os avisos (clicar leva ao primeiro).
 
 ## Os menus
 
@@ -329,7 +329,7 @@ A lista inteira dos atalhos (no Mac, ⌘ no lugar do Ctrl):
 
 Sem o modo pasta (na página publicada, ou com o `index.html` aberto do disco), as músicas ficam guardadas **neste navegador**, como os desenhos do Weasel. A barra de baixo diz "guardado neste navegador".
 
-- **A lista no alto** tem todas, em ordem alfabética. Escolher uma abre ela; a que sai fica guardada como está. O mudo e o solo zeram na troca.
+- **A lista em cima do código** tem todas, em ordem alfabética. Escolher uma abre ela; a que sai fica guardada como está. O mudo e o solo zeram na troca.
 - **Os quatro ícones ao lado da lista:** a folha com um **+** cria `musica.ferret` (ou `musica2.ferret`); o **lápis** renomeia a aberta; a **lixeira** exclui ela deste navegador (depois de perguntar; a última não sai); a **caixa** baixa todas num `ferret_musicas.zip` (com duas ou mais). O menu Arquivo tem os mesmos.
 - **Arquivo › Exemplos** abre o exemplo ao lado das suas, com o nome dele (`floresta.ferret`). Se você já abriu aquele exemplo e mudou, a página pergunta se troca pelo original; se não, abre o seu.
 - **Arquivo › Abrir** (Ctrl+O) põe na lista os `.ferret` do computador, vários de uma vez, e **arrastar** `.ferret` para a janela faz o mesmo. Um nome que já existe pergunta se troca.

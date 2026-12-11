@@ -8,19 +8,13 @@
 <link rel="icon" type="image/svg+xml" href="docs/logo.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <script>try{var p=localStorage.getItem('ferret.theme'),v=localStorage.getItem('ferret.view'),h=document.documentElement;h.dataset.theme=p==='light'||(p==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';h.dataset.view=v==='code'||v==='studio'?v:'split'}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.view='split'}</script>
-<link rel="stylesheet" href="css/style.css?v=0.53.0">
+<link rel="stylesheet" href="css/style.css?v=0.54.0">
 </head>
 <body>
 <header class="top">
   <div class="brand"><img src="docs/logo.svg" width="24" height="24" alt="">Ferret <span class="tag">música por código</span> <span id="ver" class="ver"></span></div>
   <nav id="menubar" class="menubar" aria-label="Menus"></nav>
-  <div class="file">
-    <select id="fileSel" title="As músicas guardadas neste navegador"></select>
-    <button type="button" id="fileAdd" class="ic" title="Nova música" aria-label="Nova música"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1.5H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V5z"/><path d="M9.5 1.5V5H13M8 7.5V12M5.75 9.75h4.5"/></svg></button>
-    <button type="button" id="fileRen" class="ic" title="Renomear esta música" aria-label="Renomear esta música"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.8 2.2a1.4 1.4 0 0 1 2 2L5.5 11.5l-2.8.8.8-2.8z"/><path d="M9.5 3.5l3 3"/></svg></button>
-    <button type="button" id="fileDel" class="ic" title="Excluir esta música do navegador" aria-label="Excluir esta música do navegador"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v1.5M4 4.5l.7 9a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-9M6.7 7v4.5M9.3 7v4.5"/></svg></button>
-    <button type="button" id="fileZip" class="ic" title="Baixar todas num .zip" aria-label="Baixar todas num .zip" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 3h12.4v3H1.8zM2.8 6v7.5h10.4V6M8 7.5v4M6 9.8l2 2 2-2"/></svg></button>
-  </div>
+  <span id="folderTag" class="folderTag" hidden title="O modo pasta: as músicas são os arquivos .ferret desta pasta, e o que muda vai para o disco"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 12.5v-9a1 1 0 0 1 1-1h3.2l1.6 1.6h5.2a1 1 0 0 1 1 1v6.9a.5.5 0 0 1-.5.5h-12z"/></svg><span></span></span>
   <span class="grow"></span>
   <div id="views" class="views" role="group" aria-label="A vista">
     <button type="button" data-view="code" title="Só o código, sem a folha">Código</button>
@@ -32,8 +26,17 @@
 
 <main>
   <section class="code">
-    <div id="gutter" class="gutter" aria-hidden="true"></div>
-    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código da música"></textarea>
+    <div class="filebar">
+      <select id="fileSel" title="As músicas guardadas neste navegador"></select>
+      <button type="button" id="fileAdd" class="ic" title="Nova música" aria-label="Nova música"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1.5H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V5z"/><path d="M9.5 1.5V5H13M8 7.5V12M5.75 9.75h4.5"/></svg></button>
+      <button type="button" id="fileRen" class="ic" title="Renomear esta música" aria-label="Renomear esta música"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.8 2.2a1.4 1.4 0 0 1 2 2L5.5 11.5l-2.8.8.8-2.8z"/><path d="M9.5 3.5l3 3"/></svg></button>
+      <button type="button" id="fileDel" class="ic" title="Excluir esta música do navegador" aria-label="Excluir esta música do navegador"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v1.5M4 4.5l.7 9a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-9M6.7 7v4.5M9.3 7v4.5"/></svg></button>
+      <button type="button" id="fileZip" class="ic" title="Baixar todas num .zip" aria-label="Baixar todas num .zip" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 3h12.4v3H1.8zM2.8 6v7.5h10.4V6M8 7.5v4M6 9.8l2 2 2-2"/></svg></button>
+    </div>
+    <div class="codeBody">
+      <div id="gutter" class="gutter" aria-hidden="true"></div>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código da música"></textarea>
+    </div>
   </section>
 
   <div id="codeSplit" class="vsplit codeSplit" title="Arraste para mudar a largura do código; dois cliques voltam ao padrão" aria-hidden="true"></div>
@@ -117,7 +120,7 @@
 <b>stinger</b> achou : sino 1 3 5 8 step=1/16   <i># toque curto</i>
 <b>sfx</b> moeda square pitch=B5>E6 time=0.14  <i># efeito de jogo</i></code></pre>
     <section id="helpPage"><h3>Na página</h3>
-      <p><b>As suas músicas</b> ficam guardadas neste navegador. A lista no alto abre cada uma, e os ícones ao lado criam uma nova, renomeiam, excluem e baixam todas num .zip. <b>Arquivo › Exemplos</b> abre o exemplo ao lado das suas, e arrastar um <code>.ferret</code> para a janela põe ele na lista.</p>
+      <p><b>As suas músicas</b> ficam guardadas neste navegador. A lista em cima do código abre cada uma, e os ícones ao lado criam uma nova, renomeiam, excluem e baixam todas num .zip. <b>Arquivo › Exemplos</b> abre o exemplo ao lado das suas, e arrastar um <code>.ferret</code> para a janela põe ele na lista.</p>
       <p><b>No estúdio</b>, embaixo: arraste uma seção para mudar a ordem, clique num acorde para trocar, clique numa nota ou num instrumento para ver as <b>Propriedades</b> dele à direita. Uma linha de pattern abre o editor de notas embaixo. Cada gesto muda o código (<kbd>Ctrl+Z</kbd> desfaz). <b>Na folha</b>: clique num compasso para tocar dali, arraste por vários para repetir o trecho, clique numa nota para ir à linha que a escreveu. <b>M</b> cala um instrumento; <b>S</b> deixa só ele (só para ouvir: o WAV sai sempre inteiro).</p>
       <p>Em <b>Exibir</b>: as vistas Código, Dividido e Estúdio, e o tema. No Dividido, o cursor numa linha acende as notas dela na folha. As divisórias entre as partes se arrastam, e dois cliques numa delas voltam ao tamanho padrão.</p>
     </section>
@@ -163,6 +166,7 @@ section a bars=4 chords=c
 </aside>
 
 <footer class="bar" aria-label="A barra de baixo">
+  <span id="barFile" class="file" title="A música aberta (a lista fica em cima do código, nas vistas Código e Dividido)"></span>
   <span id="barSave" class="save"></span>
   <span id="barCursor" class="cursor"></span>
   <span class="grow"></span>
@@ -170,31 +174,31 @@ section a bars=4 chords=c
   <button id="barWarn" type="button" class="warnBtn" hidden></button>
 </footer>
 
-<script src="js/theory.js?v=0.53.0"></script>
-<script src="js/lang.js?v=0.53.0"></script>
-<script src="js/edit.js?v=0.53.0"></script>
-<script src="js/synth.js?v=0.53.0"></script>
-<script src="js/fx.js?v=0.53.0"></script>
-<script src="js/render.js?v=0.53.0"></script>
-<script src="js/efeitos.js?v=0.53.0"></script>
-<script src="js/jogo.js?v=0.53.0"></script>
-<script src="js/midi.js?v=0.53.0"></script>
-<script src="js/partitura.js?v=0.53.0"></script>
-<script src="js/musescore.js?v=0.53.0"></script>
-<script src="js/analyze.js?v=0.53.0"></script>
-<script src="js/check.js?v=0.53.0"></script>
-<script src="js/font.js?v=0.53.0"></script>
-<script src="js/raster.js?v=0.53.0"></script>
-<script src="js/sheet.js?v=0.53.0"></script>
-<script src="js/job.js?v=0.53.0"></script>
-<script src="js/examples.js?v=0.53.0"></script>
-<script src="js/theme.js?v=0.53.0"></script>
-<script src="js/menu.js?v=0.53.0"></script>
-<script src="js/atalhos.js?v=0.53.0"></script>
-<script src="js/pasta.js?v=0.53.0"></script>
-<script src="js/studio.js?v=0.53.0"></script>
-<script src="js/zip.js?v=0.53.0"></script>
-<script src="js/musicas.js?v=0.53.0"></script>
-<script src="js/app.js?v=0.53.0"></script>
+<script src="js/theory.js?v=0.54.0"></script>
+<script src="js/lang.js?v=0.54.0"></script>
+<script src="js/edit.js?v=0.54.0"></script>
+<script src="js/synth.js?v=0.54.0"></script>
+<script src="js/fx.js?v=0.54.0"></script>
+<script src="js/render.js?v=0.54.0"></script>
+<script src="js/efeitos.js?v=0.54.0"></script>
+<script src="js/jogo.js?v=0.54.0"></script>
+<script src="js/midi.js?v=0.54.0"></script>
+<script src="js/partitura.js?v=0.54.0"></script>
+<script src="js/musescore.js?v=0.54.0"></script>
+<script src="js/analyze.js?v=0.54.0"></script>
+<script src="js/check.js?v=0.54.0"></script>
+<script src="js/font.js?v=0.54.0"></script>
+<script src="js/raster.js?v=0.54.0"></script>
+<script src="js/sheet.js?v=0.54.0"></script>
+<script src="js/job.js?v=0.54.0"></script>
+<script src="js/examples.js?v=0.54.0"></script>
+<script src="js/theme.js?v=0.54.0"></script>
+<script src="js/menu.js?v=0.54.0"></script>
+<script src="js/atalhos.js?v=0.54.0"></script>
+<script src="js/pasta.js?v=0.54.0"></script>
+<script src="js/studio.js?v=0.54.0"></script>
+<script src="js/zip.js?v=0.54.0"></script>
+<script src="js/musicas.js?v=0.54.0"></script>
+<script src="js/app.js?v=0.54.0"></script>
 </body>
 </html>
