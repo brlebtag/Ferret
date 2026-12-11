@@ -1,0 +1,34 @@
+# Os sopros populares: o sax (alto, e o tenor e o barítono pelo voice=), a sanfona (com o musette e sem ele), o
+# bandoneón, a gaita (com a nota que se curva), a gaita de foles com o bordão (a nota segurada), a flauta de pã e o
+# shakuhachi
+song tempo=90 key=D seed=4
+chords c : I IV V I
+inst alto sax
+inst tenor sax voice=tenor vol=-3
+inst bari sax voice=baritone vol=-4
+inst sanfona accordion
+inst seca accordion musette=0
+inst bando bandoneon
+inst gaita harmonica
+inst foles bagpipe
+inst bordao bagpipe vol=-6
+inst pa panflute
+inst shaku shakuhachi
+pattern frase step=1/8 oct=4
+  alto   : 5 - 6 5 3 - 2 1
+  tenor  : 3 - - 2 1 - - - oct=3
+  bari   : 1 - - - 5, - - - oct=3
+  gaita  : 1 3b>3 5 - 3 - 1 -
+  foles  : 5 6 7 8 9 8 7 6 oct=4
+  bordao : 1 - - - - - - - oct=3
+  pa     : 8 - 7 - 5 - - . oct=4
+  shaku  : 5 - - - 4b>5 - - . oct=4
+section a bars=2 chords=c
+  play frase
+  sanfona : chord 1/4 oct=4
+  bando : chord 1/2 oct=3
+section b bars=2 chords=c
+  play frase
+  seca : chord 1/4 oct=4
+  bando : chord 1/2 oct=3 art=staccato
+arrange a b

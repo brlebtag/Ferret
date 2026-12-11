@@ -51,7 +51,9 @@
     // as cordas beliscadas e a guitarra (a mesma frase do timbres.ferret)
     guitar: 0.97, nylon: 1.366, steel: 1.366, cavaco: 1.379, banjo: 1.377, mandolin: 1.379, sitar: 1.366, koto: 1.368, oud: 1.372, kalimba: 1.26,
     // os teclados (etapa 8)
-    piano: 1.379, harpsichord: 1.374, clavinet: 1.377, marimba: 1.352, xylophone: 1.374, vibraphone: 1.017, gamelan: 1.132, gong: 1.172 };
+    piano: 1.379, harpsichord: 1.374, clavinet: 1.377, marimba: 1.352, xylophone: 1.374, vibraphone: 1.017, gamelan: 1.132, gong: 1.172,
+    // os sopros populares (etapa 9)
+    sax: 1.375, accordion: 1.383, bandoneon: 1.513, harmonica: 1.366, bagpipe: 1.367, panflute: 1.373, shakuhachi: 1.46 };
 
   // shape: o drive= e o crush= da nota que está tocando (null: o som passa como está)
   let shape = null;
@@ -718,7 +720,8 @@
       const z = rng() * 2 - 1;
       bp.run(z); hs.run(z); ch.run(z);
       // o sopro em volta da nota, e o ar (mais no piano)
-      s += bp.band * 0.35 + hs.low * 0.05 * (1.3 - d);
+      const air = AIR[base] || 1;
+      s += bp.band * 0.35 * air + hs.low * 0.05 * (1.3 - d) * air;
       if (!c.slur && t < 0.05) s += ch.band * 0.6 * Math.exp(-t / 0.015);
       out[off + n] += s * e;
     }
@@ -726,7 +729,9 @@
   // as palhetas: o clarinete só com os harmônicos ímpares (o tubo reto: o som oco); o oboé e o fagote, a serra
   // pelas ressonâncias fixas da palheta dupla
   function reedCore(base, sr, rng, out, off, c) {
-    const f = c.f, lp = new SVF(sr), fm = REED[base] ? REED[base].map(([hz, q, g]) => { const s = new SVF(sr); s.set(hz, Math.min(0.97, 1 - 1 / q)); return { s, g }; }) : null;
+    const sf = base === 'sax' ? SAX_F[c.o.voice || 'alto'] : 1, breath = base === 'sax' ? new SVF(sr) : null;
+    if (breath) breath.set(Math.min(sr * 0.4, 1800 * sf), 0.3);
+    const f = c.f, lp = new SVF(sr), fm = REED[base] ? REED[base].map(([hz, q, g]) => { const s = new SVF(sr); s.set(Math.min(sr * 0.4, hz * sf), Math.min(0.97, 1 - 1 / q)); return { s, g }; }) : null;
     const pitch = wobble(rng, f, c.vib, 5.2, 2, c.slur, 0, c.bend), high = c.midi > 70;
     let ph = 0;
     for (let n = 0; n < c.total; n++) {
@@ -742,12 +747,53 @@
         const x = lp.run(2 * ph - 1 - blep(ph, dt));
         s = 0.12 * x;
         for (const b of fm) { b.s.run(x); s += b.s.band * b.g; }
+        if (breath) { breath.run(rng() * 2 - 1); s += breath.band * 0.05 * (1.2 - c.dynF(t)); }
       }
       ph += dt; if (ph >= 1) ph -= 1;
       out[off + n] += s * e;
     }
   }
-  const WIND_CORE = { brass: brassCore, wood: (base, ...a) => (base === 'flute' || base === 'piccolo' ? fluteCore : reedCore)(base, ...a) };
+  // Os sopros populares (o plano todos-os-estilos, etapa 9). O sax é a palheta simples no tubo cônico: a serra (todos
+  // os harmônicos), mais escura no piano, pelas ressonâncias do tubo, que descem do soprano ao barítono (voice=), e o
+  // ar em volta. A palheta livre (a sanfona, o bandoneón, a gaita) é a lâmina que bate num buraco: o pulso estreito,
+  // rico, sem vibrato; a sanfona tem três palhetas, uma no lugar e duas desafinadas (musette=, em centésimos: o som
+  // que ondula); o bandoneón, duas a uma oitava (a de cima mais fraca), mais escuro; a gaita, uma só, com a mão que faz o vibrato. A gaita de
+  // foles é o tubo anasalado e forte, sem respirar. A flauta de pã e o shakuhachi são a flauta com mais ar
+  const SAX_F = { soprano: 1.3, alto: 1, tenor: 0.78, baritone: 0.6 };
+  REED.sax = [[650, 3, 1], [1500, 3.5, 0.55], [2900, 3, 0.25]];
+  REED.bagpipe = [[1000, 5, 1], [2300, 5, 0.7], [3800, 4, 0.35]];
+  const FREE = {
+    accordion: { reeds: (m) => [[0, 1], [-m, 0.8], [m, 0.8]], width: 0.18, lp: [1800, 5000], vib: 0 },
+    bandoneon: { reeds: () => [[0, 1], [1200, 0.4]], width: 0.3, lp: [1000, 2800], vib: 0 },
+    harmonica: { reeds: () => [[0, 1]], width: 0.12, lp: [2200, 6500], vib: 1 },
+  };
+  function freeReedCore(base, sr, rng, out, off, c) {
+    const S = FREE[base], mus = base === 'accordion' ? Math.max(0, c.o.musette ?? 14) : 0;
+    const reeds = S.reeds(mus).map(([cents, g]) => ({ k: Math.pow(2, cents / 1200), g, ph: rng() }));
+    const pitch = wobble(rng, c.f, c.vib * S.vib, 5.5, 1, c.slur, 0, c.bend), lp = new SVF(sr), bp = new SVF(sr);
+    bp.set(Math.min(sr * 0.4, 2500), 0.5);
+    let norm = 0;
+    for (const r of reeds) norm += r.g;
+    for (let n = 0; n < c.total; n++) {
+      const t = n / sr, e = c.env(n, t), fq = pitch(t, n), d = c.dynF(t);
+      if ((n & 15) === 0) lp.set(Math.min(sr * 0.42, Math.max(2 * fq, (S.lp[0] + (S.lp[1] - S.lp[0]) * d) * c.bright)), 0.15);
+      let s = 0;
+      for (const r of reeds) {
+        const dt = fq * r.k / sr;
+        // o pulso estreito (a lâmina aberta uma fração do ciclo), sem o degrau que chia (o blep)
+        let p = (r.ph < S.width ? 1 : 0) + blep(r.ph, dt) * 0.5 - blep((r.ph + 1 - S.width) % 1, dt) * 0.5;
+        s += (p - S.width) * r.g;
+        r.ph += dt; if (r.ph >= 1) r.ph -= 1;
+      }
+      s = lp.run(s / norm * 2);
+      bp.run(rng() * 2 - 1);
+      out[off + n] += (s + bp.band * 0.015) * e;
+    }
+  }
+  // a flauta com mais ar: a de pã (o ar que bate na borda do tubo) e o shakuhachi (o sopro que aparece e o muraiki)
+  const AIR = { panflute: 2.2, shakuhachi: 3.5 };
+  const WOOD_CORE = { flute: fluteCore, piccolo: fluteCore, panflute: fluteCore, shakuhachi: fluteCore, accordion: freeReedCore, bandoneon: freeReedCore, harmonica: freeReedCore };
+  const WIND_CORE = { brass: brassCore, wood: (base, ...a) => (WOOD_CORE[base] || reedCore)(base, ...a) };
 
   // a conta de uma nota de sopro para um músico: a altura, a força, o ataque e o jeito de tocar
   function windNote(type, o, ev, sr, rng, dynF, P) {
@@ -768,18 +814,18 @@
       if (trem) e *= 1 - 0.45 * (0.5 + 0.5 * Math.sin(tPh + TAU * tRate * t));
       return (last = e);
     };
-    return { f: mtof(ev.midi), midi: ev.midi, bend: ev.path ? F.lang.bendCurve(ev, ev.durSec) : null, noteN, total: noteN + Math.ceil(release * sr), dynF, slur, env, mute: art === 'mute' && brass,
+    return { o, f: mtof(ev.midi), midi: ev.midi, bend: ev.path ? F.lang.bendCurve(ev, ev.durSec) : null, noteN, total: noteN + Math.ceil(release * sr), dynF, slur, env, mute: art === 'mute' && brass,
       vib: (o.vibrato ?? spec.vibrato) * (P > 1 ? 0.8 + 0.4 * rng() : 1), bright: Math.pow(2, ((o.bright ?? 0.5) - 0.5) * 2) };
   }
   // cada altura de um sopro, medida uma vez: um músico, em mf, com as opções de partida (com o peso do ouvido, o do
   // LUFS). A nota vai para o mesmo volume em toda a faixa, como nas cordas. A surdina tira o grave: ela é medida à
   // parte, e fica MUTE_DB abaixo do metal aberto, por igual
   const WIND_LEVEL = new Map(), MUTE_DB = -4;
-  function windLevel(type, midi, sr, mute) {
-    const key = `${type}|${midi.toFixed(2)}|${sr}|${mute ? 1 : 0}`;
+  function windLevel(type, midi, sr, mute, voice) {
+    const key = `${type}|${midi.toFixed(2)}|${sr}|${mute ? 1 : 0}|${voice || ''}`;
     if (WIND_LEVEL.has(key)) return WIND_LEVEL.get(key);
     const spec = F.lang.ORCH[type], base = WIND_BASE[type] || type, mf = () => F.lang.DYN_MF;
-    const c = windNote(type, {}, { midi, durSec: 0.8 }, sr, mulberry(1), mf, 1);
+    const c = windNote(type, voice ? { voice } : {}, { midi, durSec: 0.8 }, sr, mulberry(1), mf, 1);
     c.mute = !!mute;
     const out = new Float32Array(c.total);
     WIND_CORE[spec.family](base, sr, mulberry(2), out, 0, c);
@@ -807,7 +853,7 @@
         const pan = P > 1 ? (k / (P - 1)) * 0.5 - 0.25 : 0, gl = Math.cos((pan + 1) * Math.PI / 4) * Math.SQRT2, gr = Math.sin((pan + 1) * Math.PI / 4) * Math.SQRT2;
         for (let i = 0; i < n; i++) { bL[i] += one[i] * gl; bR[i] += one[i] * gr; }
       }
-      const amp = (GAIN[type] || 0.2) * Math.pow(ev.vel, 1.1) / Math.sqrt(P) * windLevel(type, ev.midi, sr, ev.art === 'mute' && spec.family === 'brass');
+      const amp = (GAIN[type] || 0.2) * Math.pow(ev.vel, 1.1) / Math.sqrt(P) * windLevel(type, ev.midi, sr, ev.art === 'mute' && spec.family === 'brass', type === 'sax' ? o.voice : undefined);
       let g = amp;
       for (let i = 0; i < n; i++) {
         if ((i & 15) === 0) g = amp * Math.pow(10, DB(dynF(i / sr)) / 20);
@@ -1338,7 +1384,8 @@
     supersaw: synthVoice('supersaw'), wobble: synthVoice('wobble'), reese: synthVoice('reese'), acid: synthVoice('acid'), sub: synthVoice('sub'),
     fm: fmVoice('fm'), keys: fmVoice('keys'), organ: fmVoice('organ') };
   for (const t of ['violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses']) VOICES[t] = bowed(t);
-  for (const t of ['piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba']) VOICES[t] = windVoice(t);
+  for (const t of ['piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba',
+    'sax', 'accordion', 'bandoneon', 'harmonica', 'bagpipe', 'panflute', 'shakuhachi']) VOICES[t] = windVoice(t);
   VOICES.timpani = hitVoice('timpani', timpaniCore);
   VOICES.harp = hitVoice('harp', harpCore, true);
   for (const t of ['celesta', 'glockenspiel', 'chimes']) VOICES[t] = hitVoice(t, malletCore(t));

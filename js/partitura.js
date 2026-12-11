@@ -47,6 +47,10 @@
     // dos sinos)
     clavinet: ['Clavinet', 'Clav.', 'keyboard.clavichord.synth', 'GF'], gamelan: ['Gamelan', 'Gam.', 'pitched-percussion.vibraphone', 'G'],
     gong: ['Gong', 'Gong', 'pitched-percussion.tubular-bells', 'F'],
+    // os sopros populares (etapa 9; o sax já estava, por naipe)
+    accordion: ['Accordion', 'Acc.', 'keyboard.accordion', 'GF'], bandoneon: ['Bandoneon', 'Bn.', 'keyboard.bandoneon', 'GF'],
+    harmonica: ['Harmonica', 'Hm.', 'wind.reed.harmonica', 'G'], bagpipe: ['Bagpipe', 'Bagp.', 'wind.pipes.bagpipes', 'G'],
+    panflute: ['Pan Flute', 'Pan Fl.', 'wind.flutes.panpipes', 'G'], shakuhachi: ['Shakuhachi', 'Shak.', 'wind.flutes.shakuhachi', 'G'],
     englishhorn: ['English Horn', 'E.H.', 'wind.reed.english-horn', 'G', [-4, -7, 0]], bassclarinet: ['Bass Clarinet', 'B. Cl.', 'wind.reed.clarinet.bass', 'G', [-1, -2, -1]],
   };
   // a bateria: uma pauta de uma linha por instrumento
@@ -196,6 +200,7 @@
     // o instrumento de verdade: o midi= com nome (o sax e o coro com o naipe: sax.tenor), ou o tipo
     const realOf = (inst) => {
       const m = inst.opts.midi;
+      if (m === undefined && F.lang.VOICES[inst.type]) return `${inst.type}.${inst.opts.voice || F.lang.VOICE_DEFAULT[inst.type]}`;
       if (m === undefined || /^\d+$/.test(m)) return inst.type;
       return F.lang.VOICES[m] ? `${m}.${inst.opts.voice || F.lang.VOICE_DEFAULT[m]}` : m;
     };

@@ -1,6 +1,6 @@
 {
   "name": "ferret",
-  "version": "0.32.0",
+  "version": "0.33.0",
   "description": "Linguagem de música por código: página web e linha de comando que calculam a música (sempre igual) e gravam WAV, com o loop sem emenda.",
   "license": "MIT",
   "private": true,

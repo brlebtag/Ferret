@@ -1,0 +1,8 @@
+# espera: e_musette_valor.ferret:3:18 erro: musette=80
+song tempo=100
+inst s accordion musette=80
+pattern a step=1/4
+  s : 1 3 5 8
+section x bars=1
+  play a
+arrange x

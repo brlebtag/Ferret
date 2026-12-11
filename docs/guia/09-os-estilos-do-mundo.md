@@ -577,3 +577,61 @@ inst gong   gong                   # o gongo do fim da frase
 ```
 
 O clavinete e o cravo são cordas: o fim da nota abafa a corda. As barras (a marimba, o vibrafone, o xilofone, o gamelão e o gongo) soam até sumir, como a celesta. No gamelão, cada nota são duas barras, uma um pouco acima da outra, e o som ondula (o ombak); as escalas dele, o pelog e o slendro, ainda não estão no Ferret. A [referência](referencia.md#os-teclados) tem o que cada um tem de seu.
+
+## O forró: a sanfona e o baião
+
+A sanfona é uma caixa de palhetas: o fole empurra o ar, e cada lâmina vibra num buraco. Cada nota tem três palhetas, uma no lugar e duas um pouco desafinadas, e o som ondula: é o musette, o som do forró e da valsa de Paris. No Ferret, ela é o `accordion`, e o `musette=` diz o quanto as palhetas desafinam.
+
+```ferret
+# Forró: a sanfona canta o tema e faz o acorde, a zabumba e o triângulo tocam o baião (rhythm baiao), e o baixo anda
+# na fundamental. A sanfona tem três palhetas para cada nota, uma no lugar e duas um pouco desafinadas: o musette=
+# diz quanto (em centésimos); 0 é uma palheta só, e o som ondula mais quanto maior. O modo mixolídio (o 7 abaixado)
+# é o som do Nordeste.
+song tempo=112 key=G mode=mixolydian seed=3 room=0.6
+
+chords roda : I I IV V
+chords volta : IV I V I
+
+inst sanfona  accordion musette=16 pan=0.1
+inst acordes  accordion musette=16 vol=-8 pan=-0.2
+inst zabumba  zabumba vol=-6
+inst triangulo triangle pan=0.35 vol=-8
+inst baixo    bass vol=-5
+
+pattern tema1 step=1/8 oct=4
+  sanfona : 5 - 5 6 7 - 6 5 | 4 - - - 3 - 2 - | 1 - 1 2 3 - 4 3 | 2 - - - - - . . vel=0.6..0.85
+pattern tema2 step=1/8 oct=4
+  sanfona : 4 - 4 5 6 - 5 4 | 3 - 3 4 5 - - - | 2 - 2 3 4 - 3 2 | 1 - - - - - . . vel=0.6..0.85
+
+pattern bate
+  zabumba   : rhythm baiao
+  triangulo : rhythm baiao
+  baixo     : 1 . . 5, . . 1 . 1 . . 5, . . 1 . oct=2
+
+section a bars=4 chords=roda
+  play bate tema1
+  acordes : chord 1/8 oct=3 vel=0.4..0.55
+section b bars=4 chords=volta
+  play bate tema2
+  acordes : chord 1/8 oct=3 vel=0.4..0.55
+
+arrange a b a b loop=a
+```
+
+- **`musette=16`** dá a sanfona do forró; `musette=0` é uma palheta só, mais limpa, e `musette=30` ondula muito, como a sanfona francesa.
+- **A zabumba e o triângulo** tocam o baião pelo `rhythm baiao`: a maceta e o bacalhau na zabumba, o triângulo forte no contratempo.
+- **O `mode=mixolydian`** abaixa o sétimo grau: é o som do Nordeste.
+
+## Os outros sopros: o sax, o tango e a gaita de foles
+
+```text
+inst sax     sax voice=tenor        # o jazz: o tenor (soprano, alto, tenor, baritone)
+inst bando   bandoneon              # o tango: duas palhetas, mais escuro que a sanfona
+inst gaita   harmonica              # o blues: a gaita que curva a nota (3b>3)
+inst foles   bagpipe                # a Escócia: o tema
+inst bordao  bagpipe vol=-6         # e o bordão, a nota segurada embaixo
+inst pa      panflute               # os Andes
+inst shaku   shakuhachi             # o Japão: a flauta de bambu, com muito ar
+```
+
+A sanfona, o bandoneón e a gaita de foles não respiram: o fole e o saco de ar seguram o som, e o Ferret não avisa do fôlego. Os outros respiram, como os sopros da orquestra. A [referência](referencia.md#os-sopros-populares) tem o que cada um tem de seu.

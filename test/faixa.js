@@ -41,7 +41,7 @@ function peak(x, f) {
   for (let c = -60; c <= 60; c++) { const m = mag(f * Math.pow(2, c / 1200)); if (m > bm) { bm = m; best = c; } }
   return { f: f * Math.pow(2, best / 1200) };
 }
-const PEAK = new Set(['timpani', 'glockenspiel', 'gamelan', 'gong']);
+const PEAK = new Set(['timpani', 'glockenspiel', 'gamelan', 'gong', 'accordion']);
 const median = (xs) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const name = (m) => F.theory.noteName(F.theory.parseKey('C'), m);
 

@@ -80,6 +80,7 @@
     const d = F.lang.ORCH[t];
     SPEC[t] = { players: [1, 16, 1, d.players, ''], vibrato: [0, 1, 0.01, d.vibrato, ''], attack: [0.005, 1, 0.005, d.attack, 's'], release: [0.02, 3, 0.01, d.release, 's'], bright: [0, 1, 0.05, 0.5, ''] };
   }
+  SPEC.accordion.musette = [0, 50, 1, 14, ' cents'];
   // o pan= e o reverb= que valem sem escrever: os da orquestra têm o lugar no palco
   const commonOf = (type) => (F.lang.STAGE[type] ? Object.assign({}, COMMON, { pan: COMMON.pan.slice(0, 3).concat(F.lang.STAGE[type].pan, ''), reverb: COMMON.reverb.slice(0, 3).concat(F.lang.STAGE[type].reverb, '') }) : COMMON);
   const WAVE_CHOICES = ['saw', 'square', 'triangle', 'sine', 'noise', 'saw+square', 'square+triangle', 'saw+sine'];
@@ -114,6 +115,7 @@
     triangle: { tone: 'o brilho: de 0 (mais redondo) a 1 (mais agudo)' },
     guitar: { drive: 'o amplificador: 0 é a guitarra limpa, 3 já suja (o blues, o rock de garagem), 8 é o metal. O acorde distorce junto', bright: 'a palheta: de 0 (o dedo, escuro) a 1 (a palheta dura, brilhante)' },
     piano: { pedal: 'o pedal: 0 é sem pedal (o fim da nota abafa a corda), 1 é a corda que soa até sumir, 0.5 o meio pedal', decay: 'quanto tempo a corda soa no dó 4, sem o abafador (no grave, mais)', bright: 'o martelo: de 0 (macio) a 1 (duro); a força da nota também acende os agudos' },
+    accordion: { musette: 'o musette: o quanto as três palhetas de cada nota desafinam entre si, em centésimos; 0 é uma palheta só, e o som ondula mais quanto maior' },
     vibraphone: { motor: 'o motor: as voltas por segundo dos discos que abrem e fecham os tubos (o volume ondula); 0 desliga' },
     sitar: { buzz: 'a ponte que zumbe: de 0 (sem ponte, uma corda lisa) a 1 (zumbe muito). O zumbido muda de cor enquanto a nota cai' } };
   for (const t of ['nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'koto', 'oud']) TIP_OF[t] = Object.assign({ bright: 'o dedo ou a palheta: de 0 (macio, escuro) a 1 (brilhante)', decay: 'quanto tempo a corda soa (no grave, mais); o fim da nota escrita abafa a corda' }, TIP_OF[t]);
@@ -134,6 +136,7 @@
     violin: 'violino', viola: 'viola', cello: 'violoncelo', contrabass: 'contrabaixo', violins: 'o naipe de violinos', violas: 'o naipe de violas', cellos: 'o naipe de violoncelos', basses: 'o naipe de contrabaixos',
     piccolo: 'flautim', flute: 'flauta', oboe: 'oboé', clarinet: 'clarinete', bassoon: 'fagote', horn: 'trompa', horns: 'o naipe de trompas',
     trumpet: 'trompete', trumpets: 'o naipe de trompetes', trombone: 'trombone', trombones: 'o naipe de trombones', tuba: 'tuba',
+    sax: 'saxofone (o naipe no voice=)', accordion: 'sanfona', bandoneon: 'bandoneón', harmonica: 'gaita de boca', bagpipe: 'gaita de foles', panflute: 'flauta de pã', shakuhachi: 'shakuhachi',
     timpani: 'tímpano', harp: 'harpa', celesta: 'celesta', glockenspiel: 'glockenspiel', chimes: 'sinos (o sino tubular)',
     bassdrum: 'bumbo da orquestra', cymbals: 'pratos a dois', triangle: 'triângulo',
     surdo: 'o grave do samba', zabumba: 'o bumbo do forró', alfaia: 'o tambor do maracatu', tamborim: 'o tamborzinho do samba',

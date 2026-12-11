@@ -183,6 +183,8 @@ As opções das máquinas:
 
 **Os teclados:** `piano` (o piano acústico, com o pedal: `pedal=`), `harpsichord` (o cravo), `clavinet` (o clavinete), `marimba`, `vibraphone` (o vibrafone, com o motor: `motor=`), `xylophone` (o xilofone), `gamelan` (o metalofone do gamelão) e `gong` (o gongo), com `decay=` e `bright=`. Veja [os teclados](#os-teclados).
 
+**Os sopros populares:** `sax` (o naipe no `voice=`: `soprano`, `alto`, o de partida, `tenor`, `baritone`), `accordion` (a sanfona, com `musette=`), `bandoneon` (o bandoneón), `harmonica` (a gaita de boca), `bagpipe` (a gaita de foles), `panflute` (a flauta de pã) e `shakuhachi`, com as opções dos sopros da orquestra (`players=`, `vibrato=`, `attack=`, `release=`, `bright=`). Veja [os sopros populares](#os-sopros-populares).
+
 **A bateria** (toca só em `pattern`, com `x` e `X`):
 
 | tipo | o som | opções (padrão) |
@@ -217,6 +219,7 @@ Cada timbre tem uma faixa em que soa bem; uma nota fora dela dá aviso (veja [os
 | as cordas da orquestra | a do instrumento de verdade: `violin` G3 a E7, `viola` C3 a E6, `cello` C2 a A5, `contrabass` E1 a G4 (o naipe, a mesma) |
 | os sopros e a percussão da orquestra, a harpa | a do instrumento de verdade (veja [os sopros](#os-sopros-da-orquestra) e [a percussão](#a-percussão-da-orquestra-e-a-harpa)) |
 | as cordas beliscadas e a guitarra | a do instrumento de verdade: `guitar` E2 a D6, `nylon` e `steel` E2 a B5, `cavaco` D4 a A6, `banjo` C3 a E6, `mandolin` G3 a G6, `sitar` C3 a C6, `koto` G3 a F6, `oud` E2 a F5, `kalimba` C4 a E6 |
+| os sopros populares | a do instrumento de verdade: `sax` a do naipe (o alto C#3 a G#5; o soprano G#3 a D#6, o tenor G#2 a D#5, o barítono C2 a G#4), `accordion` F2 a A6, `bandoneon` C2 a G6, `harmonica` C4 a C7, `bagpipe` A2 a A5 (o bordão embaixo, o tema de G4 para cima), `panflute` C4 a C7, `shakuhachi` D4 a E6 |
 | os teclados | a do instrumento de verdade: `piano` A0 a C8, `harpsichord` e `clavinet` F1 a F6, `marimba` A2 a C7, `vibraphone` F3 a F6, `xylophone` F4 a C8, `gamelan` G3 a E6, `gong` C2 a C5 |
 
 ## chords: os acordes
@@ -814,6 +817,30 @@ inst gamelao  gamelan              # o bronze, as duas barras que batem
 - **O cravo e o clavinete** são cordas beliscadas: o fim da nota abafa a corda, e `art=mute` abafa logo (o clavinete do funk). As barras (a marimba, o vibrafone, o xilofone, o gamelão, o gongo) soam até sumir, como a celesta; `art=staccato` abafa a barra no fim da nota.
 - **A nota que se curva** (`3b>3`) não vale nos teclados: o Ferret avisa e toca a primeira.
 - **No MIDI e na partitura,** cada um é o instrumento de verdade: o piano, o cravo, a marimba, o vibrafone e o xilofone dos Muse Sounds; o clavinete, o gamelão (na pauta do vibrafone) e o gongo (na pauta dos sinos), com o som básico do MuseScore. O pelog e o slendro, as escalas do gamelão, ficam para a etapa das notas entre as notas.
+
+### Os sopros populares
+
+```text
+inst alto    sax                    # o sax alto
+inst tenor   sax voice=tenor        # o tenor (soprano, alto, tenor, baritone)
+inst sanfona accordion musette=16   # três palhetas por nota; 0: uma só
+inst bordao  bagpipe                # a gaita de foles: o bordão é outro inst, na nota segurada
+```
+
+| tipo | o instrumento | o que tem de seu |
+|---|---|---|
+| `sax` | o saxofone | a palheta no tubo cônico: todos os harmônicos, o ar em volta; o `voice=` muda o naipe e o som (o barítono mais escuro) |
+| `accordion` | a sanfona (o acordeão) | três palhetas por nota, duas desafinadas (`musette=14`, em centésimos): o som que ondula do forró e da valsa musette |
+| `bandoneon` | o bandoneón do tango | duas palhetas, uma oitava acima mais fraca; mais escuro que a sanfona |
+| `harmonica` | a gaita de boca | uma palheta, brilhante, com o vibrato da mão; a nota se curva (`3b>3`), como no blues |
+| `bagpipe` | a gaita de foles | o tubo anasalado e forte, sem respirar |
+| `panflute` | a flauta de pã | a flauta com o ar que bate na borda do tubo |
+| `shakuhachi` | a flauta de bambu do Japão | a flauta com muito ar |
+
+- **O naipe do sax** (`voice=`) muda a faixa, o nome no MIDI e na partitura (o sax tenor, com a transposição dele) e o som: as ressonâncias do tubo descem do soprano ao barítono. Sem o `voice=`, é o alto.
+- **A sanfona, o bandoneón e a gaita de foles não respiram** (o fole e o saco de ar seguram o som): não têm o aviso do fôlego, e a nota não se curva (o Ferret avisa e toca a primeira). A gaita de boca, a flauta de pã, o shakuhachi e o sax respiram, como os sopros da orquestra.
+- **O bordão da gaita de foles** é outro `inst bagpipe` na nota segurada, uma ou duas oitavas abaixo (`bordao : 1 - - - - - - - oct=3`).
+- **No MIDI e na partitura,** cada um é o instrumento de verdade. O MuseScore não tem a sanfona, o bandoneón, a gaita e os sopros do mundo nos Muse Sounds: eles tocam com o som básico dele.
 
 ## group: o acorde repartido
 

@@ -1,0 +1,33 @@
+# Forró: a sanfona canta o tema e faz o acorde, a zabumba e o triângulo tocam o baião (rhythm baiao), e o baixo anda
+# na fundamental. A sanfona tem três palhetas para cada nota, uma no lugar e duas um pouco desafinadas: o musette=
+# diz quanto (em centésimos); 0 é uma palheta só, e o som ondula mais quanto maior. O modo mixolídio (o 7 abaixado)
+# é o som do Nordeste.
+song tempo=112 key=G mode=mixolydian seed=3 room=0.6
+
+chords roda : I I IV V
+chords volta : IV I V I
+
+inst sanfona  accordion musette=16 pan=0.1
+inst acordes  accordion musette=16 vol=-8 pan=-0.2
+inst zabumba  zabumba vol=-6
+inst triangulo triangle pan=0.35 vol=-8
+inst baixo    bass vol=-5
+
+pattern tema1 step=1/8 oct=4
+  sanfona : 5 - 5 6 7 - 6 5 | 4 - - - 3 - 2 - | 1 - 1 2 3 - 4 3 | 2 - - - - - . . vel=0.6..0.85
+pattern tema2 step=1/8 oct=4
+  sanfona : 4 - 4 5 6 - 5 4 | 3 - 3 4 5 - - - | 2 - 2 3 4 - 3 2 | 1 - - - - - . . vel=0.6..0.85
+
+pattern bate
+  zabumba   : rhythm baiao
+  triangulo : rhythm baiao
+  baixo     : 1 . . 5, . . 1 . 1 . . 5, . . 1 . oct=2
+
+section a bars=4 chords=roda
+  play bate tema1
+  acordes : chord 1/8 oct=3 vel=0.4..0.55
+section b bars=4 chords=volta
+  play bate tema2
+  acordes : chord 1/8 oct=3 vel=0.4..0.55
+
+arrange a b a b loop=a

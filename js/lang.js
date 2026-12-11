@@ -12,6 +12,7 @@
     'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes',
     'guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'oud', 'kalimba',
     'piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong',
+    'sax', 'accordion', 'bandoneon', 'harmonica', 'bagpipe', 'panflute', 'shakuhachi',
     'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle',
     'surdo', 'zabumba', 'alfaia', 'tamborim', 'pandeiro', 'cuica', 'agogo', 'conga', 'bongo', 'cajon', 'djembe', 'tabla', 'darbuka', 'bodhran', 'taiko'];
   // a percussão do Brasil e do mundo (js/synth.js): cada uma tem dois toques, o X (o aberto, o grave, o do centro) e o x
@@ -22,7 +23,7 @@
   const BASE = { lead: 'synth', strings: 'synth', chip: 'synth', keys: 'fm', organ: 'fm',
     supersaw: 'synth', wobble: 'synth', reese: 'synth', acid: 'synth', sub: 'synth' };
   // a nota que se curva (3b>3): os timbres que não curvam (o metal e a corda que só se tocam e soam sozinhos)
-  const NO_BEND = new Set(['bell', 'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', 'kalimba',
+  const NO_BEND = new Set(['bell', 'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', 'kalimba', 'accordion', 'bandoneon', 'bagpipe',
     'piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong']);
   // as cordas beliscadas e a guitarra (o plano todos-os-estilos, etapa 7; o som, em js/synth.js)
   const PLUCKED = ['guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'oud', 'kalimba'];
@@ -89,6 +90,12 @@
     trumpet: W('brass', 1, 0.25, 0.45, 0, 0.035, 0.12, 12), trumpets: W('brass', 3, 0.25, 0.45, 0, 0.035, 0.12, 12),
     trombone: W('brass', 1, 0.4, 0.45, 0, 0.05, 0.12, 10), trombones: W('brass', 3, 0.4, 0.45, 0, 0.05, 0.12, 10),
     tuba: W('brass', 1, 0.5, 0.45, 0, 0.07, 0.12, 8),
+    // os sopros populares e a palheta livre (o plano todos-os-estilos, etapa 9). A sanfona, o bandoneón e a gaita de
+    // foles não respiram (o fole, o saco): sem o aviso do fôlego
+    sax: W('wood', 1, 0.2, 0.35, 0.12, 0.03, 0.1, 12), accordion: W('wood', 1, -0.15, 0.3, 0, 0.04, 0.08, 0),
+    bandoneon: W('wood', 1, -0.15, 0.35, 0, 0.05, 0.1, 0), harmonica: W('wood', 1, 0.1, 0.3, 0.1, 0.02, 0.06, 15),
+    bagpipe: W('wood', 1, 0, 0.4, 0, 0.02, 0.05, 0), panflute: W('wood', 1, 0, 0.45, 0.03, 0.04, 0.12, 8),
+    shakuhachi: W('wood', 1, 0, 0.5, 0.15, 0.08, 0.15, 10),
   };
   // a percussão da orquestra e a harpa: o lugar no palco. As de nota (o tímpano, a harpa, a celesta, o glockenspiel e
   // os sinos) tocam em qualquer linha; o bumbo, os pratos e o triângulo são da bateria (só no pattern)
@@ -113,6 +120,7 @@
     return `${ART_WHAT[art]} não muda o som de ${name} (${type}): ele vale nas cordas, nos sopros${art === 'tremolo' ? ' e no tímpano' : ''}`;
   }
   for (const t in ORCH) INST_OPTS[t] = ['players', 'vibrato', 'attack', 'release', 'bright'];
+  INST_OPTS.accordion = INST_OPTS.accordion.concat('musette');
   for (const t of ['timpani', 'harp', 'celesta', 'glockenspiel', 'chimes']) INST_OPTS[t] = ['decay', 'bright'];
   Object.assign(INST_OPTS, { bassdrum: ['tune', 'decay'], cymbals: ['decay', 'tone'], triangle: ['decay', 'tone'] });
   for (const t of PLUCKED) INST_OPTS[t] = ['decay', 'bright'];
@@ -189,6 +197,8 @@
     cavaco: [24, 62, 93, 'o cavaquinho'], banjo: [105, 48, 88, 'o banjo'], mandolin: [25, 55, 91, 'o bandolim'], sitar: [104, 48, 84, 'o sitar'],
     koto: [107, 55, 89, 'o koto'], oud: [24, 40, 77, 'o oud'], kalimba: [108, 60, 88, 'a kalimba'],
     clavinet: [7, 29, 89, 'o clavinete'], gamelan: [11, 55, 88, 'o metalofone do gamelão'], gong: [14, 36, 72, 'o gongo'],
+    sax: [65, 36, 87, 'o sax'], accordion: [21, 41, 93, 'a sanfona'], bandoneon: [23, 36, 91, 'o bandoneón'], harmonica: [22, 60, 96, 'a gaita'],
+    bagpipe: [109, 45, 81, 'a gaita de foles'], panflute: [75, 60, 96, 'a flauta de pã'], shakuhachi: [77, 62, 88, 'o shakuhachi'],
   };
   const MUSE_NAMES = Object.keys(MIDI_INST).filter((x) => !ORCH_MIDI.includes(x));
   Object.assign(MIDI_INST, OTHER_MIDI);
@@ -202,7 +212,8 @@
   const VOICE_DEFAULT = { sax: 'alto' };
   // o instrumento de verdade de um inst: o do midi= com nome (com o naipe), ou o do tipo da orquestra. null: nenhum
   function realInst(inst) {
-    const m = inst.opts.midi;
+    // (o timbre que tem naipe, como o sax, usa o voice= também sem o midi=)
+    const m = inst.opts.midi !== undefined ? inst.opts.midi : VOICES[inst.type] ? inst.type : undefined;
     if (VOICES[m]) return VOICES[m][inst.opts.voice || VOICE_DEFAULT[m]] || null;
     return MIDI_INST[m] || (m === undefined ? MIDI_INST[inst.type] : null) || null;
   }
@@ -892,6 +903,7 @@
           }
           if (k !== 'wave') {
             o[k] = num(opts, k, 0, ln);
+            if (k === 'musette' && !(o[k] >= 0 && o[k] <= 50)) fail(ln, opts['@musette'], `musette=${opts[k]}: o quanto as palhetas da sanfona desafinam entre si, em centésimos, de 0 (uma palheta só) a 50; o de partida é 14`);
             if (k === 'pedal' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@pedal'], `pedal=${opts[k]}: o pedal do piano vai de 0 (sem pedal: o fim da nota abafa a corda) a 1 (a corda soa até sumir); 0.5 é o meio pedal`);
             if (k === 'motor' && !(o[k] >= 0 && o[k] <= 12)) fail(ln, opts['@motor'], `motor=${opts[k]}: o motor do vibrafone, em voltas por segundo, vai de 0 (desligado) a 12; o de partida é 4.5`);
             if (k === 'buzz' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@buzz'], `buzz=${opts[k]}: a ponte do sitar vai de 0 (sem ponte) a 1 (zumbe muito); o de partida é 0.5`);
@@ -905,12 +917,12 @@
         }
         // o naipe (voice=): só no sax e no coro dos Muse Sounds; o coro pede o naipe
         if (o.voice !== undefined || o.midi === 'choir') {
-          const vs = VOICES[o.midi];
+          const vs = VOICES[o.midi !== undefined ? o.midi : type];
           if (o.voice !== undefined && !vs) {
             fail(ln, opts['@voice'], /^\d+$/.test(o.voice) ? `voice=${o.voice}: o número de vozes do timbre é voices= (voices=${o.voice}). O voice= é o naipe do sax e do coro: midi=sax voice=tenor`
               : `voice=${o.voice}: o naipe vale com midi=sax (${Object.keys(VOICES.sax).join(', ')}) e com midi=choir (${Object.keys(VOICES.choir).join(', ')})`);
           }
-          if (o.voice !== undefined && !vs[o.voice]) fail(ln, opts['@voice'], `voice=${o.voice}: o naipe ${o.midi === 'sax' ? 'do sax' : 'do coro'} é ${Object.keys(vs).join(', ')}`);
+          if (o.voice !== undefined && !vs[o.voice]) fail(ln, opts['@voice'], `voice=${o.voice}: o naipe ${(o.midi ?? type) === 'sax' ? 'do sax' : 'do coro'} é ${Object.keys(vs).join(', ')}`);
           if (o.midi === 'choir' && o.voice === undefined) fail(ln, opts['@midi'], `midi=choir: diga o naipe com voice= (${Object.keys(VOICES.choir).join(', ')}). O coro inteiro é um grupo, com um inst para cada naipe: group coro : sopranos contraltos tenores baixos`);
         }
         const cols = Object.fromEntries(Object.keys(o).map((k) => [k, opts['@' + k]]));
