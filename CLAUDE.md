@@ -50,7 +50,7 @@ O usuário ouve e corrige pela página; o Claude escreve e confere pelo código.
 - Um caso com `sound=musescore` guarda o som da parte em `caso.musescore/`, feito pelo próprio Ferret, e não pelo MuseScore: o teste não chama o MuseScore, e o git não leva o som dos Muse Sounds. Quando a partitura da parte muda, o teste avisa "não há o som desta versão da parte": `node test/som-de-fora.js` refaz.
 - Um exemplo novo em `exemplos/` pede `npm run exemplos`, para a página ganhar ele também.
 - `test/comandos.txt` roda a linha de comando de verdade; um comando novo (ou uma saída nova) ganha uma linha lá.
-- `npm run docs` gera de novo a folha do guia (`docs/folha.png`), quando o desenho da folha ou a floresta mudam.
+- `npm run docs` gera de novo a folha do guia (`docs/folha.png`) e roda o `tools/figuras.js`, que escreve o link **▶ Tocar na página** depois de cada bloco ` ```ferret ` (o código vai comprimido no endereço) e as imagens do guia (`docs/guia/img/`): um comentário `<!-- figura: roll … -->` ou `<!-- figura: teclado … -->` logo antes da imagem diz o que desenhar. Rode depois de mudar um exemplo do guia; o `npm test` avisa quando um link ou uma imagem está fora de dia.
 
 ## Escrita
 

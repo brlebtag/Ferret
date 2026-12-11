@@ -30,6 +30,8 @@ section a bars=2 chords=roda
 arrange a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=Lcs9DsIwDIbh3af4JA7AzwSVMiAmLsDuJlYblcSR3QxcjZWLIVTm93l3uKJZLpKNUT5vz5EHJM0OjmpJHIJeGDNbY3KtE1YpTcPlgEVe4Ua5-rpltGePC8VZLTlME2PAHQ9yiWvWCsbI5uGEjYQfIfznAWwNveG4PxObcZ0ETF8&nome=guia-01-primeira-musica-1)
+
 Toque. Você ouve uma harpa subindo pelas notas de dois acordes. Linha por linha:
 
 - `#` começa um **comentário**: o Ferret não lê o resto da linha. Serve para você lembrar do que é a música.

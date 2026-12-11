@@ -165,6 +165,22 @@ arrange a loop=a
     openSong(file, ex.text);
     status(`Exemplo aberto em ${file}, ao lado das suas músicas. Aperte Ctrl+Enter para ouvir.`);
   }
+  // o link "Tocar" do guia (#codigo=…): o exemplo abre ao lado das suas músicas. O endereço volta ao normal, para
+  // recarregar a página não abrir o exemplo de novo. No modo pasta, a página não guarda músicas: só avisa
+  async function openLink() {
+    const l = M.parseLink(location.hash);
+    if (!l) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (pasta) { status(`O link do guia abre na página sem pasta (a do GitHub, ou o index.html direto do disco): aqui, as músicas são os arquivos de ${pasta.name}.`); return; }
+    let text;
+    try { text = await M.decodeLink(l.data); } catch (e) { status(`Não abri o exemplo do link: ${e.message}.`); return; }
+    songs.files.set(curFile(), code.value);
+    const r = M.fromLink(songs.files, l.name, text);
+    if (r.name === curFile() && !r.add) { status(`${r.name} já está aberto. Aperte Ctrl+Enter para ouvir.`); return; }
+    openSong(r.name, r.add ? text : undefined);
+    status(`Exemplo do guia aberto em ${r.name}, ao lado das suas músicas. Aperte Ctrl+Enter para ouvir.`);
+  }
+  window.addEventListener('hashchange', () => { openLink(); });
   // Abrir… e arrastar: os .ferret entram na lista (um nome que já existe pergunta se troca), e o primeiro abre
   async function addSongs(list) {
     const ok = list.filter((f) => /\.(ferret|txt)$/i.test(f.name));
@@ -361,9 +377,10 @@ arrange a loop=a
     refresh();
   }
 
+  if (!F.pasta) openLink();
   if (F.pasta) {
     F.pasta.connect({ onChange: onDiskChange, onState: showSave }).then((p) => {
-      if (!p) return;
+      if (!p) { openLink(); return; }
       pasta = p;
       document.documentElement.classList.add('folder');
       // os ícones: Novo cria na pasta; renomear e excluir, na própria pasta
@@ -375,6 +392,7 @@ arrange a loop=a
       $('fileZip').hidden = true;
       fillFiles();
       const list = pasta.list();
+      if (M.parseLink(location.hash)) openLink();
       let want = '';
       try { want = decodeURI(location.hash.slice(1)); } catch (e) { want = ''; }
       const first = [want, store.get(`ferret.dir.${pasta.name}`)].find((x) => x && pasta.files.has(x)) || list[0];

@@ -54,6 +54,8 @@ section a bars=4 chords=roda
 arrange a loop=a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=VVFBasNADLzrFQO91m5SO6U17K0XP6C5y7ZITLyrze66JJAP9Qu95mMlttNSBh00kmBm9IAPy7DX79i3DC_HURxXOI6cgqJV6zlGjRCLcP2CFafh8dYNqp6iuh2SWK_mbYWDnM27RRTpTEHUu5gQe6dAI8MABPmU0JhVXs6zPQfP8MPYHmai4f6kaDjGpR9tozj07YGo3WvoIoJ2jAo9tjXqusa2rok8pyTBoeHUd0xYDiuckP_DaakFf5dJLCMm8Wb99Aptk9kQZvEVNshQosAzMmTIcUGBcmKLX-YFGTbTVjbtXbCeZnfkRFHa1KsDo-EQTYnZkrlZIixpVODgMXrcdRQ3O1MuFYJqwvqpJMAPfF78TuKJOAR2OwFPrzFMPw&nome=guia-referencia-1)
+
 Os seis comandos, nesta ordem: `song` (tempo, tom), `inst` (cada instrumento), `chords` (as harmonias), `pattern` (ritmos e melodias escritos nota por nota), `section` (um trecho: quantos compassos, que acordes, quem toca) e `arrange` (a ordem dos trechos). Só o `arrange` é obrigatório; o resto tem padrão.
 
 ## Comentários e números
@@ -308,6 +310,8 @@ section a bars=4
 arrange a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dY_daoRADEbv5ykO7G21ne5qi-BdoU9Q6G20syI6MzI_0AUfvlTdu5aPkOSE8CUnPqxwDRINxhL9jJXRh4YhSI4PZCs4n4TeW5y3BkO2xByTceOXV9G7gWTs4lutn5jMrX1Xo4uJ6yw5CZ2Z5x102XaeaewntUhKJrjDOSaztPrxFd-ntlLcVxs0z5wpqCg4U7JyOVFRU21Yb-itpuBlg8WmFX1Uu0rFYU7DN-Wm__L65-Q3Po_-fq-uVTR9Gr1D6CTE9qJgmeW2_6UkBHGDQdQP&nome=guia-referencia-2)
+
 Os patterns podem ter comprimentos diferentes em cada linha: o pattern dura o da linha mais longa, arredondado para compassos inteiros.
 
 ### A nota que se curva
@@ -322,6 +326,8 @@ section a bars=4
   play lick
 arrange a
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=XU9RaoQwEP3PKR70x4WaXdcoshChJ-gZRh1E1ESS2CLsfUrPsRcrxi2FMj8zb96bee8F72jYdOgsmmllfwMhsHt8EWY21sHbhkHh8Q3CTIN1SPKmzk-vsFDHdp0R7IxE1UWEiwNmfNgpEJKiLuviJLw1PQLPi9VVhZE3_Qb_OZheX2RZHq30gRednSsxGB_Qr0Mg5wjLtLYjOm5p01epxEIhsDOYhnbErwa2DVrFPPois6vA34EbJCR250iRIY3jHaoukMbKkT2xf8SdcEfM8KSmh1x4bsNgDQgNOa-VAJaJtmhK7F9NzyDxAw&nome=guia-referencia-3)
 
 - **`3b>3`:** a nota sai do `3b` e chega no `3` durante a própria nota. É o mesmo `>` das opções (`cut=400>4000` vai de um valor ao outro na seção); aqui, vai de uma nota à outra na nota. Dos dois lados vem um grau (com `#`, `b`, `'` e `,`) ou um nome (`Eb4>E4`). O `-` depois dela segura a nota de chegada.
 - **`5>6>5`, o caminho:** com mais de um `>`, a nota se divide em partes iguais, uma por trecho: sobe na primeira metade e volta na segunda. Até duas oitavas longe da primeira nota.
@@ -349,6 +355,8 @@ section a bars=2
   play batida
 arrange a
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dU5BbsIwELz7FSP1ClZUUIoiWdz6gz5gkyzBwvaGrENDX9NbH8LHKkjKrZrDzs5oZ-cFHxFB1gePltGKVzQSe1IVrSCoKVC6_cgKgmE8yAqkSJJJcR4ZWRqKuH0rLvzFCoaAxyb41qikDpljL25X4sRX9w799KlzhS0RRJRdGdX4pBn1GGsBcPLNaVYa8hMB0EQD4yLBrbeLc_SxpoAjZWB2dqannHlIqCn7lgyeidXSBxvsDJ6xFeyC6cke276wm4c2bWDvB8u3CtMd-3n8R3Dh4Aq7tbawb0a5yV4SCDUN6l4N0Ae6_pWkYaDUMcj8Ag&nome=guia-referencia-4)
 
 - **`swing=`** atrasa o segundo passo de cada par: com 0.6, um par de semicolcheias vira 60% e 40% do tempo dele. No `song`, ele vale na grade do `swing.step=` (`1/16`); num pattern, numa linha ou num gerador, nos passos dele (num `arp up 1/8`, as colcheias). Só balançam os passos de `1/8` ou menores: o `chord hold` fica no lugar. Um par que não cabe inteiro no fim do compasso (no 7/8) fica reto.
 - **`euclid 3 8`** é a linha inteira de uma bateria: três batidas espalhadas o mais por igual que dá em oito passos (`x . . x . . x .`, o tresillo). Um terceiro número gira o ritmo: `euclid 3 8 2` começa dois passos depois. O ciclo repete até fechar compassos inteiros.
@@ -454,6 +462,8 @@ section fim bars=1 chords=roda fermata=2
 arrange intro danca fim
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=lZFBbsIwEEX3PsWXuqQKkFIVRfKuZ6jYThInWGBPOrZROE8XHISLVWCatiqbLixLX6M_7_95QHIE66Nwm86n8wdjbw9iHq96S_58IhiHl_kaBsmhsw7vySCYPgmpwL5HNG5gvSwX2JmjfnXK-hARyHfsCSw9-SzVZEcGUFMIWWlJ6rSjr181W5Y2QLglVLCwB7zBKjVQjEY8IrmaBSGaQS_na4XJocIGBUYU2GDEqFQwTbTsczjUJEGvkP311V9STZH1oiifFSbcKs9gy_tWYUKuIMwxq5N1S76he9bORCP6UlptKAZdzsrZ050lGTi_EdxEvfq7c_wxVihg2NPxVsQ3yuUuV5DlL5DOiKNIuvxnQhIh35tbeTlnZ536BA&nome=guia-referencia-5)
+
 - **O compasso da seção** (`meter=7/8`) vale só nela: as outras ficam no do `song`. O pattern tocado nela conta os passos no compasso dela (sete colcheias no 7/8), e o aviso diz quando um pattern não fecha ("7 por compasso no 7/8"). O `chord 1/8`, o `arp` e o ritmo escrito (`chord . x . x . x x`) também contam no compasso dela.
 - **Os grupos** (`beats=2+2+3`) dizem onde caem os tempos fortes: um-dois, um-dois, um-dois-três. No começo de cada grupo, o acorde e o arpejo tocam um pouco mais forte, e o `euclid` toca forte (`X`). Os grupos precisam somar o número de cima do compasso. Sem `meter=` na seção, o `beats=` dela vale no compasso do `song`.
 - **O rubato** (`rubato=0.25`) faz o andamento respirar, como um músico tocando sozinho: em cada frase de quatro compassos, ele segura no começo, corre no meio e segura de novo no fim. A curva de cada frase é sorteada pelo `seed=`. Cada frase dura o mesmo que sem rubato, então o loop, as camadas e as seções seguintes não andam. O `rubato=` do `song` vale em toda seção que não tem o dela.
@@ -552,6 +562,8 @@ section a bars=4 chords=c
 arrange a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=XZBNagMxDIX3PsWDbgshbfrDgLvqZi6QvcZWJ6Yey1hOIblWd93mYiV2k0C1EpI-6T2ppBmVlyz25QGffLDviwlJK76CxJBE_xLF_7iDIFHIPOAZy-lHgxPtrOMoDXAcW5YjHbiofbiyevqGl6B9tmMqUVq7nwSoVBt5pioXbL9chJ033MPJAlIkqaSIYSZPatxOilc4DAjYjhjHEdtxNMquBkkgTFTUbtAHrTO42R16FTuJHuKq3cAfks357aNLcIXVMRg0FYZgKiHuBJ5TLQJPTYzB7QkDikjFerVp-x6brRyOx4spgpPiCRPHoI78mb7-YgCVjH3GevXa-CdDpVCaGWR-AQ&nome=guia-referencia-6)
+
 A corda tocada com arco, pelo que o ouvido ouve: a serra (a corda que escorrega do arco uma vez por volta), o chiado do arco e o corpo de madeira, que ressoa onde o corpo do violino ressoa (o ar da caixa, a madeira, o cavalete), na escala do tamanho de cada um.
 
 | tipo | o instrumento | faixa (a nota que soa) | no palco | no MIDI |
@@ -597,6 +609,8 @@ section a bars=4 chords=c
 arrange a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=bZBBTsMwEEX3PsWX2FKqlhRQpLBg1wuwnzqT1CL2WJ4JUiUuxDm4GErSVCzwcvT_0_dTST2MY5bm-QkffGneTi4kNViRmEmBs5Sk-OfdQZAoZK5RrfGlG9koTB0rY8xsCirWxNH4T1eXDhsrvEQQdCxtSLQwuoFGIwDdcO1NjIF7MlkZY6Rr7n5BKJIYKYbQU7uu6aiXmXAiVZHk_FlKq_CoccRnwPEd7y6TGZcET8kEapyb3fYF4q05OKxzahywwRMOeMQGD3jAFypscECF_fUyLSNkGpWQBF2I-PmGoLDmUMQpewuSQDhR0abCsqfxDjfr9XLEWYZ23vCI9pKa_NrdBPrC6hkMmX0PoFNhh5v8FbHbVjOhmgWqkfeTwgkXu-lnVz01iohht93P8b0D8kCXRYijUij1DHK_&nome=guia-referencia-7)
+
 Os sopros, pelo que o ouvido ouve. **Os metais:** uma onda que mexe na outra, da mesma altura; a força faz ela mexer mais, e o forte rasga. O agudo entra uns milissegundos depois do grave (o lábio acertando a vibração), a nota sobe de leve até o lugar, e cada um tem a sua campana: o trompete brilhante, a trompa escura e redonda. **A flauta e o flautim:** quase uma onda pura, o sopro em volta da nota, o ar (mais no piano) e um "t" curto no começo. **O clarinete:** só os harmônicos ímpares, o som oco do tubo reto. **O oboé e o fagote:** a palheta dupla, com ressonâncias fixas, que não andam com a nota: o som fanhoso.
 
 | tipo | o instrumento | faixa (a nota que soa) | no palco | vibrato | no MIDI |
@@ -640,6 +654,8 @@ section a bars=4 chords=c
   play fim
 arrange a
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZAxbsMwDEV3neID3RskTdHCgDp18QWCrrQsJ0YtUSWpwUAv1HP0YkViJ1MLlBw-8QE-Sl85H2ExFfZPO7zH2b8mN2Y12JgKZV51XMwTSSHgoosT4hTV6KqL2dXUMYCOVHupK7EIGSsQ5tTRpC6cWHpFQIMRhxZt2-LQtq6QWZSMYUxQi8VvN3uHK7TB_dqfv05vy-RwvfffBY3BRs4gdCTq91je54PDLYwGwmw48dSDg_kHkJg3iYknRj9nX8rLMAC4A0PqwPioEUGihuhwy6-BmtSE7Wa3cv6qM-c4jaqUe8b3F2padh1u2TcgKagF283zBfd4_v1E8zlCRyKUjxHkfgA&nome=guia-referencia-8)
 
 **Com nota** (tocam em qualquer linha):
 
@@ -975,6 +991,8 @@ section a bars=2 chords=c
 arrange intro a loop=a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=ZVBLTsMwFNy_U4zEGtLwqapIXrDkALB_cdxgavsZ24FG4j4chIuhELcgIUuWZvxmPG8u8OgZmj0PjNfJQIs3X58L5XjgDoyeix0YJpS0jHAYBIIXGQXRDDZRljCiGB9FtZsNDmZW9x7eFJPUttkhiXjVkg25INsgQG-cw2A0zye-Z3sU9Jwz9FTUzWZT-cn3goPVhxVHdktexxFv4tTllkg_SxoyNDpYPD0QRS7FpHAKnouJqm12hOrW4Yir8_mo6Ocm1B-6-nqsM38QkePZJEST7Li4ra6rTvZ7omx0sRJgQ0nLUimrFmtMpQlrCR04RUwRbbOD6KLufoW8iq7_ic6qQd7DHyVqgd1SdkHb3C6bOJ5rCUScEofR1EwMJxIV0zc&nome=guia-referencia-9)
+
 ## sfx: os efeitos
 
 `sfx moeda square pitch=B5>E6 time=0.14` é um efeito curto de jogo: a moeda, o pulo, o dano, a explosão. Ele não é uma nota da música: é um som à parte, que vira um arquivo só dele (`musica_moeda.wav`, ao lado da música).
@@ -1012,6 +1030,8 @@ sfx moeda square pitch=B5>E6 time=0.14 variations=4
 sfx dano saw pitch=420>110 time=0.28 cut=3200>400 res=0.3
 sfx explosao noise pitch=220>30 time=1.1 cut=5000>120
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=Nc1BTsMwEEbhfU7xS2xRNHZShJDsBYgbcIFRMgULnGk9TilXYt9Nt7lYpTbdv0_vAR9l-TfIVlJVe4RJRl7OlgZ-ASOrjIxBM_Yz16I4SLHlJNaYTp_4lr_wBhMZQ9fY9rj2tp-5CHapDl_hdRPfn1BTlkCt63HgkrgmnSz0VzPypDD-XfveU3SO7sI_Y5hr6DxR7IlQxAK1t5scdz9qrJg02f3nPcVu5a51V70houg8NRc&nome=guia-referencia-10)
 
 ## stinger: os toques
 
@@ -1121,6 +1141,8 @@ arrange a loop=a
 note 3..4 "a harpa some" done="subi a harpa e desci o sino"
 ask 1..4 "o tema b canta mais que o a?" answer="sim"
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=XZFBbuMwDEX3OsWHux0ncOMErQGh6NIX6J62iFaILaqilE6BXmtOMBcrbCeLdkd9ig__k3d4xijhwkkJocyg9F78RTq4QopF__-PFU6QeaY_KDMhJ7pcyyCZwCgzIjvvxKiE1-VrFPt4wpk_7fMMZXb2YIwPmvFGKRLiVMYzJhnPm6o-CAaepu05kP8rGEjVmPFNklMkcYQOHi89-r7HS98bEylnTmE1B80cbbN_gIzZHjc4NnKHI2q0OKBBjRo7fOGEGsdVW5UfrG74RfsJOuF4G8MXWtQ44P6GXgyL8uaJMKAo28EY5TF7CYtESW2LLZhdghlc99KBUkSJaPYPBtc9dEgiGc2-NUCc6HNlG0MpUXhlECaRaMmYIJlx2O1aVHQlqsxcwUlgW2kZPG4NhmMdPWRNVhnSM5p1dDs2BowUMmEmr3gvDAE9VaCgH5xspX6uzDc&nome=guia-referencia-11)
 
 **`note 3..4 "a harpa some"`: você aponta um trecho.** Os compassos são um só (`note 9 "…"`) ou um trecho (`9..12`), contados como na folha. O recado vai entre aspas.
 
@@ -1330,6 +1352,7 @@ A página é o mesmo Ferret: o mesmo código dá o mesmo som, byte a byte. O que
 - **Os números de linha.** As linhas com aviso ficam marcadas; enquanto a música toca, acendem as linhas que estão soando naquele instante.
 - **Mudo e solo**, em cima da folha: **M** cala um instrumento, **S** deixa só ele. Os outros continuam no mesmo volume (o ganho final é o da música inteira). É só para ouvir: o WAV baixado sai sempre inteiro, e nada muda no código.
 - **O som chega primeiro.** A música toca assim que fica pronta; o loop, os avisos do som e a folha vêm logo depois. O que não mudou no código (as notas de cada instrumento) não é calculado de novo.
+- **O link do guia abre o exemplo.** Cada exemplo do guia tem um link **▶ Tocar na página**, que leva o código dentro do próprio endereço (`#codigo=…&nome=…`). A página abre o exemplo como uma música nova, ao lado das suas, com o nome do guia (`guia-02-acordes-1.ferret`), e o endereço volta ao normal. Abrir o mesmo link de novo só mostra o exemplo; se você mudou ele, o do link entra ao lado, com `(2)` no nome, e o seu fica. No modo pasta, a página só avisa: ali, as músicas são os arquivos da pasta.
 - **O cursor acende as notas.** Com o cursor numa linha, as notas que ela escreve (ou que o `play` dela toca) ganham um contorno branco na folha, e a nota debaixo do cursor fica cheia de branco. Numa linha `section`, os compassos dela ficam marcados. A barra de baixo diz a linha, o instrumento e os compassos.
 
 ### O estúdio

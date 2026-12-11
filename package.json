@@ -1,6 +1,6 @@
 {
   "name": "ferret",
-  "version": "0.35.0",
+  "version": "0.36.0",
   "description": "Linguagem de música por código: página web e linha de comando que calculam a música (sempre igual) e gravam WAV, com o loop sem emenda.",
   "license": "MIT",
   "private": true,
@@ -14,7 +14,7 @@
     "test:update": "node test/regress.js --update && node test/jogo.js --update && node test/saidas.js --update",
     "exemplos": "node tools/exemplos.js",
     "versao": "node tools/versao.js",
-    "docs": "node cli/ferret.js exemplos/floresta.ferret --contact docs/folha.png -q"
+    "docs": "node cli/ferret.js exemplos/floresta.ferret --contact docs/folha.png -q && node tools/figuras.js"
   },
   "engines": {
     "node": ">=18"

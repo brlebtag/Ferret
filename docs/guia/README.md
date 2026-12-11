@@ -2,7 +2,7 @@
 
 O Ferret faz música por código: você escreve a música num arquivo de texto (`.ferret`), e ele toca e grava o som. O guia começa do zero, sem pedir que você saiba música, e termina na música de um jogo.
 
-Leia na ordem. Cada capítulo tem exemplos para copiar na página e tocar.
+Leia na ordem. Cada exemplo tem um link **▶ Tocar na página**, que abre o exemplo na página publicada, ao lado das suas músicas: é só apertar Ctrl+Enter. Algumas ideias têm uma imagem: o teclado com as notas, ou o piano roll do exemplo, com as notas que o Ferret calcula.
 
 1. [A primeira música](01-primeira-musica.md): abrir a página, cinco linhas que tocam, mudar e ouvir de novo, gravar o WAV.
 2. [Os acordes e quem toca](02-acordes.md): os graus, os geradores (`chord`, `arp`, `root`) e três instrumentos juntos.

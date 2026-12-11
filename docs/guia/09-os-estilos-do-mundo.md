@@ -24,6 +24,8 @@ section a bars=4 chords=pista
 arrange a loop=a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=fZBNbtswEIX3PMUDuiwiS45iqAIGaJfaF9mPqInFWOIwJOWfTa_Tg_RiRSzbuxYk8AacN5iP7wt-RvZWWigyB8mC4CwPCoGCY5B3hdUZijc35aj4WAQ9T-z__GaT1O-RZQ5K1XODg1zox4wkMlCDqDrTFpnjXjI9VbVxPmX0y9wrgIOzByAvXqhuMIjlC5XF88vqsqObe54wcgYe3S2yeqGy2OGoEz1V1eq-oSMtQWLiE-yogc7Feb03xbDYA637r-O7dfr2TaSLzyNOfBRKfPqaPhaOgqM6K4m2D4iqQVpSZuephF0yfSvLX_W2LL9XmwrTm1KODmJHpWrTFOuqF2NHjUNCcCkzWji8dui6Dq9dZwLnLNGj5-wGNniE1OKM4nr-oQaPqNr_-T7VJLHZqQej55ioxspEVyaDe4zt-o5RpwFqM9UG95DazwJLQLWpdtfmzgBh4ssdnmNkvxcwJtVAbP4C&nome=guia-09-os-estilos-do-mundo-1)
+
 - **`supersaw`** são sete serras abertas no estéreo, um pouco desafinadas entre si: o som largo do trance. É um nome pronto, como o `lead`: um `synth` com as opções já escolhidas.
 - **`chop=x.xx.xx.x.xx.xx.`, o recorte:** o volume abre no `x` e fecha no `.`, um passo por letra. O compasso se divide pelo número de letras: 16 letras no 4/4 são as semicolcheias. O tapete segura o acorde (`chord hold`), e o recorte faz o ritmo.
 - **`cut=900~4200@1/1`, o balanço:** o filtro vai de 900 a 4200 Hz e volta, uma volta a cada compasso (`@1/1`). O `~` é a onda; o `@` é o tempo de uma volta, uma duração como no `step=`.
@@ -79,6 +81,8 @@ section b bars=2 chords=c
 arrange a b loop=a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jVLRitswEHzXVwz0tfbZjlOKQdCHUsgP3PtK3ktEZK1PknMJHP2dfsj92OE4zhUKRxESy2qYnRnpC35OJmUeOxAMZdcTRvaEgTP1DIbgRYzx_BXPE6MXEwkCQ57C2x9BECTeT6EXWBlGSknQMyzNRBRVkrBH5mEUXbcVjnzRvwYk5l63yBT3nHVRt8qFlGGmwQhwdPaIPAXW7RY9W7roqtwuEEvuTEAKFBlZAs9XiHziaHRVbnASr4vNDXxwgyGPA-U7T3WDrCPJnQU3j4icZr4t-uhOrJuVzR4k9gkWHRwcHnd43O3USDlzDBjYkcKqHh3OKP9Zf_UUVhvoPsOt2JuLhfezjRP7OYSynPNa5XkXDgSxWTeYn1rXD99nuVfnHWoUKK7nUr3e6xo1NihUYpudhOsPiUk3WOLQVgGjp8s1gGXMHWv-A_uhwU5ZN9vqd9NW1Y_6of4G_yQ6PU8UWVGMFPY8j4cXGTWpdw&nome=guia-09-os-estilos-do-mundo-2)
+
 - **A batida pela metade:** a 140, a caixa cai só no terceiro tempo. O som parece ter a metade do andamento, e o baixo corre por cima.
 - **Escrever o `cut=` troca o balanço do `wobble`:** na seção b, a linha `baixo : cut=250~2400@1/16 lfo=square` vale só ali.
 
@@ -106,6 +110,8 @@ section a bars=4 chords=c
 arrange a loop=a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=hZLPasMwDIfvfoof7LpmTpq2EDDbYTvsBXZXHNGaJlZmO6WFsmcfadqusH_oZPmzZH32HZ7D0IF8g5pirECoKbmG8D5wHaghEPJVCYYgMEe-h2AdaMcjMcIM7hAdOo6dqCh-jcRdL2Y8tuWDeekQmRuzRKKw5mRmeamcjwn10NUCbJ3dIg2ezUKjYUsHo7P5hFhyewKip8BI4tnorFxgJ62ZXZCN62pqsaF0Pa3nE7I6NyK3F0wDwA7JrLT-yJdaPxUP-USer5So58ToqTlxeak1Au841EZn5755oexGQhNhUcHh7VX1lBIHf7WmcBkOFfbIvsVt7vgLcc0qXDyg-rHC7fr4D7F_HMudnVWnNn_F8V8CO26NzopFlulsoSLb5MSfflKIpsTkytjRyfQOFYJIQv5QQGwyhcLFezXR2EjbnPZKBfQtHb7MUgjk1wxCK9IbUp8&nome=guia-09-os-estilos-do-mundo-3)
+
 ## O acid: o 303
 
 O `acid` é o baixo ácido: a serra, o filtro que canta e a nota que escorrega da anterior (o glide). A força de cada nota é o acento: com `vel=0.4..1`, as notas fortes abrem mais o filtro. Um balanço lento por cima abre a linha aos poucos:
@@ -127,6 +133,8 @@ section a bars=4 chords=c
   acido : cut=250~1400@2/1
 arrange a loop=a
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=fY9BTuswEIb3PsUvsQAkGuI0LSiSJTjKxBlaq4kn2JOKbrgOB-FiT2l4EZv35MXnsT_N_HODVx-6BoJtuYWXAQLyHFUQCW-Svr8Id5QRRSnPD8oZ1CYeMFDIELyFXpPcg9c73ie-OiDJGGXykk2WeIDyMIqz1R4nvrjXAZm5cxWU0oHVbWxtQsyKdhpaAXAK_gSdIrtdiY49XVxZbBfHH8PQUo8j6fpln6ES2ZXFHmfp3cbaRSYfurnhTHQpnNnZYrc4tfFHSV2GR4NgRlLlFNGSho4M1jANPlBczz9osIZq_ufNXMf0IR4JWXl09tHuIV5dhTP3rizqorAGP-EbWNhbFLDYws68vWL3t3h6gDWZvQaJILSUsqux7Oa8AcaeLj9rLWN_9faTumpXftq6LF-qR2soJYoHBqEXGR2ZPw&nome=guia-09-os-estilos-do-mundo-4)
 
 ## O trap: o 808
 
@@ -152,6 +160,8 @@ section a bars=4 chords=c
   play batida grave
 arrange a loop=a
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=hZHBrpswEEX3_oordRt4kJA0RbJUqavuq7cfzJSgGIbaJkqkqN_SXT_k_VhFnJA0T1U1AuzxmfHlzgd8czSUEDSODgwrfSOoBdtsix8jg70R57gh1IyxI_QSCG-_IGNwtIDA7NquIgsjHdz4XTwYgoPYS31Flvq331MdAg0cWHnpGwTuBtF5kWHPJ_2lg2eu9ScEcg0HneSFansfUI1dJQD2rdkjjD3rYomaDZ10lq4jM5DtCICxNMDxgV2ls3S1nkTo5NroJnNHYa7PVhHJs8hEDwA_VvFgGfNRODBQDTMGnW-z7H7R5tqk-JlsPi9fcmV24moPgxItWrx-xasaKAR2PSoKbU0K84-VOCJ9iOPDO8b5iXjHKcwWlP_gHrv9h1CYvYra7s9x9bi5fM9PyDO2QQoc2E4DSdMs3cxORLN94EHnL1uICXqpcE2XyJHMMa3Pl9V68VfqBm1u6fOdmOLjAonybEIrPQgVOa8LxPloo3CbbBlz2ImtL0qKyVNLp-u8oipFzlHfMAhWZNCk_gA&nome=guia-09-os-estilos-do-mundo-5)
 
 ## O recorte que sorteia: o glitch
 
@@ -215,6 +225,8 @@ section a bars=16 chords=standard
 arrange a loop=a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dVPBbqMwEL37K5601-JCg6FF8mVv3Q_ofQAr9RZs1nbSJMrHr2xD0q60WMIwM-_Nmxn7B37R5dLBwn9qs3-AxWBNcNSTPln8OSiQGSnaF03GwmwBQc2LfQChp6CcJqhIQicEZazDYGdYBDUT89bskcJlJUp8qLP82cMrNcoWztpZVnyX88uSN3X-5D6oRVaPzwjk9irIomoY08YHZG3ATar3IBfkoi8XzHrUMpqUx9FOsqgyKMsHYn4f9xyZzaMa6Cwr3mTIS4bEatIzTOS0USFDovlo9aBkLvWoe0fBypJXz3DqqFwvS77LVHWmGqwZDwNZDOe5p2nL7vSo1uQlf0GwRsmStwILmcgh1hLEyvKuM_qdQla2Ycv_QfrD3Oey9fDxDbIKFIztnT0stzl2X8Su-RIJY8O7daOHD_FIuBEdtG7x1uJ1pt8t3l5bXL-bCsYWCkE5gyX2CNtQGe5ZOpxQ4JRW3nFUkyx5LTgveSNi8FZ5Bw6OU3qnneFeY3dzbGtlEncd8UjeZMAOQe4Y0qgjtUCDFs8o0KDAFTUKPGGHOnlqXLFDkRZPdoEr2vTfQKBI3usXRJG4coxAnfxPyVLdePK6_qOcM-bVELQ16Y45L6sGeQJym0CsPd2FDp80faB6rFNFTwzree8y5N6u9R2jauwpxPMmxNqmXWq4iA1fJjqvM0uXmJFzZPYKhMnaRRL7Cw&nome=guia-09-os-estilos-do-mundo-6)
+
 - **`midi=piano` e `midi=sax voice=tenor`:** na partitura, o piano dos Muse Keys e o sax tenor dos Muse Woodwinds, escrito uma nona acima, como o músico lê. O `voice=` é o naipe: o sax `soprano`, `alto` (o de sempre), `tenor` ou `baritone`, e o coro (`midi=choir`), que pede o naipe. No Ferret, o som não muda.
 - **`group bateria : conducao chimbal bumbo`:** o grupo de bateria junta as peças numa pauta só, o "Drumset", que o MuseScore toca com o Drum Kit. Ele não toca numa seção: cada peça continua no `pattern`. O `midi=ride` faz do prato o de condução (o de sempre é o de ataque).
 - **`midi=basses`:** os Muse Sounds não têm o contrabaixo sozinho, só o naipe; com o `contrabass` sem o `midi=`, o MuseScore tocaria o baixo com o som básico dele.
@@ -256,6 +268,8 @@ section a bars=8 chords=hino
 
 arrange a loop=a
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dVJBbtswELzzFQP0GimWLLmJAJ7Siz_g-5baWkwkrsClXLjQ4wtKSIqiDXhYYmcwOzvkF7xIpLEDKW7yixU_ePLBB1I4CokmCBJP9JAZE6lbxg1Uvi4xowpyEnvWBzAEs6cgoNATco0zv4pRCdesMov9esIb3-03KHNvW0SRyVZli0TxyskW1ckYHzRhWsaBIytm6oHJ9966QXzETbxj-1MmDqCUyL3ZQ3lE5JFJ2VZljZmCLQ5ljZuMtmihsoTeTouyOom8DxiyggKfDPhLvvlH_kP9-f_qexBAXld39b3Vs6O7rT83Z9wgsVcMPgg6nHHBzeN8wYpzLhecjZkpJY5hexto4tlWjw3EJdsY_MmuwxEFalRYUaNAiwIrTtvtiBUNiu2sG69B-4E2WDd2vaHVzjNG2SUvAYTvFNU-YTdrs1mD90y7vY1Bxn4zVRu8J9LlX4FlRvX4tGFH3HjMT1iWh7JpM3Ok-7aZMRQjhSuDMIrMlsxv&nome=guia-09-os-estilos-do-mundo-7)
 
 ```text
 ferret coral.ferret -o coral.wav
@@ -321,6 +335,8 @@ section b bars=8 chords=roda
 
 arrange a b loop=a
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=zVRLbtswEN3rFA_IJgFixU6UODGgVbvJqoui2Y-pgUxY5CgklcZd9SgFAnTXXW_gm_QkBU1J_qQHqBbCI-cN5808UWf4TGZJCxCWFNhpgraBtSO03AjcahNWBj6ScC7wnavkEoJAZilOm4hbshVrt9unWurt70sQVLf9pegCDMGLlmb7JnjuGGQrys7wgapYywfXGbZBEEQRCC25wKi4YVhJhRcYhbBX0qw4iQvaLB3jvBc1SPrz_ecFpEscK4axK5gOPj_qyHPd2YoucnwxUGJa8l5QMYqrAvTcafgouxLt4-71VZHjEyYTCjDigzsUDBU76gzY4BWM_DIVJShpNTnYzqClENhZMExXkcP2B8z2TfLMi60R2LRSPtxjzZvyIzxzVc5mcCKmnOXTLIvzSh4gPiN6kaac3PXh1NNhOHSWy_k00R4SbZgW9qglW07zm0Sb3STeYC72KPIm0_z6tmcWiRmtT7pGlE484alOK9rxRtSfWNwe167JfktMv6I1u_HE2UDse1b0QipVbDq1jqBiRZtd8aXT9SqU0_y-z75OyfOUG79N-lfuLC_2ucWgcShdZJlaias8nFSEBR7x9DiH1nM8zbNsMLq_VdmBG4ujWxUjg2PHkWE_O7DoXe5oyrvIaMK7yDjWk8goeudLNvhzyvKsgha7-2U4X94jzaGMc4hJyYtF2sYrcrz27z3ar0WFskBNgcv0AXATQZ5P87sMgzsLfKVmjdlVsUu4iZ03tBnHO4pa_kei-mWaZkbOka05jg2NSFtS9hc&nome=guia-09-os-estilos-do-mundo-8)
 
 - **`rhythm samba`** escolhe a parte pelo timbre: o `surdo` toca a do surdo de primeira, o `tamborim`, o teleco-teco. Para outra parte, escreva o nome dela: `rhythm samba segunda` é o surdo de segunda, que responde ao de primeira.
 - **Os dois toques:** em cada tambor novo, o `X` é o toque aberto (o grave, o centro da pele) e o `x` o outro (o abafado, o agudo). No surdo, o `x` do 1 é abafado e o `X` do 2 é aberto; no pandeiro, o `X` é o polegar na pele e o `x` são as platinelas.
@@ -389,6 +405,8 @@ section fim bars=2 chords=final tempo=120>90 fermata=2
 arrange intro danca fim
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jVNLbtswEN3zFA_IwotUiixLdiKAXfUKLbIdSWOHiES6JGUogG_TRQ7iixUiLdtNP6gIAeTMm5nHN8M7fO0JSntr2uH0fvph0KmD5U8YekJL-vRO4B6bh0c0RntqCfl9fr8CY-ixVT2-DwzHu8GScEbv4LnfG7nMM7zym_zSwzG38kko7TyajqzS7PmyA1kvO96RNxHiSG-NJgDG7kjjYDqZlNFXkxoNpq8m59AMXpZZFiFFhLRk6-F1Cp93wbsWonkxtnXxfqigoA74BjXbrWkJ0R48s32rNHWoAlTsyXu2Gg1pb-A87-Xy4RGm8bIQuLlehRIJEqxRosAKCY4owjnBchFcGxyxuUOCfBGNm4A-niPnlV6reu7p30WXC6RT0uViyjrlvMMRa6QosZ4OsUJxNkRuR-RYoZghqcCNihWekWJEimeMGIVw3HhldBwa1GSdLBC1klFbO9TkjczSvBS49LOKILyYrg3cVzhwJ7N0NaHmzlawxvgAEsC-o7eo9bVuS7qhD3VD73r2bOU0qTWTdzLM6R8IxNvEf_yFSVliR55llq5_pzTeBKa3uEByas2V4_QuAsN8Zhin6PI2Pj9l2LLtyZPM_0ek4i8aCbKW9I7P7YjibFUvfgI&nome=guia-09-os-estilos-do-mundo-9)
+
 - **`meter=7/8`** vale só na dança: a introdução e o fim ficam no 4/4 do `song`. O pattern da dança tem sete colcheias por compasso, e o ritmo escrito do acorde (`. x . x . x x`) também.
 - **`beats=2+2+3`** diz onde caem os tempos fortes. No começo de cada grupo, o acorde toca um pouco mais forte, e o `euclid` toca forte. Os grupos somam sete, o número de cima do compasso. Outras contas comuns: `beats=3+2+2` (o 7/8 começando pelo grupo longo), `beats=2+2+2+3` (o 9/8 dos Bálcãs), `beats=3+3+2` (o 8/8 que soa como o tresillo).
 - **`rubato=0.25`** faz a introdução respirar: em cada frase de quatro compassos, o andamento segura no começo, corre no meio e segura no fim, numa curva sorteada pelo `seed=`. A frase dura o mesmo que sem rubato, então a dança começa no mesmo lugar. `0.1` é de leve; `0.3`, muito.
@@ -441,6 +459,8 @@ section v bars=4 chords=linha3
 
 arrange i iv v loop=i
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=lZJPj6sgFMX3fIqTvG11_N_GhCZvOavZdQ9KLakFn2CnnfTDvwjEzrSzadSA9x5-HC73Dz4MWv0l0OjTwIzRpgZDL9WBodV4X8GPOwg_261mKTTMYdrve-Hi3SQtG0eGf5NAM41nBgalLSNGqw5WnAZNNxscxZX-hRGipWkG8ylVR5O4qvw0NlYMNH3bEKmMvUOHfmqOaEXDrjSLC_BRdgc7Lyy9kjN50QDAmTFoJkvLJMFZ9zQKLD6duFMc5YJK4txrKq9pmLywWWMUG4VPpQkhzUGPrfE1SVHjfb28P3LZnNut_feUzVHjntytCRmYtWJUSyGX0yPYrXFB7J4wEgST9ffoPN5p-5EZkS4w6MbSAlyoliZxmhHc6-opOd_miJAicr83FNsSkXtypCH2IFzzFSLc3DwKC-MnF9kLLipEYeOcO3TxE_3soXSyclstdoP8wUX-govSnW27CbCbt-VMLfv6U4dAGap0Q7l6rIURjZVaQYKz0dACvh2ob6T5ll3b1vhk_RHpW-H8za6Gnl2XtvAX-g13_o2XvcbL7rxfcflruJyQuYqqE5CzwTN6rQcqyX8&nome=guia-09-os-estilos-do-mundo-10)
 
 - **`3b>3`** é o bend de meio tom, da terça menor até a maior: a nota azul do blues. **`4>5`** sobe um tom, como a guitarra que estica a corda do 4 até o 5. **`5>6>5`** sobe e volta: a nota se divide ao meio, sobe na primeira metade e desce na segunda.
 - **`bend=0.12`** diz em quantos segundos a nota chega na outra: 0,12 s é o bend rápido da guitarra. Sem ele, a nota leva um quarto da duração dela para chegar, um deslize mais lento. O `-` depois da nota segura a nota de chegada.
@@ -498,6 +518,8 @@ section refrao bars=4 chords=refrao
 
 arrange verso refrao loop=verso
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZTBbtswDIbveoof6GUDEs9pmiXz4N126GnADsWutKU0WizTk-QsBfY2PQx7jrzYIMlOk7TFBkKA9JOSP1Gkr_CV620B2ZPDfa89WUsOnXIkyUEZUM1WKgep8KPXrSe8oYrW0d0ydso6noAqZX1SrFrbwyO_nYBRkd4HLyryymqCElfoDRw3jJoNCFI7z_bw-_DIMKRd3EMZvoBM1-i1rkmyxeEPGNLqnSoL5GHZaNPxBHO4_jtNsApa5Oawud6wlej4p7LwXJO4AmHdt5KMaj01AWq4jwKBtacdQfJw33DdmiQFyI6c449gkPWl6b1KMCkL4zU6agxBEszhkTPhuL2HV6bjcja_xlY9lJ9hWKrS6JYtnFKyXMIymzLPVkJEXpfSiQIaGne3uLu9HT0hrRRcSQ4RQujWeVTkFDC83pCjFTpqy2me3Syw46aczlKs5MrSi7HPQuMbXYTewKqdslWZZ3OoesPl7N0qi7PM6H2ZZ7PFCKX3jMDmUPe-XOZ5Ov168PemYmCr620S6vDsgGvJqjOOeqNNRQ025JP-PumdJc9A_RC90fNBiI68V7YNBaclCYwfQoE9sqPtT8ZgAiMDiqP67WTPyTrEDljF2VkvjCOSar2lyDSgo3h2_oUd965teGTnVRcyLpBep8ACGZZYYYlpnP_CHAvMkWGGKaZROY1ZRWWWx-kSi-rTIsUJ4VTtNbdDCVZkXXmT2siVUQvgDT08pTaunm6V6rA4a739hY0tJDCU4n-Hp4IqQst4hByMvENjnAMn8V_EcRlT-yr-NNo-jVepL6OewYrwX23v1ZDdgblh7obc_gU&nome=guia-09-os-estilos-do-mundo-11)
 
 - **`chord power x x x x x x x x`** toca o acorde de quinta de cada compasso, no ritmo escrito. Ele sai do acorde da seção (`i`, `VI`, `VII`): mude o `chords=`, e a guitarra muda junto. A fundamental fica entre o mi 2 e o ré# 3, onde a guitarra toca o acorde de quinta; `oct=3` sobe uma oitava.
 - **`art=mute`** é o abafado: a palma encosta nas cordas perto da ponte, e a nota para logo, escura. No verso, o abafado; no refrão, o acorde aberto, que segura (`x - - -`).
@@ -560,6 +582,8 @@ section fim bars=4 chords=fim fermata=4
 arrange a b a fim
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZOxbtswEIZ3PsUPZGkASY1sSQ4EcOzgqZ2ynyQ6YWvxWJIKGsBv0yl9Db9YQUpy4AxBoEHEz8P__Xcn3eCHJsMtCOP5L0P535NyA8EwyFn1k9HzCIZVAx0zEAbtlA6EnkwgMIIaKYMCg8xAozKB4ZS32hG-uKmjwPK2wHfYCML5VdyA0HOEDFMsYg9LrtekPaYRlqeeQb0eCQPBn1-dVrcZhok8eEJw539-NvCw7GA4UAowkgvqmJpJ2oFdUDNxjOad08cnMkGlOLEhiUHpP3QJ5JkcBmVZewyMgx4xzGYtSpxf10FAm6C04wx3RR3JSi83hfBsHuNULMtdg1_qRX7r4JUaZI1lHndFWcMxj7IsGiH6J3aDB6HFHs8a-wc8rGKHFlrjId2sYszVpjLssRdCGx_eVjcPeu6vxDMfZV7BkpF55M7F6xavimMvsS6VCUshKGfSgkv4oKwsv96D-yBrgYtDixo5cmyxQY4SOU5osiSV2KZ3lKqrog1O2GXLZb0enlXKUBR3xa6-4m8-4lfJOE_WiXxaLXdZEuukzVk22KJCjQYn3C_c5pqfAty_BThoQ8ePAjQLYw1yStQlwDqAcjnlFyV_98z4KtIbIbzqg2YDQkfOywrz7iUJvK26jT8pJos12HZx2aYmYkx7pJd5hxfL7p1l9ynLFKy-stxcLOMXeW0alYNyIwWS1ecyR0B1AaSxC0HOkXlUcQ6gyBH_AQ&nome=guia-09-os-estilos-do-mundo-12)
+
 - **`pedal=1`** na mão esquerda deixa as notas do arpejo soarem juntas, como o pianista que segura o pedal. Sem ele, o fim de cada nota abafa a corda. A mão direita tem o meio pedal (`pedal=0.5`): a nota segura um pouco depois do fim, sem embolar o tema.
 - **A força** (`vel=0.5..0.75`) muda o volume e o brilho: o martelo forte acende os agudos. O tema da segunda parte é mais forte e mais brilhante.
 - **O `rubato=`** faz o andamento respirar em cada frase de quatro compassos, e a **`fermata=4`** segura o último tempo da música.
@@ -617,6 +641,8 @@ section b bars=4 chords=volta
 
 arrange a b a b loop=a
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=lVPLbtswELzzKwbwJQEs1ZItJ3ChQy8tcmlvua9E2hYqclWSCuLAX9OeUqCnfIJ-rCBlq0mDFCgIQavd5cw-RjN8ZGuHpw0IjsyWDaEm4wkMrzRBYUsPYFDNVqo5CA9U9boKEYa3zfDd7PqW4bkmDUZFzfCDcWH3B7_X4ZP4ch6zK2ruGWQkiRkMYdsbSVoZT22KDxO_VxreDj8dOmr3ylMwbKhLEgx7mqPXwULb78hCQfbk0Gt03NcMqRxtG0OS3AYM3TvlvSrFDLJ5wLeejGdcKI1aGT88ukazu3yPBYbHCHxihRuexroda7CRfUvQ1LgzhKaGbYov0CwZurnndvglG8YF4woUuiXJl2IWgEcUyfgc5ui8SoVjswvNdlxmWY6v6lB-CliqjFgH2ZCBU0qWS1hmXS7StRD1nq10sCwJG9yEc4vbs_uOWx_9t7jBLW6EaIzz02hBddhjw2YaS7ZGR6ZcpNmYOi7avZF6x22ZXMcbySLNxytnRUxGzFqPQW8bOikkWq068S2LE9qYN4oDQEXOjZFCiI68V9ZELWZwXnVl9u4aXPtyJTD1tUGBBAXWuEKCNQocsUISzxIJciQ4IkOCDHn0rLDEMfrPJ0WKO9WGKafpIr0uXpDn_yJfRcBAH4pY4RgpltE3go9UefSFSH4q523yib0ir8Sf2QIbPP-3BJ6N-FVomio2yCJLMY-v7PS8cITOciGcqn3YO6Ei68oVRnGVQXMC6Fo6xKrGrQhMmtmMmThPaXnqaRV6KooJuPoLOKr2FXL-H8iCrCWzU6Hm-LTMXUniNw&nome=guia-09-os-estilos-do-mundo-13)
 
 - **`musette=16`** dá a sanfona do forró; `musette=0` é uma palheta só, mais limpa, e `musette=30` ondula muito, como a sanfona francesa.
 - **A zabumba e o triângulo** tocam o baião pelo `rhythm baiao`: a maceta e o bacalhau na zabumba, o triângulo forte no contratempo.
@@ -678,6 +704,8 @@ section fim bars=2 chords=a fermata=2
 arrange a b fim
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=lZI9bttAEIX7PcUD1NiARIuUZBsyVlUaFUGKAOqHy5W0MMlh9oexAx0mgAsj59DFgiVFJf4JkoAFF8M3s9-8xxE2_E27JRiKLcPpCqX2llAQvDXlnnD80RhFCT6h5Qcoqj0hVISWd1TiouWvupQ0hh7DjMHggHB5hzpqnD4-H594jJNqxWjJiBEK3c04fgeHeB0xSq53jEKXcdYARLnV0NhqtScQcu5JmpIetXUSxx_4Eqj27DoytnEZRUVEhOIKBBcIVPpgaSxGiDsGtCa35Bn6JNPHZ47HhoOKDA0bF-_pGOrjE5_2bqik1pK7Q0ORujdrjOA02OFjfH_mUBdOjHBRmcJItWdj0bJRWjpuLNUMFyWyCk47xVZfJsJxvYPXVcPyZop7_Sg_VHBaFzLNYJkrmSVzIdSebeFAWMJgs8Z6vcZmvR7qeay3_aeNEKZ2Pq5ODl12g2vpdMgDDdVymmSLXpuTeWD3Qnt7kjJaLuVk1nVMfrU4Lhmvxp-nn2yW02S26PuzvkuxLcihoQLkPal7mSZZr0hPEk9VzhbeVA3Vpv92LURD3mtbR68IzutGpldzsPJyLtDTLLHABBNc49CdZpjggHlXm-GArDtN0OpSTpPrJJkmt-e5Nmx5mHsrMGAskSI5PylSHF5U4hMhMiGcVt5wHf9Wsk7O0YcjSWAIY9nXkF6lXdcMO_L6bByv6AS3iHA3AkMyy_gv-Dd9AoOjrycvBsVAlb-iygW64HpD4_bvYWbvYdJKv_TwLWb2h_X-A3hrqh45OxuJrbYVeZLZP1tKq_BXF8944ffcX0qFIGup3ukYb2QTPwE&nome=guia-09-os-estilos-do-mundo-14)
+
 - **`vowel=o>a`** na primeira seção: o coro começa de boca fechada (o "ooh") e abre (o "aah"). No fim, `vowel=a>u` fecha de novo.
 - **`players=10`** são dez cantores, cada um um fio desafinado e com o seu vibrato: o coro soa largo. O solista é `players=1`.
 - **`gate=1`** segura a nota até a próxima: sem ele, o coro respira em cada acorde.
@@ -722,6 +750,8 @@ section bayati bars=4 chords=bordao mode=bayati
 
 arrange rast bayati rast bayati loop=rast
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=fZRLbtswEIb3PMUPeJMAlhrJjyYutOumiyLbbMcSG6sWOTJJFTHgywRdFL1Ct75YwdEjNpBWBMQZzejnN0NKM3ylA5kNCOb8x9cl4fzqaKvnKNmAPCwH8tA2OD25KR5huNKFIx8QtAEhaHf-RdAg-PPvUBuCZRhdMypGSaa2Ox50WM2w1YYbaDAshc5RgxvGoSMXGJVGYHP7KWrp585WhJZc0GjJe7EJjC0dKdS4EZLeuR2wp9cGhBSPXs3w7KjzEaelELSz-H5-RUnawGrvr6qLXYE9_-S-vJJdpf0GHE3Tkt2R0TYwzr8jCbsqpt445oAdN9XtPHZCzVCR23Z7QuAyMhs6-M7gpurMHEHvh9voDvwMVx9iP1qyla4d36Jlh7I2FOGsPs5B-NZQFyg2a0tm283VrKfxO9p3Oyp3da9mujowyKXKs32O9bRcPKyx18fi88U-eq2r4gGO2RRZulSq3LGrvFRHjA2-9EOp2vqAroJc3FWRs0ju0ryPWH2UyBuIJNylOX5wUyRD2qCLUjcN95H7PjI2bZwlthpEsj4ndiheY4v6pCwfWRZKjbs8NN0H3RbZh2ytMClv8IQUL0hlxPnpwk6RKkwrbeTZi4x352nBoA1l43r34DIUSwXpywYrJFhjhSUWyLHACUskSMRLkCHBCQssscIaH4fMk7w1jh4r9n-DDCkyeTcV-yRWLuqp2CexFqKTih3V0smLOZFwcYWf_wt_KaiJwC4mtOWAnwh-LpGxoBwnKes9_EuIa7Trgq6fxPtqLm4v2PMrr8tQs4Uc5y05XyzRH-KiP2wKaBs6jidC9knh7YRP368o5pPg8Kt5TxIXv5935PP_yStyjuyzHoFlkUu7YW7l41R_AQ&nome=guia-09-os-estilos-do-mundo-15)
 
 - **`mode=rast`** no song e **`mode=bayati`** na segunda seção: o mesmo tema troca de cor. O `--at 5` escreve o mi meio bemol como `E½b4`.
 - **O bordão** (`root hold`) é o acompanhamento do maqam: ele não tem acordes.

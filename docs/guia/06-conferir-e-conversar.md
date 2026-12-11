@@ -52,6 +52,8 @@ note 3..4 "a harpa está alta aqui"
 ask 1..2 "o tema b canta melhor que o a?"
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dZFLbsJADIb3c4pf6ZakhQS1jRRVFSsuwN6ZWE2UyXiYBxJSL9ND9ARcrAqBBYvu_Pzs337CJ7TYE_tANdJEsBIJIdEKaYLjbugEnWBnKHUMRpcoYK6__HKYM5EnUkHs12w5ad5fMPK52anBhogwWAFaNmbxe_KO4EzSI05imrxSuhffBXjpCDX2OOA0YH9QjmJkb68DECK7Zv38BtGx2Sos4BolcmywxgY5chT4xhY5KpT3yAOmbv8FzW3lA-h1dWVX19RM0r1I4GUfQosUuGlVYB0HsXOEfGgqLHqaWY_CTXAN8g7J4T65hBE9KsAZOi83JO_JfjFIWYmMsigqZHQDcIiXH5CJBDqmIVMURqyLYoNseQFaaLKRMLHpxeOYGAL6yNQf&nome=guia-06-conferir-e-conversar-1)
+
 - `note 3..4 "…"` é uma **nota sua** para o Claude, sobre os compassos 3 e 4. Na página, o **+ Nota** escreve para você, com os compassos escolhidos na folha. Quando o Claude resolve, ele marca `done="baixei a harpa"`; quem apaga a nota é você, depois de ouvir.
 - `ask 1..2 "…"` é uma **pergunta do Claude**. Na página, você responde com **sim** ou **não**, e a resposta vai para o arquivo (`answer=`).
 - `pattern tema:b` é **outra versão** do tema, e `choose tema a b use=b` diz qual toca. Na página, um clique troca a versão, para comparar de ouvido.

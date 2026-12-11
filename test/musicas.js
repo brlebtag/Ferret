@@ -86,7 +86,29 @@ async function zipBack() {
   check('o .zip tem cada música, com o nome e o texto', JSON.stringify(got) === JSON.stringify(list), JSON.stringify(got));
 }
 
-zipBack().then(() => {
+// 9. o link "Tocar" do guia (tools/figuras.js escreve, a página lê): o endereço, o texto e o nome na lista
+async function guideLink() {
+  const FIG = require(path.join(__dirname, '..', 'tools', 'figuras.js'));
+  const code = '# Um exemplo com acento: ré, lá e fá#\nsong tempo=96 key=D\ninst harpa pluck\nchords c : I V vi IV\nsection a bars=4 chords=c\n  harpa : arp up 1/8\narrange a\n';
+  const url = FIG.encodeLink(code, 'guia-02-acordes-1');
+  check('o link vai para a página publicada', url.startsWith('https://brlebtag.github.io/Ferret/#codigo='), url.slice(0, 60));
+  const l = M.parseLink(url.slice(url.indexOf('#')));
+  check('a página acha o código e o nome no endereço', l && l.name === 'guia-02-acordes-1', JSON.stringify(l));
+  check('um endereço comum não é um link do guia', M.parseLink('#exemplos/floresta.ferret') === null && M.parseLink('') === null);
+  check('a página lê o mesmo texto, com os acentos', (await M.decodeLink(l.data)) === code);
+  let msg = '';
+  try { await M.decodeLink('QUEBRADO'); } catch (e) { msg = e.message; }
+  check('um link quebrado dá a mensagem em português', /quebrado/.test(msg), msg);
+  const files = new Map([['minha.ferret', 'x']]);
+  check('o exemplo entra na lista com o nome do guia', JSON.stringify(M.fromLink(files, 'guia-02-acordes-1', code)) === JSON.stringify({ name: 'guia-02-acordes-1.ferret', add: true }));
+  files.set('guia-02-acordes-1.ferret', code);
+  check('o mesmo exemplo de novo só abre', JSON.stringify(M.fromLink(files, 'guia-02-acordes-1', code)) === JSON.stringify({ name: 'guia-02-acordes-1.ferret', add: false }));
+  files.set('guia-02-acordes-1.ferret', code + '# mudei\n');
+  const r = M.fromLink(files, 'guia-02-acordes-1', code);
+  check('o exemplo que você mudou fica, e o do link entra como (2)', r.name === 'guia-02-acordes-1 (2).ferret' && r.add, JSON.stringify(r));
+}
+
+Promise.all([zipBack(), guideLink()]).then(() => {
   if (problems.length) {
     for (const p of problems) console.log(`FALHOU ${p}`);
     console.log(`musicas: ${problems.length} falharam, ${ok} ok`);

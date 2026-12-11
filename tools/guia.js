@@ -107,7 +107,16 @@ for (const m of appText.matchAll(/\bkey: '([^']+)'/g)) {
   if (!keyList.has(m[1])) problems.push(`js/atalhos.js: falta o atalho ${m[1]}, que está num menu de js/app.js`);
 }
 
+// as imagens e os links "Tocar" (tools/figuras.js): cada bloco ```ferret tem o link com o código dele, e cada
+// figura está em dia com o guia
+const FIG = require('./figuras');
+const built = FIG.build();
+problems.push(...built.problems);
+const stale = FIG.stale(built);
+if (stale.length) problems.push(`as imagens ou os links "Tocar" estão fora de dia em ${stale.join(', ')}: rode npm run docs`);
+const nImg = [...built.files.keys()].filter((f) => f.endsWith('.svg')).length;
+
 if (problems.length) {
   console.error(`o guia tem ${problems.length} problema${problems.length > 1 ? 's' : ''}:\n` + problems.join('\n'));
   process.exitCode = 1;
-} else console.log(`guia ok: ${blocks} exemplos, ${files.length} arquivos`);
+} else console.log(`guia ok: ${blocks} exemplos (cada um com o link Tocar), ${nImg} imagens, ${files.length} arquivos`);

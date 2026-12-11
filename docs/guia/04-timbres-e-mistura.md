@@ -46,6 +46,8 @@ section a bars=4 chords=c
 arrange a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=PY_BbsJADETv-xVP6jkpBDagSHuuOPXG3SSrsGqIo82SFomPr0iAk2V75nn8wTf1OQzUekGvKQraN1KhnCT8KY2fB6QYpG-vnUQ8wsV32gSZbVM4RUlqRu1bkr8M6tZ2xY-_uS8T-jE9USyXfmXybsF1nkk7lxWL7A19yJprurlVXtgX_9Es8tLUZ43NSE3FgSNT4HA0g6TkY_-IIIzJD279uUfr5KzhDa9Yk7HBsidjh-XOjgxLgSUjI-dOOU82c91Tcp93WzazOyM3o69T0B7hJHF0W5ZMrjY8_62IqolXiIJWknervDQwdHKbgxqJUfrWI-Yf&nome=guia-04-timbres-e-mistura-1)
+
 Cada um tem opções, escritas na linha do `inst`. Algumas que mudam muito o som:
 
 - `decay=` (no `pluck` e no `bell`): quantos segundos a nota leva para sumir. `decay=0.5` é seco; `decay=4`, longo.
@@ -84,6 +86,8 @@ section a bars=4 chords=gruta
   play gotas
 arrange a
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=VZHBboMwEETv_oqRem2oCZBUSL710g9o7ouxAAW8lr2gRurHV4FQpfLJo5HnzfgFXxPB0uKipxoMoeDEwSU7R34FIw2eMbLvHBwIPcVAaB1Galkl9h3ETYHNWePqbuZjQmSeTKkGn2R_LlALO4s5aw0SIXs1eVZh4dEcis255gCNG0e0ztLNFGji0PVidFYgusXFxujstNk3DoRxtteHP8-OCOTNQWeP9IaGbwYaSmmNL7RWtufYJnRxFkKNAZdPDAsuKpCIix4dCyUkccHkb-9gK6ZS2PhqVMj-ToEMP8iflGxVyqfbaVWq_x6VnJWBPQgNxWRKbFRmpVLYZ6s3HT2PrcLeuQbFgDlgxysV9qr1fX1B_nZU93HottVRFCPdv5DULw&nome=guia-04-timbres-e-mistura-2)
 
 ## O volume final
 

@@ -36,6 +36,8 @@ section a bars=4 chords=verso
 arrange a loop=a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=VVHLasNADLzrKwZ6rbd52Ikx7K0U_AO9y7ZoTGxru7txE-jHF8db0iJ0GUaDZuYJb4N6CZGfISM-Lxy9otXRcQgaKOj0gSijU1vmOMvNvo4IIp09wquOdmdyon4KES331346MRoZBqCTlm92Z3bwMotv7MbkK_HE3jEAuOHSnhNxa8oHcb8SG-6vuhAbDgGYdbBZ0phk1lWDO-BxWaysMglcxuYucO7bcxI4ELUn9V3ALD4oKvR4r1HXNd7rmshxjOInNBz7jglJpMIV5t9c06Z5XEYZGSGKs9uXEtpGWxAe8VQokCHHHltkyGDwjQMyFHfsFzkiwwHFH6REhiNy7FaEKEgbe53AaNgHm2P1Ze--CCmjaoVx0qEjpPArsHe4uE6_Jvx-uccsw5K-MRuTLz-vBVRL0xHbl5yWzviWsrkbJWLvefoQMAZVZ5l-AA&nome=guia-readme-1)
+
 - **Graus em vez de notas:** `5 - 4 3` é a melodia na escala do tom; trocar `key=Dm` por `key=Em` muda tudo junto ([guia, cap. 2](docs/guia/02-acordes.md#os-graus)).
 - **Acordes que se escrevem sozinhos:** `chord hold` segura a harmonia com as vozes ligadas, `arp up 1/8` faz o arpejo e `root 1/4` a linha de baixo ([guia, cap. 2](docs/guia/02-acordes.md#os-geradores)).
 - **Sempre o mesmo som:** o mesmo arquivo dá o mesmo WAV, byte a byte, na página e na linha de comando.
@@ -158,7 +160,8 @@ O exemplo [timbres](exemplos/timbres.ferret) toca cada um sozinho. O [capítulo 
 | `cli/musescore.js` | o MuseScore Studio toca a partitura, e o Ferret mede o som dele (`--musescore-check`); e toca cada parte com `sound=musescore`, guardando o som em `musica.musescore/` |
 | `cli/web.js` | o servidor local da página, e o modo pasta (`--dir`), que também entrega o som do MuseScore; `cli/png.js` grava a folha em PNG |
 | `test/regress.js`, `test/web.js`, `test/musicas.js` | os testes: `npm test` (o `web.js` confere o modo pasta do servidor, e o `musicas.js` a lista de músicas da página, sem o navegador) |
-| `docs/guia/` | o guia passo a passo (sete capítulos) e a referência da linguagem |
+| `docs/guia/` | o guia passo a passo (nove capítulos) e a referência da linguagem; as imagens ficam em `docs/guia/img/` |
+| `tools/figuras.js` | as imagens do guia (o teclado, o piano roll) e o link **▶ Tocar na página** de cada exemplo, que leva o código no endereço: `npm run docs` |
 | `.claude/skills/ferret/` | a skill do Claude: compor, conferir sem ouvir e conversar com você pelo arquivo |
 | `docs/logo.weasel` | o logo, desenhado no [Weasel](https://github.com/brlebtag/Weasel) (`logo.svg`, `logo.png` e `icone.png` saem dele) |
 | `docs/planos/` | os planos: o que já foi feito e o que vem |

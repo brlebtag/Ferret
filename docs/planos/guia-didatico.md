@@ -150,3 +150,29 @@ Isso conta a favor das imagens: elas conferem o texto, e não só enfeitam.
 2. As imagens ajudam? Faltou alguma (a pauta, a grade do compasso)?
 3. A Parte 1 com termos técnicos entre parênteses ("a fundamental", "a tônica"): ficou claro?
 4. Os exercícios no fim: ficam?
+
+## 10. A etapa 1: as imagens e o link Tocar (0.36.0, 11/12/2026)
+
+O usuário leu o protótipo e disse "pode seguir", sem mudar o tom, o tamanho nem as imagens.
+
+### Como ficou
+
+- **O link Tocar:** cada bloco ` ```ferret ` do guia, da referência e do README ganhou, logo abaixo, um link **▶ Tocar na página**. Ele vai para a página publicada com o código comprimido no próprio endereço (`#codigo=…&nome=guia-02-acordes-1`). São 49 links; o maior tem 956 caracteres.
+- **Na página** (`js/musicas.js`, `js/app.js`): o link abre o exemplo como uma música nova, ao lado das suas, e o endereço volta ao normal (recarregar não abre de novo). O mesmo link outra vez só mostra o exemplo. Se você mudou o exemplo, o do link entra como `guia-02-acordes-1 (2)`, e o seu fica. Um link quebrado dá uma mensagem em português. No modo pasta, a página só avisa. Funciona ao abrir a página e também com ela aberta (o `hashchange`).
+- **As imagens** (`tools/figuras.js`): um comentário logo antes da imagem diz o que desenhar.
+  - `<!-- figura: roll … -->` é o piano roll do bloco de cima, com as notas que o Ferret calcula, os compassos e os acordes.
+  - `<!-- figura: teclado … -->` é um ou vários teclados, com as notas marcadas, os títulos, as cores e os meios tons.
+
+  O capítulo 2 ganhou as duas primeiras: os sete acordes de dó maior e o piano roll da floresta.
+- **`npm run docs`** refaz a folha, os links e as imagens. Um link só muda quando o código do bloco muda.
+- **O teste** (`tools/guia.js`): cada bloco tem o link com o código dele, e cada imagem está em dia. Quando não está, a mensagem diz "rode npm run docs". O `test/musicas.js` confere o link sem o navegador: o endereço, o texto com acentos, o link quebrado e o nome na lista.
+- **Conferido no navegador** (a página local sem pasta): a página aberta pelo link, o link com a página já aberta, o mesmo link duas vezes, o exemplo mudado e o link quebrado.
+
+### O que mudou do plano
+
+- **A conferência de que a Parte 2 cobre a referência** fica para a etapa 6, quando a Parte 2 existir. Hoje ela só diria que tudo falta.
+- **O nome da cópia** ganhou `(2)`, e não o `2` grudado do `uniqueName`. O nome do guia termina num número, e `guia-02-acordes-12` parecia o exemplo 12. O teste achou ainda um erro antes do commit: o exemplo novo já entrava como `(2)`.
+
+### O que falta conferir
+
+O link na página publicada só funciona depois do envio, quando o GitHub Pages publicar a 0.36.0.

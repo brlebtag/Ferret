@@ -35,6 +35,8 @@ section a bars=4 chords=roda
 arrange a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=NY5BasMwEEX3OsWDrtXGsQPFoFVXPkCzH1siMZElISmFQA5fbCe7mTfzP--D30VYnI92FqyjzCFS4pgdNs4FmWK2rqgSw4XqlhRNczhwcw_zo-ZQ6p5gdN7v-1VyEpK_Tzf-oje6U9M1ZlvI0Qo9A8OZM4NKUqvLYa0VSnXJNF_fxKmak2Lv7WnRHGk4omn55Em3TSvT6I2c0HQbWy8dz1dKv39UcVOdY0AYJRfTsSuZVUnxcu6RnLgn3hqtguTlsRkqyVnCxSHqHw&nome=guia-03-melodia-e-bateria-1)
+
 - O `|` é a **barra de compasso**. Ele não toca nada, mas o Ferret confere se cada compasso tem os passos certos, e avisa onde faltou ou sobrou.
 - Uma boa melodia cai, nos tempos fortes, numa nota do acorde. Aqui, o compasso 2 tem o acorde IV (fá, lá, dó), e a melodia começa no 4 (fá). Quando a nota longa não é do tom nem do acorde, o Ferret avisa.
 - `7#` é o grau sete meio tom acima, e `3b` o três meio tom abaixo. `5'` é o 5 uma oitava acima, e `5,` uma abaixo.
@@ -60,6 +62,8 @@ section a bars=4 chords=roda
   play batida
 arrange a
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=bZDBasMwDIbveoofdh3dAjsMQ0499QFWdpUd04jEdrC8kr59yewFOorQReiTPukFX4FhucjAUAnL7NXA_gSbXuFYVoaHGyVYnklTvKD4sKS-694x-Vt_JIlaKgBgEjfVSmUBjZx9K9UxGLk0imXdKMuq5MaUB0VOA8PghKvgdMaZFi7F59gcCfsugxWHh1hbtiDsFuah5z_Tepue2ec8y28cSL0rkiK2x2XtP1Dd-819E_w9yyCnVNC9fRKwzHz7u4Bz5njxYLoD&nome=guia-03-melodia-e-bateria-2)
 
 - Sem `step=`, cada passo é `1/16`: dezesseis por compasso.
 - O bumbo no 1 e a caixa no 2 e no 4 (os passos 5 e 13) é a batida mais comum que existe. Mude um `x` de lugar e ouça.

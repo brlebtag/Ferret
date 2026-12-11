@@ -25,6 +25,8 @@ section a bars=4 chords=c
 arrange a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=RZDJagMxEETv-oqCXDMOniUJA8opl_mA-N7RtO0hklqR2gGDPz7MYkxfiuL1Uv2ErwAnmTxGnsVIBb8XhstcHD_DSQDh6OmihCQZbgpkisQTlEMS-1bjh6_2M6Awj7ZGFgm2MVMsir9J_BSlbKKsrmMvBcAsvGzmtgI4-osyAMpqPZ9Ixbiz5LHAoceEw4BhGHAYBpNIlXOEo6iCopzs_uUd4tR2BveRPTpUaFGhQYUaFW6LmmuPCjvscFv8ZuNeF6bbmGplTGGnk0QQvikX22I9yzqDR6R-zq84ix-XOxqM12hT-jgaPN7Rr70PrL1jYeaSp-saylDOFE8MMv8&nome=guia-08-orquestra-1)
+
 - **`inst violinos violins`** é o naipe de violinos: seis músicos, cada um com o seu vibrato, um fio de desafinação, um começo uns milissegundos depois e o seu lugar no estéreo. O plural é o naipe (`violins`, `violas`, `cellos`, `basses`); o singular, o solista (`violin`, `viola`, `cello`, `contrabass`).
 - **O nome traz o instrumento inteiro:** o som (a corda com arco e o corpo de madeira do tamanho dele), o lugar no palco (os violinos à esquerda, os celos à direita), a faixa e o instrumento do MIDI.
 - **A faixa do instrumento de verdade:** o `--check` confere cada nota. Os celos não descem abaixo do dó 2; se a linha de baixo descer, ele avisa: "os celos não descem abaixo de C2. Suba com oct= maior."
@@ -55,6 +57,8 @@ section b bars=4 chords=c
   play resposta
 arrange a b
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dZK9bsIwFIV3P8WRuhYoECoayR268QBlv3FuQtT4R743A1IfvkoCNB3q6eizdH4sP-HTExoKDeVMJaLAs1IncJnFsX8GgwSeau4yCTJLiqFmbySGFso-RXss8MVX-1FBmGtbIMfo7d50QRSao08kAC4xB1lAVhZoHka14FUME7-p28VQEaYzqpk1PQ060aYflGfoespdYOWHMm2OQ7rvKv9kz9UWqaO5u8RcCxxKnHA644yTSaTKOcz7RQminOx2c0R0ag8G9zYltthhjwNWWGGNNb7xigP22GE7EyPstIsBhIqy2AJzonUGvzUnhkvsa9TXYNN706AlZfuyfns4VP87AA-T7aYAZbWi5BxpnAx9Y7B4rRKUE4aE-6ZijjVA6un6GG7GjxJaHsubHw&nome=guia-08-orquestra-2)
 
 - **As madeiras:** `piccolo` (o flautim), `flute` (a flauta), `oboe` (o oboé), `clarinet` (o clarinete) e `bassoon` (o fagote). **Os metais:** `horn` (a trompa), `trumpet` (o trompete), `trombone` e `tuba`. Como nas cordas, o plural é o naipe: `horns` são quatro trompas, `trumpets` e `trombones`, três.
 - **A força muda o som:** o metal `p` é quase redondo, e o `ff` rasga (a seção `a` cresce assim); a flauta `pp` tem mais ar, e a `ff` abre.
@@ -87,6 +91,8 @@ section entrada bars=4 chords=c
   play golpe
 arrange rufo entrada
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jVHLitwwELzrKwpyXXaY2dlNMCgQyMU_sOTalnvGJpZadMuHgfxSviI_ttiyh83jEHRQUWpVdVd_wBdwKko9oRcojw0E5dfPmCkJdL4QGEHZAj9ADFmpiKGjwvEBDMJAmmlFgSe2Quh0nAaKziRdUThm8R9P-M43_zXCmHv_AhWJ_unx5MZkBWWsfhsYN1YlZjJgEE1WueoGrKBSu-0OKtvNsZOlsCOzXudY6a1_INxiR5O5MIj2hoAGI15btG2L17Z1mUphTbjKlBlWOPvj4eywCzf4hsf1_NjufyKH3fJ_PxiHMkpashd0pOZPqE364HCPqlkiLBhk6iGh-CeQFl-Uo0yC_pZ8zp8vl7vcvuVV8fyb4hZzU8n3kovM5W_T4-H8R8G-lgZWdI44Hk61wt3XggakGXPG8fBpfXxewpnoVjN2pErpynXwrV33Bg&nome=guia-08-orquestra-3)
 
 - **Com nota:** `timpani` (o tímpano), `harp` (a harpa), `celesta`, `glockenspiel` e `chimes` (os sinos de orquestra, o sino tubular). Tocam em qualquer linha, como o `pluck` e o `bell`, e soam até sumir.
 - **Na bateria:** `bassdrum` (o bumbo da orquestra, grande e longe), `cymbals` (os pratos a dois) e `triangle` (o triângulo). Tocam só no `pattern`, com `x` e `X`, como o `kick`.
@@ -129,6 +135,8 @@ section b bars=4 chords=c
 arrange a b
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZHBSsQwEIbveYofvArLukW0EMEn8OZ9mszujradkImLu08vbcpWPYi3n58vMx-TG7wY3liKGiKjaKDcIkmgqLfouBercaA8BTBK5kGiOtPxgMJDUv94j3c---cBxhz9zsloBSfRXka1JdjakgFLqGVH8qlT2ZEZmwtHzdEQ0EIgJ7xCnHEooiMIHWXzDSrkg8O6qq0ttpsHaCi-AeXirVAIVBTxPPohOawWLSgnfKRfL5JcLg6rV4usWrDdNDN0d4XqyP3VrvufXfNt13zaRW7_063iR-3jzO9mfvoA7SufnvZ_ataZlDONB55O574A&nome=guia-08-orquestra-4)
+
 - **`staccato`** toca metade da nota: curta e solta.
 - **`marcato`** acentua: a força da nota sobe um terço, e ela solta um pouco antes.
 - **`legato`** liga: cada nota vai até a próxima da mesma linha começar. As pausas escritas ficam. A flauta do primeiro exemplo canta assim.
@@ -164,6 +172,8 @@ section b bars=4 chords=c
   play tema with=flauta up=7
 arrange a b
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=lZHLasMwEEX3-ooL3dYpeUNAhUI3_oHsx9YkEZU9QiO3Dfjjix-tybK7yxGcuTN6wpuiluRIkThSytxAQAPiZzAIDQdxnhBJleBE8ekl-FYUkRKBcAnUZTIq7RWZmyj2eMAH3-17A2V2do8k0tjN6mB8q3kRTEEXSgrMYYI1BxnYEILMsCL_PdKKVHmGUwsAl9BlNuaapIu_u50eZ5LO4slkTH2T5BQ1TvA4lyjLEueyNJFy5tQOaxE0c7Trl53BYjthjwIH7NFjiwIFVuixxgZb7NCPrwVWxijX2UsLQkVJ7Q7TSFsbLCVHhpsEB3dvbYyvzcUAMdB9rPBnqf5heVTgy-ebnY_VRXs0lBK11-GrK_MD&nome=guia-08-orquestra-5)
 
 - **`group cordas : violinos violas celos baixos`** junta os instrumentos. Numa seção, **`cordas : chord hold`** dá a cada um a sua nota do acorde. A ordem no grupo não importa: o Ferret põe do grave para o agudo pela faixa de cada um (a do instrumento de verdade).
 - **As regras são as dos livros de orquestração:** o mais grave pega a fundamental; os outros pegam a terça, a sétima (quando o acorde tem) e a quinta; quando há mais instrumentos que notas, dobram a fundamental e a quinta, e a terça não dobra; quando faltam, sai a quinta. Embaixo, as notas ficam abertas (o grave embola); em cima, mais juntas. E cada voz anda o menos possível de um acorde para o outro, também de uma seção para a outra.

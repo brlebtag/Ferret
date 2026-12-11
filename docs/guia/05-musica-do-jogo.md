@@ -30,6 +30,8 @@ section b bars=4 chords=ponte
 arrange intro a b loop=a
 ```
 
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jVBBTsMwELz7FSNxJa3SNlWJ5COHPIDeN4lpIxyvZTuBov6GAw_px1DspkjAAVmyVzM7o_Hc4aknPJNXJQidCY7b4fJ5-WAEbghDTxjV-z0UGBTvGk5ZFVQvPJsDguoty4ctXtRJPvaiMz4g0LQBSy1G1jIrElxT98ZATd4n4EjOEmD10LwkxHeGAdRKa9Ec2bUeo3KeUaLDvkJVVdhX1cxZNkFN3DjR2AtLIShnplgEH5SV-XIHboIsBJJ7iQIZMqyRx3eBM9ZxKrC9IUXcyLBCFvfOcfo-C-FVEzo2qTXU5LxcIeWSMbPAXESZcBxZtzcdJc3mPxrM3ZVwzAH5ciMw11eCnMVgkS93N_f6h3ts6g-f3W-fll_NlbGaTrFLQc6ROajrbwk1NLOVJL4A&nome=guia-05-musica-do-jogo-1)
+
 Com `loop=a`, o Ferret grava dois arquivos:
 
 - `fase.wav`: a música inteira, do começo;
@@ -76,6 +78,8 @@ sfx moeda square pitch=B5>E6 time=0.14 variations=4
 sfx pulo  square pitch=180>620 time=0.22 duty=0.25
 sfx dano  saw pitch=420>110 time=0.28 cut=3200>400
 ```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=VcsxDsIwDEDRvaewxIqQE1LUJRlAzJzBalyIoE2pE6BXY-ViqBUIsf3hvwUcBLjhkKKAJ2hIeAnCLbSvp4SaCondEc482h0Is7e6kOYBbWRPINdMA0MfUn2y29LtN5BCyxZXysCNhkApxE6smU2fLxH-jarQbTR-ldbgcxqnKmfiqZsI3T-_0eiU-v0V1DnZtUZ0BrF4Aw&nome=guia-05-musica-do-jogo-2)
 
 - A palavra depois do nome é a **onda**: `square` é o bip dos jogos antigos, `saw` é áspero, `sine` é limpo, `triangle` é macio e `noise` é o chiado.
 - `pitch=B5>E6` vai de uma nota a outra: a moeda sobe.
