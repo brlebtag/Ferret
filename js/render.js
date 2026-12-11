@@ -15,7 +15,7 @@
   // começa com cache.gen++; prune(cache) esquece o que o último cálculo não usou.
   // (a mesa de efeitos de cada canal também é da mistura: mudar o eco não toca as notas de novo; a força, nos
   // timbres de hoje, é um volume; e o midi= só vale no MIDI)
-  const MIX_OPTS = new Set(['vol', 'pan', 'reverb', 'echo', 'echo.mix', 'echo.feedback', 'duck', 'duck.amount', 'chorus', 'dyn', 'midi']);
+  const MIX_OPTS = new Set(['vol', 'pan', 'reverb', 'echo', 'echo.mix', 'echo.feedback', 'duck', 'duck.amount', 'chorus', 'dyn', 'midi', 'sound']);
   function makeCache() { return { map: new Map(), gen: 0 }; }
   function prune(cache) { for (const [k, v] of cache.map) if (v.gen < cache.gen) cache.map.delete(k); }
   function instKey(score, name, from, N, evs) {
@@ -150,7 +150,9 @@
   // origin: a amostra da música inteira em que este pedaço começa (os trechos do jogo): cada nota cai na amostra
   // dela na música, e a sala segue o mesmo relógio, então os trechos somados dão a música de novo.
   // only: o nome de um instrumento: só o canal dele (com o volume e o pan), sem a mistura e sem a sala
-  function renderMix(score, from = 0, { cache = null, mute = null, stems: wantStems = true, origin = null, wrapWn = 0, noise = true, only = null } = {}) {
+  // level: com only, devolve só { level }, a força integrada (LUFS) da conta desse instrumento, com o dyn= e sem o
+  // vol= e o pan= (useMuseScore acerta o som do MuseScore nela)
+  function renderMix(score, from = 0, { cache = null, mute = null, stems: wantStems = true, origin = null, wrapWn = 0, noise = true, only = null, level = false } = {}) {
     const { song, insts } = score;
     const secPerWn = 240 / song.tempo;
     const { songSec, tailSec, N } = sizeOf(score, from);
@@ -165,6 +167,14 @@
     for (const name in insts) byInst[name] = [];
     for (const ev of score.events) if (!(ev.t < from - 1e-9)) byInst[ev.inst].push(ev);
     function notesOf(name) {
+      // a parte do MuseScore (sound=musescore): o som guardado, do ponto da música em que este pedaço começa, no
+      // volume da conta (useMuseScore)
+      const ext = !level && score.external && score.external[name];
+      if (ext) {
+        const st = { L: new Float32Array(N), R: new Float32Array(N) }, s0 = Math.round(F0), g = ext.gain;
+        for (let i = 0, j = s0; i < N; i++, j++) if (j >= 0 && j < ext.L.length) { st.L[i] = ext.L[j] * g; st.R[i] = ext.R[j] * g; }
+        return st;
+      }
       const key = cache ? instKey(score, name, from, N, byInst[name]) : null;
       const hit = cache && cache.map.get(key);
       if (hit) { hit.gen = cache.gen; return hit.raw; }
@@ -201,11 +211,23 @@
       timing.notes += now() - t;
       t = now();
       const o = insts[name].opts;
+      if (level) {
+        const ty = insts[name].type, DB = F.lang.dynDb;
+        const gD = o.dyn !== undefined && !F.lang.VOICE_DYN.has(ty) ? Math.pow(10, DB(o.dyn) / 20) : 1;
+        const cd = F.lang.VOICE_DYN.has(ty) ? null : mixCurve(score, name, 'dyn', o.dyn ?? F.lang.DYN_MF, secPerWn);
+        const l = new Float32Array(N), r = new Float32Array(N);
+        let gd = gD, qPrev = NaN;
+        for (let i = 0; i < N; i++) {
+          if (cd) { const q = Math.floor((F0 + i) / 16 + 1e-9) * 16; if (q !== qPrev) { qPrev = q; gd = Math.pow(10, DB(cd(q / SR / secPerWn)) / 20); } }
+          l[i] = raw.L[i] * gd; r[i] = raw.R[i] * gd;
+        }
+        return { level: FX.loudness(l, r, SR).integrated };
+      }
       const fx = o.chorus > 0 || !!o.echo;
       const s = fx ? channelFx(score, name, raw, F0, secPerWn) : raw;
       // o volume: o vol= e a força (dyn=, o mf é 0 dB)
-      // (nas cordas da orquestra, a força já está nas notas: ela é da voz)
-      const inVoice = F.lang.VOICE_DYN.has(insts[name].type);
+      // (nas cordas da orquestra, a força já está nas notas: ela é da voz; na parte do MuseScore, no som dele)
+      const inVoice = F.lang.VOICE_DYN.has(insts[name].type) || !!(score.external && score.external[name]);
       const DB = F.lang.dynDb, gVol = Math.pow(10, (o.vol ?? 0) / 20), gDyn = o.dyn !== undefined && !inVoice ? Math.pow(10, DB(o.dyn) / 20) : 1;
       const g = gVol * gDyn;
       const p = Math.max(-1, Math.min(1, o.pan ?? 0));
@@ -409,6 +431,24 @@
     }
   }
 
+  // As partes que vêm do MuseScore (sound=musescore, js/musescore.js). sounds: { nome: { L, R } }, o som guardado de
+  // cada uma, a 48 kHz, desde o começo da música. Cada parte entra na força que a conta do timbre dela teria (a força
+  // integrada da música inteira, com o dyn=): trocar o timbre pelo MuseScore não muda o equilíbrio, e o vol= quer
+  // dizer o mesmo. A força escrita (dyn=) já está no som do MuseScore (a partitura leva as marcas): ela não conta
+  // duas vezes. Fica em score.external (fora do JSON da música)
+  function useMuseScore(score, sounds, cache = null) {
+    const ext = {};
+    Object.defineProperty(score, 'external', { value: null, writable: true, configurable: true, enumerable: false });
+    for (const name in sounds) {
+      const s = sounds[name];
+      const want = renderMix(score, 0, { cache, only: name, level: true }).level, got = FX.loudness(s.L, s.R, SR).integrated;
+      const db = Number.isFinite(want) && Number.isFinite(got) ? want - got : 0;
+      ext[name] = { L: s.L, R: s.R, gain: Math.pow(10, db / 20), gainDb: db };
+    }
+    score.external = ext;
+    return ext;
+  }
+
   // A memória que acaba no meio da conta (o Float32Array que não coube) vira uma mensagem que diz o tamanho da música
   // e o que fazer; e.memoria: a linha de comando e a página mostram só a mensagem. Outro erro passa como veio
   function noRoom(score, e) {
@@ -423,5 +463,6 @@
   F.render = {
     SR, render: guard(render), renderMix: guard(renderMix), master, renderLoop: guard(renderLoop), renderStems: guard(renderStems),
     stemLoudness, remix: guard(remix), makeCache, prune, mixCurve, duckGain, chopGain, noRoom, lazyStems, measureStems, longMix, sizeOf, STEMS_BYTES, CACHE_BYTES,
+    useMuseScore: guard(useMuseScore),
   };
 })(globalThis.Ferret = globalThis.Ferret || {});

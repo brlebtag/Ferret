@@ -109,6 +109,7 @@ O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos timbres abaixo. Tudo
 | `dyn=` | `mf` | a força do músico: `ppp`, `pp`, `p`, `mp`, `mf`, `f`, `ff`, `fff`, ou um número de 0 a 1. Nas [cordas da orquestra](#as-cordas-da-orquestra), muda o som: o forte é mais alto e mais brilhante. Nos outros timbres, muda o volume: cada degrau, uns 4 dB, e o `mf` é o volume de sempre. No MIDI, vai na força de cada nota |
 | `art=` | — | o jeito de tocar: `legato`, `staccato`, `marcato`, `tremolo`, `pizz` ou `mute`. O `tremolo`, o `pizz` e o `mute` soam nas [cordas da orquestra](#as-cordas-da-orquestra); nos outros timbres, valem no MIDI |
 | `midi=` | o do timbre | o instrumento de verdade, no MIDI e na partitura: um nome da orquestra (`violin`, `cellos`, `flute`, `horns`…), um dos [Muse Sounds](#os-instrumentos-dos-muse-sounds) (`piano`, `guitar`, `sax`, `choir`, `marimba`, `conga`…) ou o número do General MIDI, de 1 a 128. O som do Ferret não muda; o `--check` passa a conferir a faixa do instrumento de verdade |
+| `sound=` | — | de onde vem o som: `sound=musescore` pede o som da parte ao MuseScore Studio, com os Muse Sounds e o instrumento do `midi=`, e o Ferret mistura com o resto ([a parte do MuseScore](#a-parte-do-musescore-soundmusescore)). Sem o MuseScore, toca o timbre, com um aviso. Vale o instrumento inteiro (não numa seção), e não numa peça do grupo de bateria |
 | `voice=` | — | o naipe do `midi=sax` (`soprano`, `alto`, `tenor`, `baritone`; sem ele, o alto) e do `midi=choir` (`soprano`, `alto`, `tenor`, `bass`, `women`, `men`; o coro pede o naipe): o instrumento da partitura, a faixa do `--check` e o programa do MIDI ([os Muse Sounds](#os-instrumentos-dos-muse-sounds)) |
 
 **A mesa de efeitos** (também para todos; sem escrever, nada muda):
@@ -1092,6 +1093,7 @@ ferret musica.ferret -o musica.mid      as notas em MIDI (não calcula o som)
 - O chiado e os estalos do vinil (`song vinyl=`) são um canal só deles, o `_vinil`.
 - Os canais são da música inteira; o loop, os efeitos (`sfx`) e os toques (`stinger`) saem como sempre, ao lado.
 - Calcular os canais leva mais ou menos três vezes o tempo da música, porque cada instrumento passa pela sala sozinho.
+- **A parte do MuseScore** (`sound=musescore`) também ganha o canal dela, com um aviso: sozinha, ela é quase o som do instrumento, e a licença dos Muse Sounds deixa usar a música feita com eles, e não distribuir o som avulso. Use o canal para mixar, e confirme com a Muse Group antes de pôr num jogo vendido.
 
 **O MIDI (`-o musica.mid`)** leva as notas para um programa com instrumentos de verdade (piano, orquestra):
 
@@ -1122,7 +1124,7 @@ ferret musica.ferret -o musica.musicxml --musescore-check   e o MuseScore Studio
 - **As figuras:** cada nota no tempo escrito, com a ligadura quando passa da barra; o `step=1/12` vira tercinas. Notas do mesmo instrumento que começam juntas e acabam em tempos diferentes vão em vozes separadas (até quatro por pauta). Na bateria, cada toque vai até o seguinte, sem passar do tempo dele (uma colcheia, e não uma semicolcheia com pausas).
 - **A força** (`dyn=`): as marcas de `ppp` a `fff` onde a força muda, e o sinal de crescendo (ou diminuendo) do `dyn=pp>f`, que o MuseScore toca. Quem não tem `dyn=` não ganha marca.
 - **Os jeitos de tocar** (`art=`): o ponto do `staccato`, o acento do `marcato`, a ligadura do `legato`, os três riscos do `tremolo` (também o rufo do tímpano), as palavras "pizz." e "arco", "con sord." e "senza sord." (a surdina). O `strum` vira o sinal do arpejo (a linha ondulada antes do acorde).
-- **O balanço** (`swing=`) sai reto, com "Swing" em cima, que o MuseScore toca balançado. O tempo solto (`loose=`) e o dedilhado saem na grade. O `x?` já vem sorteado.
+- **O balanço** (`swing=`) sai reto, com "Swing" em cima, que o MuseScore toca balançado: no `swing=0.64`, a nota do contratempo cai em 64% do tempo, como no Ferret. (O "Swing" vai escrito do jeito que o MuseScore lê, medido no 4.7.8; outro programa de partitura pode ler de outro jeito.) O tempo solto (`loose=`) e o dedilhado saem na grade. O `x?` já vem sorteado.
 - **O que fica no Ferret:** o timbre, a sala e os efeitos. O `riser` não tem nota, e fica de fora.
 - Na página: **Arquivo › Baixar a partitura**, o mesmo arquivo.
 
@@ -1152,6 +1154,25 @@ o MuseScore Studio tocou a partitura (castelo_musescore.wav, 47,2 s), com os Mus
   Um instrumento que devia tocar e não tocou pede a coleção dele no Muse Hub ("confira no Muse Hub se a coleção Muse Woodwinds está instalada"). Os Muse Sounds são de graça. No `--json`, o `musescore.parts` traz cada parte, com o `muse` (verdadeiro ou falso) e o conserto.
 - **Onde está o MuseScore:** `--musescore caminho` (o programa ou a pasta dele), a variável `FERRET_MUSESCORE` ou o lugar de sempre (no Windows, `C:\Program Files\MuseScore 4\bin\MuseScore4.exe`).
 - O MuseScore leva uns segundos para abrir e gravar; o castelo, de 47 s, leva uns 10 s.
+
+### A parte do MuseScore (`sound=musescore`)
+
+```text
+inst coro  pad  midi=choir voice=women sound=musescore
+inst piano keys midi=piano vol=-5 sound=musescore
+```
+
+Com `sound=musescore`, o som daquela parte vem do MuseScore Studio, com os Muse Sounds, e o Ferret mistura com o resto. É o caminho para o que o Ferret não tem conta: o piano de verdade, o coro, o sax. O exemplo `exemplos/coral.ferret` tem o coro e o piano.
+
+- **O MuseScore toca a parte sozinha:** a partitura dela, como no `-o musica.musicxml` (o instrumento do `midi=`, a força do `dyn=`, o jeito de tocar do `art=`, o swing, o andamento e o compasso de cada seção, a curva da nota como glissando), sem a sala dele. Todas as partes de uma música vão numa vez só; o piano e o coro do exemplo levam uns 8 s.
+- **O som fica guardado** ao lado da música, na pasta `musica.musescore/`: um `.wav` (48 kHz, 16 bits) e um `.json` por parte. O `.json` tem a marca da partitura da parte: o MuseScore só toca de novo a parte cujas notas mudaram. Mudar o `vol=`, o `pan=`, a sala ou outra parte não pede o MuseScore. Para tocar de novo, apague a pasta.
+- **O volume já vem acertado:** o Ferret mede a parte tocada pelo timbre do `inst` (com o `dyn=`) e põe o som do MuseScore no mesmo volume. O `vol=` vale por cima, como em qualquer instrumento: a música fica equilibrada com e sem o MuseScore. O `--info` diz quanto o Ferret acertou (`--json`: `musescore.gainDb`).
+- **Na mistura, a parte é um instrumento:** valem o `vol=`, o `pan=` e o `reverb=` (também escritos numa seção), o eco, o chorus, o `duck=` (dela e dos outros), o `chop=`, a sala, o volume final, o loop, a música do jogo (`.tres`) e os canais (`--stems`, com o aviso da licença). Não valem as opções do timbre (`attack=`, `cut=`, `decay=`…) nem o tempo solto (`loose=`): o MuseScore toca na grade.
+- **Sem o MuseScore** (ou sem o som guardado), a parte toca com o timbre do `inst`, e o Ferret avisa, com o conserto. Com o som guardado, o MuseScore não precisa estar no computador.
+- **Na página:** no modo pasta (`npm run web -- --dir pasta`), a página pede o som ao servidor, que usa o guardado ou chama o MuseScore (`npm run web -- --dir pasta --musescore caminho`, ou a variável `FERRET_MUSESCORE`); enquanto ele toca, a parte toca com o timbre, e a linha de baixo diz. Fora do modo pasta (no GitHub), a parte toca com o timbre.
+- **Na folha e no `--info`,** o tipo dela é "MuseScore".
+- **O que ainda não vale:** a bateria numa pauta (o grupo de bateria) e o `sound=` numa seção dão erro e aviso.
+- **A licença:** a dos Muse Sounds deixa usar a música feita com eles; a pasta `musica.musescore/` guarda o som de cada instrumento sozinho, e fica no seu computador (o `.gitignore` do Ferret não leva). Antes de pôr num jogo vendido, confirme com a Muse Group.
 
 ## Na página
 
@@ -1241,6 +1262,7 @@ Cada gesto é uma mudança pequena no código e entra no Ctrl+Z. Numa linha com 
 ```text
 npm run web -- --dir musicas/      a página abre os .ferret da pasta musicas/ (e das subpastas)
 npm run web -- --port 8080         outra porta (o padrão é a 5318)
+npm run web -- --dir musicas/ --musescore caminho   onde está o MuseScore, para as partes com sound=musescore
 ```
 
 Com `--dir`, o código da página é um arquivo da pasta, e não o guardado no navegador:
@@ -1317,7 +1339,7 @@ ferret - < musica.ferret             lê da entrada padrão
 | `--ouvir` | com o `--godot-check`: o Godot toca a fila, e o Ferret compara com os trechos e mede cada troca |
 | `--godot caminho` | onde está o Godot 4 (ou a variável `FERRET_GODOT`; a `WEASEL_GODOT` também vale) |
 | `--musescore-check` | com o `-o musica.musicxml`: o MuseScore Studio toca a partitura e grava `musica_musescore.wav`; o Ferret mede o volume dele e o de cada seção, ao lado do som do Ferret, e diz quais partes tocaram com os Muse Sounds e quais com o som básico, com o conserto ([a partitura](#a-partitura-musicxml)) |
-| `--musescore caminho` | onde está o MuseScore Studio 4 (ou a variável `FERRET_MUSESCORE`; sem elas, o do lugar de sempre) |
+| `--musescore caminho` | onde está o MuseScore Studio 4 (ou a variável `FERRET_MUSESCORE`; sem elas, o do lugar de sempre), para o `--musescore-check` e para as partes com `sound=musescore`, cujo som fica em `musica.musescore/` |
 | `--check` | conferir sem gravar: os avisos da escrita e os do som |
 | `--contact` | a folha de conferência em PNG; `--contact folha.png` escolhe o nome (logo depois, terminando em `.png`) |
 | `--info` | seções, volume e cada instrumento |

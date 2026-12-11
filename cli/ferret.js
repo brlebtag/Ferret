@@ -65,7 +65,10 @@ opções:
                    instalados) e grava musica_musescore.wav; o Ferret mede o volume dele e o de cada seção, ao lado
                    do som do Ferret, e diz quais partes tocaram com os Muse Sounds e quais com o som básico
                    dele, cada uma com o conserto (a coleção que falta, o instrumento de verdade no midi=)
-  --musescore caminho  onde está o MuseScore Studio 4 (ou a variável FERRET_MUSESCORE; sem elas, o do lugar de sempre)
+  --musescore caminho  onde está o MuseScore Studio 4 (ou a variável FERRET_MUSESCORE; sem elas, o do lugar de sempre),
+                   para o --musescore-check e para as partes com sound=musescore: o MuseScore toca cada uma com os
+                   Muse Sounds, e o som fica na pasta musica.musescore/, ao lado da música (ele só toca de novo
+                   quando as notas da parte mudam). Sem ele, a parte toca com o timbre do inst, com um aviso
   --check          conferir sem gravar: os avisos do código e os do som (instrumento que mal se ouve,
                    instrumentos que brigam, limitador apertando, estalo na emenda do loop)
   --contact [x.png]  a folha de conferência: notas, bateria, espectrograma, volume, legenda e avisos
@@ -90,6 +93,7 @@ O guia passo a passo está em docs/guia/README.md, e a referência da linguagem 
 const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
 
 // lê e calcula um arquivo; devolve { score, res } ou { error } (o FerretError, com os avisos de antes dele)
+// muse: { dir, musescoreAt, readOnly, sayErr }, para as partes do MuseScore (sound=musescore)
 function load(text, label, opts) {
   let score;
   try {
@@ -98,9 +102,14 @@ function load(text, label, opts) {
     if (e instanceof F.lang.FerretError) return { error: e };
     throw e;
   }
+  const muse = score.music && opts.muse ? MS.prepare(score, label, opts.muse) : null;
   // um arquivo só de efeitos (sfx, stinger) não tem música para calcular
-  return { score, res: score.music ? F.render.render(score, opts) : null };
+  return { score, muse, res: score.music ? F.render.render(score, opts) : null };
 }
+
+// a pasta do som das partes do MuseScore: ao lado da música (tema.ferret: tema.musescore/). Sem arquivo, nenhuma
+const museDirOf = (file) => (file && file !== '-' && file !== '-e' ? path.join(path.dirname(file), `${path.basename(file).replace(/\.ferret$/i, '')}.musescore`) : null);
+
 
 // a versão de um arquivo no git: "HEAD", "HEAD~1", um commit. Devolve { text } ou { error }
 const GIT_REV = /^(HEAD([~^]\d*)*|[0-9a-f]{7,40})$/;
@@ -293,7 +302,6 @@ function main(argv) {
   else if (wantStems && kind === 'musicxml') { console.error('ferret: o --stems grava o som de cada instrumento; a partitura já tem uma pauta por instrumento. Rode um comando para cada: -o musica.musicxml e --stems'); return 2; }
   if (musescoreCheck && inspect) { console.error('ferret: o --musescore-check confere a partitura no MuseScore e não vai junto com as conferências do som (--check, --info…): rode um comando para cada'); return 2; }
   if (musescoreCheck && kind !== 'musicxml') { console.error(`ferret: o --musescore-check confere a partitura: ferret ${label} -o ${name}.musicxml --musescore-check`); return 2; }
-  if (musescoreAt && !musescoreCheck) console.error('ferret: o --musescore ficou de fora: ele vale só com o --musescore-check');
   if (godotCheck && kind !== 'tres') { console.error(`ferret: o --godot-check confere a música do jogo, o .tres: ferret ${label} -o godot/${name}.tres --godot-check (ou ferret godot/${name}.tres --godot-check, se ele já existe)`); return 2; }
   // o OGG, o MP3 e o .tres saem pelo ffmpeg: achar antes de calcular o som
   let ffmpeg = null;
@@ -312,6 +320,8 @@ function main(argv) {
       return 1;
     }
   }
+
+  if (musescoreAt && !musescoreCheck && !/\bsound\s*=\s*musescore\b/.test(text)) console.error('ferret: o --musescore ficou de fora: ele vale com o --musescore-check e nas partes com sound=musescore');
 
   // o --json junta tudo num objeto só; sem ele, o texto sai como sempre
   const doc = { file: label };
@@ -348,7 +358,8 @@ function main(argv) {
   if (kind === 'musicxml' && !inspect) return writeScore(text, label, out, { quiet, asJson, doc, finish, failed, say, sayErr, musescoreCheck, musescoreAt, loop });
 
   const t0 = performance.now();
-  const cur = load(text, label, { loop, stems: !!inspect, limiter: wantStems && !inspect });
+  const museDir = museDirOf(file);
+  const cur = load(text, label, { loop, stems: !!inspect, limiter: wantStems && !inspect, muse: { dir: museDir, musescoreAt, sayErr } });
   if (cur.error) return failed(cur.error);
   const { score, res } = cur;
   // a conta, para o --info: o tempo e o pico de memória do processo (maxRSS, em KB)
@@ -382,7 +393,8 @@ function main(argv) {
       if (asJson) doc.at = r; else blocks.push(r.text);
     }
     if (want.diff) {
-      const old = load(oldText, oldLabel, { loop: false, stems: true });
+      // (a versão de antes usa o som guardado da de agora, nas partes do MuseScore que não mudaram)
+      const old = load(oldText, oldLabel, { loop: false, stems: true, muse: { dir: museDir, musescoreAt, readOnly: true, readOnlyWhy: 'nesta versão, o som guardado é o da versão de agora' } });
       if (old.error) return failed(old.error, 'diff');
       if (!old.res) { console.error(`ferret: --diff: ${oldLabel} só tem efeitos (sfx, stinger), sem música para comparar`); return 2; }
       const opts = { oldText, newText: text };
@@ -461,7 +473,11 @@ function writeStems(score, res, dir, kind, write, { quiet, say, doc }) {
   doc.stems = { dir, files, sumOk };
   const insts = files.filter((f) => f.inst !== '_vinil').map((f) => f.inst);
   if (!quiet) say(`${dir}/: ${insts.length} cana${insts.length > 1 ? 'is' : 'l'}, um por instrumento (${andList(insts)})${files.length > insts.length ? ', e o chiado do disco (_vinil)' : ''}, do tamanho da música — calculado em ${fmt((performance.now() - t) / 1000)} s`);
-  if (!quiet || !sumOk) say(sumOk ? '  somados, dão a música (a diferença fica abaixo de -100 dB)' : `  AVISO: somados, os canais ficam a ${fmt(db)} dB da música. Conte isso no Ferret: é um erro dele`);
+  // (a licença dos Muse Sounds deixa a música feita com eles, e não o som avulso: o canal de uma parte do MuseScore
+  // é quase o som do instrumento sozinho; docs/planos/todos-os-estilos.md, seção 9.1)
+  const muse = insts.filter((n) => score.external && score.external[n]);
+  if (muse.length) say(`  AVISO: ${andList(muse)} ${muse.length > 1 ? 'vêm' : 'vem'} dos Muse Sounds. O canal de uma parte sozinha é quase o som do instrumento, e a licença deles não deixa distribuir o som avulso: use o canal para mixar, e confirme com a Muse Group antes de pôr num jogo vendido`);
+  if (!quiet || !sumOk) say(sumOk ? '  somados, dão a música (a diferença fica abaixo de -100 dB)' : `  AVISO: somados, os canais ficam a ${fmt(db)} dB da música. Conte isso no Ferret: é um errodele`);
   return true;
 }
 

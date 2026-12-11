@@ -1,0 +1,23 @@
+# Coral: o coro e o piano dos Muse Sounds, misturados pelo Ferret
+# As vozes femininas cantam o tema, as masculinas seguram os acordes, e o piano anda no arpejo. O sound=musescore
+# pede o som de cada parte ao MuseScore Studio, com os Muse Sounds: na linha de comando (-o coral.wav) e na página
+# do modo pasta (npm run web -- --dir exemplos). O som fica guardado em coral.musescore/, ao lado da música, e o
+# MuseScore só toca de novo a parte que mudou. O Ferret faz a mistura: o volume, o lugar (pan), a sala e o loop.
+# Sem o MuseScore (e na página do GitHub), cada parte toca com o timbre: o coro é o pad, e o piano é o keys.
+song tempo=76 key=D seed=5 room=1.5 target=-16
+
+inst mulheres pad  midi=choir voice=women attack=0.3 release=1.2 pan=-0.2 vol=-5 sound=musescore
+inst homens   pad  midi=choir voice=men attack=0.4 release=1.2 pan=0.2 vol=-9 sound=musescore
+inst piano    keys midi=piano decay=2.2 vol=-5 sound=musescore
+
+chords hino : I V vi IV | I IV V I
+
+pattern tema step=1/4 oct=4
+  mulheres : 3 - 2 1 | 2 - 5 - | 6 - 5 3 | 4 - - - | 3 - 4 5 | 6 - 5 4 | 5 - 2 - | 1 - - -
+
+section a bars=8 chords=hino
+  homens : chord hold oct=2
+  piano  : arp up 1/8 oct=3 vel=0.3..0.45
+  play tema
+
+arrange a loop=a

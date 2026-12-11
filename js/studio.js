@@ -992,6 +992,7 @@
   const ART_TIP = 'o jeito de tocar: legato (as notas ligadas), staccato (curta), marcato (o ataque forte); nas cordas da orquestra, também o tremolo (o arco indo e voltando), o pizz (a corda beliscada) e o mute (a surdina, mais escura); nos sopros, o tremolo é o frulato (a língua que rola) e, nos metais, o mute é a surdina fanhosa; no tímpano, o tremolo é o rufo, e o staccato abafa a pele; nos outros timbres, esses três só valem no MIDI';
   const MIDI_TIP = 'o instrumento de verdade desta trilha, no MIDI e na partitura (o som do Ferret não muda): os da orquestra e os dos Muse Sounds (piano, guitar, sax, choir, marimba, a percussão…), que o MuseScore toca; com ele, o --check confere a faixa do instrumento de verdade';
   const VOICE_TIP = 'o naipe do sax (soprano, alto, tenor, baritone) e do coro (soprano, alto, tenor, bass, women, men): o instrumento da partitura, a faixa do --check e o programa do MIDI';
+  const SOUND_TIP = 'de onde vem o som: a conta do Ferret, ou o MuseScore Studio com os Muse Sounds (sound=musescore, com o midi= do instrumento de verdade). O som do MuseScore fica guardado numa pasta ao lado da música e chega na página do modo pasta (npm run web -- --dir); sem ele, toca o timbre';
   function playBox(box, inst, n, lk) {
     const o = inst.opts;
     const sub = el('p', 'pNote pSub', 'Para a orquestra e o MuseScore');
@@ -1015,6 +1016,9 @@
       const def = F.lang.VOICE_DEFAULT[o.midi];
       box.appendChild(choice('voice', [...(def ? [{ value: '', label: `(${def}, o de sempre)` }] : []), ...Object.keys(vs)], o.voice || '', (v) => setOpt(n, 'voice', v || null), { disabled: lk, tip: VOICE_TIP }));
     }
+    // (a bateria numa pauta, o grupo de bateria, ainda não vem do MuseScore)
+    const inKit = Object.values((score.defs && score.defs.groups) || {}).some((g) => g.kit && g.members.some((m) => m.w === n));
+    if (!inKit) box.appendChild(choice('sound', [{ value: '', label: '(a conta do Ferret)' }, 'musescore'], o.sound || '', (v) => setOpt(n, 'sound', v || null), { disabled: lk, tip: SOUND_TIP }));
   }
   // a mesa de efeitos do instrumento: o eco, o duck, o chorus, o crush e o drive (o echo.mix e o duck.amount só
   // aparecem com o eco e o duck escritos)

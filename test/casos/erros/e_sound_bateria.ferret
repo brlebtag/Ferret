@@ -1,0 +1,11 @@
+# espera: tem sound=musescore, e a bateria numa pauta (o grupo bateria) ainda não vem do MuseScore
+song tempo=100
+inst bumbo kick
+inst caixa snare sound=musescore
+group bateria : bumbo caixa
+pattern a step=1/4
+  bumbo : x . x .
+  caixa : . x . x
+section s bars=1
+  play a
+arrange s

@@ -23,6 +23,9 @@
   // post(msg, transfer): manda uma parte para a página
   function engine(post) {
     const cache = F.render.makeCache();
+    // o som das partes do MuseScore (sound=musescore) que a página já trouxe do servidor: a partitura da parte (o
+    // texto, js/musescore.js) dá o som. A parte que muda tem outra partitura, e pede o som de novo
+    const museSounds = new Map();
     let cur = null, latest = 0;
     // a próxima parte, depois de a página respirar; um erro ali vira mensagem, sem perder o que já foi
     const later = (id, stage, fn) => setTimeout(() => {
@@ -56,6 +59,13 @@
       const names = Object.keys(score.insts);
       const memo = R.longMix(score, null, R.CACHE_BYTES) ? null : cache;
       if (!memo) cache.map.clear();
+      // as partes do MuseScore: as que a página já tem tocam com o som dele; as outras, com o timbre, e a página pede
+      const museParts = F.musescore.parts(score), museMissing = [], sounds = {};
+      for (const n of museParts) {
+        const xml = F.musescore.partScore(score, n), s = museSounds.get(xml);
+        if (s) sounds[n] = s; else museMissing.push({ name: n, xml, type: score.insts[n].type, line: score.insts[n].line });
+      }
+      if (Object.keys(sounds).length) R.useMuseScore(score, sounds, memo);
       const mix = R.renderMix(score, 0, { cache: memo, stems: false });
       const m = R.master(mix.L, mix.R, score.song.target);
       const out = { sr: R.SR, L: mix.L, R: mix.R, master: m, songSec: mix.songSec, tailSec: mix.tailSec, stems: R.lazyStems(score, names, memo), loop: null };
@@ -68,6 +78,7 @@
         songSec: out.songSec, tailSec: out.tailSec, seconds: (performance.now() - t0) / 1000,
         master: { lufs: m.lufs, peak: m.peak, limiterDb: m.limiterDb, gainDb: m.gainDb },
         warnings: score.warnings.map(plain),
+        musescore: museParts.length ? { parts: museParts, missing: museMissing } : null,
         tempo: score.song.tempo, barWn: score.barWn, totalWn: score.totalWn, loopStart: score.loopStart, hasLoop: score.loopStart !== null,
         // com tempo= nas seções, os compassos têm tamanhos diferentes: a página conta pela tabela (F.lang.barAt)
         tempoMap: score.tempoMap,
@@ -144,6 +155,11 @@
       try {
         if (m.type === 'run') run(m.id, m.text, m.file, m.listen);
         else if (m.type === 'mudo') mute(m.id, m.listen);
+        else if (m.type === 'musescoreSom') {
+          museSounds.set(m.xml, { L: m.L, R: m.R });
+          // (as oito mais novas: uma parte que muda muito não enche a memória)
+          while (museSounds.size > 8) museSounds.delete(museSounds.keys().next().value);
+        }
       } catch (e) {
         // (a memória que acabou já vem com a mensagem do que fazer)
         post({ type: 'erro', id: m.id, error: { message: e.memoria ? e.message : `erro dentro do Ferret: ${e.message}`, line: 0, col: 0 }, warnings: [] });

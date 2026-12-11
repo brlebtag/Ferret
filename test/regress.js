@@ -120,11 +120,19 @@ function twoPassDiff(score, out, text, cli) {
   return `as duas passadas (a música longa) deram outros números (linha ${d.line}):\n  uma passada:  ${d.before}\n  duas:         ${d.now}`;
 }
 
+// as partes do MuseScore (sound=musescore) de um caso: o som guardado ao lado dele (caso.musescore/), sem chamar o
+// MuseScore. Os exemplos tocam com o timbre, como na página sem o modo pasta
+function muse(score, file) {
+  if (!score.music || path.basename(path.dirname(file)) === 'exemplos') return;
+  require('../cli/musescore').prepare(score, path.basename(file), { dir: path.join(path.dirname(file), `${path.basename(file, '.ferret')}.musescore`), readOnly: true });
+}
+
 function runNormal(file) {
   const name = path.basename(file, '.ferret');
   const text = fs.readFileSync(file, 'utf8');
   let score;
   try { score = F.lang.parse(text, path.basename(file)); } catch (e) { return fail(name, e.message); }
+  muse(score, file);
   // um arquivo só de efeitos não tem música: só os efeitos são conferidos
   const out = score.music ? F.render.render(score, { loop: true, stems: true }) : null;
   const warns = score.warnings.concat(out ? F.check.check(score, out) : []);
@@ -195,6 +203,7 @@ function runError(file) {
   const msgs = [];
   try {
     const score = F.lang.parse(text, path.basename(file));
+    muse(score, file);
     msgs.push(...score.warnings.map((w) => w.message));
     // os avisos que dependem do som
     if (score.music && !/^# só a escrita\s*$/m.test(text)) {
@@ -302,6 +311,7 @@ function runCommand(name, cmdArgs) {
       // o tempo e a memória da conta (no --info) mudam de máquina para máquina: ficam de fora da comparação
       const got = `# saída: ${code}\n${stdout}${stderr}`.replace(/\r\n/g, '\n')
         .replace(/a conta: [\d,]+ s, pico de memória [\d,]+ [MG]B/g, 'a conta: … s, pico de memória …')
+        .replace(/(calculado|conferido) em [\d,]+ s\b/g, '$1 em … s')
         .replace(/"calc": \{\s*"sec": [\d.]+,\s*"peakMemoryMB": \d+\s*\}/g, '"calc": "…"');
       const ref = path.join(REF, 'comandos', `${name}.txt`);
       const label = `comando ${name}`;

@@ -7,14 +7,19 @@
      npm run web -- --dir musicas/      o modo pasta: a página abre os .ferret dessa pasta (e das subpastas),
                                         grava neles o que você muda e recarrega o que outro programa (o Claude)
                                         grava lá
+     npm run web -- --dir musicas/ --musescore caminho   onde está o MuseScore Studio 4 (ou a variável
+                                        FERRET_MUSESCORE), para as partes com sound=musescore
 
-   No modo pasta, a página pergunta a lista em /__dir/info e ouve as mudanças em /__dir/events. Sem --dir (ou no
+   No modo pasta, a página pergunta a lista em /__dir/info e ouve as mudanças em /__dir/events. As partes com
+   sound=musescore pedem o som em /__dir/musescore: o servidor usa o guardado ao lado da música (tema.musescore/)
+   ou chama o MuseScore. Sem --dir (ou no
    GitHub Pages, ou aberta direto do disco), ela guarda o código no navegador, como sempre. O servidor só atende o
    próprio computador. */
 'use strict';
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const MS = require('./musescore');
 
 const ROOT = path.join(__dirname, '..');
 const TYPES = {
@@ -81,7 +86,7 @@ function watchDir(dir, clients) {
 }
 
 // liga o servidor; devolve { server, port, close }
-function start({ port = 5318, dir = null, quiet = false } = {}) {
+function start({ port = 5318, dir = null, quiet = false, musescore = null } = {}) {
   const clients = new Set();
   const unwatch = dir ? watchDir(dir, clients) : () => {};
   const local = (req) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
@@ -104,6 +109,7 @@ function start({ port = 5318, dir = null, quiet = false } = {}) {
       req.on('close', () => clients.delete(res));
       return;
     }
+    if (rel === '/__dir/musescore') return museApi(req, res, q, json, send);
     if (rel !== '/__dir/raw' && rel !== '/__dir/file') return send(404, 'não achei');
     const f = inDir(dir, q.get('p'));
     if (!f) return send(403, 'fora da pasta');
@@ -128,6 +134,39 @@ function start({ port = 5318, dir = null, quiet = false } = {}) {
       if (err) return send(404, 'não achei');
       res.writeHead(200, { 'content-type': TYPES['.ferret'], 'cache-control': 'no-store' });
       res.end(text.replace(/^﻿/, ''));
+    });
+  }
+
+  // As partes do MuseScore (sound=musescore): o som fica na pasta ao lado da música (tema.musescore/), como na linha
+  // de comando. POST com { parts: [{ name, xml }] }: o servidor usa o som guardado, ou o MuseScore toca as que
+  // mudaram, e responde o que tem; GET com part=nome: o som guardado da parte (o WAV de 16 bits, a 48 kHz)
+  function museApi(req, res, q, json, send) {
+    const f = inDir(dir, q.get('p'));
+    if (!f || !isFerret(f)) return send(403, 'só para um .ferret da pasta');
+    const mdir = path.join(path.dirname(f), `${path.basename(f).replace(/\.ferret$/i, '')}.musescore`);
+    if (req.method === 'GET') {
+      const part = String(q.get('part') || '');
+      if (!/^[\w.-]+$/.test(part)) return send(400, 'parte estranha');
+      return fs.readFile(path.join(mdir, `${part}.wav`), (err, data) => {
+        if (err) return send(404, 'não achei o som dessa parte');
+        res.writeHead(200, { 'content-type': 'audio/wav', 'cache-control': 'no-store' });
+        res.end(data);
+      });
+    }
+    if (req.method !== 'POST') return send(405, 'use GET ou POST');
+    if (!local(req)) return send(403, 'o MuseScore, só do próprio computador');
+    const chunks = [];
+    let size = 0;
+    req.on('data', (c) => { size += c.length; if (size <= 16 * MAX) chunks.push(c); });
+    req.on('end', () => {
+      let body;
+      try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { return send(400, 'o pedido não é JSON'); }
+      const parts = (body.parts || []).filter((p) => p && /^[\w.-]+$/.test(String(p.name)) && typeof p.xml === 'string');
+      const found = MS.findMuseScore(musescore);
+      // (o MuseScore leva alguns segundos; enquanto isso, o servidor espera)
+      const r = MS.soundsOf(mdir, parts, { musescore: found.exe || null });
+      if (!quiet && r.made.length) console.log(`  o MuseScore tocou ${r.made.join(', ')} (${r.sec.toFixed(1)} s): ${path.relative(dir, mdir)}`);
+      json(200, { ready: Object.keys(r.sounds), made: r.made, missing: r.missing, basic: Object.keys(r.basic), error: found.error || null, help: MS.HELP });
     });
   }
 
@@ -178,7 +217,7 @@ if (require.main === module) {
     if (!fs.existsSync(full) || !fs.statSync(full).isDirectory()) { console.error(`ferret web: não achei a pasta "${dir}" (${full})`); process.exit(2); }
     dir = full;
   }
-  start({ port, dir }).catch((e) => {
+  start({ port, dir, musescore: opt('--musescore') || null }).catch((e) => {
     console.error(e.code === 'EADDRINUSE' ? `ferret web: a porta ${port} já está em uso. Use outra: npm run web -- --port 8080` : `ferret web: ${e.message}`);
     process.exit(1);
   });

@@ -166,3 +166,10 @@ test/out/
 # o que a linha de comando gera ao lado dos exemplos
 saida/
 *.wav
+
+# o som do MuseScore guardado ao lado da música (sound=musescore): fica no computador de quem gravou (a licença dos
+# Muse Sounds não deixa distribuir o som de um instrumento sozinho); o dos casos de teste é do próprio Ferret
+# (test/som-de-fora.js)
+*.musescore/
+!test/casos/*.musescore/
+!test/casos/*.musescore/*.wav

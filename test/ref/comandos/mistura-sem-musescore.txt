@@ -1,0 +1,15 @@
+# saída: 0
+a_sound_sem_som.ferret: 100 bpm, C, 4/4, seed 1, 1 compassos
+duração: 2,4 s de música + 4,7 s de cauda
+volume: -16,0 LUFS (meta -16), pico -4,5 dBFS, o limitador apertou 0,0 dB
+loop: não tem (o arrange não tem loop=)
+a conta: … s, pico de memória …
+
+seções, na ordem do arrange
+  compassos   seção   acordes   volume
+  1           s       —         -15,7 LUFS
+
+instrumentos
+  nome    tipo   linha   notas   do grave ao agudo   sozinho    onde soa
+  piano   keys   4       4       C4 a C5             -16 LUFS   260 a 790 Hz (mais forte perto de 390)
+a_sound_sem_som.ferret:4:28 aviso: piano tocou com o som da conta (keys), e não com o do MuseScore: não achei o MuseScore em nao/existe/musescore. Diga onde está o MuseScore Studio 4 com --musescore caminho (o programa ou a pasta dele), ou com a variável FERRET_MUSESCORE. Ele é de graça: https://musescore.org

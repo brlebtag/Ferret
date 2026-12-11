@@ -553,7 +553,42 @@ arrange a loop=a
     if (pick && pick.from !== undefined && pick.from >= m.bars.length) pick = null;
     if (pick && pick.a !== undefined && pick.b >= m.bars.length) pick = null;
     showPick();
+    museFetch(m);
     if (waiting) { const w = waiting; waiting = null; w(true); }
+  }
+
+  // ---------- as partes do MuseScore (sound=musescore, js/musescore.js) ----------
+  // No modo pasta, o servidor acha o som guardado ao lado da música (tema.musescore/) ou o MuseScore toca as partes
+  // que mudaram; a página traz o som de cada uma e calcula de novo. Fora dele, as partes tocam com o timbre
+  let museAsked = null, museNote = '';
+  const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
+  function museFetch(m) {
+    const miss = m.musescore ? m.musescore.missing : [];
+    const names = andList(miss.map((x) => x.name)), verb = miss.length > 1 ? 'tocam' : 'toca';
+    if (!miss.length) { museNote = ''; return; }
+    if (!pasta || !curPath) { museNote = `${names} ${verb} com o som da conta: o som do MuseScore vem com a página no modo pasta (npm run web -- --dir pasta)`; status(summary(), 'busy'); return; }
+    const key = curPath + '\n' + miss.map((x) => x.xml).join('\n');
+    if (museAsked === key) return;
+    museAsked = key;
+    museNote = `${names}: o MuseScore está tocando (alguns segundos); por enquanto, ${verb} com o som da conta`;
+    status(summary(), 'busy');
+    const p = encodeURIComponent(curPath);
+    fetch(`__dir/musescore?p=${p}`, { method: 'POST', body: JSON.stringify({ parts: miss.map((x) => ({ name: x.name, xml: x.xml })) }) })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`o servidor respondeu ${r.status}`))))
+      .then(async (j) => {
+        const got = [];
+        for (const x of miss) {
+          if (!j.ready.includes(x.name)) continue;
+          const b = await fetch(`__dir/musescore?p=${p}&part=${encodeURIComponent(x.name)}`, { cache: 'no-store' }).then((r) => (r.ok ? r.arrayBuffer() : null));
+          const s = b && F.musescore.decode(b);
+          if (s) { send({ type: 'musescoreSom', xml: x.xml, L: s.L, R: s.R }); got.push(x.name); }
+        }
+        const bad = miss.filter((x) => !got.includes(x.name));
+        const why = bad.length ? (j.error ? `${j.error}. ${j.help}` : j.missing[bad[0].name] || 'o MuseScore não gravou o som') : '';
+        museNote = bad.length ? `${andList(bad.map((x) => x.name))} ${bad.length > 1 ? 'tocam' : 'toca'} com o som da conta: ${why}` : '';
+        if (got.length) { museAsked = null; resultText = null; refresh(); } else if (result) status(summary());
+      })
+      .catch((e) => { museNote = `${names} ${verb} com o som da conta: ${e.message}`; if (result) status(summary()); });
   }
 
   function onLoop(m) {
@@ -591,6 +626,7 @@ arrange a loop=a
     if (r.mute && r.mute.length) s += ` · calados: ${r.mute.join(', ')}`;
     // a música longa: a página calcula sem a memória das notas (cada mudança calcula tudo de novo)
     if (r.memo === false) s += ' · música longa: cada mudança calcula tudo de novo, para caber na memória';
+    if (museNote) s += ` · ${museNote}`;
     return s;
   }
 

@@ -84,6 +84,18 @@ function listen(port) {
     }
     check(!fs.existsSync(path.join(tmp, '..', 'fora.ferret')), 'file: gravou fora da pasta');
 
+    // o som do MuseScore (sound=musescore), guardado ao lado da música: a página lê; o que não pode é recusado
+    put('sub/b.musescore/piano.wav', 'RIFF de mentira');
+    const ms = (q, o) => fetch(`${base}/__dir/musescore?${q}`, o);
+    const snd = await ms('p=sub/b.ferret&part=piano');
+    check(snd.status === 200 && snd.headers.get('content-type') === 'audio/wav' && (await snd.text()) === 'RIFF de mentira', `musescore: ler o som guardado de sub/b.ferret (veio ${snd.status})`);
+    for (const [q, want, why] of [['p=sub/b.ferret&part=coro', 404, 'parte sem som'], ['p=sub/b.ferret&part=../a', 400, 'parte com caminho'], ['p=notas.txt&part=piano', 403, 'não é .ferret'], ['p=../fora.ferret&part=piano', 403, 'fora da pasta']]) {
+      const r = await ms(q);
+      check(r.status === want, `musescore: ${q} (${why}) devia dar ${want}, veio ${r.status}`);
+    }
+    const none = await ms('p=sub/b.ferret', { method: 'POST', body: JSON.stringify({ parts: [] }) });
+    check(none.status === 200 && JSON.stringify((await none.json()).ready) === '[]', `musescore: pedir nenhuma parte (veio ${none.status})`);
+
     // outro programa grava: a página fica sabendo; apagar também avisa
     fs.writeFileSync(path.join(tmp, 'sub', 'b.ferret'), 'arrange b b\n');
     const m1 = await ev.wait((m) => m.path === 'sub/b.ferret' && !m.gone);

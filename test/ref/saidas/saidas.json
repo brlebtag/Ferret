@@ -17,6 +17,10 @@
       "grave": "b562e8c98a1d25de567fd24c01c13a2f",
       "reese": "441524c67f64d513df1a0167f1c40665",
       "sino": "de07de2f3ecc4207c885eea16696189b"
+    },
+    "mistura": {
+      "piano": "6da0b525653d6d7bd4167662902ef01b",
+      "baixo": "2f1943fc3af22638591f2b43cbf890da"
     }
   },
   "midi": {
@@ -39,6 +43,7 @@
     "blues": "41ff3bc6744133ea36b8acd92397f1c0",
     "bossa": "0b73a59dee52592cd19174d3ae40de4e",
     "chiptune": "4e8cde33ea6a967f61020400904d0870",
+    "coral": "0840a4ab63611fa29f08988ac1615714",
     "efeitos": "2e9574b776f1f2a087ef65ec3b2c67b1",
     "floresta": "ff48da3b844e20d4e6708ef0c11c264b",
     "house": "d8280ade501a1a7d067a5768a7750ad7",
@@ -58,7 +63,7 @@
     "cordas": "9110b50a3f4596e376b716e80c6930f2",
     "sopros": "7932ec2b6ba89f9e4004ce71218d8faa",
     "percussao": "bb42cfd5e953fc6c4bfb2407e0095589",
-    "muse": "9206468bb51350da0984bfbdebc1064f",
+    "muse": "9c094b185f6aad32da0d5ea097f05f0f",
     "percussao_mundo": "97686180da6e7a58774df94975844ee8",
     "ritmos": "ee0cc1f6cfda0edb17e288f97fa04c97",
     "compasso_secao": "1b320e8232f08ed19c63bf424b22dc54",
@@ -66,13 +71,14 @@
     "bend": "a3a62267f113367001e96bc6e599f420",
     "ambiente": "df52a6e6a7d89695dba6f6a9612799c7",
     "balcas": "bbb3827bd0934cc4d19498f145fb1718",
-    "blues": "4cf9ba9009a1a7f6c32dbfc70895e5ef",
+    "blues": "973bd8cb5acfb9463f077ba21fd60428",
     "bossa": "86b1fab36520e62e4e2e09c8f45a8aa4",
     "chiptune": "28325887a14d5de47d5aae7d969324de",
+    "coral": "693f0d8f36e17b27d4024fd837b2df78",
     "floresta": "ca9cd5e8f921f3a956bee1e4dfb53270",
     "house": "64df509dcf19645e07931b3ab6235aa0",
-    "jazz": "71a17b15923bb7ffcecdae90fee943b8",
-    "lofi": "ed7a977e833d89c841a35e735b77adee",
+    "jazz": "9e77242fe63b203e6be6771d81440da5",
+    "lofi": "45a7a9aa9d122d1eaa1ef0a51ad9e946",
     "orquestra": "6cbbba384606104afa8a337ef85d4a17",
     "samba": "5801a5cc8ac293c60c92aad87261081f",
     "timbres": "5883dc4ed6f46882cd818b298b2b8031",

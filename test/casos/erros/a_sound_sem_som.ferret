@@ -1,0 +1,9 @@
+# espera: a_sound_sem_som.ferret:4:28 aviso: piano tocou com o som da conta (keys), e não com o do MuseScore: em test/casos/erros/a_sound_sem_som.musescore não há o som desta versão da parte
+# (o som guardado do piano não existe: a_sound_sem_som.musescore/ não está aqui)
+song tempo=100
+inst piano keys midi=piano sound=musescore
+pattern a step=1/4
+  piano : 1 3 5 8
+section s bars=1
+  play a
+arrange s

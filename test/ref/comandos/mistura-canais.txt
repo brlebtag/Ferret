@@ -1,0 +1,6 @@
+# saída: 0
+test/out/comando-mistura.wav: 8,7 s (4,0 s de música + 4,7 s de cauda), -16,0 LUFS, pico -1,6 dBFS — calculado em … s
+test/out/comando-mistura_loop.wav: 4,0 s (do compasso 1 ao fim), sem estalo na emenda
+test/out/comando-mistura_stems/: 2 canais, um por instrumento (piano e baixo), do tamanho da música — calculado em … s
+  AVISO: piano vem dos Muse Sounds. O canal de uma parte sozinha é quase o som do instrumento, e a licença deles não deixa distribuir o som avulso: use o canal para mixar, e confirme com a Muse Group antes de pôr num jogo vendido
+  somados, dão a música (a diferença fica abaixo de -100 dB)

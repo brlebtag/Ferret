@@ -1,6 +1,6 @@
 # 9. Os estilos do mundo
 
-O [capítulo 7](07-outros-estilos.md) fez o lo-fi, a pista, o chiptune e a bossa com o que o Ferret sempre teve. Este capítulo vai mais longe, e cresce a cada versão: cada estilo novo traz o que ele pede de diferente. Começa pela música eletrônica, em que o som se mexe no tempo da música, depois vai ao MuseScore, com os instrumentos gravados dos Muse Sounds (o jazz), e chega aos tambores do Brasil e do mundo, com os ritmos que têm nome: o samba, o baião, a clave cubana, a bossa, o reggae.
+O [capítulo 7](07-outros-estilos.md) fez o lo-fi, a pista, o chiptune e a bossa com o que o Ferret sempre teve. Este capítulo vai mais longe, e cresce a cada versão: cada estilo novo traz o que ele pede de diferente. Começa pela música eletrônica, em que o som se mexe no tempo da música, depois vai ao MuseScore, com os instrumentos gravados dos Muse Sounds (o jazz) e o som dele na mistura (o coral), e chega aos tambores do Brasil e do mundo, com os ritmos que têm nome: o samba, o baião, a clave cubana, a bossa, o reggae.
 
 ## O som que balança: o trance
 
@@ -231,6 +231,48 @@ o MuseScore Studio tocou a partitura (jazz_musescore.wav, 28,6 s), com os Muse S
 ```
 
 Quando uma parte toca com o som básico, o Ferret diz qual e o conserto: o timbre sem instrumento de verdade pede um `midi=`; o chimbal sozinho pede o grupo de bateria; o instrumento que devia tocar e não tocou pede a coleção dele no Muse Hub.
+
+## O som do MuseScore na mistura: o coral
+
+Até aqui, o MuseScore tocava a partitura à parte, e o som do Ferret continuava o dele. Com `sound=musescore` no `inst`, o som daquela parte vem do MuseScore, com os Muse Sounds, e o Ferret mistura com o resto, como um instrumento dele:
+
+```ferret
+# Coral: as vozes femininas cantam o tema, as masculinas seguram os acordes, e o piano anda no arpejo
+song tempo=76 key=D seed=5 room=1.5 target=-16
+
+inst mulheres pad  midi=choir voice=women attack=0.3 release=1.2 pan=-0.2 vol=-5 sound=musescore
+inst homens   pad  midi=choir voice=men attack=0.4 release=1.2 pan=0.2 vol=-9 sound=musescore
+inst piano    keys midi=piano decay=2.2 vol=-5 sound=musescore
+
+chords hino : I V vi IV | I IV V I
+
+pattern tema step=1/4 oct=4
+  mulheres : 3 - 2 1 | 2 - 5 - | 6 - 5 3 | 4 - - - | 3 - 4 5 | 6 - 5 4 | 5 - 2 - | 1 - - -
+
+section a bars=8 chords=hino
+  homens : chord hold oct=2
+  piano  : arp up 1/8 oct=3 vel=0.3..0.45
+  play tema
+
+arrange a loop=a
+```
+
+```text
+ferret coral.ferret -o coral.wav
+```
+
+```text
+o MuseScore tocou mulheres, homens e piano com os Muse Sounds (7,5 s): o som ficou em coral.musescore
+coral.wav: 29,3 s (25,3 s de música + 4,0 s de cauda), -16,0 LUFS, pico -2,7 dBFS
+```
+
+- **O MuseScore toca cada parte sozinha,** pela partitura dela: o coro com o naipe do `voice=`, o piano dos Muse Keys. Ele toca sem a sala dele; a sala é a do Ferret, a mesma dos outros instrumentos.
+- **O som fica guardado** na pasta `coral.musescore/`, ao lado da música. Da próxima vez, o Ferret usa o guardado, e o MuseScore só toca de novo a parte cujas notas mudaram. Mudar o `vol=`, o `pan=` ou a sala não pede o MuseScore.
+- **O volume vem acertado:** o Ferret põe o som do MuseScore no volume do timbre (o `pad`, o `keys`), e o `vol=` vale por cima. Por isso a música fica equilibrada com ou sem o MuseScore: sem ele (e na página do GitHub), cada parte toca com o timbre, e o Ferret avisa.
+- **Na página,** o som do MuseScore chega no modo pasta (`npm run web -- --dir pasta`): enquanto o MuseScore toca, a parte toca com o timbre, e a linha de baixo diz; quando ele termina, a página calcula de novo, sozinha.
+- **O loop, a música do jogo e os canais** valem como sempre. No `--stems`, o canal de uma parte do MuseScore ganha um aviso: sozinho, ele é quase o som do instrumento, e a licença dos Muse Sounds deixa usar a música feita com eles, e não distribuir o som avulso. Antes de pôr num jogo vendido, confirme com a Muse Group.
+
+A [referência](referencia.md#a-parte-do-musescore-soundmusescore) tem o resto: o que vale na parte (o eco, o `duck=`, o `chop=`) e o que não vale (as opções do timbre, o `loose=`, a bateria numa pauta).
 
 ## O samba: os tambores e os ritmos com nome
 

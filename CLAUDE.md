@@ -47,6 +47,7 @@ O usuário ouve e corrige pela página; o Claude escreve e confere pelo código.
 - Um exemplo do guia (bloco ` ```ferret `) não pode dar aviso, nem os do `--check`; o que mostra um aviso de propósito leva `<!-- aviso: um pedaço do aviso -->` antes do bloco. Um pedaço que não é a música inteira vai em ` ```text `.
 - Uma mudança de propósito no som: `npm run test:update` regrava as referências; ouça antes, e diga no commit o que mudou e por quê. Quando falha, o WAV novo fica em `test/out/` para ouvir.
 - Uma função nova ganha um caso em `test/casos/`. `node test/regress.js nome` roda só os casos com esse nome.
+- Um caso com `sound=musescore` guarda o som da parte em `caso.musescore/`, feito pelo próprio Ferret, e não pelo MuseScore: o teste não chama o MuseScore, e o git não leva o som dos Muse Sounds. Quando a partitura da parte muda, o teste avisa "não há o som desta versão da parte": `node test/som-de-fora.js` refaz.
 - Um exemplo novo em `exemplos/` pede `npm run exemplos`, para a página ganhar ele também.
 - `test/comandos.txt` roda a linha de comando de verdade; um comando novo (ou uma saída nova) ganha uma linha lá.
 - `npm run docs` gera de novo a folha do guia (`docs/folha.png`), quando o desenho da folha ou a floresta mudam.

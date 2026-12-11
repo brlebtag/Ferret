@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Ferret — os arquivos para fora (o --stems e o -o .mid):
    - os canais: um por instrumento (e o _vinil), do tamanho da música; somados, dão a música (com a fita, o vinil,
-     o duck e o eco); o md5 de cada um, contra test/ref/saidas/saidas.json;
+     o duck, o eco e a parte do MuseScore); o md5 de cada um, contra test/ref/saidas/saidas.json;
    - o MIDI, lido de volta: cada nota no instante e na altura em que o Ferret toca (também com o andamento de cada
      seção, o balanço e o tempo solto), a bateria no canal 10, o compasso, a armadura de cada seção (também em cada
      trilha de notas) e o nome das seções; o instrumento de cada trilha (o midi=) e as trocas do pizz e do tremolo;
@@ -23,7 +23,7 @@ const { F } = require('../cli/runtime');
 const ROOT = path.join(__dirname, '..');
 const REF = path.join(__dirname, 'ref', 'saidas', 'saidas.json');
 const UPDATE = process.argv.includes('--update');
-const STEMS = ['test/casos/mesa.ferret', 'test/casos/eletronica.ferret'];
+const STEMS = ['test/casos/mesa.ferret', 'test/casos/eletronica.ferret', 'test/casos/mistura.ferret'];
 const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', 'test/casos/eletronica.ferret', 'test/casos/forca.ferret', 'test/casos/grupo.ferret', 'test/casos/cordas.ferret', 'test/casos/sopros.ferret', 'test/casos/percussao.ferret', 'test/casos/muse.ferret', 'test/casos/percussao_mundo.ferret', 'test/casos/ritmos.ferret', 'test/casos/compasso_secao.ferret', 'test/casos/rubato.ferret', 'test/casos/bend.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
 const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
 const ref = UPDATE || !fs.existsSync(REF) ? { stems: {}, midi: {}, musicxml: {} } : JSON.parse(fs.readFileSync(REF, 'utf8'));
@@ -36,6 +36,9 @@ const parse = (file) => F.lang.parse(fs.readFileSync(path.join(ROOT, file), 'utf
 for (const file of STEMS) {
   const name = path.basename(file, '.ferret');
   const score = parse(file);
+  // (a parte do MuseScore: o som guardado ao lado do caso, test/som-de-fora.js)
+  require('../cli/musescore').prepare(score, path.basename(file), { dir: path.join(ROOT, file.replace(/\.ferret$/, '.musescore')), readOnly: true });
+  check(!score.warnings.length, `${name}: ${score.warnings.map((w) => w.message).join('; ')}`);
   const res = F.render.render(score, { loop: false, limiter: true });
   const N = res.L.length, sL = new Float64Array(N), sR = new Float64Array(N), sums = {};
   F.render.renderStems(score, res.master.gainDb, res.limiter, (inst, L, R) => {

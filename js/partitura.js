@@ -346,7 +346,10 @@
         }
         if (song.swing > 0.5 + 1e-9) {
           const first = Math.round(song.swing * 100), type = song.swingStep >= 1 / 8 - 1e-9 ? 'eighth' : '16th';
-          dir(0, '<words>Swing</words>', 'above', `<sound><swing><first>${first}</first><second>${100 - first}</second><swing-type>${type}</swing-type></swing></sound>`);
+          // (o MuseScore 4.7.8 lê o swing ao contrário: põe a colcheia do contratempo em second/first do tempo. Medido
+          // no MIDI que ele grava: 64:36 deu 0,56, 2:1 deu 0,50 (sem swing) e 100:64 deu 0,64. Escrito assim, ele toca o
+          // swing do Ferret; outro programa lê 100:64 como um swing um pouco mais leve, de 61%)
+          dir(0, '<words>Swing</words>', 'above', `<sound><swing><first>100</first><second>${first}</second><swing-type>${type}</swing-type></swing></sound>`);
         }
       }
       dirs.sort((a, b) => a.pos - b.pos || (b.first ? 1 : 0) - (a.first ? 1 : 0));

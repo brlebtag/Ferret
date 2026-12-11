@@ -1,0 +1,12 @@
+# a mistura: o piano vem "de fora" (sound=musescore) e o baixo, da conta. O som do piano está guardado em
+# mistura.musescore/, feito pelo próprio Ferret (node test/som-de-fora.js): o teste não chama o MuseScore, e avisa se a
+# partitura do piano mudar (o md5 no piano.json). O vol=, o pan=, a sala, o swing e o loop valem na parte dele
+song tempo=120 key=C seed=3 swing=0.6
+inst piano keys midi=piano sound=musescore vol=-4 pan=-0.3 dyn=mp
+inst baixo bass
+pattern a step=1/8 oct=4
+  piano : 1 3 5 3 4 6 8 6 | 5 - 3 - 1 - . .
+  baixo : 1 . . 1 4, . . . | 5, . . 5, 1 - . .  oct=2
+section s bars=2
+  play a
+arrange s loop=s

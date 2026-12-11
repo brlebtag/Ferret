@@ -6,6 +6,8 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const crypto = require('crypto');
+const zlib = require('zlib');
 const { spawnSync } = require('child_process');
 const { F } = require('./runtime');
 
@@ -210,4 +212,163 @@ function checkIn(dir, xml, wav, score, res, musescore, kit) {
   return { exe: musescore, wav, sec: L.length / SR, museSounds, parts, lufs, peak, sections };
 }
 
-module.exports = { findMuseScore, check, readWav, to48k, soloScores, partSounds, advice, HELP };
+// ---------- a parte do MuseScore na mistura (sound=musescore) ----------
+// A partitura de cada parte (js/musescore.js) vira um .mscz no MuseScore; o Ferret desliga a sala dele (o retorno
+// do reverb, o aux, mudo, no audiosettings.json) e o MuseScore toca o .mscz. Sem a sala dele, a sala é a do Ferret.
+// Medido no 4.7.8: o piano acaba 1 s antes, o coro 1,5 s, e o volume quase não muda (0,2 dB)
+const DRY = { activeSoundProfile: 'MuseSounds', aux: [{ auxSends: [], balance: 0, fxChain: {}, volumeDb: -100 }], master: { balance: 0, fxChain: {}, volumeDb: 0 }, tracks: [] };
+
+// o .mscz é um zip: lido (guardado ou comprimido) e gravado (guardado, sem compressão)
+function unzip(buf) {
+  const out = {};
+  for (let p = 0; p + 30 <= buf.length && buf.readUInt32LE(p) === 0x04034b50;) {
+    const method = buf.readUInt16LE(p + 8), size = buf.readUInt32LE(p + 18), nlen = buf.readUInt16LE(p + 26), xlen = buf.readUInt16LE(p + 28);
+    const at = p + 30 + nlen + xlen, data = buf.subarray(at, at + size);
+    out[buf.toString('utf8', p + 30, p + 30 + nlen)] = method === 8 ? zlib.inflateRawSync(data) : Buffer.from(data);
+    p = at + size;
+  }
+  return out;
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = (b) => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+function zip(files) {
+  const parts = [], central = [];
+  let off = 0;
+  for (const [name, data] of Object.entries(files)) {
+    const nm = Buffer.from(name, 'utf8'), crc = crc32(data), h = Buffer.alloc(30), c = Buffer.alloc(46);
+    h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt32LE(crc, 14); h.writeUInt32LE(data.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(nm.length, 26);
+    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt32LE(crc, 16); c.writeUInt32LE(data.length, 20); c.writeUInt32LE(data.length, 24); c.writeUInt16LE(nm.length, 28); c.writeUInt32LE(off, 42);
+    parts.push(h, nm, data); central.push(c, nm);
+    off += 30 + nm.length + data.length;
+  }
+  const cd = Buffer.concat(central), end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(central.length / 2, 8); end.writeUInt16LE(central.length / 2, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(off, 16);
+  return Buffer.concat([...parts, cd, end]);
+}
+
+// a versão do MuseScore ("4.7.8"), ou null
+function versionOf(exe) {
+  const r = spawnSync(exe, ['--version'], { encoding: 'utf8', timeout: 120000 });
+  const m = /(\d+\.\d+(\.\d+)*)/.exec(`${r.stdout || ''} ${r.stderr || ''}`);
+  return m ? m[1] : null;
+}
+
+const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
+const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
+const md5 = (x) => crypto.createHash('md5').update(x).digest('hex');
+const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
+
+// O som de cada parte do MuseScore. dir: a pasta do som guardado (musica.musescore), ou null; parts: [{ name, xml }],
+// a partitura de cada parte (F.musescore.partScore). Usa o som guardado quando a partitura da parte não mudou (o md5
+// no nome.json); as outras, o MuseScore toca numa rodada só. readOnly: só lê o guardado (a versão de antes do --diff).
+// Devolve { sounds: { nome: { L, R } }, made: [nomes], sec, missing: { nome: por quê }, basic: { nome: true },
+// version, old: { nome: versão } (o som guardado feito em outra versão do MuseScore) }
+function soundsOf(dir, parts, { musescore = null, readOnly = false } = {}) {
+  const res = { sounds: {}, made: [], sec: 0, missing: {}, basic: {}, version: null, old: {} };
+  const todo = [], metas = {};
+  for (const p of parts) {
+    const sum = md5(p.xml), meta = dir && readJson(path.join(dir, `${p.name}.json`));
+    metas[p.name] = meta;
+    const bytes = meta && meta.partitura === sum ? (() => { try { return fs.readFileSync(path.join(dir, `${p.name}.wav`)); } catch (e) { return null; } })() : null;
+    const snd = bytes && F.musescore.decode(bytes);
+    if (snd) { res.sounds[p.name] = snd; if (meta.museSounds === false) res.basic[p.name] = true; } else todo.push(Object.assign({ sum, stale: !!meta }, p));
+  }
+  if (!todo.length) return res;
+  const why = !dir ? 'nofile' : readOnly ? 'old' : !musescore ? 'nomusescore' : null;
+  if (why) { for (const p of todo) res.missing[p.name] = why; return res; }
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ferret-mistura-'));
+  try {
+    const t0 = Date.now();
+    playParts(tmp, dir, todo, musescore, res);
+    res.sec = (Date.now() - t0) / 1000;
+  } catch (e) {
+    for (const p of todo) if (!res.sounds[p.name]) res.missing[p.name] = e.message;
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  // o som guardado das outras partes, feito em outra versão do MuseScore: ele continua valendo, e o Ferret avisa
+  for (const p of parts) if (!todo.includes(p) && metas[p.name] && res.version && metas[p.name].musescore && metas[p.name].musescore !== res.version) res.old[p.name] = metas[p.name].musescore;
+  return res;
+}
+
+function playParts(tmp, dir, todo, musescore, res) {
+  const slash = (f) => path.resolve(f).split(path.sep).join('/');
+  const run = (args, what) => {
+    const r = spawnSync(musescore, args, { stdio: ['ignore', 'pipe', 'pipe'], timeout: 30 * 60 * 1000, maxBuffer: 64 << 20 });
+    if (r.error) throw new Error(`o MuseScore não ${what}: ${r.error.message}`);
+    return r;
+  };
+  res.version = versionOf(musescore);
+  // 1. a partitura de cada parte vira .mscz
+  const files = todo.map((p, i) => ({ p, xml: path.join(tmp, `ferret_${i + 1}.musicxml`), mscz: path.join(tmp, `ferret_${i + 1}.mscz`), dry: path.join(tmp, `ferret_${i + 1}_seca.mscz`), wav: path.join(tmp, `ferret_${i + 1}.wav`) }));
+  for (const f of files) fs.writeFileSync(f.xml, f.p.xml);
+  const job1 = path.join(tmp, 'partituras.json');
+  fs.writeFileSync(job1, JSON.stringify(files.map((f) => ({ in: slash(f.xml), out: slash(f.mscz) }))));
+  run(['-j', job1], 'abriu as partituras');
+  // 2. sem a sala do MuseScore
+  for (const f of files) {
+    if (!fs.existsSync(f.mscz)) throw new Error(`o MuseScore não abriu a partitura de ${f.p.name}`);
+    const z = unzip(fs.readFileSync(f.mscz));
+    z['audiosettings.json'] = Buffer.from(JSON.stringify(DRY, null, 4));
+    fs.writeFileSync(f.dry, zip(z));
+  }
+  // 3. o som, com os Muse Sounds; o registro diz quem tocou com eles
+  const job2 = path.join(tmp, 'sons.json');
+  fs.writeFileSync(job2, JSON.stringify(files.map((f) => ({ in: slash(f.dry), out: slash(f.wav) }))));
+  const since = Date.now();
+  run(['-d', '--sound-profile', 'MuseSounds', '-j', job2], 'tocou as partes');
+  const log = findLog(since, slash(files[0].dry)), got = log ? partSounds(log) : {};
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of files) {
+    if (!fs.existsSync(f.wav)) { res.missing[f.p.name] = 'o MuseScore não gravou o som'; continue; }
+    // na taxa do Ferret (48 kHz), em 16 bits, com o pico em -1 dBFS (os 16 bits inteiros: o volume na mistura é
+    // acertado depois, pela força da conta), sem o silêncio do fim (o MuseScore grava uns segundos a mais)
+    const w = readWav(f.wav), L = to48k(w.L, w.sr), R = to48k(w.R, w.sr);
+    let pk = 0;
+    for (let i = 0; i < L.length; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
+    const k = pk > 0 ? Math.pow(10, -1 / 20) / pk : 1;
+    for (let i = 0; i < L.length; i++) { L[i] *= k; R[i] *= k; }
+    let n = L.length;
+    while (n > 0 && Math.abs(L[n - 1]) < 1 / 32767 && Math.abs(R[n - 1]) < 1 / 32767) n--;
+    const bytes = F.fx.encodeWav(L.subarray(0, n), R.subarray(0, n), SR);
+    const muse = got[path.basename(f.dry)];
+    fs.writeFileSync(path.join(dir, `${f.p.name}.wav`), bytes);
+    fs.writeFileSync(path.join(dir, `${f.p.name}.json`), JSON.stringify({ parte: f.p.name, partitura: f.p.sum, som: md5(bytes), musescore: res.version, museSounds: muse === undefined ? null : muse, ganho: Math.round(20 * Math.log10(k) * 100) / 100 }, null, 2) + '\n');
+    res.sounds[f.p.name] = F.musescore.decode(bytes);
+    res.made.push(f.p.name);
+    if (muse === false) res.basic[f.p.name] = true;
+  }
+}
+
+// As partes que vêm do MuseScore (sound=musescore, js/musescore.js): o som guardado na pasta ao lado da música, ou o
+// MuseScore toca agora as que mudaram. A que fica sem o som do MuseScore toca com o timbre escrito, com um aviso
+// readOnly: só o som guardado, sem chamar o MuseScore (a versão de antes do --diff, os testes); readOnlyWhy: o que
+// dizer da parte sem o som guardado
+function prepare(score, label, { dir, musescoreAt = null, readOnly = false, readOnlyWhy = null, sayErr = null }) {
+  const names = F.musescore.parts(score);
+  if (!names.length) return null;
+  const found = readOnly ? {} : findMuseScore(musescoreAt);
+  const parts = names.map((n) => ({ name: n, xml: F.musescore.partScore(score, n) }));
+  const r = soundsOf(dir, parts, { musescore: found.exe || null, readOnly });
+  // (a pasta como a pessoa escreveria: a partir da pasta atual, com /)
+  const shown = dir ? path.relative(process.cwd(), dir).split(path.sep).join('/') || '.' : '';
+  if (r.made.length && sayErr) sayErr(`o MuseScore tocou ${andList(r.made)} com os Muse Sounds (${fmt(r.sec)} s): o som ficou em ${shown}`);
+  const warn = (name, text) => {
+    const inst = score.insts[name], col = (inst.cols && inst.cols.sound) || 1;
+    score.warnings.push({ file: label, line: inst.line, col, text, message: `${label}:${inst.line}:${col} aviso: ${text}` });
+  };
+  for (const [n, why] of Object.entries(r.missing)) {
+    const head = `${n} tocou com o som da conta (${score.insts[n].type}), e não com o do MuseScore`;
+    warn(n, why === 'nomusescore' ? `${head}: ${found.error || 'não achei o MuseScore'}. ${HELP}`
+      : why === 'nofile' ? `${head}: o som do MuseScore fica guardado numa pasta ao lado da música, e esta não veio de um arquivo`
+        : why === 'old' ? `${head}: ${readOnlyWhy || `em ${shown} não há o som desta versão da parte. Grave a música (-o) para o MuseScore tocar`}`
+          : `${head}: ${why}`);
+  }
+  for (const n in r.basic) {
+    const p = parts.find((x) => x.name === n), snd = /<instrument-sound>([^<]*)</.exec(p.xml);
+    warn(n, `${n} tocou com o som básico do MuseScore, e não com os Muse Sounds: ${advice({ name: n, sound: snd ? snd[1] : null })}`);
+  }
+  for (const [n, v] of Object.entries(r.old)) warn(n, `o som guardado de ${n} foi feito no MuseScore ${v}, e este é o ${r.version}: ele continua valendo. Para o MuseScore tocar de novo, apague ${shown}/${n}.json`);
+  if (Object.keys(r.sounds).length) F.render.useMuseScore(score, r.sounds);
+  return Object.assign(r, { dir, names });
+}
+
+module.exports = { prepare, findMuseScore, check, readWav, to48k, soloScores, partSounds, advice, soundsOf, unzip, zip, HELP };

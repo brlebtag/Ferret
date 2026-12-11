@@ -44,7 +44,7 @@
   const SYNTH_OPTS = ['wave', 'voices', 'detune', 'width', 'duty', 'attack', 'decay', 'sustain', 'release', 'cut', 'res', 'env', 'glide', 'vibrato'];
   const FM_OPTS = ['ratio', 'index', 'attack', 'decay', 'sustain', 'release', 'vibrato'];
   const INST_OPTS = {
-    common: ['vol', 'pan', 'reverb', 'dyn', 'art', 'midi', 'voice', 'lfo', 'chop'],
+    common: ['vol', 'pan', 'reverb', 'dyn', 'art', 'midi', 'voice', 'lfo', 'chop', 'sound'],
     pluck: ['decay', 'bright'],
     bell: ['decay', 'bright'],
     pad: ['voices', 'detune', 'attack', 'release', 'cut', 'res', 'width'],
@@ -851,6 +851,12 @@
             continue;
           }
           if (k === 'voice') { o[k] = String(opts[k]); continue; }
+          // o som que vem do MuseScore (js/musescore.js): o timbre escrito toca quando falta o MuseScore
+          if (k === 'sound') {
+            if (String(opts[k]) !== 'musescore') fail(ln, opts['@sound'], `sound=${opts[k]}: o som de fora é o do MuseScore Studio, com os Muse Sounds: sound=musescore. Sem o sound=, o som é o do timbre (${type})`);
+            o[k] = 'musescore';
+            continue;
+          }
           if (k === 'midi') {
             const w = String(opts[k]), drum = DRUMS.has(type);
             const n = /^\d+$/.test(w) ? Number(w) : NaN;
@@ -1061,6 +1067,7 @@
           const nm = MIDI_DRUM[own] && MIDI_DRUM[own][1], art = nm && nm.split(' ')[0];
           if (own) fail(gr.line, x.col, `${x.w} é ${nm}, que ${/s$/.test(art) ? 'têm' : 'tem'} uma pauta só ${{ o: 'dele', a: 'dela', os: 'deles', as: 'delas' }[art] || 'dele'} na partitura. O grupo de bateria junta as peças da bateria (kick, snare, clap, hat, tom, cymbal, shaker, perc): tire ${x.w} do grupo ${name}`);
           if (inst.type === 'riser') fail(gr.line, x.col, `${x.w} é um riser, que não tem nota na partitura: tire ele do grupo ${name}`);
+          if (inst.opts.sound === 'musescore') fail(gr.line, x.col, `${x.w} tem sound=musescore, e a bateria numa pauta (o grupo ${name}) ainda não vem do MuseScore: tire o sound=musescore, ou tire ${x.w} do grupo`);
         }
         gr.kit = true;
         continue;
@@ -1529,14 +1536,14 @@
         const inst = insts[it.inst];
         if (!inst) fail(it.line, it.instCol, `o instrumento ${it.inst} não existe. Crie com: inst ${it.inst} pad`);
         // as opções do timbre escritas aqui valem só nesta seção; com a>b, vão de a até b ao longo dela
-        const tone = [...new Set(INST_OPTS.common.concat(INST_OPTS[inst.type], FX_SECTION))].filter((k) => k !== 'midi' && k !== 'voice');
+        const tone = [...new Set(INST_OPTS.common.concat(INST_OPTS[inst.type], FX_SECTION))].filter((k) => k !== 'midi' && k !== 'voice' && k !== 'sound');
         const genOpts = it.kind === 'gen' ? ['oct', 'vel', 'gate'].concat(FEEL) : [];
         for (const k of Object.keys(it.opts)) {
           if (k[0] === '@' || genOpts.includes(k)) continue;
           const col = it.opts['@' + k];
           if (!tone.includes(k)) {
             const where = it.grp ? `de cada instrumento do grupo ${it.grp.name}` : `do inst ${it.inst}`;
-            if (occ[sx.w] === 1 && (k === 'midi' || k === 'voice')) warn1(it.line, col, `o ${k}= vale o instrumento inteiro: escreva na linha ${where}`);
+            if (occ[sx.w] === 1 && (k === 'midi' || k === 'voice' || k === 'sound')) warn1(it.line, col, `o ${k}= vale o instrumento inteiro: escreva na linha ${where}`);
             else if (occ[sx.w] === 1 && FX_OPTS.includes(k)) warn1(it.line, col, `a opção ${k}= vale o instrumento inteiro: escreva na linha ${where}. Numa seção, da mesa de efeitos, só o echo.mix=, o drive= e o crush=`);
             else if (occ[sx.w] === 1) warn1(it.line, col, ['oct', 'vel', 'gate'].concat(FEEL).includes(k) ? `a opção ${k}= só vale numa linha com gerador (chord, arp, root); ela é ignorada` : `a opção ${k}= não existe aqui; ela é ignorada. Use as do gerador (oct, vel, gate, swing, loose) ou as do timbre ${inst.type}: ${tone.join(', ')}`);
             continue;

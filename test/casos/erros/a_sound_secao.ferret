@@ -1,0 +1,9 @@
+# espera: a_sound_secao.ferret:7:11 aviso: o sound= vale o instrumento inteiro
+song tempo=100
+inst piano keys midi=piano
+pattern a step=1/4
+  piano : 1 3 5 8
+section s bars=1
+  piano : sound=musescore
+  play a
+arrange s

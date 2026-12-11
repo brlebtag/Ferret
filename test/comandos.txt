@@ -77,6 +77,8 @@ opcao-musicxml-efeitos: exemplos/efeitos.ferret -o test/out/efeitos.musicxml
 musescore-sem: test/casos/toque.ferret -o test/out/toque.musicxml --musescore-check --musescore nao/existe/musescore
 musescore-sem-partitura: test/casos/toque.ferret --musescore-check
 musescore-conferencia: test/casos/toque.ferret --check --musescore-check
+mistura-canais: test/casos/mistura.ferret -o test/out/comando-mistura.wav --stems
+mistura-sem-musescore: test/casos/erros/a_sound_sem_som.ferret --info --musescore nao/existe/musescore
 # a música longa (0.21.0): o erro do WAV e o aviso saem sem calcular o som
 musica-longa-demais: test/casos/erros/e_musica_longa.ferret --check
 musica-longa: test/casos/erros/a_musica_longa.ferret -o test/out/comando-musica-longa.mid

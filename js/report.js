@@ -83,6 +83,8 @@
       const r = an.insts[n] && an.insts[n].range;
       d.insts.push({
         name: n, type: insts[n].type, line: insts[n].line, drum: !!insts[n].drum, notes: evs.length,
+        // (a parte que vem do MuseScore: o som guardado, e o ganho que acertou ele na força da conta)
+        ...(score.external && score.external[n] ? { musescore: { gainDb: score.external[n].gainDb } } : {}),
         low: ps.length ? noteName(song.key, Math.min(...ps)) : null, high: ps.length ? noteName(song.key, Math.max(...ps)) : null,
         lufs: out.stemLufs ? finite(out.stemLufs[n]) : null, hz: r ? { lo: r.lo, hi: r.hi, peak: r.peak } : null,
       });
@@ -111,7 +113,7 @@
     L.push('', 'instrumentos');
     const ir = [['nome', 'tipo', 'linha', 'notas', 'do grave ao agudo', 'sozinho', 'onde soa']];
     for (const i of d.insts) {
-      ir.push([i.name, i.type, i.line, `${i.notes}${i.drum ? ' batidas' : ''}`, i.low ? `${i.low} a ${i.high}` : '—', i.lufs !== null ? `${fmt(i.lufs, 0)} LUFS` : 'mudo', hz(i.hz)]);
+      ir.push([i.name, i.musescore ? `MuseScore (${i.type} sem ele)` : i.type, i.line, `${i.notes}${i.drum ? ' batidas' : ''}`, i.low ? `${i.low} a ${i.high}` : '—', i.lufs !== null ? `${fmt(i.lufs, 0)} LUFS` : 'mudo', hz(i.hz)]);
     }
     L.push(...table(ir));
     return L.join('\n');

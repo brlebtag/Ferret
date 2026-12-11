@@ -89,7 +89,7 @@
     const legend = names.map((n) => {
       const r = an.insts[n] && an.insts[n].range;
       const lv = out.stemLufs && Number.isFinite(out.stemLufs[n]) ? `  ${fmt(out.stemLufs[n], 0)} LUFS` : '  mudo';
-      return { n, label: `${n} (${insts[n].type})${lv}${r ? `  ${A.fmtHz(r.lo)}–${A.fmtHz(r.hi)} Hz` : ''}` };
+      return { n, label: `${n} (${score.external && score.external[n] ? 'MuseScore' : insts[n].type})${lv}${r ? `  ${A.fmtHz(r.lo)}–${A.fmtHz(r.hi)} Hz` : ''}` };
     });
     const legendRows = [];
     let row = [], rowW = 0;
