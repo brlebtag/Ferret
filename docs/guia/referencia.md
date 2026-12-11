@@ -253,7 +253,11 @@ Uma lista de acordes, **um por compasso**. A seção que usa a lista (`chords=no
 
 As do jazz: `11` (sétima, nona e décima primeira; no acorde maior, sem a terça, que briga com ela), `13` (sétima, nona e décima terceira), `7b9` e `7#9` (a sétima com a nona meio tom abaixo ou acima: o acorde que pede para resolver), e `7b5` (a sétima com a quinta diminuta; no menor, `m7b5` é o meio diminuto, o mesmo que `ø`). Ex.: `V13`, `ii11`, `VI7b9`, `V7#9`, `Bm7b5`, `iiø`.
 
-`-` repete o acorde de antes, e `|` só organiza a leitura:
+**O baixo trocado:** `C/E` é o dó maior com o mi no baixo; em grau, `I/3` (o grau 3 do tom, de 1 a 7, com `b` ou `#`: `I/b7`). O `root` e o `walk` tocam essa nota, e o grupo põe ela no instrumento mais grave. A folha escreve `C/E`.
+
+**Dois acordes num compasso:** `IV,V`, com a vírgula e sem espaço, divide o compasso em partes iguais (três acordes, três partes). Os geradores e o `follow=chord` trocam de acorde no meio; a folha escreve `F,G`.
+
+`-` repete o acorde de antes (com a vírgula, o compasso inteiro), e `|` só organiza a leitura:
 
 ```text
 chords ponte : iv - i - | V7 - - - | VI VII i i
@@ -1169,7 +1173,7 @@ ask 1..4 "o tema b canta mais que o a?" answer="sim"
 O Ferret para no primeiro **erro** (uma coisa que ele não entende) e mostra os **avisos** (coisas que ele entende, mas que provavelmente não são o que você quis). Todos dizem o arquivo, a linha e a coluna, e o que fazer:
 
 ```text
-floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, bVII) ou nomes (Dm, Bb, C7, Fmaj7)
+floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, bVII) ou nomes (Dm, Bb, C7, Fmaj7), com o baixo depois da barra (C/E) e dois num compasso com a vírgula (IV,V)
 ```
 
 **Avisos da escrita** (aparecem sempre):

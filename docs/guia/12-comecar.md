@@ -223,7 +223,7 @@ arrange a
 [▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=Lcu9DcIwEAbQ_qb4JAbgpwlEckVFmYIBDvuURCG-09kpmIeKmhGyGELQv7fBdYa4K5LAXG19l7Fqi65BXp-K9YVlBkf1JFQ096gym4bTDpM8wpnGXCoGdmPYfYkTxUE9FbgmRosLuoaKxDpqBuPGXsIBPxO-hvDfLdgNi2G_PRK7c-4FTB8&nome=guia-12-comecar-4)
 
 ```text
-exemplo.ferret:4:17 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, bVII) ou nomes (Dm, Bb, C7, Fmaj7)
+exemplo.ferret:4:17 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, bVII) ou nomes (Dm, Bb, C7, Fmaj7), com o baixo depois da barra (C/E) e dois num compasso com a vírgula (IV,V)
 ```
 
 O `4:17` quer dizer linha 4, coluna 17. Na página, a mensagem aparece embaixo, e um clique nela leva o cursor até lá.

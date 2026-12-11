@@ -83,6 +83,11 @@ const evs = (t) => F.lang.parse(t).events.map((e) => [e.inst, +e.t.toFixed(9), +
 same(evs(fixed), evs(before), 'fixGenerator: as mesmas notas, com a mesma duração e a mesma força');
 same(F.lang.parse(fixed).warnings.length, 0, 'fixGenerator: sem aviso');
 same(E.fixGenerator(before, 2, 'a').error, 'a linha 2 não é um gerador da seção a', 'fixGenerator: só numa linha de gerador');
+// dois acordes num compasso (IV,V): o arpejo fixa as mesmas notas; o hold, que troca no meio, pede um passo
+const split = 'song tempo=90 key=C\nchords c : I IV,V\ninst piano keys\nsection a bars=2 chords=c\n  piano : chord hold\n  piano : arp up 1/8\narrange a\n';
+const splitFixed = E.fixGenerator(split, 6, 'a').text;
+same(evs(splitFixed), evs(split), 'fixGenerator: o arpejo num compasso de dois acordes dá as mesmas notas');
+same(/chord 1\/2/.test(E.fixGenerator(split, 5, 'a').error || ''), true, 'fixGenerator: o hold num compasso de dois acordes pede chord 1/2');
 // com o balanço e o tempo solto (no song e no gerador), as notas continuam no mesmo lugar depois de fixar
 const swung = `song tempo=90 key=Am swing=0.6 loose=5ms
 inst baixo bass

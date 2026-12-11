@@ -133,7 +133,24 @@
   }
 
   // Um acorde em grau (i, VI, bVII, V7, ii°) ou com nome (Dm, Bb, C7, Fmaj7). Devolve { root (0..11), ints, name }.
+  // Com o baixo trocado (C/E, I/3: o baixo no mi, ou no grau 3 do tom), ganha bass (0..11), a nota do baixo.
+  // Vários acordes num compasso (C,G: meio compasso cada) dão { split: [acordes], name }
   function parseChord(key, tok) {
+    if (tok.includes(',')) {
+      const parts = tok.split(',');
+      if (parts.some((p) => !p)) return null;
+      const split = parts.map((p) => parseChord(key, p));
+      if (split.some((c) => !c || c.split)) return null;
+      return { split, name: split.map((c) => c.name).join(','), token: tok };
+    }
+    const sl = /^(.+)\/(?:([A-G])([#b]?)|([b#]?)([1-7]))$/.exec(tok);
+    if (sl) {
+      const c = parseChord(key, sl[1]);
+      if (!c) return null;
+      const bass = sl[2] ? (LETTER[sl[2]] + (sl[3] === '#' ? 1 : sl[3] === 'b' ? -1 : 0) + 12) % 12
+        : Math.round(key.tonic + key.scale[(Number(sl[5]) - 1) % key.scale.length] + (sl[4] === 'b' ? -1 : sl[4] === '#' ? 1 : 0) + 12) % 12;
+      return Object.assign(c, { bass, name: `${c.name}/${key.names[bass]}`, token: tok });
+    }
     let m = RE_DEG.exec(tok);
     if (m) {
       const upper = m[2] === m[2].toUpperCase();
@@ -214,7 +231,7 @@
     for (const i of (third !== undefined ? [third] : []).concat(color)) if (up.length < n - 1) up.push(pcOf(i));
     const fill = (fifth !== undefined ? [pcOf(fifth)] : []).concat([pcOf(0)]);
     for (let k = 0; up.length < n - 1; k++) up.push(fill[k % fill.length]);
-    const bassPc = pcOf(0);
+    const bassPc = chord.bass !== undefined ? chord.bass : pcOf(0);
     const ref = voices.map((v, i) => (prev && prev[i] !== undefined ? prev[i] : v.home));
     const cands = (v, pc) => { const out = []; for (let x = v.lo + ((pc - v.lo) % 12 + 12) % 12; x <= v.hi; x += 12) out.push(x); return out; };
     // level 0: todas as regras; 1: sem a distância de uma oitava; 2: as vozes podem se encontrar; 3: e se cruzar

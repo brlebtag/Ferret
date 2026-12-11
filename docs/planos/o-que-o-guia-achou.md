@@ -70,3 +70,14 @@ O usuário disse "pode fazer o plano" (11/12/2026). As etapas seguem a recomenda
 - **O caso novo:** `test/casos/passo_pontuado.ferret` (o pattern em tercinas, o acorde a cada semínima pontuada, o arpejo em tercinas).
 - **O guia:** a referência (o `step=` e o balanço), os capítulos 6 e 18 e a ajuda da página.
 - Nada que existe muda: antes, o ponto e o `t` davam erro.
+
+## 8. Etapa 2 (0.44.0): o baixo trocado e dois acordes num compasso
+
+- **O baixo trocado:** `C/E`, ou em grau `I/3` (o grau do tom, de 1 a 7, com `b` ou `#`: `I/b7`). O `root` toca a nota de depois da barra; o `walk` começa nela e sobe pelas notas do acorde a partir dela (G/B: si, ré, sol); o grupo da orquestra põe ela no instrumento mais grave. O resto do acorde (o `chord`, o `arp`, o `strum`) fica como estava. A folha e o `--at` escrevem `G/B`, e o aviso da nota fora do acorde conta o baixo como do acorde.
+- **Dois acordes num compasso:** `IV,V`, com a vírgula e sem espaço, divide o compasso em partes iguais (três acordes, três partes). Cada gerador troca de acorde no meio: o `chord` (o `hold` segura cada um na sua parte), o `root`, o `arp`, o `strum`, o ritmo escrito (`chord x . . x`), o grupo e o `walk` (que anda até o acorde seguinte em cada parte). O pattern com `follow=chord` também troca. A folha escreve `F,G`.
+- **Por que a vírgula, e não `[C G]` ou `C.G`:** a palavra continua uma só (a lista conta um compasso por palavra, como sempre), e a vírgula não tem outro sentido nas listas.
+- **Fixar em pattern:** o arpejo e os passos fixam as notas certas; o `chord hold` num compasso de dois acordes troca no meio, fora da grade dele, e a página pede para trocar por `chord 1/2` antes de fixar.
+- **A mensagem** de um acorde errado cita os dois jeitos novos.
+- **O caso novo:** `test/casos/baixo_trocado.ferret`; `test/edit.js` confere o fixar.
+- **O guia:** a referência, o capítulo 16 (as duas seções reescritas, com um exemplo e uma imagem novos), as mensagens citadas nos capítulos 12 e 22, a ajuda da página e a skill.
+- Nada que existe muda: antes, a barra e a vírgula davam erro.

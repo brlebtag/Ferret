@@ -964,7 +964,7 @@
             continue;
           }
           const c = T.parseChord(song.key, x.w);
-          if (!c) fail(ln, x.col, `"${x.w}" não é um acorde. Use graus (i, VI, V7, ii°, bVII) ou nomes (Dm, Bb, C7, Fmaj7)`);
+          if (!c) fail(ln, x.col, `"${x.w}" não é um acorde. Use graus (i, VI, V7, ii°, bVII) ou nomes (Dm, Bb, C7, Fmaj7), com o baixo depois da barra (C/E) e dois num compasso com a vírgula (IV,V)`);
           list.push(c);
         }
         if (!list.length) fail(ln, ws[0].col, `chords ${name} sem acordes`);
@@ -1434,15 +1434,20 @@
       return { per, step: barWn / per, cycle: gs.length, hits };
     }
     // a fundamental do acorde numa faixa de uma oitava em volta do mi da oitava (oct=2: de sol# 1 a sol 2)
-    const rootIn = (ch, oct) => { const low = 12 * (oct + 1) - 4; return low + (((ch.root - low) % 12) + 12) % 12; };
+    const rootIn = (ch, oct) => { const low = 12 * (oct + 1) - 4, b = ch.bass !== undefined ? ch.bass : ch.root; return low + (((b - low) % 12) + 12) % 12; };
     // o baixo que anda: as notas do acorde subindo e descendo, e a última, meio tom ao lado da fundamental seguinte
     function walkLine(ch, nx, oct, n) {
-      const r = rootIn(ch, oct), low = 12 * (oct + 1) - 4;
-      if (n <= 1) return [r];
+      const low = 12 * (oct + 1) - 4, r = low + (((ch.root - low) % 12) + 12) % 12;
+      if (n <= 1) return [rootIn(ch, oct)];
       const ints = ch.ints.map((i) => ((i % 12) + 12) % 12), has = (lo, hi) => ints.find((i) => i >= lo && i <= hi);
       const third = has(3, 4) ?? has(2, 2) ?? has(5, 5) ?? 4, fifth = has(6, 8) ?? 7, top = has(9, 11) ?? 12;
       const shape = [0, third, fifth, top, fifth, third], out = [];
-      for (let k = 0; k < n - 1; k++) out.push(r + shape[k % shape.length]);
+      if (ch.bass !== undefined) {
+        // com o baixo trocado (G/B), sobe pelas notas do acorde a partir do baixo: si, ré, sol, si
+        const b0 = rootIn(ch, oct), ups = [...new Set(ch.ints.map((i) => (((ch.root + i - ch.bass) % 12) + 12) % 12))].filter((x) => x).sort((x, y) => x - y);
+        const st = [0].concat(ups.slice(0, 2), [ups[2] !== undefined ? ups[2] : 12]), sh = st.concat([st[2], st[1]]);
+        for (let k = 0; k < n - 1; k++) out.push(b0 + sh[k % sh.length]);
+      } else for (let k = 0; k < n - 1; k++) out.push(r + shape[k % shape.length]);
       const last = out[out.length - 1], nr = rootIn(nx, oct);
       const cands = [nr - 12, nr, nr + 12].filter((x) => x >= low - 3 && x <= low + 20);
       const target = (cands.length ? cands : [nr]).reduce((a, x) => (Math.abs(x - last) < Math.abs(a - last) ? x : a));
@@ -1509,6 +1514,16 @@
       }
       const skey = sec.key || key, plist = prog ? progIn(prog, skey) : null;
       const chordAt = (b) => (plist ? plist[b % plist.length] : null);
+      // os acordes de um compasso (C,G: dois, meio compasso cada), com o começo e o fim de cada um no compasso
+      const piecesAt = (b) => {
+        const ch = chordAt(b);
+        if (!ch || !ch.split) return [{ ch, a: 0, z: barWn, i: 0 }];
+        const n = ch.split.length;
+        return ch.split.map((c, i) => ({ ch: c, a: (i * barWn) / n, z: ((i + 1) * barWn) / n, i }));
+      };
+      const pieceAt = (ps, s) => { for (const p of ps) if (s < p.z - 1e-9) return p; return ps[ps.length - 1]; };
+      const firstOf = (ch) => (ch && ch.split ? ch.split[0] : ch);
+      const pcsOf = (ch) => (ch.split ? [...new Set(ch.split.flatMap((c) => pcsOf(c)))] : [...new Set(ch.ints.map((i) => (ch.root + i) % 12).concat(ch.bass !== undefined ? [ch.bass] : []))]);
       const sl = { name: sec.name, start: t0, bars: nBars, line: sec.line };
       if (sec.tempo) sl.tempo = sec.tempo;
       if (sec.key) sl.key = skey;
@@ -1519,7 +1534,7 @@
       secList.push(sl);
       for (let b = 0; b < nBars; b++) {
         const ch = chordAt(b);
-        const bo = { start: t0 + b * barWn, section: sec.name, chord: ch ? ch.name : '', pcs: ch ? [...new Set(ch.ints.map((i) => (ch.root + i) % 12))] : null };
+        const bo = { start: t0 + b * barWn, section: sec.name, chord: ch ? ch.name : '', pcs: ch ? pcsOf(ch) : null };
         // o compasso de cada compasso, quando a seção escreve o dela (sem ele, o da música: song.meter, song.beats)
         if (sec.meter || sec.opts.beats !== undefined) { bo.meter = [mNum, mDen]; if (mGroups) bo.beats = mGroups; }
         bars.push(bo);
@@ -1529,15 +1544,15 @@
       const nextChord = () => {
         const nm = ai + 1 < arrange.list.length ? arrange.list[ai + 1].w : arrange.opts.loop;
         const ns = nm && sections[nm], np = ns && ns.opts.chords && chords[ns.opts.chords];
-        return np ? progIn(np, ns.key || key)[0] : chordAt(nBars);
+        return firstOf(np ? progIn(np, ns.key || key)[0] : chordAt(nBars));
       };
 
       // o acorde repartido de um grupo, compasso a compasso (o primeiro instrumento calcula, os outros leem)
       const grpNotes = {};
-      const groupChord = (it, b) => {
-        const k = `${it.line}|${b}`;
+      const groupChord = (it, b, p) => {
+        const k = `${it.line}|${b}|${p ? p.i : 0}`;
         if (!grpNotes[k]) {
-          const gr = it.grp, ch = chordAt(b), r = T.voiceGroup(ch, gr.voices, grpPrev[gr.name]);
+          const gr = it.grp, ch = p ? p.ch : firstOf(chordAt(b)), r = T.voiceGroup(ch, gr.voices, grpPrev[gr.name]);
           grpPrev[gr.name] = r.notes;
           grpNotes[k] = r.notes;
           if (!r.ok && occ[sx.w] === 1) {
@@ -1571,7 +1586,7 @@
             // a nota no tom da seção, up= graus acima, e no acorde do compasso (follow=chord)
             const noteIn = (n, at) => {
               const dg = n.dg;
-              if (dg && dg[4]) return T.chordDegreeToMidi(skey, chordAt(Math.floor(at / barWn + 1e-9)), dg[0] + up, dg[1], dg[2], dg[3]);
+              if (dg && dg[4]) { const b = Math.floor(at / barWn + 1e-9); return T.chordDegreeToMidi(skey, pieceAt(piecesAt(b), at - b * barWn).ch, dg[0] + up, dg[1], dg[2], dg[3]); }
               if (dg) return T.degreeToMidi(skey, dg[0] + up, dg[1], dg[2], dg[3]);
               return T.shiftInScale(skey, n.midi, up);
             };
@@ -1673,12 +1688,12 @@
           const feel = feelOf(it.opts, rhy.step);
           let prev = null;
           for (let b = 0; b < nBars; b++) {
-            const ch = chordAt(b), v = kind === 'root' ? [rootIn(ch, oct)] : it.grp ? [groupChord(it, b)] : voice(ch, prev, 12 * (oct + 1) + 7);
-            if (kind !== 'root') prev = v;
+            const ps = piecesAt(b), vs = ps.map((p) => { const v = kind === 'root' ? [rootIn(p.ch, oct)] : it.grp ? [groupChord(it, b, p)] : voice(p.ch, prev, 12 * (oct + 1) + 7); if (kind !== 'root') prev = v; return v; });
             const c0 = (b % rhy.cycle) * rhy.per;
             for (const h of rhy.hits) {
               if (h.i < c0 || h.i >= c0 + rhy.per) continue;
-              const t = t0 + b * barWn + (h.i - c0) * rhy.step, dur = Math.min(h.len * rhy.step * gate, t0 + len - t), vv = pick();
+              const off = (h.i - c0) * rhy.step, p = pieceAt(ps, off), v = vs[p.i];
+              const t = t0 + b * barWn + off, dur = Math.min(h.len * rhy.step * gate, t0 + len - t, p.i < ps.length - 1 ? p.z - off : Infinity), vv = pick();
               if (kind === 'strum') strumAt(v, t, dur, h.strong ? 1 : vv, (h.i - c0) % 2 === 1, rhy.step, feel);
               else for (const midi of v) events.push(withFeel({ inst: it.inst, t, dur, midi, vel: h.strong ? 1 : kind === 'chord' ? accent((h.i - c0) * rhy.step, vv) : vv, line: it.line, kind: 'gen' }, feel));
             }
@@ -1691,10 +1706,9 @@
           const feel = feelOf(it.opts, rate);
           let prev = null;
           for (let b = 0; b < nBars; b++) {
-            const v = voice(chordAt(b), prev, 12 * (oct + 1) + 7);
-            prev = v;
+            const ps = piecesAt(b), vs = ps.map((p) => (prev = voice(p.ch, prev, 12 * (oct + 1) + 7)));
             let k = 0;
-            for (let s = 0; s < barWn - 1e-9; s += rate, k++) strumAt(v, t0 + b * barWn + s, rate * gate, pick(), k % 2 === 1, rate, feel);
+            for (let s = 0; s < barWn - 1e-9; s += rate, k++) strumAt(vs[pieceAt(ps, s).i], t0 + b * barWn + s, rate * gate, pick(), k % 2 === 1, rate, feel);
           }
         } else if (kind === 'walk') {
           const rate = fraction(g[1] || '1/4');
@@ -1702,12 +1716,12 @@
           const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : 0.85;
           const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : 2;
           const feel = feelOf(it.opts, rate);
-          let n = 0;
-          for (let s = 0; s < barWn - 1e-9; s += rate) n++;
           for (let b = 0; b < nBars; b++) {
-            const seq = walkLine(chordAt(b), b + 1 < nBars ? chordAt(b + 1) : nextChord(), oct, n);
-            let k = 0;
-            for (let s = 0; s < barWn - 1e-9; s += rate, k++) events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi: seq[k], vel: pick(), line: it.line, kind: 'gen' }, feel));
+            const ps = piecesAt(b), steps = [];
+            for (let s = 0; s < barWn - 1e-9; s += rate) steps.push(s);
+            const seqs = ps.map((p, i) => walkLine(p.ch, i + 1 < ps.length ? ps[i + 1].ch : firstOf(b + 1 < nBars ? chordAt(b + 1) : nextChord()), oct, steps.filter((s) => pieceAt(ps, s) === p).length));
+            const ks = ps.map(() => 0);
+            for (const s of steps) { const p = pieceAt(ps, s); events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi: seqs[p.i][ks[p.i]++], vel: pick(), line: it.line, kind: 'gen' }, feel)); }
           }
         } else if (kind === 'chord') {
           const rate = g[1] === 'hold' || g[1] === undefined ? barWn : fraction(g[1]);
@@ -1716,12 +1730,13 @@
           const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : octP;
           let prev = null;
           const feel = feelOf(it.opts, rate);
+          const holdAll = g[1] === 'hold' || g[1] === undefined;
           for (let b = 0; b < nBars; b++) {
-            const v = it.grp ? [groupChord(it, b)] : voice(chordAt(b), prev, 12 * (oct + 1) + 7);
-            prev = v;
+            const ps = piecesAt(b), vs = ps.map((p) => (prev = it.grp ? [groupChord(it, b, p)] : voice(p.ch, prev, 12 * (oct + 1) + 7)));
             for (let s = 0; s < barWn - 1e-9; s += rate) {
               const vv = accent(s, pick());
-              for (const midi of v) events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi, vel: vv, line: it.line, kind: 'gen' }, feel));
+              if (holdAll && ps.length > 1) { for (const p of ps) for (const midi of vs[p.i]) events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + p.a, dur: (p.z - p.a) * gate, midi, vel: vv, line: it.line, kind: 'gen' }, feel)); continue; }
+              for (const midi of vs[pieceAt(ps, s).i]) events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi, vel: vv, line: it.line, kind: 'gen' }, feel));
             }
           }
         } else {
@@ -1735,21 +1750,21 @@
           const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : (kind === 'root' ? 2 : 4);
           const feel = feelOf(it.opts, rate);
           for (let b = 0; b < nBars; b++) {
-            const ch = chordAt(b);
-            let seq;
-            if (kind === 'root') {
+            const ps = piecesAt(b);
+            const seqs = ps.map(({ ch }) => {
               // o baixo fica numa faixa de uma oitava em volta do mi da oitava (oct=2: de sol# 1 a sol 2),
-              // e não de dó a si: assim não pula uma oitava de ré para si bemol
-              const lowB = 12 * (oct + 1) - 4;
-              seq = [lowB + ((ch.root - lowB) % 12 + 12) % 12];
-            } else {
+              // e não de dó a si: assim não pula uma oitava de ré para si bemol (rootIn; com o baixo trocado, o baixo)
+              if (kind === 'root') return [rootIn(ch, oct)];
               const tones = T.chordTones(ch, oct);
               const up = tones.concat([tones[0] + 12]);
-              seq = dir === 'up' ? up : dir === 'down' ? up.slice().reverse() : up.concat(up.slice(1, -1).reverse());
-            }
-            let k = 0;
-            for (let s = 0; s < barWn - 1e-9; s += rate, k++) {
-              events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + s, dur: rate * gate, midi: seq[k % seq.length], vel: kind === 'arp' ? accent(s, pick()) : pick(), line: it.line, kind: 'gen' }, feel));
+              return dir === 'up' ? up : dir === 'down' ? up.slice().reverse() : up.concat(up.slice(1, -1).reverse());
+            });
+            const ks = ps.map(() => 0);
+            for (let s = 0; s < barWn - 1e-9; s += rate) {
+              const p = pieceAt(ps, s), seq = seqs[p.i], k = ks[p.i]++;
+              const dur = hold && ps.length > 1 ? (p.z - p.a) * gate : rate * gate;
+              if (hold && ps.length > 1) { for (const q of ps) events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + q.a, dur: (q.z - q.a) * gate, midi: seqs[q.i][0], vel: pick(), line: it.line, kind: 'gen' }, feel)); continue; }
+              events.push(withFeel({ inst: it.inst, t: t0 + b * barWn + s, dur, midi: seq[k % seq.length], vel: kind === 'arp' ? accent(s, pick()) : pick(), line: it.line, kind: 'gen' }, feel));
             }
           }
         }

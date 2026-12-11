@@ -273,9 +273,28 @@ Um detalhe do grau: em dó maior, o `vii7` é o Bm7 (a minúscula pede o menor).
 
 ## Dois acordes num compasso
 
-A lista dá **um acorde por compasso**, sempre. Para trocar de acorde no meio do compasso, há dois caminhos.
+A lista dá um acorde por compasso. Para trocar de acorde no meio do compasso, junte os acordes com uma vírgula, sem espaço: `IV,V` é o F na primeira metade e o G na segunda. Três acordes (`I,IV,V`) dividem o compasso em três partes iguais.
 
-**O compasso menor.** Uma seção com `meter=2/4` (no [capítulo 19](19-as-secoes.md)) tem compassos de duas batidas. Cada acorde da lista dura meio compasso de 4/4:
+```ferret
+# Dois acordes num compasso: o IV,V troca do F para o G no meio do compasso
+song tempo=96 key=C
+inst piano piano
+inst baixo bass
+chords volta : I vi IV,V I
+section a bars=4 chords=volta
+  piano : chord 1/4
+  baixo : root 1/4
+arrange a
+```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=NY1BCsIwFET3OcWAW0EEEQxkpSi9QPe_aahBmyn5sejtxaZuZvF4vNngwqgQz9wHRXqN8BwnUaUF0bTbFiXTC3riikmygLghEWOI_NG_b5RpQAnjRHc64hE-7mxi0oIpSmLdCjqJb6ITVePvzL1i5rMILBrMsb42RoMvkQmCTrK6A6rrFtdgzdqKsd8dDNayRSbLgiRnSUOAmC8&nome=guia-16-os-acordes-no-ferret-9)
+
+<!-- figura: roll titulo="IV,V: o compasso 3 troca de acorde no meio" largura=620 -->
+![Quatro compassos: C, Am, F e G no mesmo compasso, C](img/16-virgula.svg)
+
+Todo gerador segue a troca: o `chord`, o `root`, o `arp`, o `strum`, o `walk` (que anda até o acorde seguinte em cada metade) e o pattern com `follow=chord`. A folha e o `--at` escrevem o compasso como `F,G`.
+
+**O compasso menor.** Quando a música inteira troca de acorde a cada duas batidas, há outro caminho. Uma seção com `meter=2/4` (no [capítulo 19](19-as-secoes.md)) tem compassos de duas batidas. Cada acorde da lista dura meio compasso de 4/4:
 
 ```ferret
 # Dois acordes por compasso: a seção em 2/4 troca de acorde a cada duas batidas
@@ -289,7 +308,7 @@ section a bars=8 chords=rapida meter=2/4
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=Lc0xagMxFIThXqcYyAGWmMUkC6qcxhdwPys9bBGvnnhPNvZ5XOQgvliK3WaK4YP_Az9aHExqWRxNDUmXRnedQLi8_94vhSzYDSO6aSKybB5EYibyjY6ZvWR6cK1ndFmaxu89fuUZD6FU72iFVdddj5nloZjpHtJFLTuMrWRiwhEn3AuOp-CSetEKYqZ5_MJK40YX6WJxN4wBW2BaBS56zQFbZIKpdnwOY6AZ61nA8A8&nome=guia-16-os-acordes-no-ferret-9)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=Lc0xagMxFIThXqcYyAGWmMUkC6qcxhdwPys9bBGvnnhPNvZ5XOQgvliK3WaK4YP_Az9aHExqWRxNDUmXRnedQLi8_94vhSzYDSO6aSKybB5EYibyjY6ZvWR6cK1ndFmaxu89fuUZD6FU72iFVdddj5nloZjpHtJFLTuMrWRiwhEn3AuOp-CSetEKYqZ5_MJK40YX6WJxN4wBW2BaBS56zQFbZIKpdnwOY6AZ61nA8A8&nome=guia-16-os-acordes-no-ferret-10)
 
 
 <!-- figura: roll titulo="meter=2/4: oito compassos de duas batidas, um acorde em cada" largura=620 -->
@@ -297,32 +316,32 @@ arrange a
 
 A seção tem oito compassos de 2/4: o tempo de quatro compassos de 4/4. O `bars=` conta os compassos curtos, e a folha e o `--at` também.
 
-**O pattern.** Para um acorde só que muda no meio, escreva as notas dele à mão, num `pattern` (no [capítulo 17](17-nota-por-nota.md)), uma linha por voz.
+**O pattern.** Para uma troca fora das partes iguais (o acorde novo na última batida), escreva as notas à mão, num `pattern` (no [capítulo 17](17-nota-por-nota.md)), uma linha por voz.
 
 ## O baixo trocado
 
-Na cifra do violão, `C/E` é o dó maior com o mi no baixo. A lista do Ferret não tem a barra: o `root` toca sempre a fundamental. Para o baixo andar por outra nota, escreva o baixo num `pattern`, e deixe a lista para o resto.
+Na cifra do violão, `C/E` é o dó maior com o mi no baixo. O Ferret escreve igual: `C/E`, ou, em grau, `I/3` (o acorde do grau I com o grau 3 do tom no baixo). O `root` e o `walk` tocam a nota de depois da barra, o grupo da orquestra põe ela no instrumento mais grave, e o resto do acorde fica como estava.
 
 O exemplo mais famoso é o baixo que desce por baixo de acordes que quase não mudam: C, G/B, Am, Am/G.
 
 ```ferret
-# O baixo que desce: os acordes são I V vi vi, e o baixo escrito à mão desce C, B, A, G por baixo deles
+# O baixo que desce: V/7 é o G com o si no baixo, e vi/5 é o Am com o sol no baixo
 song tempo=80 key=C
 inst piano piano
 inst baixo bass
-chords desce : I V vi vi
-pattern baixo step=1/1
-  baixo : C2 | B1 | A1 | G1
+chords desce : I V/7 vi vi/5
 section a bars=8 chords=desce
   piano : chord hold
-  play baixo
+  baixo : root 1/2
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=RY6xagMxEER7fcVA2gPnUpkDFfYVxpW79HvSYouctbJWMTH4YwL5FP-YOUuQZorHzGPecMBE4Udw-WZ4VscDREFOsmeFPv4Ee3ziGnANHRjS-qwuhyJ4_OK8lF5bjB22HTYddkiSW9XzzGpU4hGFz0ns-h1ffLOjCVELUqAoNSuoq4lUjTtJ9trkw_8Tk6gUzrF1tXCy_ao3aGDA-IE7tj3u2Cyx642yK0EiCBNltWtUuX3JDdqPoWKcZPYLnOlWnYZypnhkkHkC&nome=guia-16-os-acordes-no-ferret-10)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=Pc4xCsJAEAXQfk7xwVaICmIIbCEWYmVnv9kMyaLZiTtr0CN5Di8mZKPNFJ_H_7PAGbX1T8H9wWhYHVe4FDt83hAc4aSHQD2CZLcEY_TFNoN9_xNy-xNSCS0S94OYcoUrv8yBfNCEwdsg-eYgT9dWlVwnsdH8Aiqcpi9GP42RskteAixqG9WUyNpMmjAXVzlGJ7eGMJdXiCIJ62JDNkYbWoalLw&nome=guia-16-os-acordes-no-ferret-11)
 
 
-O piano toca os acordes da lista. O baixo, num passo de uma semibreve (`step=1/1`, um compasso inteiro por nota), desce um degrau por compasso. No compasso 2, o piano toca o G e o baixo o si: é o G/B. No 4, o Am com o sol embaixo: o Am/G.
+O piano toca os acordes da lista, e o baixo desce um degrau por compasso: dó, si, lá, sol. Depois da barra vem uma letra (`C/E`, `Am/G`, `D/F#`) ou um grau do tom, de 1 a 7, que aceita o `b` e o `#` (`I/b7`: o C com o si bemol embaixo). O grau conta o tom, e não o acorde: em dó, `V/7` tem o si no baixo, a sétima nota da escala.
+
+Um baixo que não está em nenhum acorde da lista (uma linha que corre) ainda se escreve num `pattern`.
 
 ## O acorde de quinta: `chord power`
 
@@ -354,7 +373,7 @@ $ ferret emprestados.ferret --at 2
 compasso 2 de 8 · seção a · acorde A# · de 0:02,1 a 0:04,3
 ```
 
-Um acorde que o Ferret não entende dá um erro, com a linha e a coluna: `"Hm" não é um acorde. Use graus (i, VI, V7, ii°, bVII) ou nomes (Dm, Bb, C7, Fmaj7)`.
+Um acorde que o Ferret não entende dá um erro, com a linha e a coluna: `"Hm" não é um acorde. Use graus (i, VI, V7, ii°, bVII) ou nomes (Dm, Bb, C7, Fmaj7), com o baixo depois da barra (C/E) e dois num compasso com a vírgula (IV,V)`.
 
 Na página, o **Estúdio** tem a linha **acordes** em cima das faixas. Um clique num acorde mostra os acordes do tom, e a troca vai para o código.
 
@@ -370,6 +389,8 @@ Na página, o **Estúdio** tem a linha **acordes** em cima das faixas. Um clique
 | `iiø` `ii7b5` `Bø` `Bm7b5` | o meio diminuto |
 | `III+` `Eaug` `G+` | o aumentado |
 | `bVII` `#iv` | o grau meio tom abaixo ou acima: os emprestados |
+| `C/E` `I/3` | o baixo trocado: o mi no baixo |
+| `IV,V` | dois acordes num compasso, meio compasso cada |
 | `7` `maj7` `6` `add9` `9` `sus2` `sus4` | as extensões |
 | `11` `13` `7b9` `7#9` `7b5` | as tensões do jazz |
 | `-` | repete o acorde de antes |

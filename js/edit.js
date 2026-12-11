@@ -227,6 +227,8 @@
     // o tempo escrito (tq): com o balanço ou o tempo solto, a nota soa fora da grade, mas foi escrita nela
     const tw = (e) => (e.mu !== undefined ? e.mu : e.tq !== undefined ? e.tq : e.t);
     const evs = score.events.filter((e) => e.line === line && tw(e) >= t0 - 1e-9 && tw(e) < t1 - 1e-9);
+    // o hold num compasso de dois acordes (IV,V) toca no meio do compasso, fora da grade do hold
+    if (!rtoks && (g[1] === 'hold' || (kind === 'chord' && g[1] === undefined)) && evs.some((e) => { const k = (tw(e) - t0) / rate; return Math.abs(k - Math.round(k)) > 1e-6 && !e.w0; })) return { error: 'a lista tem dois acordes num compasso (IV,V), e o hold troca no meio dele: troque para chord 1/2 (ou um passo menor), e fixe' };
     const n = Math.round((t1 - t0) / rate), spb = Math.round(barWn / rate);
     // num grupo (cordas : chord hold), cada instrumento ganha a sua linha, do agudo para o grave
     const gr = !d.insts[it.inst] && d.groups && d.groups[it.inst];

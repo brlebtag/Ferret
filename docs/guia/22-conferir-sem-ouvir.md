@@ -18,7 +18,7 @@ O Ferret fala de dois jeitos:
 Os dois dizem o arquivo, a linha e a coluna, e o que fazer:
 
 ```text
-floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, bVII) ou nomes (Dm, Bb, C7, Fmaj7)
+floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, bVII) ou nomes (Dm, Bb, C7, Fmaj7), com o baixo depois da barra (C/E) e dois num compasso com a vírgula (IV,V)
 ```
 
 Leia assim: no arquivo `floresta.ferret`, na linha 15, coluna 21. Na página, a linha com aviso fica marcada no código, e um clique na barra de baixo leva ao primeiro.

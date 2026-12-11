@@ -1,0 +1,21 @@
+# o baixo trocado (C/E, I/3) e dois acordes num compasso (C,G: meio compasso cada)
+song tempo=90 key=C
+chords desce : I V/7 vi I/5 | IV,V I
+inst piano keys vol=-4
+inst baixo bass
+inst harpa pluck vol=-8
+inst violao nylon vol=-6
+
+pattern tema follow=chord step=1/4
+  harpa : 1' 3' 5' 3'
+
+section a bars=6 chords=desce
+  piano : chord hold
+  baixo : root 1/4 oct=2
+  violao : strum x . x x . x x .
+  play tema
+
+section b bars=2 chords=desce
+  baixo : walk 1/4
+
+arrange a b
