@@ -203,3 +203,14 @@ O `tools/figuras.js` ganhou cinco tipos de imagem:
 
   O `docs/guia/README.md` ganhou a lista "O guia novo (em construção)". O guia velho continua onde está até a etapa 7.
 - **O que mudou do plano:** o capítulo 6 ensina os nomes da escrita musical (`1/4.`, a semínima pontuada, e `1/8t`, a tercina), mas os exemplos escrevem pela conta. O passo do Ferret não aceita o ponto nem o `t` (só o `echo=` e o balanço `@` aceitam). O capítulo 18 do protótipo dizia que aceitava, e foi consertado.
+
+### Etapa 3 (0.38.0): a Parte 1, capítulos 7 a 11
+
+- **Como ficou:** cinco capítulos, 1.720 linhas, 38 exemplos e 21 imagens:
+  - "7. A melodia": o contorno, a frase, a pergunta e a resposta, o motivo, a nota de passagem e a extensão;
+  - "8. O arranjo e a forma": a região de cada instrumento, quem faz o quê, a forma e o loop;
+  - "9. Os instrumentos e o timbre": as famílias, a onda, o envelope (o ADSR) e o filtro;
+  - "10. A mistura": o volume, o lado, a sala, o eco, o LUFS, a briga entre instrumentos, o grave que embola e a folha de conferência;
+  - "11. Ler e escrever música": a pauta, as claves, a armadura, as figuras, a cifra, a partitura e o MIDI.
+- **Os desenhos:** o título longo da pauta não é mais cortado, e a legenda do envelope quebra a linha.
+- **O que ficou de fora:** a pauta só desenha a cabeça da nota (sem haste, pausa, armadura nem compasso). As figuras de duração ficam no piano roll e numa tabela, e o texto avisa isso.

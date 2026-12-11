@@ -14,6 +14,7 @@ Leia na ordem. Cada exemplo tem um link **▶ Tocar na página**, que abre o exe
 8. [A orquestra](08-orquestra.md): o instrumento de verdade de cada trilha (`midi=`), a força do músico (`dyn=pp>f`), os jeitos de tocar (`art=staccato`, `legato`, `pizz`) e a música levada ao MuseScore Studio.
 9. [Os estilos do mundo](09-os-estilos-do-mundo.md): o som que balança no tempo da música (`cut=300~2400@1/8`, `lfo=`), o recorte (`chop=x.xx.`) e os nomes prontos da eletrônica: o trance, o dubstep, o drum and bass, o acid e o trap; os Muse Sounds no MuseScore (o jazz); os tambores do Brasil e do mundo e os ritmos com nome (`rhythm samba`); o compasso de cada seção (`meter=7/8 beats=2+2+3`), o andamento que respira (`rubato=`) e o tempo que segura (`fermata=`), na dança dos Bálcãs; a nota que se curva (`3b>3`, `bend=`), no blues; a guitarra com o amplificador (`guitar drive=8`, `chord power`), no rock, e as cordas do mundo (`nylon`, `cavaco`, `sitar`, `koto`, `oud`…); o piano com o pedal (`piano pedal=1`) e os outros teclados (`clavinet`, `marimba`, `vibraphone`, `gamelan`…); a sanfona do forró (`accordion`), o sax, o bandoneón e os sopros do mundo; o coro sem letra (`vox vowel=a>o`); o maqam com o quarto de tom (`mode=rast`) e o gamelão (`tuning=pelog`).
 
+
 ## O guia novo (em construção)
 
 O guia está sendo reescrito, mais devagar e com a teoria da música desde o começo. Os capítulos prontos:
@@ -26,6 +27,11 @@ O guia está sendo reescrito, mais devagar e com a teoria da música desde o com
 - [4. As escalas e o tom](04-as-escalas-e-o-tom.md)
 - [5. Os acordes](05-os-acordes.md)
 - [6. O ritmo](06-o-ritmo.md)
+- [7. A melodia](07-a-melodia.md)
+- [8. O arranjo e a forma](08-o-arranjo-e-a-forma.md)
+- [9. Os instrumentos e o timbre](09-os-instrumentos-e-o-timbre.md)
+- [10. A mistura](10-a-mistura.md)
+- [11. Ler e escrever música](11-ler-e-escrever-musica.md)
 
 Depois do guia, a [referência](referencia.md) tem tudo o que o Ferret entende: cada comando, cada opção e os padrões.
 

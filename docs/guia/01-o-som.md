@@ -107,7 +107,7 @@ Duas coisas para notar:
 - **A orelha ouve a força aos saltos, não em linha reta.** Para um som parecer "o dobro de forte", ele precisa de muito mais que o dobro de energia. Por isso o volume se mede numa escala especial, o **decibel** (dB). No Ferret, `vol=-6` deixa um instrumento com metade da força, e `vol=+6`, com o dobro.
 - **Num instrumento de verdade, a força muda também a cor.** No piano, o martelo que bate forte acende os agudos da corda: a nota forte sai mais alta **e** mais brilhante. É assim também no Ferret (o piano dele foi feito desse jeito).
 
-Na música, a força tem nomes em italiano, do mais fraco ao mais forte: *pianissimo* (`pp`), *piano* (`p`), *mezzo-forte* (`mf`), *forte* (`f`), *fortissimo* (`ff`). O capítulo 10 volta à força, quando os instrumentos tocam juntos.
+Na música, a força tem nomes em italiano, do mais fraco ao mais forte: *pianissimo* (`pp`), *piano* (`p`), *mezzo-forte* (`mf`), *forte* (`f`), *fortissimo* (`ff`). O [capítulo 10](10-a-mistura.md) volta à força, quando os instrumentos tocam juntos.
 
 ## A duração
 
@@ -318,6 +318,6 @@ A música usa as duas coisas: os sons com altura fazem a melodia e a harmonia; o
 3. No exemplo dos harmônicos, apague a linha do `C#5`. O som final fica um pouco menos brilhante?
 4. No exemplo das três notas, troque `inst nevoa pad` por `inst nevoa pad attack=2`. A entrada fica ainda mais lenta.
 
-**No Ferret:** o capítulo 9 volta ao timbre, instrumento por instrumento; o capítulo 15 mostra todos os timbres do Ferret, e o capítulo 14, como mudar o envelope e o filtro de cada um.
+**No Ferret:** o [capítulo 9](09-os-instrumentos-e-o-timbre.md) volta ao timbre, instrumento por instrumento; o capítulo 15 mostra todos os timbres do Ferret, e o capítulo 14, como mudar o envelope e o filtro de cada um.
 
 **Próximo:** [2. As notas](02-as-notas.md).

@@ -240,7 +240,7 @@ function figEnvelope(p) {
   s += `<rect x="${L}" y="${T}" width="${W}" height="${H}" fill="#f6f8fa" stroke="${LINE}"/>`;
   for (let k = 0; k <= secs; k++) { const xx = num(L + (k / secs) * W); s += `<line x1="${xx}" x2="${xx}" y1="${T}" y2="${T + H}" stroke="#e5e8eb"/>` + texto(L + (k / secs) * W, T + H + 14, `${k} s`, { size: 10, cor: SOFT, anchor: 'middle' }); }
   s += texto(L - 6, T + 8, 'forte', { size: 10, cor: SOFT, anchor: 'end' }) + texto(L - 6, T + H, 'nada', { size: 10, cor: SOFT, anchor: 'end' });
-  let lx = L;
+  let lx = L, ly = T + H + 26;
   ts.forEach((t, i) => {
     const { sr, x } = umaNota(t, p.nota || 'C4', secs);
     const cor = PALETA[i % PALETA.length], step = Math.round(sr * 0.04), pts = [];
@@ -249,11 +249,12 @@ function figEnvelope(p) {
     let d = '';
     pts.forEach((v, k) => { d += `${k ? 'L' : 'M'}${num(L + ((k * step) / sr / secs) * W)} ${num(T + H - (v / mx) * (H - 8))}`; });
     s += `<path d="${d}" fill="none" stroke="${cor}" stroke-width="2"/>`;
-    const lab = titulos[i] || t;
-    s += `<rect x="${num(lx)}" y="${T + H + 26}" width="10" height="10" rx="2" fill="${cor}"/>` + texto(lx + 14, T + H + 35, lab, { size: 12, cor: SOFT });
-    lx += 30 + lab.length * 7;
+    const lab = titulos[i] || t, lw = 30 + lab.length * 6.6;
+    if (lx > L && lx + lw > L + W) { lx = L; ly += 20; }
+    s += `<rect x="${num(lx)}" y="${ly}" width="10" height="10" rx="2" fill="${cor}"/>` + texto(lx + 14, ly + 9, lab, { size: 12, cor: SOFT });
+    lx += lw;
   });
-  return svgDoc(L + W + 20, T + H + 46, s);
+  return svgDoc(L + W + 20, ly + 20, s);
 }
 
 // <!-- figura: grade compassos=1 passo=1/16 --> a grade dos passos do bloco de cima: uma linha por instrumento
@@ -344,7 +345,7 @@ function figPauta(p) {
   const ly = Math.max(maxY, T + 4 * gap) + 26;
   for (const [x, t] of labels) if (t) s += texto(x, ly, t, { size: 12, cor: SOFT, anchor: 'middle' });
   s += `<line x1="${L + W}" x2="${L + W}" y1="${T}" y2="${T + 4 * gap}" stroke="${INK}"/>`;
-  return svgDoc(L + W + 20, ly + 12, s);
+  return svgDoc(Math.max(L + W + 20, Math.ceil(p.titulo ? 40 + p.titulo.length * 7.2 : 0)), ly + 12, s);
 }
 
 // as opções do comentário: tipo chave=valor chave="valor com espaço"

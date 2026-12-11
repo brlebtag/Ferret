@@ -1,6 +1,6 @@
 # 6. O ritmo
 
-> **Parte 1 · A música, do zero.** Este capítulo vem depois de [5. Os acordes](05-os-acordes.md). Ele não depende dos anteriores: o ritmo é a parte da música que não tem altura. O capítulo 7 junta o ritmo com as notas, e faz a melodia.
+> **Parte 1 · A música, do zero.** Este capítulo vem depois de [5. Os acordes](05-os-acordes.md). Ele não depende dos anteriores: o ritmo é a parte da música que não tem altura. O [capítulo 7](07-a-melodia.md) junta o ritmo com as notas, e faz a melodia.
 
 As notas dizem **o quê** soa. O ritmo diz **quando**. Uma música pode ter só um acorde do começo ao fim e continuar viva, se o ritmo for bom. O contrário quase nunca dá certo.
 
@@ -442,4 +442,4 @@ O compasso já tem os seus acentos naturais: o tempo forte (o 1) pesa mais, e no
 
 **No Ferret:** o capítulo 13 (*A música*) mostra o `tempo=`, o `meter=`, o `beats=` e o `swing=` da música inteira; o capítulo 17 mostra o `pattern`, o passo, o `x` e o `X`; o capítulo 19 mostra o compasso e o andamento de cada seção, o `rubato=` e a `fermata=`.
 
-**Próximo:** 7. A melodia.
+**Próximo:** [7. A melodia](07-a-melodia.md).

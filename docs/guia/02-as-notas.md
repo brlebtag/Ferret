@@ -121,7 +121,7 @@ Qual nome usar? Depende do tom da música. Em sol maior, a tecla preta perto do 
 
 O sinal também vale nas teclas brancas. Como não há tecla preta entre o mi e o fá, o **mi sustenido** (`E#`) é o próprio fá, e o **fá bemol** (`Fb`) é o próprio mi. É o que tocam os dois últimos compassos do exemplo. Esses nomes são raros, mas aparecem em alguns tons.
 
-Quando uma nota volta ao natural, sem sustenido nem bemol, a partitura usa o **bequadro** (♮). Ele aparece no capítulo 11.
+Quando uma nota volta ao natural, sem sustenido nem bemol, a partitura usa o **bequadro** (♮). Ele aparece no [capítulo 11](11-ler-e-escrever-musica.md).
 
 ## O nome com o número
 

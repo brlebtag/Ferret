@@ -248,7 +248,7 @@ arrange a b
 - **O passo** (a segunda, meio tom ou um tom) é o caminho mais natural para a voz. Soa como fala, como canto. A maioria das melodias anda quase só assim.
 - **O salto** (a terça, a quinta, a oitava) chama a atenção. Soa como um chamado, uma fanfarra. Um salto grande costuma ser seguido de um passo para o lado contrário, para a melodia voltar ao chão.
 
-O capítulo 7 volta a isso, com o contorno e a frase.
+O [capítulo 7](07-a-melodia.md) volta a isso, com o contorno e a frase.
 
 ## Em resumo
 
