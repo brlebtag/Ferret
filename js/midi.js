@@ -190,15 +190,18 @@
       for (const x of notes) evs.push([x.a, 10, [0x90 | ch, x.n, x.v]], [x.b, 5, [0x80 | ch, x.n, 0]]);
       // a nota que se curva (3b>3): o pitch bend do canal, a cada 10 ms, que volta ao meio quando ela solta. Uma
       // curva de mais de 2 semitons abre o alcance do bend no começo (o RPN 0, até 24 semitons)
-      const bent = drum ? [] : notes.filter((x) => x.e.path);
+      // a nota entre as notas (o quarto de tom do maqam, o gamelão, a afinação justa): a nota inteira mais perto e o
+      // bend que fica a nota toda. Num acorde, o bend vale o canal inteiro: a última nota que começa manda
+      const off = (x) => x.e.midi - x.n, micro = (x) => Math.abs(off(x)) > 1e-6;
+      const bent = drum ? [] : notes.filter((x) => x.e.path || micro(x));
       if (bent.length) {
-        const R = Math.max(2, Math.ceil(Math.max(...bent.flatMap((x) => x.e.path.map((m) => Math.abs(m - x.e.midi)))) - 1e-9));
+        const R = Math.max(2, Math.ceil(Math.max(...bent.flatMap((x) => (x.e.path || [x.e.midi]).map((m) => Math.abs(m - x.n)))) - 1e-9));
         if (R > 2) for (const [c, v] of [[101, 0], [100, 0], [6, R], [38, 0], [101, 127], [100, 127]]) evs.push([0, 3, [0xb0 | ch, c, v]]);
         for (const x of bent) {
-          const e = x.e, dSec = e.dur * secPerWn, curve = F.lang.bendCurve(e, dSec), K = Math.max(8, Math.ceil(dSec / 0.01));
+          const e = x.e, dSec = e.dur * secPerWn, bc = e.path ? F.lang.bendCurve(e, dSec) : () => 0, o0 = off(x), curve = (s) => bc(s) + o0, K = e.path ? Math.max(8, Math.ceil(dSec / 0.01)) : 0;
           let prev = 8192;
           for (let k = 0; k <= K; k++) {
-            const s = dSec * k / K, tk = tick(e.t + s / secPerWn);
+            const s = K ? dSec * k / K : 0, tk = tick(e.t + s / secPerWn);
             if (tk >= x.b) break;
             const v = Math.max(0, Math.min(16383, Math.round(8192 + curve(s) / R * 8192)));
             if (v !== prev) evs.push([tk, 11, [0xe0 | ch, v & 127, v >> 7]]);
@@ -230,7 +233,7 @@
       tracks.push(track(evs));
       // o instrumento de verdade: o do midi=, ou o do timbre que é um instrumento (violins, guitar)
       const ty = score.insts[name].type, real = o.midi !== undefined ? o.midi : F.lang.STAGE[ty] || F.lang.MIDI_INST[ty] ? ty : undefined;
-      info.push(Object.assign({ name, notes: notes.length, channel: ch + 1 }, drum ? { drum: true } : { program }, real !== undefined ? { midi: real } : {}, dynOn ? { dyn: true } : {}, bent.length ? { bends: bent.length } : {}));
+      info.push(Object.assign({ name, notes: notes.length, channel: ch + 1 }, drum ? { drum: true } : { program }, real !== undefined ? { midi: real } : {}, dynOn ? { dyn: true } : {}, bent.length ? { bends: bent.length } : {}, bent.some(micro) ? { micro: true } : {}));
     }
     const headChunk = [...text('MThd'), ...u32(6), 0, 1, (tracks.length >> 8) & 255, tracks.length & 255, (PPQ >> 8) & 255, PPQ & 255];
     const all = headChunk.concat(...tracks);

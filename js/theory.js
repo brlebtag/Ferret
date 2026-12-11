@@ -20,7 +20,25 @@
     lydian: { scale: [0, 2, 4, 6, 7, 9, 11], family: 'major', parent: 5 }, mixolydian: { scale: [0, 2, 4, 5, 7, 9, 10], family: 'major', parent: 7 },
     locrian: { scale: [0, 1, 3, 5, 6, 8, 10], family: 'minor', parent: 11 },
     harmonic: { scale: [0, 2, 3, 5, 7, 8, 11], family: 'minor', parent: 9 }, melodic: { scale: [0, 2, 3, 5, 7, 9, 11], family: 'minor', parent: 9 },
+    // os maqams (o plano todos-os-estilos, etapa 11): o .5 é o quarto de tom, a nota entre o bemol e o natural (o
+    // 3.5 do rast é o mi meio bemol, em dó). E os ragas: o bhairav, o yaman e o kafi
+    rast: { scale: [0, 2, 3.5, 5, 7, 9, 10.5], family: 'major', parent: 0 }, bayati: { scale: [0, 1.5, 3, 5, 7, 8, 10], family: 'minor', parent: 4 },
+    saba: { scale: [0, 1.5, 3, 4, 7, 8, 10], family: 'minor', parent: 4 }, hijaz: { scale: [0, 1, 4, 5, 7, 8, 10], family: 'major', parent: 5 },
+    nahawand: { scale: [0, 2, 3, 5, 7, 8, 11], family: 'minor', parent: 9 }, kurd: { scale: [0, 1, 3, 5, 7, 8, 10], family: 'minor', parent: 4 },
+    bhairav: { scale: [0, 1, 4, 5, 7, 8, 11], family: 'major', parent: 5 }, yaman: { scale: [0, 2, 4, 6, 7, 9, 11], family: 'major', parent: 5 },
+    kafi: { scale: [0, 2, 3, 5, 7, 9, 10], family: 'minor', parent: 2 },
   };
+  // a afinação (tuning=): o gamelão tem as notas dele, fora dos doze meios-tons. O pelog tem sete notas na oitava
+  // (os graus de 1 a 7, como sempre); o slendro, cinco quase iguais (o 6 já é o 1 da oitava de cima). A afinação
+  // justa (just) deixa os meios-tons onde os acordes não batem: o desvio de cada um, em centésimos, a partir do tom
+  const TUNINGS = { pelog: [0, 1.2, 2.7, 5.4, 6.7, 7.85, 9.5], slendro: [0, 2.4, 4.8, 7.2, 9.6] };
+  const JUST = [0, 11.7, 3.9, 15.6, -13.7, -2, -9.8, 2, 13.7, -15.6, -3.9, -11.7];
+  function withTuning(key, tuning) {
+    if (!key || !TUNINGS[tuning]) return key;
+    return Object.assign({}, key, { scale: TUNINGS[tuning], name: `${key.name.split(' ')[0].replace(/m$/, '')} ${tuning}`, tuning });
+  }
+  // a nota afinada justa: a nota inteira ganha o desvio do intervalo dela até o tom (a fração fica)
+  const justMidi = (midi, tonic) => midi + JUST[((Math.round(midi) - tonic) % 12 + 12) % 12] / 100;
   // o tom com um modo: key=D mode=dorian (o m do key=Dm não conta: quem diz a escala é o modo). null: o modo não existe
   function withMode(key, mode) {
     const m = MODES[mode];
@@ -50,6 +68,17 @@
   // o nome da nota no tom: Bb em fá maior, F# em sol maior; no tom menor, a sétima elevada (a sensível) leva
   // sustenido, como na escrita: C# em ré menor, e não Db
   function noteName(key, midi) {
+    // a nota entre as notas: o quarto de tom é ½b (meio bemol) ou ½# (meio sustenido); o resto da fração, em centésimos
+    const fr = midi - Math.round(midi);
+    if (Math.abs(fr) > 1e-6) {
+      if (Math.abs(Math.abs(fr) - 0.5) < 1e-6) {
+        const lo = Math.floor(midi), hi = lo + 1, nat = (m) => !SHARP_NAMES[((m % 12) + 12) % 12].includes('#');
+        const pick = nat(hi) && !nat(lo) ? [hi, '½b'] : nat(lo) ? [lo, '½#'] : [hi, '½b'];
+        return SHARP_NAMES[((pick[0] % 12) + 12) % 12] + pick[1] + (Math.floor(pick[0] / 12) - 1);
+      }
+      const c = Math.round(fr * 100);
+      return noteName(key, Math.round(midi)) + (c > 0 ? '+' : '') + c + 'c';
+    }
     const pc = ((midi % 12) + 12) % 12;
     let names = key ? key.names : SHARP_NAMES;
     if (key && key.mode === 'minor' && pc === (key.tonic + 11) % 12) names = SHARP_NAMES;
@@ -59,8 +88,9 @@
   // Um grau da escala vira nota MIDI. deg 1..7 (8 = 1 uma oitava acima), acc +1/-1, shift em oitavas.
   // oct é a oitava do 1: com key=Dm e oct=4, o 1 é o ré 4 (MIDI 62).
   function degreeToMidi(key, deg, acc, shift, oct) {
-    const d = deg - 1;
-    const step = ((d % 7) + 7) % 7, up = Math.floor(d / 7);
+    // (a escala de cinco notas, o slendro: o 6 já é o 1 de cima)
+    const d = deg - 1, n = key.scale.length;
+    const step = ((d % n) + n) % n, up = Math.floor(d / n);
     return 12 * (oct + 1) + key.tonic + key.scale[step] + 12 * up + acc + 12 * shift;
   }
 
@@ -116,7 +146,9 @@
       if (m[3] === 'ø') quality = 'half';
       const ints = extend(QUALITY[quality], quality, m[4]);
       if (!ints) return null;
-      const root = (key.tonic + key.scale[deg - 1] + acc + 12) % 12;
+      // (no slendro, de cinco notas, o VI e o VII dão a volta. O acorde não tem notas entre as notas: no maqam e no
+      // gamelão, a fundamental que cai entre duas vai para a nota inteira mais perto; a melodia fica onde está)
+      const root = Math.round(key.tonic + key.scale[(deg - 1) % key.scale.length] + acc + 12) % 12;
       return { root, ints, name: key.names[root] + QNAME[quality] + (m[4] || ''), token: tok };
     }
     m = RE_NAME.exec(tok);
@@ -254,5 +286,5 @@
     return base + 12 * Math.floor(j / n) + sc[((j % n) + n) % n] + (rel - sc[i]);
   }
 
-  F.theory = { parseKey, withMode, MODES, mtof, noteName, degreeToMidi, chordDegreeToMidi, shiftInScale, parseNoteName, parseChord, voiceChord, voiceGroup, chordTones };
+  F.theory = { TUNINGS, withTuning, justMidi, parseKey, withMode, MODES, mtof, noteName, degreeToMidi, chordDegreeToMidi, shiftInScale, parseNoteName, parseChord, voiceChord, voiceGroup, chordTones };
 })(globalThis.Ferret = globalThis.Ferret || {});

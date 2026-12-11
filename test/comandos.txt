@@ -89,3 +89,5 @@ bend-at: test/casos/bend.ferret --at 1
 bend-diff: test/casos/bend.ferret --diff test/casos/diff/bend_antes.ferret
 bend-midi: test/casos/bend.ferret -o test/out/comando-bend.mid
 bend-partitura: test/casos/bend.ferret -o test/out/comando-bend.musicxml
+maqam-midi: exemplos/maqam.ferret -o test/out/comando-maqam.mid
+maqam-at: exemplos/maqam.ferret --at 5

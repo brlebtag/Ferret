@@ -1,0 +1,15 @@
+# saída: 0
+compasso 5 de 16 · seção bayati, a 1ª vez dela · acorde D · de 0:10,0 a 0:12,5
+volume ali: -15,9 LUFS; cada um sozinho: ney -20, darbuka -22, ud -22, bordao -25, riq -30
+
+as linhas que tocam aqui:
+  linha 17: darbuka : X . x . . . x . X . . . x . . .   (pattern maqsum, tocado pela linha 30)
+    5 batidas
+  linha 18: riq     : x . x x x . x x x . x x x . x x   (pattern maqsum, tocado pela linha 30)
+    12 batidas
+  linha 23: ney : 4 - 3 - 2 - 3 4 | 5 - 4 3 2 - - - | 2 3 4 3 2 - 1 2 | 1 - - - - - . .   (pattern tema2, tocado pela linha 30)
+    5 notas: G4 F4 E½b4 F4 G4
+  linha 24: ud  : 4 . 3 . 2 . 3 . | 5 . 4 . 2 . 1 . | 2 . 4 . 2 . 1 . | 1 . 5, . 1 - - . oct=3   (pattern tema2, tocado pela linha 30)
+    4 notas: G3 F3 E½b3 F3
+  linha 31: bordao : root hold oct=2
+    1 nota: D2

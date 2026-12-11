@@ -1,0 +1,28 @@
+# As notas entre as notas: os seis maqams (o rast e o bayati com o quarto de tom, o saba, o hijaz, o nahawand, o
+# kurd) e os três ragas (bhairav, yaman, kafi), um por seção, com o bordão; a nota que se curva até o quarto de tom
+song tempo=120 key=D mode=rast seed=5
+chords b : I I
+inst ud oud
+inst bordao cello vol=-8
+pattern escala step=1/8 oct=4
+  ud : 1 2 3 4 5 6 7 8 | 8 7 6 5 4 3 2>3 1
+section rast bars=2 chords=b
+  play escala
+  bordao : root hold oct=2
+section bayati bars=2 chords=b mode=bayati
+  play escala
+section saba bars=2 chords=b mode=saba
+  play escala
+section hijaz bars=2 chords=b mode=hijaz
+  play escala
+section nahawand bars=2 chords=b mode=nahawand
+  play escala
+section kurd bars=2 chords=b mode=kurd
+  play escala
+section bhairav bars=2 chords=b mode=bhairav
+  play escala
+section yaman bars=2 chords=b mode=yaman
+  play escala
+section kafi bars=2 chords=b mode=kafi
+  play escala
+arrange rast bayati saba hijaz nahawand kurd bhairav yaman kafi

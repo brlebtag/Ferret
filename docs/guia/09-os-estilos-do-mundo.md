@@ -682,3 +682,48 @@ arrange a b fim
 - **`players=10`** são dez cantores, cada um um fio desafinado e com o seu vibrato: o coro soa largo. O solista é `players=1`.
 - **`gate=1`** segura a nota até a próxima: sem ele, o coro respira em cada acorde.
 - **O coro não canta palavras.** Para uma letra, use os Muse Sounds (`midi=choir voice=soprano sound=musescore`).
+
+## O maqam: as notas entre as notas
+
+Na música árabe, uma nota pode cair no meio do caminho entre o bemol e o natural: é o quarto de tom. Cada maqam (o modo árabe) diz onde: o rast tem a terça e a sétima no meio. No Ferret, o maqam é um `mode=`, e os graus do pattern caem nas notas certas sem escrita nova.
+
+```ferret
+# Maqam: a música árabe, com as notas entre as notas. O mode=rast tem a terça e a sétima no meio do caminho entre o
+# bemol e o natural (o quarto de tom); a segunda parte passa para o bayati (mode=bayati), com a segunda no meio. Os
+# graus do pattern já caem nessas notas. O maqam não tem acordes: o acompanhamento é o bordão (root hold), e a
+# darbuka toca o maqsum (dum, tek, tek, dum, tek), com o riq (o pandeiro) por cima. O ney, a flauta de bambu,
+# é o shakuhachi, com muito ar.
+song tempo=96 key=D mode=rast seed=9 room=1.4
+
+chords bordao : I I I I
+
+inst ud      oud pan=-0.2
+inst ney     shakuhachi pan=0.2 vol=-2
+inst bordao  cello vol=-8
+inst darbuka darbuka vol=-5 pan=0.1
+inst riq     pandeiro vol=-12 pan=-0.3
+
+pattern maqsum step=1/16
+  darbuka : X . x . . . x . X . . . x . . .
+  riq     : x . x x x . x x x . x x x . x x
+pattern tema1 step=1/8 oct=4
+  ney : 5 - 6 5 4 3 2 3 | 4 - - 3 2 - 1 - | 3 4 5 6 7 6 5 4 | 5 - - - - - . .
+  ud  : 1 . 1 3 2 . 1 . | 2 . 2 4 3 . 2 . | 3 . 3 5 4 . 3 . | 5 . 4 . 3 . 2 . oct=3
+pattern tema2 step=1/8 oct=4
+  ney : 4 - 3 - 2 - 3 4 | 5 - 4 3 2 - - - | 2 3 4 3 2 - 1 2 | 1 - - - - - . .
+  ud  : 4 . 3 . 2 . 3 . | 5 . 4 . 2 . 1 . | 2 . 4 . 2 . 1 . | 1 . 5, . 1 - - . oct=3
+
+section rast bars=4 chords=bordao
+  play maqsum tema1
+  bordao : root hold oct=2
+section bayati bars=4 chords=bordao mode=bayati
+  play maqsum tema2
+  bordao : root hold oct=2
+
+arrange rast bayati rast bayati loop=rast
+```
+
+- **`mode=rast`** no song e **`mode=bayati`** na segunda seção: o mesmo tema troca de cor. O `--at 5` escreve o mi meio bemol como `E½b4`.
+- **O bordão** (`root hold`) é o acompanhamento do maqam: ele não tem acordes.
+- **Os ragas** da Índia estão também: `bhairav`, `yaman` e `kafi` (com o sitar e a tabla, que o Ferret já tem).
+- **O gamelão** tem as notas dele: `song tuning=pelog` (sete notas) ou `tuning=slendro` (cinco), com o `gamelan` e o `gong`. E `tuning=just` é a afinação justa, para o coro e os acordes longos que não batem.

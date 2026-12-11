@@ -506,7 +506,7 @@ function writeMidi(text, label, out, { quiet, asJson, doc, finish, failed, say, 
   const dyn = r.tracks.filter((x) => x.dyn);
   if (dyn.length) say(`  a força (dyn=) vai na força de cada nota e no CC1: ${andList(dyn.map((x) => x.name))}`);
   const bends = r.tracks.filter((x) => x.bends);
-  if (bends.length) say(`  as notas que se curvam (3b>3) vão no pitch bend, que vale o canal inteiro: ${andList(bends.map((x) => `${x.name} (${x.bends})`))}`);
+  if (bends.length) say(`  as notas que se curvam (3b>3)${bends.some((x) => x.micro) ? ' e as notas entre as notas (o quarto de tom)' : ''} vão no pitch bend, que vale o canal inteiro: ${andList(bends.map((x) => `${x.name} (${x.bends})`))}`);
   if (r.skipped.length) say(`  o riser não tem nota no MIDI: ${andList(r.skipped)} ficou de fora`);
   if (r.shared) say('  AVISO: mais de 15 instrumentos de notas, e o MIDI tem 15 canais para eles: alguns dividem o canal');
   const free = melodic.filter((x) => !x.midi).length + drums.filter((x) => !x.midi).length;

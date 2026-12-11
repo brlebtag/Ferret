@@ -1,0 +1,33 @@
+# Maqam: a música árabe, com as notas entre as notas. O mode=rast tem a terça e a sétima no meio do caminho entre o
+# bemol e o natural (o quarto de tom); a segunda parte passa para o bayati (mode=bayati), com a segunda no meio. Os
+# graus do pattern já caem nessas notas. O maqam não tem acordes: o acompanhamento é o bordão (root hold), e a
+# darbuka toca o maqsum (dum, tek, tek, dum, tek), com o riq (o pandeiro) por cima. O ney, a flauta de bambu,
+# é o shakuhachi, com muito ar.
+song tempo=96 key=D mode=rast seed=9 room=1.4
+
+chords bordao : I I I I
+
+inst ud      oud pan=-0.2
+inst ney     shakuhachi pan=0.2 vol=-2
+inst bordao  cello vol=-8
+inst darbuka darbuka vol=-5 pan=0.1
+inst riq     pandeiro vol=-12 pan=-0.3
+
+pattern maqsum step=1/16
+  darbuka : X . x . . . x . X . . . x . . .
+  riq     : x . x x x . x x x . x x x . x x
+pattern tema1 step=1/8 oct=4
+  ney : 5 - 6 5 4 3 2 3 | 4 - - 3 2 - 1 - | 3 4 5 6 7 6 5 4 | 5 - - - - - . .
+  ud  : 1 . 1 3 2 . 1 . | 2 . 2 4 3 . 2 . | 3 . 3 5 4 . 3 . | 5 . 4 . 3 . 2 . oct=3
+pattern tema2 step=1/8 oct=4
+  ney : 4 - 3 - 2 - 3 4 | 5 - 4 3 2 - - - | 2 3 4 3 2 - 1 2 | 1 - - - - - . .
+  ud  : 4 . 3 . 2 . 3 . | 5 . 4 . 2 . 1 . | 2 . 4 . 2 . 1 . | 1 . 5, . 1 - - . oct=3
+
+section rast bars=4 chords=bordao
+  play maqsum tema1
+  bordao : root hold oct=2
+section bayati bars=4 chords=bordao mode=bayati
+  play maqsum tema2
+  bordao : root hold oct=2
+
+arrange rast bayati rast bayati loop=rast

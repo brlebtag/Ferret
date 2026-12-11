@@ -1,0 +1,11 @@
+# A afinação pelog (tuning=pelog): a escala do 1 ao 8 e o acorde (que guarda os intervalos dele)
+song tempo=100 key=D tuning=pelog seed=2
+chords c : I IV V I
+inst g gamelan
+inst p pad vol=-8
+pattern t step=1/8 oct=4
+  g : 1 2 3 4 5 6 7 8
+section a bars=4 chords=c
+  play t
+  p : chord 1/1 oct=3
+arrange a

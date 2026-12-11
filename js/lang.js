@@ -750,7 +750,8 @@
         if (!m) fail(ln, opts['@mode'], `mode=${opts.mode}: não conheço esse modo. Use ${Object.keys(T.MODES).filter((x) => x !== 'ionian' && x !== 'aeolian').join(', ')}`);
         k = m;
       }
-      return k;
+      // o tuning=pelog e o slendro trocam a escala pelas notas do gamelão, no tom escrito
+      return song.tuning ? T.withTuning(k, song.tuning) : k;
     }
 
     function feelOf(own, step) {
@@ -816,8 +817,14 @@
       block = null;
       const cmd = ws[0].w;
       if (cmd === 'song') {
-        const { rest, opts } = splitOpts(ws.slice(1), ln, ['tempo', 'key', 'mode', 'meter', 'beats', 'rubato', 'seed', 'target', 'room', 'tape', 'vinyl'].concat(FEEL));
+        const { rest, opts } = splitOpts(ws.slice(1), ln, ['tempo', 'key', 'mode', 'tuning', 'meter', 'beats', 'rubato', 'seed', 'target', 'room', 'tape', 'vinyl'].concat(FEEL));
         checkFeel(opts, ln);
+        // a afinação: equal (os doze meios-tons iguais, a de sempre), just, pelog, slendro
+        if (opts.tuning !== undefined) {
+          if (!['equal', 'just', 'pelog', 'slendro'].includes(opts.tuning)) fail(ln, opts['@tuning'], `tuning=${opts.tuning}: a afinação é equal (a de sempre), just (a justa: os acordes não batem), pelog ou slendro (as do gamelão)`);
+          if (opts.tuning !== 'equal') song.tuning = opts.tuning;
+          if (T.TUNINGS[opts.tuning] && opts.mode !== undefined) warn(ln, opts['@mode'], `o tuning=${opts.tuning} já diz as notas da escala (as do gamelão): o mode=${opts.mode} fica de fora. Tire um dos dois`);
+        }
         if (opts.swing !== undefined) song.swing = Number(opts.swing);
         if (opts['swing.step'] !== undefined) song.swingStep = fraction(opts['swing.step']);
         if (opts.loose !== undefined) song.loose = seconds(opts.loose, ln, opts['@loose'], 'loose', 0.05);
@@ -1838,7 +1845,9 @@
     }
 
     // ---------- nota fora do tom e do acorde, longa, num tempo forte (um aviso por passo escrito) ----------
-    const scalePcs = new Set(key.scale.map((d) => (key.tonic + d) % 12));
+    // (a nota entre as notas: a conta com fração arredonda no milionésimo, para o 3.5 do maqam bater com a escala)
+    const r6 = (x) => Math.round(x * 1e6) / 1e6, pcsOf = (k) => new Set(k.scale.map((d) => r6((k.tonic + d) % 12)));
+    const scalePcs = pcsOf(key);
     const seenOut = new Set();
     for (const e of events) {
       if (e.kind !== 'pat' || e.midi === null || e.dur < 0.25 - 1e-9) continue;
@@ -1849,12 +1858,23 @@
       const strong = Math.abs(pos) < 1e-9 || (bg ? groupStarts(bg, bd).some((x) => Math.abs(x - pos) < 1e-9) : bn % 2 === 0 && bn >= 4 && Math.abs(pos - wb.len / 2) < 1e-9);
       const pcs = bars[bi] && bars[bi].pcs, kk = barKeys[bi] || key;
       // (a nota que se curva vale pela nota onde ela chega: o 3b>3 do blues sai de fora do tom e chega no 3)
-      const em = e.path ? e.path[e.path.length - 1] : e.midi, pc = ((em % 12) + 12) % 12;
-      if (!strong || !pcs || (kk === key ? scalePcs : new Set(kk.scale.map((d) => (kk.tonic + d) % 12))).has(pc) || pcs.includes(pc)) continue;
+      const em = e.path ? e.path[e.path.length - 1] : e.midi, pc = r6(((em % 12) + 12) % 12);
+      if (!strong || !pcs || (kk === key ? scalePcs : pcsOf(kk)).has(pc) || pcs.some((x) => r6(x) === pc)) continue;
       const k = `${e.line}|${e.col}`;
       if (seenOut.has(k)) continue;
       seenOut.add(k);
       warn(e.line, e.col, `o instrumento ${e.inst} toca ${T.noteName(kk, em)}${e.path ? ' (onde a nota que se curva chega)' : ''} no compasso ${bi + 1}, num tempo forte, e ela não é do tom (${kk.name}) nem do acorde (${bars[bi].chord}). Se foi sem querer, confira o grau: o # e o b sobem e descem meio tom.`, { bars: [bi + 1, bi + 1] });
+    }
+
+    // a afinação justa (tuning=just): cada nota vai para o intervalo justo a partir do tom do compasso (a terça uns
+    // 14 centésimos abaixo, a quinta 2 acima), também onde a nota que se curva chega
+    if (song.tuning === 'just') {
+      for (const e of events) {
+        if (e.midi === null || e.midi === undefined) continue;
+        const kk = barKeys[wbar(e.t).i] || key;
+        e.midi = T.justMidi(e.midi, kk.tonic);
+        if (e.path) e.path = e.path.map((m) => T.justMidi(m, kk.tonic));
+      }
     }
 
     // o balanço escrito no inst vale em toda seção que não escreve a mesma opção (a seção que escreve, manda)

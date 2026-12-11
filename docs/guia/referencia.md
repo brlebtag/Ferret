@@ -73,7 +73,8 @@ song tempo=84 key=Dm meter=4/4 seed=7 target=-16lufs room=2.4
 |---|---|---|
 | `tempo=` | `100` | batidas por minuto (semínimas), de 20 a 400 |
 | `key=` | `C` | o tom: `D` (ré maior), `Dm` (ré menor), `F#m`, `Bb`… Os graus e os acordes em romano contam a partir dele |
-| `mode=` | (o do tom) | o modo: a escala que os graus usam, a partir da nota do `key=`. `dorian` (menor com o 6 maior), `phrygian` (menor com o 2 meio tom abaixo), `lydian` (maior com o 4 meio tom acima), `mixolydian` (maior com o 7 meio tom abaixo), `locrian`, e as menores `harmonic` (com o 7 meio tom acima) e `melodic` (com o 6 e o 7 acima). Também `major` e `minor`. Com o modo, o `m` do `key=` não conta: `key=D mode=dorian` |
+| `mode=` | (o do tom) | o modo: a escala que os graus usam, a partir da nota do `key=`. `dorian` (menor com o 6 maior), `phrygian` (menor com o 2 meio tom abaixo), `lydian` (maior com o 4 meio tom acima), `mixolydian` (maior com o 7 meio tom abaixo), `locrian`, e as menores `harmonic` (com o 7 meio tom acima) e `melodic` (com o 6 e o 7 acima). Também `major` e `minor`. Com o modo, o `m` do `key=` não conta: `key=D mode=dorian`. Os maqams e os ragas, com as notas entre as notas: `rast`, `bayati`, `saba`, `hijaz`, `nahawand`, `kurd`, `bhairav`, `yaman`, `kafi` (veja [as notas entre as notas](#as-notas-entre-as-notas)) |
+| `tuning=` | `equal` | a afinação: `equal` (os doze meios-tons iguais, a de sempre), `just` (a justa: cada nota no intervalo justo a partir do tom, os acordes não batem), `pelog` e `slendro` (as notas do gamelão, no lugar da escala) |
 | `meter=` | `4/4` | a fórmula de compasso: `3/4`, `6/8`, `5/4`… (a de baixo: 1, 2, 4, 8 ou 16). Uma seção pode ter o dela (veja [O compasso, o rubato e a fermata](#o-compasso-o-rubato-e-a-fermata)) |
 | `beats=` | (nenhum) | os grupos do compasso, somados com `+`: `beats=2+2+3` no 7/8, `3+3+2` no 8/8. O começo de cada grupo é o tempo forte: o acorde, o arpejo e o `euclid` acentuam ali |
 | `rubato=` | `0` | o andamento que respira na música inteira, de 0 a 0.5: corre um pouco no meio de cada frase de quatro compassos e segura no começo e no fim. Cada frase dura o mesmo que sem ele. `0.1` é de leve |
@@ -864,6 +865,34 @@ section sobe bars=8
 - **A voz** é a garganta (um pulso com todos os harmônicos) por cinco ressonâncias da boca, as de cada vogal (os formantes). A nota grave usa as do baixo; a aguda, as da soprano; o meio, as duas juntas. A nota se curva (`3b>3`).
 - **O vox não canta palavras.** Para a letra, ou para o coro de verdade, use os Muse Sounds: `midi=choir voice=soprano sound=musescore` (veja [a parte do MuseScore](#a-parte-do-musescore-soundmusescore)).
 - **No MIDI,** o vox é o coro do General MIDI (Choir Aahs, o 53); na partitura, o coro numa parte de duas pautas.
+
+### As notas entre as notas
+
+```text
+song tempo=96 key=D mode=rast          # o rast: a terça e a sétima no meio, entre o bemol e o natural
+section b bars=8 mode=bayati           # numa seção, outro maqam
+song tempo=70 key=C tuning=pelog       # os graus caem nas notas do gamelão
+song tempo=80 key=G tuning=just        # a afinação justa
+```
+
+| modo | as notas (em meios-tons a partir do tom; o .5 é o quarto de tom) | de onde |
+|---|---|---|
+| `rast` | 0 2 3.5 5 7 9 10.5 | o maqam mais comum da música árabe |
+| `bayati` | 0 1.5 3 5 7 8 10 | o maqam do lamento |
+| `saba` | 0 1.5 3 4 7 8 10 | o maqam triste, com a quarta abaixada |
+| `hijaz` | 0 1 4 5 7 8 10 | o "som do deserto": a segunda abaixada e a terça maior |
+| `nahawand` | 0 2 3 5 7 8 11 | parecido com a menor harmônica |
+| `kurd` | 0 1 3 5 7 8 10 | parecido com o frígio |
+| `bhairav` | 0 1 4 5 7 8 11 | o raga da manhã |
+| `yaman` | 0 2 4 6 7 9 11 | o raga da noite (o lídio) |
+| `kafi` | 0 2 3 5 7 9 10 | o raga do dórico |
+
+- **Os graus do pattern** caem nessas notas sem escrita nova: no `D rast`, o 3 é o fá meio sustenido. O `--at` e o `--notes` escrevem o quarto de tom com **½b** (meio bemol: `E½b4`) ou **½#** (meio sustenido: `F½#4`), e a nota que não cai no quarto, com os centésimos (`E4+40c`).
+- **O aviso da nota fora do tom** segue o modo: no rast, o mi meio bemol é do tom.
+- **Os acordes** não têm notas entre as notas: a fundamental que cai entre duas vai para a nota inteira mais perto, e o acorde guarda os intervalos dele. O acompanhamento natural do maqam é o bordão (`root hold`).
+- **`tuning=`** vale a música inteira (escreva no `song`). `pelog` tem sete notas na oitava (os graus de 1 a 7, como sempre); `slendro`, cinco quase iguais: o 6 já é o 1 da oitava de cima. Com eles, o `mode=` fica de fora (o Ferret avisa). `just` deixa a escala e muda a afinação: a terça uns 14 centésimos abaixo, a quinta 2 acima.
+- **No MIDI,** a nota entre as notas é a nota inteira mais perto com o pitch bend, a nota toda; o bend vale o canal inteiro, então num acorde com notas entre as notas a última que começa manda. **Na partitura,** o quarto de tom leva o meio bemol ou o meio sustenido (o `alter` de 0.5), que o MuseScore toca; os centésimos do gamelão e da afinação justa não se escrevem: fica a nota mais perto.
+- **Uma nota avulsa entre as notas** (sem o modo) ainda não se escreve.
 
 ## group: o acorde repartido
 

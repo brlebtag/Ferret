@@ -157,12 +157,13 @@ for (const file of MIDI) {
     if (!inst.drum) {
       const p0 = F.midi.programOf(inst);
       check(progs.length && progs[0].t === 0 && progs[0].a === p0, `${name}.mid: ${info.name} começa no instrumento ${progs[0] && progs[0].a}, e devia ser ${p0}`);
-      // a nota que se curva (3b>3): o pitch bend no canal dela, que volta ao meio quando cada curva solta; acima de
+      // a nota que se curva (3b>3) e a nota entre as notas (o quarto de tom): o pitch bend no canal dela, que volta
+      // ao meio quando cada uma solta; acima de
       // 2 semitons, o alcance aberto no tique 0 (o RPN 0)
-      const bends = evs.filter((e) => e.kind === 'bend'), curved = score.events.filter((x) => x.inst === info.name && x.path);
+      const bends = evs.filter((e) => e.kind === 'bend'), curved = score.events.filter((x) => x.inst === info.name && (x.path || (x.midi !== null && Math.abs(x.midi - Math.round(x.midi)) > 1e-6)));
       check(!!bends.length === !!curved.length && (info.bends || 0) === curved.length, `${name}.mid: ${info.name} tem ${bends.length} pitch bends e ${curved.length} notas que se curvam`);
       if (curved.length) {
-        const R = Math.max(2, Math.ceil(Math.max(...curved.flatMap((x) => x.path.map((m) => Math.abs(m - x.midi)))) - 1e-9));
+        const R = Math.max(2, Math.ceil(Math.max(...curved.flatMap((x) => (x.path || [x.midi]).map((m) => Math.abs(m - Math.round(x.midi))))) - 1e-9));
         const rpn = evs.filter((e) => e.kind === 'cc' && e.t === 0 && [101, 100, 6].includes(e.a)).map((e) => `${e.a}:${e.v}`).join(' ');
         check(R > 2 ? rpn.startsWith(`101:0 100:0 6:${R}`) : rpn === '', `${name}.mid: ${info.name} curva até ${R} semitons, e o alcance do bend é "${rpn}"`);
         const last = bends[bends.length - 1];
@@ -276,7 +277,7 @@ for (const file of MIDI) {
     for (const e of score.events) {
       if (info.kit ? !info.kit.includes(e.inst) : e.inst !== info.name || (!inst.drum && e.midi === null)) continue;
       const w = e.w0 !== undefined ? e.w0 : score.tempoMap ? e.mu : e.tq !== undefined ? e.tq : e.t;
-      want.add(`${Math.round(w * F.partitura.D)}|${info.kit ? F.midi.drumNote(score.insts[e.inst]) : inst.drum ? null : Math.round(e.midi)}`);
+      want.add(`${Math.round(w * F.partitura.D)}|${info.kit ? F.midi.drumNote(score.insts[e.inst]) : inst.drum ? null : Math.round(e.midi * 2) / 2}`);
     }
     const extra = [...ons.keys()].find((k2) => !want.has(k2)), miss = [...want].find((k2) => !ons.has(k2));
     check(!extra && !miss, `${name}.musicxml: ${info.name}: ${extra ? `a nota ${extra} (divisão|midi) não está no Ferret` : `falta a nota ${miss} (divisão|midi)`}`);

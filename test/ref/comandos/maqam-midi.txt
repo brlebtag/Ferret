@@ -1,0 +1,6 @@
+# saída: 0
+test/out/comando-maqam.mid: as notas em MIDI, 5 trilhas e 430 notas, a 96 batidas por minuto, em 4/4, no tom de D rast
+  as notas: ud (canal 1, oud), ney (canal 2, shakuhachi) e bordao (canal 3, cello)
+  a bateria, no canal 10: darbuka e riq
+  as notas que se curvam (3b>3) e as notas entre as notas (o quarto de tom) vão no pitch bend, que vale o canal inteiro: ud (20) e ney (20)
+  só as notas: o timbre, a sala e os efeitos ficam no Ferret. No outro programa, escolha o instrumento de cada trilha (as com midi= já vão com o dele)

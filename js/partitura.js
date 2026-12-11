@@ -129,6 +129,16 @@
   // quando dá (o mi bequadro em mi bemol maior, e não fá bemol), senão o sustenido nos tons de sustenido e o bemol nos
   // de bemol (em dó: C#, Eb, F#, G#, Bb); no menor, a sexta e a sétima elevadas sobem (C# e B em ré menor)
   function spell(midi, fifths, minor) {
+    // a nota entre as notas: o quarto de tom é o meio bemol da nota natural de cima (alter -0.5) ou o meio sustenido
+    // da de baixo (0.5); a outra fração (a afinação justa, o gamelão) não se escreve: fica a nota mais perto
+    const fr = midi - Math.round(midi);
+    if (Math.abs(Math.abs(fr) - 0.5) < 1e-6) {
+      const hi = spell(Math.ceil(midi), fifths, minor);
+      if (hi.alter === 0) return { step: hi.step, alter: -0.5, octave: hi.octave };
+      const lo = spell(Math.floor(midi), fifths, minor);
+      return { step: lo.step, alter: lo.alter + 0.5, octave: lo.octave };
+    }
+    if (fr) midi = Math.round(midi);
     const pc = ((midi % 12) + 12) % 12, alt = [0, 0, 0, 0, 0, 0, 0];
     for (let i = 0; i < Math.abs(fifths); i++) alt[fifths > 0 ? SHARP_ORDER[i] : FLAT_ORDER[i]] = fifths > 0 ? 1 : -1;
     let li = alt.findIndex((a, i) => (NAT[i] + a + 12) % 12 === pc), alter = li >= 0 ? alt[li] : 0;
@@ -231,7 +241,7 @@
       const id = `P${++pid}`;
       // as notas na grade (na bateria numa pauta, cada peça com a nota dela)
       const members = kit ? kit.members : [name];
-      const noteOf = (e) => (kit ? F.midi.drumNote(insts[e.inst]) : drum ? dn : Math.round(e.midi));
+      const noteOf = (e) => (kit ? F.midi.drumNote(insts[e.inst]) : drum ? dn : Math.round(e.midi * 2) / 2); // (o quarto de tom fica: 63.5 é o mi meio bemol)
       // a nota que se curva (3b>3) vira uma nota por ponto do caminho, ligadas pelo glissando, que o MuseScore toca
       // no fim da nota de onde ele sai: cada nota vai até onde a curva chega na seguinte (o bend= ou um quarto da
       // nota, na grade de semicolcheia ou de fusa)
@@ -240,7 +250,7 @@
         const on = wOn(e) * D, len = wLen(e) * D;
         if (drum || !e.path) return [{ on, endRaw: on + len, midi: noteOf(e), e }];
         bends++;
-        const pts = [e.midi].concat(e.path).map(Math.round), legs = pts.length - 1, seg = len / legs, g = seg >= 24 ? 12 : 6;
+        const pts = [e.midi].concat(e.path).map((m) => Math.round(m * 2) / 2), legs = pts.length - 1, seg = len / legs, g = seg >= 24 ? 12 : 6;
         const raw = e.bend !== undefined ? e.bend * song.tempo / 240 * len / e.dur : len / 4;
         let b = Math.max(g, Math.round(raw / g) * g);
         if (b > seg - g) b = seg >= 2 * g ? seg - g : seg / 2;
@@ -473,7 +483,7 @@
               // o glissando da nota que se curva: chega no começo desta, sai do fim dela
               if (n.ge && startOfChord) nt += '<slide type="stop" number="1"/>';
               if (n.gs && endOfChord) nt += '<slide type="start" number="1" line-type="solid"/>';
-              let head, nh = '';
+              let head, nh = '', acc = '';
               if (kit) {
                 const [st, oc, h] = kitPos(n.midi);
                 head = `<unpitched><display-step>${st}</display-step><display-octave>${oc}</display-octave></unpitched>`;
@@ -482,8 +492,10 @@
               else {
                 const sp = spell(n.midi - shift, fifths, minor);
                 head = `<pitch><step>${sp.step}</step>${sp.alter ? `<alter>${sp.alter}</alter>` : ''}<octave>${sp.octave}</octave></pitch>`;
+                // o quarto de tom leva o sinal escrito (o MuseScore toca pelo alter e mostra pelo sinal)
+                if (sp.alter % 1) acc = `<accidental>${{ '-0.5': 'quarter-flat', '0.5': 'quarter-sharp', '-1.5': 'three-quarters-flat', '1.5': 'three-quarters-sharp' }[String(sp.alter)]}</accidental>`;
               }
-              W(`      <note>${j ? '<chord/>' : ''}${head}<duration>${f.len}</duration>${ties}${drum ? `<instrument id="${id}-I${kit ? n.midi + 1 : 1}"/>` : ''}${tail}${nh}${nt ? `<notations>${nt}</notations>` : ''}</note>`);
+              W(`      <note>${j ? '<chord/>' : ''}${head}<duration>${f.len}</duration>${ties}${drum ? `<instrument id="${id}-I${kit ? n.midi + 1 : 1}"/>` : ''}${acc ? tail.replace(/(<\/type>(?:<dot\/>)?)/, '$1' + acc) : tail}${nh}${nt ? `<notations>${nt}</notations>` : ''}</note>`);
               if (startOfChord && f.first) noteCount++;
             });
           }
