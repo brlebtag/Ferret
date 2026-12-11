@@ -528,9 +528,11 @@
     }
     return b + comment;
   }
+  // uma duração ou um número: 1/8, 1/8. (pontuada: uma vez e meia), 1/8t (de tercina: dois terços), 0.5. A conta
+  // multiplica antes de dividir, para 1/8t dar exatamente o mesmo número que 1/12
   function fraction(s) {
-    const m = /^(\d+)\/(\d+)$/.exec(s);
-    if (m) return Number(m[1]) / Number(m[2]);
+    const m = /^(\d+)\/(\d+)(\.|t)?$/.exec(s);
+    if (m) return m[3] === '.' ? (Number(m[1]) * 3) / (Number(m[2]) * 2) : m[3] === 't' ? (Number(m[1]) * 2) / (Number(m[2]) * 3) : Number(m[1]) / Number(m[2]);
     const n = Number(s);
     return Number.isFinite(n) ? n : NaN;
   }
@@ -1238,7 +1240,7 @@
         if (!inst) fail(tr.line, tr.instCol, `o instrumento ${tr.inst} não existe. Crie com: inst ${tr.inst} pluck`);
         const o = Object.assign({}, p.opts, tr.opts);
         const step = o.step !== undefined ? fraction(o.step) : 1 / 16;
-        if (!(step > 0)) fail(tr.line, tr.instCol, `step=${o.step} não é uma duração. Use 1/8, 1/16…`);
+        if (!(step > 0)) fail(tr.line, tr.instCol, `step=${o.step} não é uma duração. Use 1/8, 1/16, 1/8. (pontuada), 1/8t (de tercina)…`);
         const spb = barWn / step;
         if (Math.abs(spb - Math.round(spb)) > 1e-9) fail(tr.line, tr.instCol, `step=${o.step} não divide o compasso ${mNum}/${mDen}`);
         const oct = o.oct !== undefined ? Number(o.oct) : 4;
@@ -1728,7 +1730,7 @@
           if (kind === 'arp' && !['up', 'down', 'updown'].includes(dir)) fail(it.line, (it.gen[1] || it.gen[0]).col, 'arp precisa de direção: up, down ou updown. Ex.: arp up 1/8');
           const hold = kind === 'root' && rateTok === 'hold';
           const rate = hold ? barWn : fraction(rateTok || (kind === 'arp' ? '1/8' : '1/4'));
-          if (!(rate > 0)) fail(it.line, it.gen[0].col, `"${rateTok}" não é uma duração. Use ${kind === 'root' ? 'hold, ' : ''}1/4, 1/8, 1/16…`);
+          if (!(rate > 0)) fail(it.line, it.gen[0].col, `"${rateTok}" não é uma duração. Use ${kind === 'root' ? 'hold, ' : ''}1/4, 1/8, 1/16, 1/8. (pontuada), 1/8t (de tercina)…`);
           const gate = it.opts.gate !== undefined ? Number(it.opts.gate) : hold ? 1 : 0.85;
           const oct = it.opts.oct !== undefined ? Number(it.opts.oct) : (kind === 'root' ? 2 : 4);
           const feel = feelOf(it.opts, rate);

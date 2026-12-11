@@ -1,0 +1,18 @@
+# o ponto e a tercina em toda duração: o step= do pattern, o arp, o chord e o root
+song tempo=96 key=C
+chords c : I vi IV V
+inst piano keys vol=-4
+inst harpa pluck vol=-8
+inst baixo bass
+inst flauta pluck vol=-6
+
+pattern tercinas step=1/8t
+  flauta : 5' 4' 3'  2' 3' 4'  5' 6' 5'  3' - -
+
+section a bars=4 chords=c
+  piano : chord 1/4.
+  harpa : arp up 1/8t oct=5
+  baixo : root 1/4. oct=2
+  play tercinas
+
+arrange a

@@ -119,7 +119,7 @@ O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos timbres abaixo. Tudo
 
 | opção | padrão | o que faz |
 |---|---|---|
-| `echo=` | sem eco | o eco no tempo da música: uma duração. `echo=1/8.` (a colcheia pontuada, o eco clássico), `echo=1/4`, `echo=1/8t` (de tercina). De 1/64 a 1/1 |
+| `echo=` | sem eco | o eco no tempo da música: uma duração, como no `step=`. `echo=1/8.` (a colcheia pontuada, o eco clássico), `echo=1/4`, `echo=1/8t` (de tercina). De 1/64 a 1/1 |
 | `echo.mix=` | `0.3` | quanto do som vai para o eco, de 0 a 1 |
 | `echo.feedback=` | `0.35` | quanto cada volta do eco volta de novo, de 0 a 0.9: `0.2` volta duas ou três vezes; `0.7`, muitas. Cada volta sai mais escura e sem o grave |
 | `duck=` | — | o nome de outro instrumento: este abaixa quando ele toca, e volta aos poucos até a batida seguinte. `inst baixo bass duck=bumbo` é o bombear da música de pista |
@@ -270,7 +270,7 @@ Um pattern é um bloco de ritmos e melodias, um instrumento por linha recuada. E
 
 | opção | padrão | o que faz |
 |---|---|---|
-| `step=` | `1/16` | quanto dura cada passo. Precisa dividir o compasso |
+| `step=` | `1/16` | quanto dura cada passo. Precisa dividir o compasso. Toda duração do Ferret aceita a pontuada (`1/4.`, uma vez e meia) e a de tercina (`1/8t`, dois terços: o mesmo que `1/12`): no `step=`, nos geradores (`arp up 1/8t`, `chord 1/4.`), no `echo=` e no balanço |
 | `oct=` | `4` | a oitava do grau 1. Em `key=Dm`, `oct=4` faz o 1 ser o ré 4 |
 | `vel=` | `0.8` | a força das notas, de 0 a 1, ou uma faixa sorteada nota a nota: `vel=0.3..0.6` |
 | `gate=` | `1` | quanto do que está escrito a nota soa: com `1`, ela vai até a próxima; com `0.5`, solta na metade. É o mesmo `gate=` dos geradores (o `arp` usa `0.85`) |
@@ -506,7 +506,7 @@ section subida bars=4 chords=pista
   baixo : root 1/4 cut=300~2400@1/8>1/32               # na subida, o balanço acelera
 ```
 
-- **`a~b@tempo`:** a opção vai de `a` até `b` e volta, uma volta a cada `tempo` (uma duração: `1/8`, `2/1`, e também a pontuada `1/4.` e a de tercina `1/8t`, que o `step=` não aceita; de 1/64 a 16/1). O relógio é o da música: as voltas contam desde o começo dela e caem junto com o compasso, também numa seção com o andamento que muda (`tempo=140>110`: o balanço freia junto).
+- **`a~b@tempo`:** a opção vai de `a` até `b` e volta, uma volta a cada `tempo` (uma duração, como no `step=`: `1/8`, `1/4.`, `1/8t`, `2/1`, de 1/64 a 16/1). O relógio é o da música: as voltas contam desde o começo dela e caem junto com o compasso, também numa seção com o andamento que muda (`tempo=140>110`: o balanço freia junto).
 - **Onde vale:** no `cut=` e no `res=` (o filtro anda dentro da nota: um acorde segurado abre e fecha) e no `vol=`, no `pan=` e no `echo.mix=` (na mistura, como um botão girando). No `cut=`, a frequência anda por igual em notas, como no `cut=400>4000`.
 - **No `inst`,** o balanço vale na música inteira, menos nas seções que escrevem a mesma opção. **Numa seção,** vale só ali, e o tempo pode andar: `@1/8>1/32` acelera ao longo dela, e `@1/16>1/2` freia.
 - **`lfo=`, o jeito:** `sine` (o padrão: redondo, começa em `a`), `tri` (sobe e desce em linha reta), `square` (metade da volta em `a`, metade em `b`), `saw` (sobe de `a` até `b` e pula de volta), `down` (desce de `b` até `a` e pula de volta) e `random` (um valor sorteado a cada volta, pelo `seed=`). Ele vale para todos os balanços do instrumento: o do `inst`, na música inteira; o de uma seção, só ali. Os pulos levam uns 4 ms, sem estalo.

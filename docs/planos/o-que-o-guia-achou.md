@@ -51,3 +51,22 @@ O `tools/figuras.js` desenha o teclado, a pauta, a grade, o círculo das quintas
 1. Por onde começar? **Recomendo** o item 1.2 (o `C/E` e dois acordes num compasso) e o 1.3 (o ponto e a tercina no passo): são os que mais aparecem nas músicas de verdade, e não mudam nada do que existe.
 2. O `bVII` do tom menor (1.1) muda o som de músicas que existem: vale a troca?
 3. As imagens: **recomendo** a folha recortada e o roll com a curva primeiro, porque o guia já fala deles.
+
+## 6. As etapas
+
+O usuário disse "pode fazer o plano" (11/12/2026). As etapas seguem a recomendação do §5. O `bVII` do tom menor muda o som de músicas que existem, e por isso fica para o fim, com uma pergunta antes.
+
+1. **O ponto e a tercina em toda duração** (0.43.0): `step=1/8t`, `arp up 1/8t`, `chord 1/4.`.
+2. **O baixo trocado e dois acordes num compasso** (0.44.0): `C/E`, `I/3`, e um jeito de escrever dois acordes num compasso.
+3. **A escala e o baixo** (0.45.0): as escalas sem modo, o `follow=` que antecipa o acorde, a linha curta num pattern longo.
+4. **Os avisos** (0.46.0): a briga, o grave que embola, o limitador, o balanço que salta na volta, a opção de nome parecido.
+5. **As imagens** (0.47.0): as que o guia pediu, a começar pela folha recortada e pelo roll com a nota que se curva.
+6. **As miudezas** (0.48.0): a cifra na partitura, o rótulo da folha, as mensagens.
+7. **O `bVII` do tom menor**, só se o usuário disser que sim.
+
+## 7. Etapa 1 (0.43.0): o ponto e a tercina em toda duração
+
+- **Como ficou:** o `step=`, os geradores (`chord 1/4.`, `arp up 1/8t`, `root`, `walk`, `strum`, `euclid`) e o `swing.step=` aceitam a pontuada (`1/4.`, uma vez e meia) e a de tercina (`1/8t`, dois terços), como o `echo=` e o balanço já aceitavam. A conta multiplica antes de dividir, então `1/8t` dá exatamente o mesmo número que `1/12`, e a música sai igual byte a byte. A mensagem de erro de uma duração errada cita os dois.
+- **O caso novo:** `test/casos/passo_pontuado.ferret` (o pattern em tercinas, o acorde a cada semínima pontuada, o arpejo em tercinas).
+- **O guia:** a referência (o `step=` e o balanço), os capítulos 6 e 18 e a ajuda da página.
+- Nada que existe muda: antes, o ponto e o `t` davam erro.

@@ -24,7 +24,7 @@ A linha tem três partes:
 
 A seção precisa de uma lista de acordes (`chords=c`). Sem ela, o gerador não sabe que notas tocar, e o Ferret dá um erro dizendo isso.
 
-**O passo** é uma fração da nota inteira, como nas figuras do [capítulo 6](06-o-ritmo.md): `1/4` é a semínima (uma batida no 4/4), `1/8` a colcheia (meia batida), `1/16` a semicolcheia. O passo é sempre uma fração: a semínima pontuada se escreve pela conta (`3/8`), e a tercina de colcheia também (`1/12`, três no lugar de duas). O ponto e o `t` da escrita musical (`1/4.`, `1/8t`) não valem aqui.
+**O passo** é uma fração da nota inteira, como nas figuras do [capítulo 6](06-o-ritmo.md): `1/4` é a semínima (uma batida no 4/4), `1/8` a colcheia (meia batida), `1/16` a semicolcheia. Um ponto aumenta metade (`1/4.` é a semínima pontuada, o mesmo que `3/8`), e um `t` faz a tercina (`1/8t`, três no lugar de duas, o mesmo que `1/12`).
 
 Todos os exemplos deste capítulo usam a mesma progressão, `I vi IV V` em dó maior (C, Am, F, G), para você comparar um gerador com o outro.
 

@@ -203,7 +203,7 @@ arrange a b a b
 
 [▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dZBfSsQwEMbfc4qP3ReFhnXbCmulTx7AM0y7oYa2mZBJxQVPJHiKvZi0jd0XJSSZzPzmz5c9XuHZRa7ggx2NDZxBzHj9dnYkQTCR5Bln49lKBrrFlrSJzoS7GK5fgpaH9s1YknsY0PbMwNgN7HTHGdop6Mg7Jew6RDN6rp8e0JtL_aKskwhvyfF6ro5mGhtGb9se7zzU-qQ8xWiCg58GYUg0vj4eSoWEVvhY1wYuGn7Bk0JqUuEIjRwaBTRKaHziMVnFGrn1Slr_LTPjxXKXqcxsrZ5ciWmjZQdCQ0HqfE4e6JIkLPNtTPMnsw2gKARy3fzDzbzVDw&nome=guia-06-o-ritmo-5)
 
-Na partitura, o ponto se escreve mesmo como um ponto, ao lado da nota. Em texto, ele vem depois da fração: `1/4.` é a semínima pontuada (3/8 do compasso) e `1/8.` é a colcheia pontuada (3/16). No exemplo, a pontuada é escrita como três colcheias ligadas: a nota e dois `-`, que seguram.
+Na partitura, o ponto se escreve mesmo como um ponto, ao lado da nota. Em texto, ele vem depois da fração: `1/4.` é a semínima pontuada (3/8 do compasso) e `1/8.` é a colcheia pontuada (3/16). No exemplo, a pontuada é escrita como três colcheias ligadas: a nota e dois `-`, que seguram. O Ferret também entende o ponto direto, num passo ou num gerador: `chord 1/4.` toca o acorde a cada semínima pontuada.
 
 | figura | vale | em colcheias |
 |---|---|---|
@@ -236,7 +236,7 @@ arrange a b
 
 [▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=fY9NasQwDIX3PsWDbqe0mWkhBLIoXfUC3SuOyJhkLCM5pXOlXqMXK578bAaK4AnE956fH_CGzOpDpAZJw4WDCvqZDF4mf-ZAhiSKjnLo6YCekwRD1t8fQ5RMRTHNAyl6vjkPINtCrRy3JGcSB2S-JGnrZ4x8bd9diJaRAkVZdDl086UTjMGP-JKpfaydP4v2Bo8GH_h0iXJmjUjzZALLnNrq6cVhdTb4XmYHb39audphfbJBhRNecdr2zmflna-Od4Y7dcY-B4kgdKTWHrE0bn3xTnRdq5YeO9v9z5YOjlQpDlxy3R8&nome=guia-06-o-ritmo-6)
 
-Três notas iguais no lugar de duas se chamam **tercina** (ou quiáltera). A **tercina de colcheia** põe três notas numa batida: cada uma vale um terço da semínima, `1/12` da semibreve. Em texto, ela costuma ganhar um `t`: `1/8t` é a colcheia de tercina. No exemplo, ela é escrita pela conta: o passo `1/12`. A tercina de semínima (`1/4t`, ou `1/6`) põe três notas em duas batidas.
+Três notas iguais no lugar de duas se chamam **tercina** (ou quiáltera). A **tercina de colcheia** põe três notas numa batida: cada uma vale um terço da semínima, `1/12` da semibreve. Em texto, ela costuma ganhar um `t`: `1/8t` é a colcheia de tercina. No exemplo, ela é escrita pela conta, com o passo `1/12`; `step=1/8t` dá o mesmo. A tercina de semínima (`1/4t`, ou `1/6`) põe três notas em duas batidas.
 
 A tercina soa redonda, rolando. Ela é a base do 6/8, do blues lento e, como você vai ouvir em [O swing](#o-swing), do balanço do jazz.
 
