@@ -65,3 +65,13 @@ Nada. O WAV, o loop e o `.tres` não dependem do MuseScore. Uma música com `sou
 
 1. A mensagem "não achei o MuseScore Studio" passa a dizer onde procurou?
 2. O README ganha uma linha "o que instalar (nada; o MuseScore é opcional)" logo no começo, perto do Node 18?
+
+## 7. Como ficou (0.50.0)
+
+O usuário pôs o plano na fila (11/12/2026), e ele foi feito numa etapa só, com as recomendações do §5. As duas perguntas do §6 ficaram com o sim.
+
+- **Capítulo 24:** a seção nova "Instalar o MuseScore e os Muse Sounds", antes do `--musescore-check`, com o passo a passo, a tabela das coleções, os instrumentos que não têm Muse Sounds, onde o Ferret procura o programa, como conferir (o coral) e a licença em duas frases.
+- **Conferido na instalação do usuário** (MuseScore 4.7.8): as oito coleções da tabela estão no Muse Hub com esses nomes (há também a Muse Handbells, que o Ferret não usa), o programa está em `C:\Program Files\MuseScore 4\bin\MuseScore4.exe`, e o `--musescore-check` do coral diz "com os Muse Sounds nas 3 partes".
+- **Capítulo 14, referência, README e skill:** que é opcional, as coleções e onde o Ferret procura; o README diz, junto do Node 18, que o MuseScore é opcional.
+- **A mensagem** agora diz onde procurou: "não achei o MuseScore Studio: procurei em C:\Program Files\MuseScore 4\bin\MuseScore4.exe".
+- O som não muda.

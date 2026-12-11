@@ -26,7 +26,7 @@ function findMuseScore(given) {
   const known = process.platform === 'win32' ? [path.join(process.env.ProgramFiles || 'C:/Program Files', 'MuseScore 4', 'bin', 'MuseScore4.exe')]
     : process.platform === 'darwin' ? ['/Applications/MuseScore 4.app/Contents/MacOS/mscore'] : ['/usr/bin/mscore4portable', '/usr/bin/musescore', '/usr/bin/mscore', '/usr/local/bin/mscore'];
   const exe = known.find(isFile);
-  return exe ? { exe } : { error: 'não achei o MuseScore Studio' };
+  return exe ? { exe } : { error: `não achei o MuseScore Studio: procurei em ${known.join(', ')}` };
 }
 
 // ---------- o WAV do MuseScore ----------

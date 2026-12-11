@@ -341,7 +341,7 @@ inst cordas  pad      midi=49                  # o número do General MIDI, de 1
 
 ## O som do MuseScore: `sound=musescore`
 
-O Ferret calcula cada som com contas, e algumas coisas as contas ainda não fazem bem: o piano de verdade, o coro, o sax. Para elas, o `sound=musescore` pede o som da parte ao **MuseScore Studio**, que toca com os **Muse Sounds** (as gravações de instrumentos de verdade, de graça pelo Muse Hub). O Ferret mistura essa parte com as outras.
+O Ferret calcula cada som com contas, e algumas coisas as contas ainda não fazem bem: o piano de verdade, o coro, o sax. Para elas, o `sound=musescore` pede o som da parte ao **MuseScore Studio**, que toca com os **Muse Sounds** (as gravações de instrumentos de verdade, de graça pelo Muse Hub). O Ferret mistura essa parte com as outras. O MuseScore é opcional: sem ele, a parte toca com o timbre do Ferret. O [capítulo 24](24-para-fora.md#instalar-o-musescore-e-os-muse-sounds) diz como instalar.
 
 ```text
 inst coro  pad  midi=choir voice=women sound=musescore

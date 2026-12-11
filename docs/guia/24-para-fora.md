@@ -318,6 +318,43 @@ jazz.musicxml: a partitura, 3 partes e 96 notas, 4 compassos de 4/4, no tom de F
 - **O balanço** (`swing=0.64`) sai reto, com "Swing" em cima, que o MuseScore toca balançado: a nota do contratempo cai em 64% do tempo, como no Ferret. (Isso foi medido no MuseScore 4.7.8; outro programa de partitura pode ler de outro jeito.)
 - **O tempo solto** (`loose=`) e o dedilhado saem na grade.
 
+## Instalar o MuseScore e os Muse Sounds
+
+O Ferret não precisa de nada instalado. O WAV, o loop, a página, o jogo, o MIDI e a partitura saem sem o MuseScore. Só duas coisas precisam dele: o `--musescore-check` (a próxima seção) e o `sound=musescore` (a seção depois dela). Sem ele, a primeira diz onde procurou, e a segunda toca a parte com o timbre do Ferret e avisa.
+
+Para ter os dois:
+
+1. **Baixe e instale o MuseScore Studio 4**, de graça, em https://musescore.org. O instalador do Windows e o do Mac trazem junto o **Muse Hub**, o programa que instala os sons.
+2. **Abra o Muse Hub** e instale as coleções dos **Muse Sounds** que as suas músicas usam. Também são de graça. Cada uma tem uma família:
+
+| o instrumento (`midi=`) | a coleção |
+|---|---|
+| as cordas (`violin`, `violins`, `cello`…) | Muse Strings |
+| as madeiras e o sax (`flute`, `clarinet`, `sax`…) | Muse Woodwinds |
+| os metais (`trumpet`, `horns`, `tuba`…) | Muse Brass |
+| o piano e os teclados (`piano`, `upright`, `harpsichord`, `marimba`…) | Muse Keys |
+| as guitarras e o baixo elétrico (`guitar`, `nylon`, `ebass`…) | Muse Guitars Vol 1 |
+| a harpa | Muse Harp |
+| o coro (`choir`) | Muse Choir |
+| a bateria e a percussão (`conga`, o grupo da bateria…) | Muse Percussion |
+
+Alguns instrumentos não têm Muse Sounds e tocam com o som básico do MuseScore, mesmo com tudo instalado: o contrabaixo sozinho (use o naipe, `midi=basses`), o chimbal e o prato de condução fora de um grupo de bateria, e o agogô, o cajón, o djembê e a tabla. O `--musescore-check` diz o conserto de cada um.
+
+**Onde o Ferret procura o MuseScore:** no Windows, em `C:\Program Files\MuseScore 4\bin\MuseScore4.exe`; no Mac, em `/Applications/MuseScore 4.app`; no Linux, o `mscore` ou o `musescore` em `/usr/bin` e `/usr/local/bin`. Instalou noutro lugar? Diga onde com `--musescore caminho` (o programa ou a pasta dele), ou com a variável `FERRET_MUSESCORE`. Na página, pelo modo pasta: `npm run web -- --dir musicas/ --musescore caminho`.
+
+**Para conferir a instalação,** toque o exemplo do coral, que tem o coro e o piano:
+
+```text
+$ ferret exemplos/coral.ferret -o coral.musicxml --musescore-check
+coral.musicxml: a partitura, 3 partes e 106 notas, 8 compassos de 4/4, no tom de D, a 76 batidas por minuto
+…
+o MuseScore Studio tocou a partitura (coral_musescore.wav, 28,3 s), com os Muse Sounds nas 3 partes
+```
+
+"Com os Muse Sounds nas 3 partes" quer dizer que deu certo. Uma parte que tocou com o som básico aparece com a coleção que falta ("confira no Muse Hub se a coleção Muse Choir está instalada").
+
+**A licença:** a música que você faz com os Muse Sounds é sua. O som deles, sozinho, não pode ser distribuído. Por isso o git do Ferret não leva as pastas `musica.musescore/`, onde fica o som de cada parte, e o `--stems` avisa no canal de uma parte dessas.
+
 ## O MuseScore toca, e o Ferret mede: `--musescore-check`
 
 Você não precisa abrir o MuseScore para ouvir a partitura. Com o `--musescore-check`, junto do `-o musica.musicxml`, o MuseScore Studio 4 toca a partitura sem abrir janela, grava `musica_musescore.wav`, e o Ferret mede esse som ao lado do dele:
