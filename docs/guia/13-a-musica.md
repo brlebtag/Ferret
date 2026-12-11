@@ -142,6 +142,9 @@ arrange a
 
 Há também os **maqams** da música árabe e os **ragas** da Índia, com as **notas entre as notas** (o quarto de tom): `rast`, `bayati`, `saba`, `hijaz`, `nahawand`, `kurd`, `bhairav`, `yaman` e `kafi`. Escreva como os outros: `key=D mode=rast`. A [referência](referencia.md#as-notas-entre-as-notas) tem as notas de cada um, e o [capítulo 28](28-receitas-do-mundo.md) tem a receita do maqam.
 
+<!-- figura: teclado notas="D4:1 E4:2 F4+50:3 G4:4 A4:5 B4:6 C5+50:7 D5:8" de=C4 ate=E5 cores=roxo titulo="O rast em ré: o 3 e o 7 caem entre duas teclas (os losangos)" -->
+![O teclado com a escala do rast em ré: o fá meio sustenido e o dó meio sustenido ficam em losangos, entre as teclas](img/13-rast.svg)
+
 ## O compasso: `meter=` e `beats=`
 
 O `meter=` é a **fórmula de compasso**: quantos tempos cabem num compasso, e de que tamanho. O padrão é `4/4`. O número de baixo é a figura do tempo (1, 2, 4, 8 ou 16): `4` é a semínima, `8` a colcheia.

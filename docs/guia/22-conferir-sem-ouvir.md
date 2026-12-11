@@ -263,6 +263,11 @@ o instrumento sino mal se ouve: -43 LUFS sozinho, 27 abaixo da música. Suba o v
 nos compassos 2 a 4, o instrumento sino some: entre 350 e 710 Hz, onde ele soa mais, piano fica 26 dB acima dele. Mude a oitava de um deles (oct=) ou baixe o vol= de piano uns 14 dB (vol=-14).
 ```
 
+Na folha de conferência, os dois aparecem na legenda (o sino com o volume dele sozinho, bem abaixo do piano) e, embaixo, por extenso:
+
+<!-- figura: folha partes="legenda,avisos" largura=860 -->
+![A legenda e os avisos da folha do sino: o piano em -16 LUFS, o sino em -43, e os dois avisos em vermelho](img/22-folha-avisos.svg)
+
 São dois avisos diferentes:
 
 - **Mal se ouve:** sozinho, o instrumento fica mais de 25 LU abaixo da música inteira. Ele está lá, mas ninguém percebe. O aviso já sugere um `vol=`.

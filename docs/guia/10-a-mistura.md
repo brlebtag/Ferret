@@ -356,6 +356,10 @@ node cli/ferret.js mistura.ferret --contact
 
 O comando grava `mistura.png`. A folha tem o tempo da esquerda para a direita, como uma partitura, e as partes empilhadas de cima para baixo:
 
+<!-- figura: folha numeros=sim largura=860 arquivo=mistura.ferret -->
+![A folha de conferência da mistura, com as oito partes numeradas na margem: o cabeçalho, as seções, as notas, a bateria, as faixas do timbre, o espectrograma, o volume e a legenda](img/10-folha.svg)
+
+
 1. **O cabeçalho**, a primeira linha: o nome do arquivo, o andamento (120 bpm), o tom (Am), o compasso (4/4), quantos compassos e quanto dura, com a cauda (16 s e mais 5 s de cauda, o tempo que a sala e o eco levam para sumir). Na segunda linha, as medidas da mistura: o volume (−16,0 LUFS, com a meta ao lado), o pico (−1,9 dBFS), quanto o limitador apertou (0,0 dB: nada), o `seed=` e o loop ("loop 8,0 s, sem estalo").
 2. **As seções e os compassos.** Uma faixa colorida com o nome de cada seção (`intro`, `a`), e embaixo dela o número de cada compasso com o acorde dele (`1 Am`, `2 F`…). Um compasso com aviso ganha um traço vermelho embaixo.
 3. **As notas** (o piano roll): cada instrumento na sua cor, do grave embaixo ao agudo em cima, com os nomes das oitavas à esquerda (C2, C3…). Aqui se vê a região de cada um: o baixo, em lilás, no dó 2; o tapete, em verde, do si 3 ao lá 4; a harpa, em vermelho, correndo de lá para cima; o sino, em amarelo, lá em cima, perto do dó 6. Ninguém pisa em ninguém. Quanto mais forte a nota, mais viva a cor. A palavra `loop` e um tracejado verde marcam onde a parte que repete começa; o tracejado branco, onde a música acaba (depois é a cauda).

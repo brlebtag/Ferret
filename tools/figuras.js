@@ -8,11 +8,19 @@
        <!-- figura: teclado notas="C4:1 E4:3 G4:5" de=C4 ate=B4 cor=maior meios=sim titulo="…" -->
        ![…](img/acorde-do.svg)                                  o teclado, com as notas marcadas
      No teclado, | separa vários teclados lado a lado (notas="C4 E4 G4 | C4 Eb4 G4", titulos="…|…", cores="maior|menor").
+     A nota entre as notas leva os centésimos (F4+50): ela fica num losango acima, entre as duas teclas.
        <!-- figura: grade compassos=1 passo=1/16 -->            a grade dos passos do bloco de cima, um instrumento por linha
+                                                                (com meter= ou beats=, a conta segue os grupos: 1 2 1 2 1 2 3)
        <!-- figura: onda timbres="sine|saw|pluck" nota=A3 -->   a forma da onda e os harmônicos de cada timbre (uma nota, sem sala)
-       <!-- figura: envelope timbres="pluck|pad" segundos=3 --> o volume de uma nota ao longo do tempo
+       <!-- figura: envelope timbres="pluck|pad" segundos=3 --> o volume de uma nota ao longo do tempo (dura=2: a nota
+                                                                acaba em 2 s, e a saída aparece; a bateria também vale)
        <!-- figura: circulo destaque="C G F" -->                 o círculo das quintas
        <!-- figura: pauta notas="C4 D4 E4" clave=sol legendas="dó ré mi" acorde=sim -->   a pauta, com as notas
+       <!-- figura: pauta notas="C4/4 D4/8 E4/8 | r/2" compasso=4/4 armadura=2b -->       com as figuras, a pausa e o compasso
+       <!-- figura: folha partes="notas,espectro" numeros=sim -->  a folha de conferência do bloco de cima, só com as partes
+                                                                pedidas (a imagem dela, em PNG, dentro do SVG)
+       <!-- figura: pagina -->                                  as partes da tela da página, com rótulos
+     No roll, a nota que se curva (3b>3) desenha o caminho.
    As imagens são SVG escritos aqui, sem dependência, e sempre iguais byte a byte para o mesmo guia.
      node tools/figuras.js           grava as imagens e os links que mudaram (o npm run docs chama)
      node tools/figuras.js --check   só diz o que está fora de dia (o tools/guia.js usa o build daqui) */
@@ -48,9 +56,9 @@ const PALETA = ['#2f81f7', '#bf3989', '#1a7f37', '#bc4c00', '#8250df', '#0a7d8c'
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const num = (x) => (Math.round(x * 10) / 10).toString();
 function midiOf(n) {
-  const m = /^([A-G])(#|b)?(-?\d)$/.exec(n);
-  if (!m) throw new Error(`"${n}" não é uma nota (escreva como C4, Eb3, F#5)`);
-  return NAMES.indexOf(m[1]) + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12 * (+m[3] + 1);
+  const m = /^([A-G])(#|b)?(-?\d)([+-]\d+)?$/.exec(n);
+  if (!m) throw new Error(`"${n}" não é uma nota (escreva como C4, Eb3, F#5; com centésimos, Eb4+50)`);
+  return NAMES.indexOf(m[1]) + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12 * (+m[3] + 1) + (m[4] ? +m[4] / 100 : 0);
 }
 const texto = (x, y, t, { size = 13, cor = INK, anchor = 'start', peso = 400 } = {}) =>
   `<text x="${num(x)}" y="${num(y)}" font-size="${size}" fill="${cor}" text-anchor="${anchor}" font-weight="${peso}" ${FONT}>${esc(t)}</text>`;
@@ -75,6 +83,16 @@ function teclado(x0, y0, lo, hi, marks, w, h) {
   const centro = (m) => (BLACK.has(m % 12) ? [xOf.get(m - 1) + w, y0 + h * 0.62 - r - 4] : [xOf.get(m) + w / 2, y0 + h - r - 14]);
   for (const [m, mk] of marks) {
     if (m < lo || m > hi) continue;
+    if (m !== Math.round(m)) {
+      // a nota entre as notas: o losango em cima do teclado, no meio do caminho entre as duas teclas, e um fio até lá
+      const a = Math.floor(m), b = a + 1, fr = m - a;
+      const xa = BLACK.has(a % 12) ? xOf.get(a - 1) + w : xOf.get(a) + w / 2, xb = BLACK.has(b % 12) ? xOf.get(b - 1) + w : xOf.get(b) + w / 2;
+      const cx = xa + (xb - xa) * fr, cy = y0 - r - 6;
+      s += `<line x1="${num(cx)}" x2="${num(cx)}" y1="${num(cy + r)}" y2="${y0}" stroke="${mk.cor}" stroke-dasharray="2 2"/>`;
+      s += `<path d="M${num(cx)} ${num(cy - r - 2)} L${num(cx + r + 2)} ${num(cy)} L${num(cx)} ${num(cy + r + 2)} L${num(cx - r - 2)} ${num(cy)} Z" fill="${mk.cor}"/>`;
+      if (mk.label && r >= 7) s += texto(cx, cy + 4, mk.label, { size: mk.label.length > 2 ? 9 : 11, cor: '#fff', anchor: 'middle', peso: 600 });
+      continue;
+    }
     const [cx, cy] = centro(m);
     s += `<circle cx="${num(cx)}" cy="${num(cy)}" r="${num(r)}" fill="${mk.cor}"/>`;
     if (mk.label && r >= 7) s += texto(cx, cy + 4, mk.label, { size: mk.label.length > 2 ? 9 : 11, cor: '#fff', anchor: 'middle', peso: 600 });
@@ -94,18 +112,19 @@ function figTeclado(p) {
   const all = grupos.flat().map((n) => midiOf(n.split(':')[0]));
   const lo = p.de ? midiOf(p.de) : Math.floor(Math.min(...all) / 12) * 12;
   const hi = p.ate ? midiOf(p.ate) : Math.floor(Math.max(...all) / 12) * 12 + 11;
+  const entre = all.some((m) => m !== Math.round(m)) ? 30 : 0;
   let whites = 0;
   for (let m = lo; m <= hi; m++) if (!BLACK.has(m % 12)) whites++;
   const w = +(p.tecla || (grupos.length === 1 ? 40 : Math.max(14, Math.min(30, Math.floor(860 / cols / whites)))));
   const h = Math.round(w * (grupos.length === 1 ? 3.5 : 4.2));
-  const gap = 36, top = p.titulo ? 34 : 8;
+  const gap = 36, top = (p.titulo ? 34 : 8) + entre;
   const kw = whites * w;
   const rowH = (titulos[0] ? 22 : 0) + h + (p.meios === 'sim' ? 46 : 0) + (subs[0] ? 24 : 6) + 12;
   let s = p.titulo ? texto(20, 22, p.titulo, { size: 14, peso: 600 }) : '';
   grupos.forEach((g, i) => {
-    const x = 20 + (i % cols) * (kw + gap), y = top + Math.floor(i / cols) * rowH;
+    const x = 20 + (i % cols) * (kw + gap), y = top + Math.floor(i / cols) * (rowH + entre);
     const cor = cores[i] || cores[0];
-    const marks = new Map(g.map((n) => { const [nota, label] = n.split(':'); return [midiOf(nota), { label: label ?? nota.replace(/-?\d$/, ''), cor }]; }));
+    const marks = new Map(g.map((n) => { const [nota, label] = n.split(':'); return [midiOf(nota), { label: label ?? nota.replace(/-?\d([+-]\d+)?$/, ''), cor }]; }));
     const yk = y + (titulos[i] ? 22 : 0);
     if (titulos[i]) s += texto(x, y + 14, titulos[i], { size: 14, peso: 700, cor: grupos.length > 1 ? cor : INK });
     const k = teclado(x, yk, lo, hi, marks, w, h);
@@ -124,7 +143,7 @@ function figTeclado(p) {
   });
   const rows = Math.ceil(grupos.length / cols);
   const width = Math.max(40 + cols * kw + (cols - 1) * gap, p.titulo ? 40 + p.titulo.length * 7.2 : 0);
-  return svgDoc(width, top + rows * rowH, s);
+  return svgDoc(width, top + rows * rowH + (rows - 1) * entre, s);
 }
 
 // <!-- figura: roll … --> do bloco ```ferret de cima
@@ -137,7 +156,8 @@ function figRoll(p, code, file) {
   const bar0 = startOf(de), bar1 = startOf(de + nb);
   const evs = score.events.filter((e) => ordem.includes(e.inst) && e.midi != null && e.t >= bar0 - 1e-9 && e.t < bar1 - 1e-9);
   if (!evs.length) throw new Error('o piano roll não tem notas nesses compassos');
-  let lo = Math.round(Math.min(...evs.map((e) => e.midi))) - 2, hi = Math.round(Math.max(...evs.map((e) => e.midi))) + 2;
+  const alturas = evs.flatMap((e) => [e.midi].concat(e.path || []));
+  let lo = Math.round(Math.min(...alturas)) - 2, hi = Math.round(Math.max(...alturas)) + 2;
   if (p.faixa) [lo, hi] = p.faixa.split('..').map(midiOf);
   const width = +(p.largura || 760), hNota = +(p.altura || Math.max(4, Math.min(8, Math.floor(220 / (hi - lo + 1)))));
   const L = 44, T = p.titulo ? 48 : 26, H = (hi - lo + 1) * hNota, W = width - L - 12;
@@ -161,6 +181,17 @@ function figRoll(p, code, file) {
   for (const e of evs) {
     const x = xOf(e.t), x2 = Math.min(xOf(e.t + e.dur), L + W);
     const op = 0.45 + 0.55 * Math.min(1, e.vel ?? 0.8);
+    if (e.path && e.path.length) {
+      // o caminho (e.path são as notas de chegada): cada passo começa no seu pedaço da nota e chega no tempo do
+      // bend= (em segundos; sem ele, num quarto do pedaço), e segura até o próximo. A nota de saída fica clarinha
+      const pts = [e.midi].concat(e.path), n = pts.length - 1, seg = (x2 - x) / n, yc = (m) => yOf(m) + hNota / 2;
+      const ramp = e.bend ? Math.min(seg, xOf(e.t + (e.bend * score.song.tempo) / 240) - x) : seg / 4;
+      let d = `M${num(x + 1)} ${num(yc(pts[0]))}`;
+      for (let k = 1; k <= n; k++) d += ` L${num(x + (k - 1) * seg + Math.max(3, ramp))} ${num(yc(pts[k]))} L${num(Math.max(x + 4, x + k * seg - 1))} ${num(yc(pts[k]))}`;
+      s += `<rect x="${num(x)}" y="${num(yOf(e.midi) + 0.5)}" width="${num(Math.max(2, x2 - x - 1))}" height="${hNota - 1}" rx="1.5" fill="${corDe.get(e.inst)}" fill-opacity="0.15"/>`;
+      s += `<path d="${d}" fill="none" stroke="${corDe.get(e.inst)}" stroke-opacity="${op.toFixed(2)}" stroke-width="${Math.max(2, hNota - 3)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      continue;
+    }
     s += `<rect x="${num(x)}" y="${num(yOf(e.midi) + 0.5)}" width="${num(Math.max(2, x2 - x - 1))}" height="${hNota - 1}" rx="1.5" fill="${corDe.get(e.inst)}" fill-opacity="${op.toFixed(2)}"/>`;
   }
   let lx = L;
@@ -173,11 +204,20 @@ function figRoll(p, code, file) {
 }
 
 // o som de uma nota só, de um timbre, sem a sala: { sr, x (o canal esquerdo), f0 }
-function umaNota(timbre, nota, dur) {
+function umaNota(timbre, nota, dur, dura) {
   const [tipo, ...opts] = timbre.trim().split(/\s+/);
-  const n = nota || 'A3';
-  const src = `song tempo=60 key=C\ninst t ${tipo} reverb=0 ${opts.join(' ')}\npattern p step=1/1\n  t : ${n}\nsection a bars=${Math.max(1, Math.ceil((dur || 1) / 4))}\n  play p\narrange a\n`;
-  const score = F.lang.parse(src, 'figura.ferret');
+  const n = nota || 'A3', bars = Math.max(1, Math.ceil((dur || 1) / 4));
+  // (tempo=60: um compasso de 4/4 dura 4 s, e cada semicolcheia, 0,25 s. Com dura=, a nota soa esse tanto, e o
+  // resto do tempo é pausa, para a figura mostrar a saída do som; sem dura=, a nota segura o compasso inteiro)
+  const linha = (nt) => {
+    if (dura === undefined) return nt;
+    const k = Math.max(1, Math.round(dura * 4)), passos = [nt].concat(Array(k - 1).fill('-'), Array(Math.max(0, bars * 16 - k)).fill('.'));
+    return passos.join(' ') + ' step=1/16';
+  };
+  const srcDe = (nt) => `song tempo=60 key=C\ninst t ${tipo} reverb=0 ${opts.join(' ')}\npattern p${dura === undefined ? ' step=1/1' : ''}\n  t : ${linha(nt)}\nsection a bars=${bars}\n  play p\narrange a\n`;
+  let score;
+  // a bateria não tem nota: ela toca com x
+  try { score = F.lang.parse(srcDe(n), 'figura.ferret'); } catch (e) { score = F.lang.parse(srcDe('x'), 'figura.ferret'); }
   const out = F.render.render(score, {});
   return { sr: out.sr, x: out.L, f0: 440 * 2 ** ((midiOf(n) - 69) / 12) };
 }
@@ -238,11 +278,12 @@ function figEnvelope(p) {
   const L = 50, T = p.titulo ? 40 : 14, W = 620, H = 170;
   let s = p.titulo ? texto(20, 22, p.titulo, { size: 14, peso: 600 }) : '';
   s += `<rect x="${L}" y="${T}" width="${W}" height="${H}" fill="#f6f8fa" stroke="${LINE}"/>`;
+  if (p.dura !== undefined) { const xd = num(L + (+p.dura / secs) * W); s += `<line x1="${xd}" x2="${xd}" y1="${T}" y2="${T + H}" stroke="${INK}" stroke-dasharray="4 3"/>` + texto(L + (+p.dura / secs) * W + 4, T + 14, 'a nota acaba', { size: 11, cor: SOFT }); }
   for (let k = 0; k <= secs; k++) { const xx = num(L + (k / secs) * W); s += `<line x1="${xx}" x2="${xx}" y1="${T}" y2="${T + H}" stroke="#e5e8eb"/>` + texto(L + (k / secs) * W, T + H + 14, `${k} s`, { size: 10, cor: SOFT, anchor: 'middle' }); }
   s += texto(L - 6, T + 8, 'forte', { size: 10, cor: SOFT, anchor: 'end' }) + texto(L - 6, T + H, 'nada', { size: 10, cor: SOFT, anchor: 'end' });
   let lx = L, ly = T + H + 26;
   ts.forEach((t, i) => {
-    const { sr, x } = umaNota(t, p.nota || 'C4', secs);
+    const { sr, x } = umaNota(t, p.nota || 'C4', secs, p.dura !== undefined ? +p.dura : undefined);
     const cor = PALETA[i % PALETA.length], step = Math.round(sr * 0.04), pts = [];
     let mx = 1e-9;
     for (let a = 0; a < secs * sr && a + step < x.length; a += step) { let e = 0; for (let k = a; k < a + step; k++) e += x[k] * x[k]; e = Math.sqrt(e / step); pts.push(e); mx = Math.max(mx, e); }
@@ -269,14 +310,32 @@ function figGrade(p, code, file) {
   const minW = p.titulo ? 20 + p.titulo.length * 7.2 : 0;
   let s = p.titulo ? texto(20, 22, p.titulo, { size: 14, peso: 600 }) : '';
   const den = Array.isArray(score.song.meter) ? score.song.meter[1] : 4, porTempo = Math.max(1, Math.round(1 / den / step));
+  // o compasso de cada compasso: com meter= ou beats= (na seção ou no song), a conta segue os grupos (2+2+3: 1 2 1 2 1 2 3)
+  const barOf = (b) => score.bars[Math.min(b, score.bars.length - 1)];
+  const grupos = (b) => barOf(b).beats || score.song.beats || null;
+  const proprio = [...Array(nb).keys()].some((i) => barOf(de + i).meter || grupos(de + i));
+  const marcas = [];
+  if (proprio) {
+    for (let i = 0; i < nb; i++) {
+      const bo = barOf(de + i), [, bd] = bo.meter || score.song.meter, gs = grupos(de + i) || [Math.round((bo.meter || score.song.meter)[0])];
+      const pt = Math.max(1, Math.round(1 / bd / step)), b0 = Math.round((startOf(de + i) - t0) / step);
+      let k = b0;
+      gs.forEach((g, gi) => { for (let c = 0; c < g; c++) { marcas[k] = { lab: String(c + 1), forte: c === 0, grupo: gi }; for (let q = 1; q < pt; q++) marcas[k + q] = { lab: '', forte: false }; k += pt; } });
+    }
+  }
   for (let k = 0; k < n; k++) {
+    if (proprio) {
+      const mk = marcas[k] || { lab: '', forte: false };
+      s += texto(L + k * cw + cw / 2, T - 8, mk.lab, { size: mk.forte ? 12 : 11, cor: mk.forte ? INK : SOFT, anchor: 'middle', peso: mk.forte ? 700 : 400 });
+      continue;
+    }
     const beat = k % porTempo === 0, lab = beat ? String(Math.floor(k / porTempo) % (n / nb / porTempo) + 1) : porTempo === 2 ? 'e' : porTempo === 4 ? ['', 'e', '&', 'a'][k % 4] : '';
     s += texto(L + k * cw + cw / 2, T - 8, lab, { size: beat ? 12 : 10, cor: beat ? INK : SOFT, anchor: 'middle', peso: beat ? 700 : 400 });
   }
   insts.forEach((name, r) => {
     const y = T + r * rh, cor = PALETA[r % PALETA.length];
     s += texto(L - 8, y + rh / 2 + 4, name, { size: 12, anchor: 'end' });
-    for (let k = 0; k < n; k++) s += `<rect x="${L + k * cw + 1}" y="${y + 2}" width="${cw - 2}" height="${rh - 4}" rx="3" fill="${k % porTempo === 0 ? '#eaeef2' : '#f6f8fa'}" stroke="${LINE}"/>`;
+    for (let k = 0; k < n; k++) s += `<rect x="${L + k * cw + 1}" y="${y + 2}" width="${cw - 2}" height="${rh - 4}" rx="3" fill="${(proprio ? marcas[k] && marcas[k].forte : k % porTempo === 0) ? '#eaeef2' : '#f6f8fa'}" stroke="${LINE}"/>`;
     for (const e of score.events) {
       if (e.inst !== name || e.t < t0 - 1e-9 || e.t >= t1 - 1e-9) continue;
       const k = Math.round((e.t - t0) / step);
@@ -284,7 +343,7 @@ function figGrade(p, code, file) {
       s += `<rect x="${L + k * cw + 4}" y="${y + 5}" width="${cw - 8}" height="${rh - 10}" rx="2" fill="${cor}" fill-opacity="${op.toFixed(2)}"/>`;
     }
   });
-  for (let b = 0; b <= nb; b++) { const xx = L + (b * n * cw) / nb; s += `<line x1="${xx}" x2="${xx}" y1="${T - 4}" y2="${T + insts.length * rh}" stroke="${INK}"/>`; }
+  for (let b = 0; b <= nb; b++) { const xx = proprio ? L + Math.round((startOf(de + b) - t0) / step) * cw : L + (b * n * cw) / nb; s += `<line x1="${xx}" x2="${xx}" y1="${T - 4}" y2="${T + insts.length * rh}" stroke="${INK}"/>`; }
   return svgDoc(Math.max(L + n * cw + 20, Math.ceil(minW)), T + insts.length * rh + 10, s);
 }
 
@@ -348,6 +407,156 @@ function figPauta(p) {
   return svgDoc(Math.max(L + W + 20, Math.ceil(p.titulo ? 40 + p.titulo.length * 7.2 : 0)), ly + 12, s);
 }
 
+// <!-- figura: folha partes="notas,espectro" numeros=sim largura=900 --> a folha de conferência do bloco de cima,
+// só com as partes pedidas (cabecalho, secoes, notas, bateria, curvas, espectro, volume, legenda, avisos), uma embaixo da
+// outra. Com numeros=sim, cada parte ganha um número na margem, na ordem
+const PARTES = ['cabecalho', 'secoes', 'notas', 'bateria', 'curvas', 'espectro', 'volume', 'legenda', 'avisos'];
+function figFolha(p, code, file) {
+  const { encodePng } = require('../cli/png');
+  // (o nome no cabeçalho da folha: arquivo=mistura.ferret, como no comando do capítulo)
+  const score = F.lang.parse(code, p.arquivo || 'musica.ferret');
+  const out = F.render.render(score, { stems: true });
+  const warns = score.warnings.concat(F.check.check(score, out));
+  const img = F.sheet.draw(score, out, warns), Y = img.layout.Y, H = img.h;
+  const faixas = {
+    cabecalho: [0, Y.sec - 8], secoes: [Y.sec - 6, Y.roll - 4], notas: [Y.roll - 4, Y.drum - 2], bateria: [Y.drum - 2, Y.auto], curvas: [Y.auto, Y.spec - 10],
+    espectro: [Y.spec - 8, Y.loud - 8], volume: [Y.loud - 8, Y.legend - 16], legenda: [Y.legend - 18, Y.warn - 8], avisos: warns.length ? [Y.warn - 8, H] : [0, 0],
+  };
+  const pedidas = (p.partes || PARTES.join(',')).split(',').map((x) => x.trim()).filter((x) => {
+    if (!faixas[x]) throw new Error(`"${x}" não é uma parte da folha (são: ${PARTES.join(', ')})`);
+    const [a, b] = faixas[x];
+    return b - a > 4;
+  });
+  if (!pedidas.length) throw new Error('nenhuma das partes pedidas aparece na folha desse bloco');
+  // as faixas, uma embaixo da outra, com 6 pontos de folga entre elas
+  const gapY = pedidas.length > 1 && p.numeros !== 'sim' ? 6 : 0;
+  const alt = pedidas.reduce((s, x) => s + Math.round(faixas[x][1] - faixas[x][0]), 0) + gapY * (pedidas.length - 1);
+  const data = new Uint8ClampedArray(img.w * alt * 4).fill(255);
+  let y = 0;
+  const onde = [];
+  for (const x of pedidas) {
+    const [a, b] = faixas[x].map(Math.round);
+    data.set(img.data.subarray(a * img.w * 4, b * img.w * 4), y * img.w * 4);
+    onde.push([x, y, y + b - a]);
+    y += b - a + gapY;
+  }
+  // a folha desenha o texto em dobro: pela metade (a média de cada quadrado de 2×2), ela fica com a letra de 1 ponto, e o
+  // arquivo, uns quatro vezes menor
+  let pw = img.w, ph = alt, pd = data;
+  if (+(p.largura || 900) <= img.w / 2) {
+    pw = Math.floor(img.w / 2); ph = Math.floor(alt / 2); pd = new Uint8ClampedArray(pw * ph * 4);
+    for (let yy = 0; yy < ph; yy++) for (let xx = 0; xx < pw; xx++) for (let c = 0; c < 4; c++) {
+      const i = ((2 * yy) * img.w + 2 * xx) * 4 + c, j = i + img.w * 4;
+      pd[(yy * pw + xx) * 4 + c] = (data[i] + data[i + 4] + data[j] + data[j + 4] + 2) >> 2;
+    }
+  }
+  const png = encodePng({ w: pw, h: ph, data: pd }).toString('base64');
+  const largura = +(p.largura || 900), k = largura / img.w, M = p.numeros === 'sim' ? 34 : 0, T = p.titulo ? 34 : 0;
+  let s = p.titulo ? texto(M || 20, 22, p.titulo, { size: 14, peso: 600 }) : '';
+  s += `<image x="${M}" y="${T}" width="${num(largura)}" height="${num(alt * k)}" href="data:image/png;base64,${png}"/>`;
+  if (p.numeros === 'sim') onde.forEach(([, a, b], i) => {
+    const cy = T + ((a + b) / 2) * k;
+    s += `<line x1="${M - 4}" x2="${M - 4}" y1="${num(T + a * k + 2)}" y2="${num(T + b * k - 2)}" stroke="${COR.maior}" stroke-width="2"/>`;
+    s += `<circle cx="15" cy="${num(cy)}" r="11" fill="${COR.maior}"/>` + texto(15, cy + 4.5, String(i + 1), { size: 13, cor: '#fff', anchor: 'middle', peso: 700 });
+  });
+  return svgDoc(M + largura, T + alt * k, s);
+}
+
+// <!-- figura: pagina --> as partes da página, num desenho com rótulos (o capítulo 25)
+function figPagina(p) {
+  const W = 880, Hh = 520;
+  const caixa = (x, y, w, h, n, nome, linhas, cor = '#f6f8fa') =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${cor}" stroke="${LINE}"/>` +
+    `<circle cx="${x + 16}" cy="${y + 17}" r="10" fill="${COR.maior}"/>` + texto(x + 16, y + 21.5, String(n), { size: 12, cor: '#fff', anchor: 'middle', peso: 700 }) +
+    texto(x + 32, y + 22, nome, { size: 13, peso: 700 }) + (linhas || []).map((l, i) => texto(x + 14, y + 44 + i * 18, l, { size: 12, cor: SOFT })).join('');
+  let s = p.titulo ? texto(10, 18, p.titulo, { size: 14, peso: 600 }) : '';
+  const T = p.titulo ? 30 : 0;
+  s += caixa(10, T + 10, W - 20, 44, 1, 'A barra do alto', []);
+  s += texto(160, T + 37, 'Ferret 0.x · Arquivo Editar Tocar Exibir Ajuda · a lista das músicas ▾ · Código | Dividido | Estúdio', { size: 12, cor: SOFT });
+  s += caixa(10, T + 64, 470, 250, 2, 'O código', ['o .ferret, com os números de linha', 'e as cores da linguagem', '', 'o aviso sublinha a linha que ele aponta'], '#fff');
+  s += caixa(490, T + 64, W - 500, 250, 3, 'A coluna da direita', ['▶ Tocar  ■ Parar  ☐ Repetir o loop', 'o compasso que toca, e o que a página fez', 'Baixar WAV · Baixar o loop', 'os avisos', 'as Propriedades', 'o Mixer', 'A conversa']);
+  s += caixa(10, T + 324, W - 20, 140, 4, 'Embaixo, duas abas: o Estúdio e a Folha', ['o Estúdio: as seções em ordem, os acordes, uma faixa por instrumento e o editor de notas', 'a Folha: a folha de conferência, a mesma do --contact; clique num compasso para tocar dali']);
+  s += caixa(10, T + 474, W - 20, 36, 5, 'A barra de baixo', []);
+  s += texto(200, T + 497, 'gravado · linha 12, coluna 5 · -16,0 LUFS · 2 avisos', { size: 12, cor: SOFT });
+  return svgDoc(W, T + Hh, s);
+}
+
+// <!-- figura: pauta notas="C4/4 D4/8 E4/8 r/4 G4/2. | …" compasso=4/4 armadura=2b --> com as figuras: a cabeça
+// cheia ou vazia, a haste, a bandeirinha, o ponto, a pausa, a barra de compasso, a armadura e o compasso
+function figPautaFiguras(p) {
+  const toks = (p.notas || 'C4/4').trim().split(/\s+/);
+  const clave = p.clave === 'fa' ? 'fa' : 'sol';
+  const gap = 10, T = (p.titulo ? 60 : 34) + 30, L = 20;
+  const LET = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+  const deg = (n) => { const m = /^([A-G])(#|b)?(-?\d)$/.exec(n); if (!m) throw new Error(`"${n}" não é uma nota da pauta (C4, Eb4)`); return LET[m[1]] + 7 * +m[3]; };
+  const base = clave === 'sol' ? deg('E4') : deg('G2');
+  const yOf = (d) => T + 4 * gap - (d - base) * (gap / 2);
+  const MUS = 'font-family="Segoe UI Symbol, Noto Music, Bravura, serif"';
+  let s = p.titulo ? texto(L, 22, p.titulo, { size: 14, peso: 600 }) : '';
+  s += `<text x="${L + 4}" y="${clave === 'sol' ? T + 4 * gap + 9 : T + 3 * gap - 1}" font-size="${clave === 'sol' ? 58 : 34}" fill="${INK}" ${MUS}>${clave === 'sol' ? '𝄞' : '𝄢'}</text>`;
+  let x = L + 66;
+  // a armadura: 2b, 3# (na ordem de sempre: fá dó sol ré lá mi si, ou si mi lá ré sol dó fá)
+  if (p.armadura) {
+    const m = /^(\d)(#|b)$/.exec(p.armadura);
+    if (!m) throw new Error('armadura= é o número e o sinal: 2b, 3#');
+    const sus = ['F5', 'C5', 'G5', 'D5', 'A4', 'E5', 'B4'], bem = ['B4', 'E5', 'A4', 'D5', 'G4', 'C5', 'F4'];
+    const off = clave === 'sol' ? 0 : -14;
+    (m[2] === '#' ? sus : bem).slice(0, +m[1]).forEach((n) => { s += texto(x, yOf(deg(n) + off) + 5, m[2] === '#' ? '♯' : '♭', { size: 17, anchor: 'middle' }); x += 10; });
+    x += 8;
+  }
+  if (p.compasso) {
+    const [a, b] = p.compasso.split('/');
+    s += texto(x + 6, T + 2 * gap - 2, a, { size: 21, anchor: 'middle', peso: 700 }) + texto(x + 6, T + 4 * gap - 2, b, { size: 21, anchor: 'middle', peso: 700 });
+    x += 30;
+  }
+  const legs = (p.legendas || '').split(/\s+/).filter(Boolean);
+  const labels = [];
+  let maxY = T + 4 * gap, li = 0;
+  const PAUSA = { 1: '𝄻', 2: '𝄼', 4: '𝄽', 8: '𝄾', 16: '𝄿' };
+  for (const tk of toks) {
+    if (tk === '|') { s += `<line x1="${num(x)}" x2="${num(x)}" y1="${T}" y2="${T + 4 * gap}" stroke="${INK}"/>`; x += 18; continue; }
+    const m = /^(r|[A-G](?:#|b)?-?\d)\/(1|2|4|8|16)(\.)?$/.exec(tk);
+    if (!m) throw new Error(`"${tk}" não é uma figura: escreva a nota e o valor (C4/4, D4/8, E4/2.), a pausa (r/4) ou a barra (|)`);
+    const v = +m[2], ponto = !!m[3], cw = 22 + 50 * Math.sqrt(4 / v) * (ponto ? 1.2 : 1);
+    const cx = x + 12;
+    if (m[1] === 'r') {
+      if (v === 1) s += `<rect x="${num(cx - 7)}" y="${T + gap}" width="14" height="5" fill="${INK}"/>`;
+      else if (v === 2) s += `<rect x="${num(cx - 7)}" y="${T + 2 * gap - 5}" width="14" height="5" fill="${INK}"/>`;
+      else s += `<text x="${num(cx)}" y="${T + 3 * gap + 4}" font-size="${v === 4 ? 30 : 26}" text-anchor="middle" fill="${INK}" ${MUS}>${PAUSA[v]}</text>`;
+      if (ponto) s += `<circle cx="${num(cx + 12)}" cy="${T + 1.5 * gap}" r="2" fill="${INK}"/>`;
+    } else {
+      const nm = /^([A-G])(#|b)?(-?\d)$/.exec(m[1]), d = deg(m[1]), y = yOf(d);
+      for (let dd = base - 2; dd >= d; dd -= 2) s += `<line x1="${num(cx - 11)}" x2="${num(cx + 11)}" y1="${num(yOf(dd))}" y2="${num(yOf(dd))}" stroke="${INK}"/>`;
+      for (let dd = base + 10; dd <= d; dd += 2) s += `<line x1="${num(cx - 11)}" x2="${num(cx + 11)}" y1="${num(yOf(dd))}" y2="${num(yOf(dd))}" stroke="${INK}"/>`;
+      const cheia = v >= 4;
+      s += `<ellipse cx="${num(cx)}" cy="${num(y)}" rx="6.5" ry="4.6" transform="rotate(-20 ${num(cx)} ${num(y)})" fill="${cheia ? INK : 'none'}" stroke="${INK}" stroke-width="2"/>`;
+      if (nm[2]) s += texto(cx - 16, y + 5, nm[2] === '#' ? '♯' : '♭', { size: 16, anchor: 'middle' });
+      if (ponto) s += `<circle cx="${num(cx + 12)}" cy="${num(d % 2 === base % 2 ? y - gap / 2 : y)}" r="2" fill="${INK}"/>`;
+      if (v >= 2) {
+        // a haste: para cima até a linha do meio, para baixo dali em diante; a bandeirinha na ponta
+        const up = d < base + 4, sx = up ? cx + 6 : cx - 6, sy = up ? y - 34 : y + 34;
+        s += `<line x1="${num(sx)}" x2="${num(sx)}" y1="${num(y)}" y2="${num(sy)}" stroke="${INK}" stroke-width="1.6"/>`;
+        for (let f = 0; f < (v === 8 ? 1 : v === 16 ? 2 : 0); f++) {
+          const fy = up ? sy + f * 8 : sy - f * 8;
+          s += `<path d="M${num(sx)} ${num(fy)} q 10 ${up ? 8 : -8} 8 ${up ? 20 : -20}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+        }
+        maxY = Math.max(maxY, up ? y : sy);
+      }
+      maxY = Math.max(maxY, y);
+    }
+    labels.push([cx, legs[li++] || '']);
+    x += cw;
+  }
+  s = s.replace(/^/, '');
+  let linhas = '';
+  for (let i = 0; i < 5; i++) linhas += `<line x1="${L}" x2="${num(x)}" y1="${T + i * gap}" y2="${T + i * gap}" stroke="${INK}"/>`;
+  linhas += `<line x1="${num(x)}" x2="${num(x)}" y1="${T}" y2="${T + 4 * gap}" stroke="${INK}" stroke-width="2"/>`;
+  const ly = maxY + 26;
+  // (a legenda - fica em branco; o _ vira espaço)
+  for (const [lx, tx] of labels) if (tx && tx !== '-') s += texto(lx, ly, tx.replace(/_/g, ' '), { size: 12, cor: SOFT, anchor: 'middle' });
+  return svgDoc(Math.max(x + 20, Math.ceil(p.titulo ? 40 + p.titulo.length * 7.2 : 0)), ly + 12, linhas + s);
+}
+
 // as opções do comentário: tipo chave=valor chave="valor com espaço"
 function parseFig(s) {
   const m = /^\s*(\S+)\s*(.*)$/.exec(s);
@@ -409,8 +618,12 @@ function build({ only } = {}) {
           else if (p.tipo === 'onda') svg = figOnda(p);
           else if (p.tipo === 'envelope') svg = figEnvelope(p);
           else if (p.tipo === 'circulo') svg = figCirculo(p);
-          else if (p.tipo === 'pauta') svg = figPauta(p);
-          else throw new Error(`"${p.tipo}" não é uma figura (são: roll, grade, teclado, onda, envelope, circulo, pauta)`);
+          else if (p.tipo === 'pauta') svg = /\/(1|2|4|8|16)\b/.test(p.notas || '') || p.compasso || p.armadura ? figPautaFiguras(p) : figPauta(p);
+          else if (p.tipo === 'folha') {
+            if (!lastCode) throw new Error('a folha desenha o bloco ```ferret de cima, e não tem nenhum antes');
+            svg = figFolha(p, lastCode, where);
+          } else if (p.tipo === 'pagina') svg = figPagina(p);
+          else throw new Error(`"${p.tipo}" não é uma figura (são: roll, grade, teclado, onda, envelope, circulo, pauta, folha, pagina)`);
           const dest = path.join(path.dirname(file), img[1]);
           if (files.has(dest)) problems.push(`${where}: a imagem ${img[1]} já é feita por outra figura`);
           files.set(dest, svg);
@@ -436,7 +649,7 @@ function stale(built) {
   return out;
 }
 
-module.exports = { build, stale, encodeLink, decodeLink, LINK_RE, figs: { figTeclado, figRoll, figGrade, figOnda, figEnvelope, figCirculo, figPauta } };
+module.exports = { build, stale, encodeLink, decodeLink, LINK_RE, figs: { figTeclado, figRoll, figGrade, figOnda, figEnvelope, figCirculo, figPauta, figPautaFiguras, figFolha, figPagina } };
 
 if (require.main === module) {
   const check = process.argv.includes('--check');

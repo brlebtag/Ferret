@@ -22,6 +22,9 @@ O servidor tem ainda o **modo pasta** (`--dir`), para trabalhar junto com o Clau
 
 De cima para baixo, e da esquerda para a direita:
 
+<!-- figura: pagina -->
+![As cinco partes da página: a barra do alto, o código à esquerda, a coluna da direita, as abas do Estúdio e da Folha embaixo, e a barra de baixo](img/25-pagina.svg)
+
 - **A barra do alto:** o nome e a versão do Ferret; os **menus** (Arquivo, Editar, Tocar, Exibir, Ajuda); a **lista das músicas**, com quatro ícones ao lado; e, à direita, os botões das **três vistas** (Código, Dividido, Estúdio).
 - **O código,** à esquerda, com os números de linha.
 - **A coluna da direita:** o **▶ Tocar**, o **■ Parar** e a caixa **Repetir o loop**; o compasso que está tocando; uma linha que diz o que a página fez; **Baixar WAV** e **Baixar o loop**; a lista dos avisos; o quadro **Propriedades**; o **Mixer**; e **A conversa**.

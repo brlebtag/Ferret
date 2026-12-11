@@ -101,3 +101,16 @@ O usuário disse "pode fazer o plano" (11/12/2026). As etapas seguem a recomenda
 - **Os casos novos:** `test/casos/erros/a_embola.ferret`, `a_opcao_parecida.ferret` e `a_linha_curta.ferret` (o aviso da etapa 3, que ainda não tinha caso).
 - **O guia:** a referência (a lista dos avisos), os capítulos 10 e 22 (os avisos citados com o texto novo), e a skill.
 - Nenhum som muda.
+
+## 11. Etapa 5 (0.47.0): as imagens
+
+O `tools/figuras.js` ganhou dois tipos de figura e quatro mudanças nas que existiam. Cada uma foi conferida no navegador.
+
+- **A folha de conferência recortada** (`<!-- figura: folha partes="notas,espectro" numeros=sim -->`): a folha do bloco de cima, só com as partes pedidas (o cabeçalho, as seções, as notas, a bateria, as curvas, o espectrograma, o volume, a legenda, os avisos), em PNG dentro do SVG. Com `numeros=sim`, cada parte ganha um número na margem. A folha desenha o texto em dobro, então a figura vai pela metade (a média de cada 2×2): a letra fica legível, e o arquivo, uns quatro vezes menor (a folha inteira do capítulo 10 tem 196 KB). Com ela vieram três imagens: a folha do capítulo 10 com as oito partes numeradas, na ordem da lista do texto (os itens 3.1 e 3.2 do plano); o filtro que abre no capítulo 9, com a faixa do `cut=` e o espectrograma (os itens 3.2 e 3.8); e a legenda com os dois avisos do sino, no capítulo 22.
+- **O roll com a nota que se curva** (3.3): o caminho vira uma rampa no tempo do `bend=`, com a nota de saída clarinha embaixo. A imagem nova está no capítulo 17.
+- **A grade com o compasso da seção** (3.4): com `meter=` ou `beats=`, ela conta pelos grupos (no 7/8 em 2+2+3, `1 2 1 2 1 2 3`) e escurece o começo de cada grupo. A imagem do 7/8 do capítulo 13 mudou; as outras grades ficaram iguais, byte a byte.
+- **O volume com o tamanho da nota** (3.5): `dura=2` faz a nota acabar em 2 segundos, com um tracejado ali, e a saída aparece (o capítulo 9, onde o texto dizia que a saída "não aparece no desenho"). A bateria também vale (a figura das batidas, no capítulo 9). **O `sfx` ficou de fora:** ele não é um instrumento, e a figura toca uma nota de um `inst`.
+- **A nota entre as teclas** (3.6): no teclado, uma nota com centésimos (`F4+50`) vai num losango acima, entre as duas teclas. A imagem é a do rast em ré, no capítulo 13. O pelog e o slendro não ganharam imagem: quase todas as notas deles caem entre as teclas, e o desenho ficaria só de losangos.
+- **A pauta com as figuras** (3.7): com o valor em cada nota (`C4/4`, `D4/8`, `E4/2.`), a pausa (`r/4`), a barra (`|`), o compasso (`compasso=3/4`) e a armadura (`armadura=1#`), ela desenha a cabeça cheia ou vazia, a haste, a bandeirinha, o ponto e a pausa. Duas imagens novas no capítulo 11: as figuras, e o ponto e a pausa em sol maior.
+- **As partes da tela** (3.9): `<!-- figura: pagina -->` desenha as cinco partes da página, como o capítulo 25 descreve (a barra do alto, o código, a coluna da direita, as abas do Estúdio e da Folha, a barra de baixo).
+- O som não muda; mudaram só o guia (dez imagens novas, uma refeita) e o `tools/figuras.js`.

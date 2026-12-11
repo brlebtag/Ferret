@@ -308,6 +308,9 @@ arrange a
 [▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=XVBBasMwELzrFQO9JFA7cSInwSBDjzn1lvvaXlwTW2skpW0g_yl9Rz5WbKUUig7SzswyM3rCKyq2DRpB1V_YFyAEdvcvwsBWHLxUDAr3bxAG6sRhsa3K7fIZAh3Zy4AgAxa6zGc4jzDjXfpAWOTlrsyXyottEXgYxRwOOPPVvMB_dLY163S3i8_UBx5NtjqozvqA9tIFco7gA3OPhmu6mk2qI1tR9ymoyPvJySRa1W_iGh-boMBxj-NpP12nvRopBHYWfVef8WsDqYPR8xeYdZptFP48C6RIMZVFggzJPN6gyxzJfLbIHtg_4SS4Ya79kCZxXXmuQycWhIqcNxoxsZkTKzwqFXAiAdlKK2Ds6TqHVlMq2zJI_QA&nome=guia-17-nota-por-nota-9)
 
 
+<!-- figura: roll insts=guitarra titulo="A nota que se curva: o 3b>3 sobe meio tom, o 4>5 um tom, o 5>6>5 sobe e volta" largura=620 altura=12 -->
+![A guitarra no piano roll: cada nota que se curva desenha uma rampa, do 3b ao 3, do 4 ao 5, e do 5 ao 6 e de volta](img/17-bend.svg)
+
 - O `-` depois da curva segura a nota de chegada.
 - **`bend=`** diz em quantos segundos a nota chega na outra, de `0.01` a `4`: `bend=0.12` é o bend rápido da guitarra; `bend=0.5`, um deslize lento. Sem ele, a curva leva um quarto da nota (um quarto de cada trecho, no `5>6>5`).
 - A curva vai até duas oitavas longe da primeira nota.

@@ -122,6 +122,9 @@ arrange a
 
 [▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=fZFNTsMwEIX3PsUnsaWl6Q9EQVmwQr0A-6kxJWptR7aLWtTLINasOEIvhpqYSCCBZvE088bznp4vuKM1Qe9iPL37CsFKaOxKMHjS6cO24jzJa7E4nyTe4lnt7MpfImhp9v3qWtzr6Y14-uRJXo0lNMl6Fb1bk4xtfV1MJmzMob5XjYtp0MnYD1OT9TpsePHbejTvuU4U2DR60096dYhOgvmxe3bTMc-yMaGnSqWffXiMaCqWLB94YKlaSckEl-2SVSr2jH_Ur16R1au_Nr57RXZzvvlvDV6SsUJMpq2LqxKvU71QDIFVFMxYMMtYcuSaOQXzAY8suGHKTcYFR8r8pmTEiLGKRqfGO4SVhFjP6eOptWL4h4rgfaK4mnY2ZgrarRz6tDqfSkIQtzaI-gI&nome=guia-09-os-instrumentos-e-o-timbre-3)
 
+<!-- figura: envelope timbres="kick|snare|hat" titulos="o bumbo|a caixa|o chimbal" segundos=1 titulo="O volume de uma batida: o bumbo, a caixa e o chimbal somem em menos de meio segundo" -->
+![O volume do bumbo, da caixa e do chimbal, no primeiro segundo: o chimbal some primeiro, e os três antes de meio segundo](img/09-batidas.svg)
+
 A marimba toca a melodia; o tímpano toca a fundamental de cada acorde, como um baixo de pele. O bumbo, a caixa e o ganzá não têm nota: mude os acordes, e eles continuam iguais.
 
 ## A forma da onda e os harmônicos
@@ -259,7 +262,12 @@ arrange a b c
 - **Com sustentação**, a nota cai um pouco e fica, enquanto é segurada: é o envelope do sopro, do arco e do órgão.
 - **Com a entrada longa**, a nota cresce devagar: é o envelope do tapete e das cordas tocadas bem de leve.
 
-A saída (o release) não aparece no desenho, mas se ouve na pausa do fim do tema: a corda já sumiu, o sopro solta rápido, e o tapete leva um segundo e meio para ir embora, emendando no próximo.
+A saída (o release) aparece quando a nota acaba antes do fim do desenho. Aqui, cada nota soa 2 segundos, e o tracejado marca onde ela acaba:
+
+<!-- figura: envelope timbres="synth decay=0.6 sustain=0|synth attack=0.05 decay=0.5 sustain=0.6 release=0.2|synth attack=1.2 sustain=1 release=1.5" titulos="a corda: já sumiu antes do fim|o sopro: solta em 0,2 s|o tapete: leva 1,5 s para ir embora" dura=2 segundos=4 titulo="A saída: a nota acaba em 2 s, e cada envelope some do seu jeito" -->
+![Os três envelopes com a nota de 2 segundos: a corda já sumiu, o sopro cai de uma vez, o tapete desce devagar até perto dos 4 segundos](img/09-saida.svg)
+
+No tema, ela se ouve na pausa do fim: a corda já sumiu, o sopro solta rápido, e o tapete leva um segundo e meio para ir embora, emendando no próximo.
 
 ## O filtro: o que corta o agudo
 
@@ -280,6 +288,11 @@ arrange a
 [▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=NY7BasMwEETv-oqBXtNUqVNwDQr06FNvua_lTSxiaR3tOjR_X0LIaeAxvJk3_OKUZquC68qgoXIHQWbNAopSR8bIUK6VNhgFNNCJHikYaponKsYbcMZ1pYclSl5IVdSplDOM8yLh2-PC9_CTXSpqMFrYGHovNuEmKbKGBmRG8RL8toGuapRK2KHyzKQc_LbFTebw3j4VA6U_AQZSdXGSOioiOiQce_R9j2PfO-VoSQoIA1UNezyLITq8LnRPhknmERItNIirhc8vf2i99w6voQ5VxLD72DuqlcqZQe4f&nome=guia-09-os-instrumentos-e-o-timbre-7)
 
 As notas não mudam. O que muda é o **brilho**: no começo, o som fica escuro, como atrás de uma parede; no fim, aberto e cheio.
+
+<!-- figura: folha partes="curvas,espectro" largura=860 titulo="O filtro abrindo: a faixa do cut= sobe, e o espectrograma ganha o agudo" -->
+![A faixa do cut subindo de 250 a 8000 Hz, e embaixo o espectrograma: no começo só o grave tem cor, no fim a cor chega até o alto](img/09-filtro-abre.svg)
+
+Na folha de conferência, a faixa do `cut` sobe de 250 a 8000 ao longo dos quatro compassos, e o espectrograma (o som, do grave embaixo ao agudo em cima, o forte em amarelo) mostra o mesmo: no começo, só o grave tem cor; no fim, ela chega até o alto.
 
 Isso é o **filtro**. Ele deixa passar o grave e corta o agudo, a partir de uma altura, o **corte** (no Ferret, o `cut=`, em Hz). Abaixo do corte, os harmônicos passam; acima dele, vão ficando cada vez mais fracos.
 

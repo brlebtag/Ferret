@@ -123,12 +123,18 @@ Cada compasso tem o dobro de notas do anterior, e cada nota dura a metade. Essas
 
 Quando várias colcheias ou semicolcheias vêm em seguida, as bandeirinhas viram uma barra que liga as hastes (uma barra na colcheia, duas na semicolcheia). Fica mais fácil de contar os tempos com os olhos.
 
-As imagens da pauta deste capítulo desenham toda nota como uma bolinha vazia: elas mostram só a altura. Na partitura de verdade, cada nota tem o desenho da figura dela.
+<!-- figura: pauta notas="C5/1 | C5/2 C5/2 | C5/4 C5/4 C5/8 C5/8 C5/16 C5/16 C5/16 C5/16" clave=sol compasso=4/4 legendas="semibreve mínima - semínima - colcheia - - semicolcheia - -" titulo="As figuras na pauta: a bolinha vazia ou cheia, a haste e as bandeirinhas" -->
+![Três compassos de 4/4: uma semibreve; duas mínimas; duas semínimas, duas colcheias e quatro semicolcheias](img/11-figuras.svg)
+
+As outras imagens da pauta deste capítulo desenham toda nota como uma bolinha vazia: elas mostram só a altura.
 
 Mais três sinais completam a duração:
 
 - **A pausa** é o silêncio contado. Cada figura tem a sua pausa, do mesmo tamanho: a pausa de semínima dura um tempo, a de colcheia, meio tempo. No Ferret, é o `.`.
 - **O ponto**, depois de uma nota, aumenta metade dela: a semínima pontuada dura um tempo e meio. No Ferret, é o `1/4.` do passo, ou uma nota seguida de `-` na medida certa.
+<!-- figura: pauta notas="G4/4. A4/8 G4/4 | E4/2 r/4" clave=sol compasso=3/4 armadura=1# legendas="pontuada colcheia semínima mínima pausa" titulo="O ponto e a pausa, em sol maior (um sustenido, no fá) e em 3/4" -->
+![Dois compassos de 3/4 em sol maior: a semínima pontuada, a colcheia e a semínima; a mínima e a pausa](img/11-ponto-pausa.svg)
+
 - **A ligadura**, uma curva ligando duas notas iguais, soma as duas numa nota só. Ela serve, por exemplo, para uma nota que passa da barra de compasso. No Ferret, é o `-` que segura.
 
 Ouça uma frase com as três coisas:
