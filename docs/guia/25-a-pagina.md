@@ -33,6 +33,8 @@ De cima para baixo, e da esquerda para a direita:
 
 ## Os menus
 
+Cada item tem um desenho pequeno à esquerda, o mesmo dos menus do Weasel e do Wombat (o triângulo do Tocar, o quadrado do Parar, a seta que volta do loop). Na escolha marcada (a vista, o tema), o desenho fica laranja.
+
 | menu | o que tem |
 |---|---|
 | **Arquivo** | Novo; Abrir… (Ctrl+O); Salvar (baixa o .ferret) (Ctrl+S); Baixar todas (.zip); Renomear esta música…; Excluir esta música…; **Exemplos**, com os exemplos do Ferret; Baixar WAV; Baixar o loop; Baixar MIDI (só as notas); Baixar a partitura (MusicXML) |

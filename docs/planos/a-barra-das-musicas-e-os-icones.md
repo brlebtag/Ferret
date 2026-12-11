@@ -89,3 +89,11 @@ As decisões do §5, pelas recomendações: sem o botão **Baixar** na barra de 
 - **A vista Estúdio:** o nome da música aberta aparece na barra de baixo, antes do "guardado neste navegador" (nas outras vistas, ele fica escondido: a lista já está à vista).
 - **Conferido no navegador:** a vista Dividido nos dois temas, a Estúdio e o modo pasta.
 - **O guia:** o capítulo 25 (as partes da tela, a figura `25-pagina.svg`, a lista das músicas), o 12, a referência e a ajuda da página.
+
+### Etapa 2: os ícones nos menus (0.55.0)
+
+- **O menu:** o `js/menu.js` ganhou o campo `icon`, do jeito do `js/ui-menu.js` do Weasel: o desenho à esquerda do texto e, sem ícone, um espaço do mesmo tamanho. O CSS do menu é o do Weasel: o ✓ e o ● foram para a direita, e o ícone do item marcado fica na cor de destaque.
+- **Os ícones:** `js/icones.js`, com 19 copiados do Weasel (os mesmos nomes) e 9 novos: `baixar` (a seta para baixo, a do `download` do Wombat, em vez do `exportar`, que aponta para cima), `loop`, `midi`, `partitura`, `irPara`, `tocar`, `parar`, `doComeco` e `vistaEstudio`. Cada item dos menus tem o seu, como na tabela do §2; os arquivos da pasta levam o `pasta`.
+- **Os botões da barra das músicas** continuam com o SVG no `index.html`: são os mesmos desenhos do Weasel, então não precisaram mudar.
+- **Conferido no navegador:** o Arquivo, o Tocar e o Exibir (com o item marcado).
+- **O guia:** uma frase no capítulo 25.
