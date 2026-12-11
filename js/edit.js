@@ -110,9 +110,9 @@
   const cycleDrum = (t) => { const m = /^([xX])(.*)$/.exec(t || ''); return !m ? 'x' : m[1] === 'x' ? 'X' + m[2] : '.'; };
 
   // ---------- notas e graus ----------
-  // o passo vira nota MIDI (ou null): 5, 7#, 3', 7, e A4 (o 5? é o 5, que toca às vezes)
+  // o passo vira nota MIDI (ou null): 5, 7#, 3', 7, e A4 (o 5? é o 5, que toca às vezes; o 3b>3, o 3b)
   function tokenMidi(key, tok, oct) {
-    tok = String(tok).replace(/\?[\d.]*$/, '');
+    tok = String(tok).replace(/\?[\d.]*$/, '').split('>')[0];
     const m = /^(\d+)([#b]?)([',]*)$/.exec(tok);
     if (m) {
       if (Number(m[1]) < 1) return null;
@@ -120,6 +120,11 @@
       return T.degreeToMidi(key, Number(m[1]), m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0, shift, oct);
     }
     return T.parseNoteName(tok);
+  }
+  // a nota que se curva (3b>3): as notas do caminho, a primeira inclusive ([63, 64]); null se alguma não é nota
+  function tokenPath(key, tok, oct) {
+    const ms = String(tok).replace(/\?[\d.]*$/, '').split('>').map((p) => (p === '' ? null : tokenMidi(key, p, oct)));
+    return ms.some((m) => m === null) ? null : ms;
   }
   // a nota MIDI vira grau no tom, com a oitava da linha: 5, 7# (meio tom acima do 7), 3' (uma oitava acima), 7,
   function degreeToken(key, midi, oct) {
@@ -319,7 +324,7 @@ ${indent}${it.inst} : ${tone.join(' ')}` : ''}`; });
 
   F.edit = {
     parts, locked, replaceAt, steps, setSteps, addBar, spans, noteAt, placeNote, deleteNote, setLength, cycleDrum,
-    tokenMidi, degreeToken, nameToken, usesNames, chordEntries, setChord, commonChords, arrangeLine, genWords,
+    tokenMidi, tokenPath, degreeToken, nameToken, usesNames, chordEntries, setChord, commonChords, arrangeLine, genWords,
     setGenWords, appendBlock, freeName, fixGenerator, onlyHere, playsOf,
   };
 })(globalThis.Ferret = globalThis.Ferret || {});

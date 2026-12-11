@@ -650,8 +650,11 @@
     let toks = stepsOf(n);
     const names = E.usesNames(toks);
     const tokFor = (midi) => (names ? E.nameToken(key, midi) : E.degreeToken(key, midi, g.oct));
-    const notes = () => E.spans(toks).map((s) => Object.assign(s, { midi: E.tokenMidi(key, s.tok, g.oct) })).filter((s) => s.midi !== null);
-    const ms = notes().map((s) => s.midi);
+    // (a nota que se curva, 3b>3: path são as notas do caminho, a primeira inclusive)
+    const notes = () => E.spans(toks).map((s) => { const p = E.tokenPath(key, s.tok, g.oct); return Object.assign(s, { midi: E.tokenMidi(key, s.tok, g.oct), path: p && p.length > 1 ? p : null }); }).filter((s) => s.midi !== null);
+    // mudar de altura uma nota que se curva leva o caminho inteiro junto
+    const moved = (tok, m0, m1) => { const p = E.tokenPath(key, tok, g.oct); return p && p.length > 1 ? p.map((m) => tokFor(m + m1 - m0)).join('>') : tokFor(m1); };
+    const ms = notes().flatMap((s) => s.path || [s.midi]);
     const base = T.degreeToMidi(key, 1, 0, 0, g.oct);
     let lo = Math.min(base, ...ms) - 2, hi = Math.max(base + 7, ...ms) + 2;
     while (hi - lo < 17) { lo--; hi++; }
@@ -711,6 +714,13 @@
         gx.fillStyle = 'rgba(0,0,0,.35)';
         gx.fillRect(x + w - 3, y, 3, RH - 2); // a ponta que muda a duração
         if (edSel && edSel.line === n && edSel.i === s.i) { gx.strokeStyle = css('--text'); gx.lineWidth = 1.5; gx.strokeRect(x - 0.5, y - 0.5, w + 1, RH - 1); }
+        if (s.path) {
+          // a curva: do meio da nota de partida, na altura de cada momento (com o bend= de fora, num quarto da nota)
+          const curve = F.lang.bendCurve({ midi: s.path[0], path: s.path.slice(1) }, len);
+          gx.strokeStyle = css('--text'); gx.lineWidth = 2; gx.beginPath();
+          for (let p = 0; p <= w; p += 2) { const yy = TOP + (hi - (midi + curve(p / w * len))) * RH + RH / 2; if (p) gx.lineTo(x + p, yy); else gx.moveTo(x + p, yy); }
+          gx.stroke();
+        }
       }
     }
     draw();
@@ -720,7 +730,7 @@
     };
     const hit = (pt) => notes().find((s) => pt.i >= s.i && pt.i < s.i + s.len && s.midi === pt.midi) || null;
     grid.tabIndex = 0;
-    grid.title = lk ? LOCKED : 'Clique numa casa vazia para pôr uma nota; arraste a nota para cima ou para baixo para mudar; arraste a ponta direita para mudar a duração; botão direito ou Delete apaga';
+    grid.title = lk ? LOCKED : 'Clique numa casa vazia para pôr uma nota; arraste a nota para cima ou para baixo para mudar (a nota que se curva, 3b>3, leva a curva junto); arraste a ponta direita para mudar a duração; botão direito ou Delete apaga';
     grid.addEventListener('contextmenu', (ev) => {
       ev.preventDefault();
       if (lk) return;
@@ -758,7 +768,7 @@
       drag = null;
       if (d.mode === 'move' && d.midi !== d.s.midi) {
         const t = toks.slice();
-        t[d.s.i] = tokFor(d.midi);
+        t[d.s.i] = moved(d.s.tok, d.s.midi, d.midi);
         testNote(tr.inst, d.midi);
         setStepsAt(n, t);
       } else if (d.mode === 'len' && d.len !== d.s.len) setStepsAt(n, E.setLength(toks, d.s.i, d.len));
@@ -771,9 +781,9 @@
       if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); edSel = null; setStepsAt(n, E.deleteNote(toks, s.i)); }
       else if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
         ev.preventDefault();
-        const m = E.tokenMidi(key, s.tok, g.oct) + (ev.key === 'ArrowUp' ? 1 : -1) * (ev.shiftKey ? 12 : 1);
+        const m0 = E.tokenMidi(key, s.tok, g.oct), m = m0 + (ev.key === 'ArrowUp' ? 1 : -1) * (ev.shiftKey ? 12 : 1);
         const t = toks.slice();
-        t[s.i] = tokFor(m);
+        t[s.i] = moved(s.tok, m0, m);
         testNote(tr.inst, m);
         setStepsAt(n, t);
       }
@@ -1181,13 +1191,16 @@
     const val = (key) => (own(key) ? k.track.opts[key] : p.opts[key]);
     const at = (key) => (own(key) ? n : pn);
     const dis = (key) => ({ disabled: isLocked(at(key)) });
-    const mine = ['step', 'oct', 'vel', 'gate', 'follow'].filter(own);
+    const mine = ['step', 'oct', 'vel', 'gate', 'bend', 'follow'].filter(own);
     if (k.kind === 'track' && pn !== n) box.appendChild(el('p', 'pNote', `As opções abaixo são da linha ${pn} (pattern ${p.name}) e valem para todas as linhas dele${mine.length ? `, menos ${mine.join(', ').replace(/, ([^,]*)$/, ' e $1')}, que esta linha escreve` : ''}.`));
     box.appendChild(choice('passo', STEPS, val('step') || '1/16', (v) => setOpt(at('step'), 'step', v === '1/16' && !own('step') ? null : v), Object.assign({ tip: 'a duração de cada passo: 1/16 é uma semicolcheia' }, dis('step'))));
     box.appendChild(choice('os graus', [{ value: '', label: 'no tom' }, { value: 'chord', label: 'no acorde' }], val('follow') || '', (v) => setOpt(at('follow'), 'follow', v || null), Object.assign({ tip: 'no acorde (follow=chord): o 1 é a fundamental do acorde de cada compasso, o 3 e o 5 são os dele' }, dis('follow'))));
     box.appendChild(field('oitava', String(val('oct') !== undefined ? val('oct') : 4), (v) => setOpt(at('oct'), 'oct', Number(v), own('oct') ? undefined : 4), Object.assign({ check: (v) => /^-?\d$/.test(v), width: 3, tip: 'a oitava do 1: 4 é a do meio' }, dis('oct'))));
     box.appendChild(field('força', val('vel') || '0.8', (v) => setOpt(at('vel'), 'vel', v === '0.8' && !own('vel') ? null : v), Object.assign({ check: (v) => /^(0?\.\d+|1(\.0+)?)(\.\.(0?\.\d+|1(\.0+)?))?$/.test(v), tip: 'um número (0.6) ou uma faixa sorteada (0.4..0.7)' }, dis('vel'))));
     box.appendChild(slider('gate', [0.1, 1, 0.05, 1, ''], val('gate') !== undefined ? Number(val('gate')) : 1, (v) => setOpt(at('gate'), 'gate', num(v), own('gate') ? undefined : 1), Object.assign({ tip: 'quanto da duração escrita a nota soa' }, dis('gate'))));
+    // bend=: só quando alguma nota se curva (3b>3), ou quando ele já está escrito
+    const bendy = (k.kind === 'track' ? [k.track] : p.tracks).some((t) => t.steps.some((x) => x.w.includes('>')));
+    if (bendy || val('bend') !== undefined) box.appendChild(field('curva (s)', val('bend') !== undefined ? String(val('bend')) : '', (v) => setOpt(at('bend'), 'bend', v === '' ? null : v), Object.assign({ check: (v) => v === '' || (/^\d*\.?\d+$/.test(v) && Number(v) >= 0.01 && Number(v) <= 4), width: 5, tip: 'bend=: em quantos segundos a nota que se curva (3b>3) chega na outra, de 0.01 a 4; vazio, num quarto da nota' }, dis('bend'))));
     feelSliders(box, [at('swing'), at('loose')], val('swing') !== undefined ? Number(val('swing')) : score.song.swing, val('loose') !== undefined ? looseSecs(val('loose')) : score.song.loose, dis('swing').disabled, [own('swing') ? undefined : score.song.swing, own('loose') ? -1 : score.song.loose], 'o segundo passo de cada par chega atrasado (no passo deste pattern): 0.5 é reto');
     if (places.length > 1) box.appendChild(el('p', 'pNote', `Este pattern toca em ${places.length} lugares (seções ${[...new Set(places.map((x) => x.section))].join(', ')}): mudar aqui muda em todos.`));
     box.appendChild(el('p', 'pNote', 'As notas mudam no editor, embaixo das faixas do estúdio.'));

@@ -1,0 +1,8 @@
+# espera: a_bend_igual.ferret:5:7 aviso: 5>5: as duas notas de um > são a mesma, e ali a nota não se curva
+song key=C
+inst s lead
+pattern p step=1/4
+  s : 5>5 3 1 .
+section a bars=1
+  play p
+arrange a

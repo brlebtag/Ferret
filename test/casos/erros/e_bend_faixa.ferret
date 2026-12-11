@@ -1,0 +1,8 @@
+# espera: e_bend_faixa.ferret:4:20 erro: bend=5: são os segundos que a nota que se curva (3b>3) leva para chegar na outra, de 0.01 a 4. Ex.: bend=0.15
+song key=C
+inst s lead
+pattern p step=1/4 bend=5
+  s : 3b>3 5 . .
+section a bars=1
+  play p
+arrange a

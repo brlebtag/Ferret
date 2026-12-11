@@ -1,0 +1,48 @@
+# Blues: os doze compassos, o shuffle e a guitarra que curva a nota
+# A nota que se curva: 3b>3 sai da terça menor e chega na maior (o bend do blues); 4>5 sobe um tom; 5>6>5 sobe e
+# volta. O bend= diz em quantos segundos a nota chega na outra (sem ele, num quarto da nota).
+# Os doze compassos são três linhas de quatro: a do I, a do IV e a do V. O baixo anda (walk), o órgão bate o
+# acorde no contratempo, e a bateria faz o shuffle (as colcheias com swing).
+song tempo=88 key=A seed=12 room=1 swing=0.66 swing.step=1/8 target=-16
+
+inst guitarra pluck decay=2.4 bright=0.65 vol=0
+inst baixo    bass cut=500 vol=-8
+inst orgao    organ vol=-8
+inst bumbo    kick decay=0.3 vol=-6
+inst caixa    snare vol=-10
+inst chimbal  hat decay=0.05 vol=-15
+
+chords linha1 : I7 I7 I7 I7
+chords linha2 : IV7 IV7 I7 I7
+chords linha3 : V7 IV7 I7 V7
+
+pattern shuffle step=1/8
+  bumbo   : x . . . x . . .
+  caixa   : . . x . . . x .
+  chimbal : x x x x x x x x  vel=0.4..0.6
+
+pattern frase1 step=1/8 oct=4 bend=0.12
+  guitarra : . . 3b>3 - 1 - . . | 4>5 - - - 3 1 . . | . . 3b>3 - 1 - 7b, - | 1 - - - . . . .
+
+pattern frase2 step=1/8 oct=4 bend=0.12
+  guitarra : . . 6 - 4>5 - 3b - | 4 - - - . . . . | . . 3b>3 - 1 - 5 - | 5>6>5 - - - - - . .
+
+pattern frase3 step=1/8 oct=4 bend=0.12
+  guitarra : . . 5 - 7b>8 - - - | 6 - 4 - 3b>3 - 1 - | 1 - 3b>3 - 5 - 3 1 | 5, - - - . . . .
+
+section i bars=4 chords=linha1
+  baixo : walk 1/4 oct=2
+  orgao : chord . . x . . . x . oct=4 gate=0.5 vel=0.3..0.45
+  play shuffle frase1
+
+section iv bars=4 chords=linha2
+  baixo : walk 1/4 oct=2
+  orgao : chord . . x . . . x . oct=4 gate=0.5 vel=0.3..0.45
+  play shuffle frase2
+
+section v bars=4 chords=linha3
+  baixo : walk 1/4 oct=2
+  orgao : chord . . x . . . x . oct=4 gate=0.5 vel=0.3..0.45
+  play shuffle frase3
+
+arrange i iv v loop=i

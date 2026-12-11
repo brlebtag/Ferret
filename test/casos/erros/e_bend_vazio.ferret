@@ -1,0 +1,8 @@
+# espera: e_bend_vazio.ferret:5:7 erro: 3b>: dos dois lados do > vem uma nota, e a nota sai da primeira e chega na outra. Ex.: 3b>3 (a terça menor sobe até a maior), 5>6>5 (sobe e volta)
+song key=C
+inst s lead
+pattern p step=1/4
+  s : 3b> 5 . .
+section a bars=1
+  play p
+arrange a

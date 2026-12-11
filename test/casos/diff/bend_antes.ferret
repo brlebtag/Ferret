@@ -1,0 +1,31 @@
+# a nota que se curva: 3b>3 (sobe), 5>6>5 (sobe e volta), Eb4>E4 (com nome), o bend= da linha e o do pattern,
+# o follow=chord, o tom de outra seção, o up=, o x? e o pizz; o glide= da voz sai da última nota da curva
+song tempo=100 key=C seed=5
+inst guitarra pluck
+inst voz lead glide=0.05
+inst teclas keys
+inst grave bass
+inst nuvem pad vol=-6
+inst violino violin
+inst flauta flute
+inst cordas violins
+chords base : I IV
+pattern blues step=1/8 oct=4
+  guitarra : 3 - 5 . 7b>8 - - . | 5>6>5 - - - - - . .
+  voz : 1 . Eb4>E4 - . . 5>4 . | 3 - - - 5>3? - 1 -  bend=0.08
+  grave : 1 - . . 1 . . . | 4,>5, - - - . . . .  oct=2
+pattern longo step=1/4 oct=4 bend=0.3
+  teclas : 3b>3 - 5 . | 1 - - .
+  nuvem : 1>2 - - - | 3>2>3 - - -  oct=3
+  violino : 5>6>5 - - - | 3 - - -  oct=5
+  flauta : 1 - 2>3 - | 5 - - -  oct=5
+pattern acorde step=1/4 oct=4 follow=chord
+  cordas : 3>5 - 1 - | 5>3 - - -
+section a bars=2 chords=base
+  play blues
+  play acorde
+section b bars=2 key=Am chords=base
+  play longo up=1
+  cordas : art=pizz
+  play acorde
+arrange a b

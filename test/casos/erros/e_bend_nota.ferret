@@ -1,0 +1,8 @@
+# espera: e_bend_nota.ferret:5:7 erro: "h" (em 3b>h) não é uma nota: dos dois lados do > vem um grau (3b>3) ou um nome (Eb4>E4)
+song key=C
+inst s lead
+pattern p step=1/4
+  s : 3b>h 5 . .
+section a bars=1
+  play p
+arrange a

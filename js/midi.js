@@ -177,7 +177,7 @@
       // começam juntas viram uma (a mais forte, a mais longa). A nota ligada (legato) encosta 20 ms na seguinte
       const all = mine.map((e) => {
         const a = tick(e.t);
-        return { a, b: Math.max(a + 1, tick(e.t + e.dur + (e.tie ? 0.02 / secPerWn : 0))), n: drum ? drumNote(inst, e) : Math.max(0, Math.min(127, Math.round(e.midi))), v: Math.max(1, Math.min(127, Math.round(velOf(e) * 127))), art: e.art };
+        return { a, b: Math.max(a + 1, tick(e.t + e.dur + (e.tie ? 0.02 / secPerWn : 0))), n: drum ? drumNote(inst, e) : Math.max(0, Math.min(127, Math.round(e.midi))), v: Math.max(1, Math.min(127, Math.round(velOf(e) * 127))), art: e.art, e };
       }).sort((x, y) => x.a - y.a || x.n - y.n || y.v - x.v || y.b - x.b);
       const notes = [], open = new Map();
       for (const x of all) {
@@ -188,6 +188,25 @@
         notes.push(x);
       }
       for (const x of notes) evs.push([x.a, 10, [0x90 | ch, x.n, x.v]], [x.b, 5, [0x80 | ch, x.n, 0]]);
+      // a nota que se curva (3b>3): o pitch bend do canal, a cada 10 ms, que volta ao meio quando ela solta. Uma
+      // curva de mais de 2 semitons abre o alcance do bend no começo (o RPN 0, até 24 semitons)
+      const bent = drum ? [] : notes.filter((x) => x.e.path);
+      if (bent.length) {
+        const R = Math.max(2, Math.ceil(Math.max(...bent.flatMap((x) => x.e.path.map((m) => Math.abs(m - x.e.midi)))) - 1e-9));
+        if (R > 2) for (const [c, v] of [[101, 0], [100, 0], [6, R], [38, 0], [101, 127], [100, 127]]) evs.push([0, 3, [0xb0 | ch, c, v]]);
+        for (const x of bent) {
+          const e = x.e, dSec = e.dur * secPerWn, curve = F.lang.bendCurve(e, dSec), K = Math.max(8, Math.ceil(dSec / 0.01));
+          let prev = 8192;
+          for (let k = 0; k <= K; k++) {
+            const s = dSec * k / K, tk = tick(e.t + s / secPerWn);
+            if (tk >= x.b) break;
+            const v = Math.max(0, Math.min(16383, Math.round(8192 + curve(s) / R * 8192)));
+            if (v !== prev) evs.push([tk, 11, [0xe0 | ch, v & 127, v >> 7]]);
+            prev = v;
+          }
+          if (prev !== 8192) evs.push([x.b, 5, [0xe0 | ch, 0, 64]]);
+        }
+      }
       // o pizz e o tremolo: o instrumento troca na nota, e volta na primeira nota sem eles
       if (program !== null) {
         let cur = program;
@@ -211,7 +230,7 @@
       tracks.push(track(evs));
       // o instrumento de verdade: o do midi=, ou o do timbre da orquestra (violins)
       const real = o.midi !== undefined ? o.midi : F.lang.STAGE[score.insts[name].type] ? score.insts[name].type : undefined;
-      info.push(Object.assign({ name, notes: notes.length, channel: ch + 1 }, drum ? { drum: true } : { program }, real !== undefined ? { midi: real } : {}, dynOn ? { dyn: true } : {}));
+      info.push(Object.assign({ name, notes: notes.length, channel: ch + 1 }, drum ? { drum: true } : { program }, real !== undefined ? { midi: real } : {}, dynOn ? { dyn: true } : {}, bent.length ? { bends: bent.length } : {}));
     }
     const headChunk = [...text('MThd'), ...u32(6), 0, 1, (tracks.length >> 8) & 255, tracks.length & 255, (PPQ >> 8) & 255, PPQ & 255];
     const all = headChunk.concat(...tracks);

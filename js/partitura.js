@@ -217,9 +217,19 @@
       // as notas na grade (na bateria numa pauta, cada peça com a nota dela)
       const members = kit ? kit.members : [name];
       const noteOf = (e) => (kit ? F.midi.drumNote(insts[e.inst]) : drum ? dn : Math.round(e.midi));
-      let notes = score.events.filter((e) => members.includes(e.inst) && (drum || e.midi !== null)).map((e) => {
-        const on = wOn(e) * D;
-        return { on, endRaw: on + wLen(e) * D, midi: noteOf(e), e };
+      // a nota que se curva (3b>3) vira uma nota por ponto do caminho, ligadas pelo glissando, que o MuseScore toca
+      // no fim da nota de onde ele sai: cada nota vai até onde a curva chega na seguinte (o bend= ou um quarto da
+      // nota, na grade de semicolcheia ou de fusa)
+      let bends = 0;
+      let notes = score.events.filter((e) => members.includes(e.inst) && (drum || e.midi !== null)).flatMap((e) => {
+        const on = wOn(e) * D, len = wLen(e) * D;
+        if (drum || !e.path) return [{ on, endRaw: on + len, midi: noteOf(e), e }];
+        bends++;
+        const pts = [e.midi].concat(e.path).map(Math.round), legs = pts.length - 1, seg = len / legs, g = seg >= 24 ? 12 : 6;
+        const raw = e.bend !== undefined ? e.bend * song.tempo / 240 * len / e.dur : len / 4;
+        let b = Math.max(g, Math.round(raw / g) * g);
+        if (b > seg - g) b = seg >= 2 * g ? seg - g : seg / 2;
+        return pts.map((m, i) => ({ on: i ? on + (i - 1) * seg + b : on, endRaw: i < legs ? on + i * seg + b : on + len, midi: m, e, gs: i < legs, ge: i > 0 }));
       });
       // a grade: a maior figura que acerta o começo de todas as notas
       const G = [48, 24, 16, 12, 8, 6, 4, 3, 2].find((g) => notes.every((n) => Math.abs(n.on / g - Math.round(n.on / g)) < 1e-6)) || 3;
@@ -442,6 +452,9 @@
                 if (ev.art === 'tremolo') nt += '<ornaments><tremolo type="single">3</tremolo></ornaments>';
               }
               if (strum && startOfChord) nt += '<arpeggiate/>';
+              // o glissando da nota que se curva: chega no começo desta, sai do fim dela
+              if (n.ge && startOfChord) nt += '<slide type="stop" number="1"/>';
+              if (n.gs && endOfChord) nt += '<slide type="start" number="1" line-type="solid"/>';
               let head, nh = '';
               if (kit) {
                 const [st, oc, h] = kitPos(n.midi);
@@ -473,7 +486,7 @@
       const pieces = [];
       if (kit) for (const m of members) { const d = F.midi.drumNote(insts[m]); if (!pieces.some((p) => p.dn === d)) pieces.push({ dn: d, name: m, vol: insts[m].opts.vol ?? 0, pan: insts[m].opts.pan ?? 0 }); }
       list.push({ id, name, real, spec, drum, dn, program, instName, pieces: kit ? pieces : null, abbr: spec ? spec[1] : name.slice(0, 4) + '.', vol: inst.opts.vol ?? 0, pan: inst.opts.pan ?? 0,
-        info: Object.assign({ name, instrument: instName, clef, notes: noteCount }, tr ? { transpose: tr } : {}, drum ? { drum: true } : {}, kit ? { kit: members } : {}, dynOn ? { dyn: true } : {}) });
+        info: Object.assign({ name, instrument: instName, clef, notes: noteCount }, tr ? { transpose: tr } : {}, drum ? { drum: true } : {}, kit ? { kit: members } : {}, dynOn ? { dyn: true } : {}, bends ? { bends } : {}) });
     }
 
     // a lista das partes, com as chaves das famílias da orquestra

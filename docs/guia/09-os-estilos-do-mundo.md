@@ -355,3 +355,56 @@ arrange intro danca fim
 Na folha, a faixa das seções mostra `danca 7/8 (2+2+3)`, `intro rubato` e `fim fermata`, e os compassos da dança ficam mais curtos. Na partitura, o 7/8 vai escrito com os grupos em cima, o rubato com a palavra e a fermata no fim, e o MuseScore toca no mesmo relógio do Ferret. O `exemplos/balcas.ferret` é a música inteira, com a darbuka e o pandeiro.
 
 Os compassos ímpares têm um cuidado: o pattern de 4/4 (dezesseis semicolcheias) não cabe no 7/8, e o Ferret avisa ("7 por compasso no 7/8"). Escreva um pattern para cada compasso, ou use o `euclid`, que fecha o compasso sozinho (`euclid 3 7`).
+
+## O blues: a nota que se curva
+
+No blues, a guitarra não toca a terça menor nem a maior: ela sai de uma e estica a corda até a outra. É o bend. No Ferret, a nota que se curva é escrita com `>` dentro do passo: `3b>3` sai do `3b` e chega no `3` durante a própria nota.
+
+```ferret
+# Os doze compassos: a linha do I, a do IV e a do V, com o shuffle e a guitarra que curva a nota
+song tempo=88 key=A seed=12 swing=0.66 swing.step=1/8
+inst guitarra pluck decay=2.4 bright=0.65
+inst baixo    bass cut=500 vol=-8
+inst bumbo    kick decay=0.3 vol=-6
+inst caixa    snare vol=-10
+
+chords linha1 : I7 I7 I7 I7
+chords linha2 : IV7 IV7 I7 I7
+chords linha3 : V7 IV7 I7 V7
+
+pattern shuffle step=1/8
+  bumbo : x . . . x . . .
+  caixa : . . x . . . x .
+
+pattern frase1 step=1/8 oct=4 bend=0.12
+  guitarra : . . 3b>3 - 1 - . . | 4>5 - - - 3 1 . . | . . 3b>3 - 1 - 7b, - | 1 - - - . . . .
+
+pattern frase2 step=1/8 oct=4 bend=0.12
+  guitarra : . . 6 - 4>5 - 3b - | 4 - - - . . . . | . . 3b>3 - 1 - 5 - | 5>6>5 - - - - - . .
+
+pattern frase3 step=1/8 oct=4 bend=0.12
+  guitarra : . . 5 - 7b>8 - - - | 6 - 4 - 3b>3 - 1 - | 1 - 3b>3 - 5 - 3 1 | 5, - - - . . . .
+
+section i bars=4 chords=linha1
+  baixo : walk 1/4 oct=2
+  play shuffle frase1
+
+section iv bars=4 chords=linha2
+  baixo : walk 1/4 oct=2
+  play shuffle frase2
+
+section v bars=4 chords=linha3
+  baixo : walk 1/4 oct=2
+  play shuffle frase3
+
+arrange i iv v loop=i
+```
+
+- **`3b>3`** é o bend de meio tom, da terça menor até a maior: a nota azul do blues. **`4>5`** sobe um tom, como a guitarra que estica a corda do 4 até o 5. **`5>6>5`** sobe e volta: a nota se divide ao meio, sobe na primeira metade e desce na segunda.
+- **`bend=0.12`** diz em quantos segundos a nota chega na outra: 0,12 s é o bend rápido da guitarra. Sem ele, a nota leva um quarto da duração dela para chegar, um deslize mais lento. O `-` depois da nota segura a nota de chegada.
+- **O aviso da nota fora do tom** olha onde a curva chega: o `3b` é de fora do tom de lá maior, mas o `3b>3` chega no `3`, e o Ferret não reclama.
+- **Os doze compassos** são três linhas de quatro, cada uma com o seu `chords=`: o I, o IV e o V, com a sétima (`I7`), que dá o som do blues. O `walk` faz o baixo andar pelas notas de cada acorde.
+
+A curva vale no `pluck`, no `synth` e nos nomes prontos dele (o `lead` de um solo, o `sub` do 808 que desce), no `fm`, no `pad`, no `bass`, nas cordas e nos sopros da orquestra. O mesmo `>` serve para a música árabe e a indiana, em que a voz e o violino deslizam de uma nota para a outra (`5>4` com `bend=0.4`, devagar). Na folha, a nota é desenhada subindo; no MIDI, vai no pitch bend; na partitura, vira o glissando, que o MuseScore toca. O `exemplos/blues.ferret` é a música inteira, com o órgão e o chimbal.
+
+O `glide=` do `synth` é outra coisa: ele escorrega da nota de antes até a nova (o slide). O `>` curva a própria nota. Os dois andam juntos: a nota que vem depois de uma curva escorrega de onde a curva chegou.

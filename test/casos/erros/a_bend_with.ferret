@@ -1,0 +1,9 @@
+# espera: a_bend_with.ferret:8:10 aviso: h é harp, que não curva a nota: as notas que se curvam no pattern p (3b>3) tocam só a primeira
+song key=C
+inst s lead
+inst h harp
+pattern p step=1/4
+  s : 3b>3 5 1 .
+section a bars=1
+  play p with=h
+arrange a

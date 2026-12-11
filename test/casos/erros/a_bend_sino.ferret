@@ -1,0 +1,8 @@
+# espera: a_bend_sino.ferret:5:7 aviso: s é bell, que não curva a nota: o 3b>3 toca só a primeira. A nota se curva no synth (e nos nomes prontos dele), no fm, no pluck, no pad, no bass, nas cordas e nos sopros
+song key=C
+inst s bell
+pattern p step=1/4 oct=5
+  s : 3b>3 5 1 .
+section a bars=1
+  play p
+arrange a

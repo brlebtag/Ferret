@@ -62,8 +62,9 @@ function notesText(score) {
   const lines = score.events.map((e) => {
     const bar = Math.floor(e.t / score.barWn + 1e-9);
     const pos = e.t - bar * score.barWn;
-    const note = e.midi === null ? 'x' : F.theory.noteName(k, e.midi);
-    return `c${bar + 1} +${pos.toFixed(3)}  ${e.inst.padEnd(10)} ${note.padEnd(4)} dur ${e.dur.toFixed(3)}  vel ${e.vel.toFixed(2)}  (linha ${e.line})`;
+    // (a nota que se curva: Eb4>E4, e o bend= escrito)
+    const note = e.midi === null ? 'x' : F.theory.noteName(k, e.midi) + (e.path ? e.path.map((m) => '>' + F.theory.noteName(k, m)).join('') : '');
+    return `c${bar + 1} +${pos.toFixed(3)}  ${e.inst.padEnd(10)} ${note.padEnd(4)} dur ${e.dur.toFixed(3)}  vel ${e.vel.toFixed(2)}${e.bend !== undefined ? `  bend ${e.bend}` : ''}  (linha ${e.line})`;
   });
   return [head].concat(lines, stingers).join('\n') + '\n';
 }

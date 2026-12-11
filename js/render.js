@@ -22,7 +22,7 @@
     const inst = score.insts[name];
     // (nas cordas da orquestra, a força é da voz: ela muda as notas)
     const opts = Object.keys(inst.opts).filter((k) => !MIX_OPTS.has(k) || (k === 'dyn' && F.lang.VOICE_DYN.has(inst.type))).sort().map((k) => [k, inst.opts[k]]);
-    return JSON.stringify([name, inst.type, opts, score.song.tempo, score.song.seed, from, N, evs.map((e) => (e.o || e.prev !== undefined || e.art ? [e.t, e.dur, e.midi, e.vel, e.o || 0, e.ramp || 0, e.prev ?? null, e.art || 0, e.tie ? 1 : 0, e.slur ? 1 : 0].concat(e.lfo ? [e.lfo] : []) : [e.t, e.dur, e.midi, e.vel]))]);
+    return JSON.stringify([name, inst.type, opts, score.song.tempo, score.song.seed, from, N, evs.map((e) => (e.o || e.prev !== undefined || e.art || e.path ? [e.t, e.dur, e.midi, e.vel, e.o || 0, e.ramp || 0, e.prev ?? null, e.art || 0, e.tie ? 1 : 0, e.slur ? 1 : 0].concat(e.lfo ? [e.lfo] : [], e.path ? [e.path, e.bend ?? null] : []) : [e.t, e.dur, e.midi, e.vel]))]);
   }
 
   // O valor de uma opção da mistura (vol, pan, reverb) no tempo t (em semibreves): a da seção em que t está (de a

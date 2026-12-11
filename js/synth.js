@@ -71,9 +71,11 @@
   function pluck(o, ev, sr, rng, L, R, at, gain = GAIN.pluck) {
     const f = mtof(ev.midi);
     const period = sr / f;
-    const N = Math.floor(period - 0.6);
-    const frac = period - 0.5 - N;
-    const C = (1 - frac) / (1 + frac); // passa-tudo para afinar o pedaço de amostra
+    let N = Math.floor(period - 0.6);
+    let frac = period - 0.5 - N;
+    let C = (1 - frac) / (1 + frac); // passa-tudo para afinar o pedaço de amostra
+    // a nota que se curva (3b>3): a corda esticada, o caminho dentro da corda fica mais curto
+    const bend = ev.path ? F.lang.bendCurve(ev, ev.durSec) : null;
     const t60 = (o.decay ?? 2.0) * Math.pow(220 / f, 0.35);
     const rho = Math.pow(10, -3 / (t60 * f));
     const bright = o.bright ?? 0.5;
@@ -96,10 +98,14 @@
     for (let i = 0; i < len; i++) { exc[i] -= mean; peak = Math.max(peak, Math.abs(exc[i])); }
     const amp = gain * Math.pow(ev.vel, 1.3) / (peak || 1);
     const total = Math.min(Math.ceil((t60 + 0.05) * sr), 10 * sr);
-    const M = N + 2, line = new Float64Array(M);
+    const M = (bend ? Math.floor(sr / mtof(Math.min(ev.midi, ...ev.path)) - 0.6) : N) + 2, line = new Float64Array(M);
     let w = 0, apX = 0, apY = 0, dc = 0, dcY = 0;
     const fade = Math.floor(0.02 * sr);
     for (let n = 0; n < total; n++) {
+      if (bend && (n & 15) === 0) {
+        const p = sr / (f * Math.pow(2, bend(n / sr) / 12));
+        N = Math.min(M - 2, Math.floor(p - 0.6)); frac = p - 0.5 - N; C = (1 - frac) / (1 + frac);
+      }
       const x1 = line[(w - N + M) % M], x2 = line[(w - N - 1 + M) % M];
       const avg = 0.5 * (x1 + x2);
       const ap = C * avg + apX - C * apY; apX = avg; apY = ap;
@@ -149,7 +155,7 @@
 
   // ---------- pad: várias serras desafinadas, abertas no estéreo, num filtro que respira ----------
   function pad(o, ev, sr, rng, L, R, at) {
-    const f = mtof(ev.midi);
+    const f = mtof(ev.midi), bend = ev.path ? F.lang.bendCurve(ev, ev.durSec) : null;
     const V = Math.max(1, Math.round(o.voices ?? 5)), det = o.detune ?? 12, width = o.width ?? 0.8;
     const attack = o.attack ?? 0.6, release = o.release ?? 1.2, cutF = param(o, ev, 'cut', 1800), resF = param(o, ev, 'res', 0.1);
     const noteN = Math.floor(ev.durSec * sr), relN = Math.ceil(release * sr), total = noteN + relN;
@@ -159,6 +165,7 @@
       const cents = spread * det + (rng() - 0.5) * det * 0.15;
       const pan = spread * width;
       voices.push({ dt: f * Math.pow(2, cents / 1200) / sr, ph: rng(), gl: Math.cos((pan + 1) * Math.PI / 4), gr: Math.sin((pan + 1) * Math.PI / 4) });
+      voices[v].dt0 = voices[v].dt;
     }
     const norm = GAIN.pad * Math.pow(ev.vel, 1.1) / Math.sqrt(V);
     const fl = new SVF(sr), fr = new SVF(sr);
@@ -169,6 +176,7 @@
       if ((n & 31) === 0) {
         const c = cutF(n / sr) * (1 + 0.18 * Math.sin(lfoPh + TAU * lfoHz * n / sr)), res = resF(n / sr);
         fl.set(c, res); fr.set(c, res);
+        if (bend) { const k = Math.pow(2, bend(n / sr) / 12); for (const vo of voices) vo.dt = vo.dt0 * k; }
       }
       let l = 0, r = 0;
       for (const vo of voices) {
@@ -191,12 +199,13 @@
     const cutF = param(o, ev, 'cut', 420), resF = param(o, ev, 'res', 0.2), envAmt = o.env ?? 2.5, sub = o.sub ?? 0.5, drive = o.drive ?? 1.6;
     const attack = o.attack ?? 0.004, release = o.release ?? 0.12;
     const noteN = Math.floor(ev.durSec * sr), relN = Math.ceil(release * sr), total = noteN + relN;
-    const dt = f / sr, flt = new SVF(sr), relK = Math.pow(10, -3 / (release * sr));
-    let ph = rng(), sph = 0, env = 0;
+    const flt = new SVF(sr), relK = Math.pow(10, -3 / (release * sr)), bend = ev.path ? F.lang.bendCurve(ev, ev.durSec) : null;
+    let dt = f / sr, ph = rng(), sph = 0, env = 0;
     const amp = GAIN.bass * Math.pow(ev.vel, 1.1), td = Math.tanh(drive);
     for (let n = 0; n < total; n++) {
       const t = n / sr;
       if ((n & 15) === 0) flt.set(cutF(t) * (1 + envAmt * Math.exp(-t / 0.09)), resF(t));
+      if (bend && (n & 15) === 0) dt = f * Math.pow(2, bend(t) / 12) / sr;
       const saw = 2 * ph - 1 - blep(ph, dt);
       ph += dt; if (ph >= 1) ph -= 1;
       sph += dt * 0.5; if (sph >= 1) sph -= 1;
@@ -304,14 +313,16 @@
     return { at, total: noteN + relN, decay, sustain };
   }
 
-  // a altura de cada momento: escorrega da nota de antes (glide=, em segundos) e balança (vibrato=, em semitons,
-  // 5,5 vezes por segundo, entrando aos poucos depois de 0,15 s)
+  // a altura de cada momento: escorrega da nota de antes (glide=, em segundos), se curva (3b>3) e balança (vibrato=,
+  // em semitons, 5,5 vezes por segundo, entrando aos poucos depois de 0,15 s)
   function pitchOf(o, ev, def) {
     const f = mtof(ev.midi), glide = Math.max(0, o.glide ?? def.glide ?? 0), vib = o.vibrato ?? def.vibrato ?? 0;
     const f0 = glide > 0 && ev.prev !== undefined && ev.prev !== null ? mtof(ev.prev) : f;
+    const bend = ev.path ? F.lang.bendCurve(ev, ev.durSec) : null;
     return (t) => {
       let x = f;
       if (f0 !== f && t < glide) x = f * Math.pow(f0 / f, 1 - t / glide);
+      if (bend) x *= Math.pow(2, bend(t) / 12);
       if (vib) x *= Math.pow(2, vib / 12 * Math.sin(TAU * 5.5 * t) * Math.max(0, Math.min(1, (t - 0.15) / 0.3)));
       return x;
     };
@@ -544,6 +555,7 @@
       const dynF = param(o, ev, 'dyn', F.lang.DYN_MF);
       if (art === 'pizz') { pizz(type, o, ev, sr, rng, L, R, at, spec, P, dynF); return; }
       const f = mtof(ev.midi), mute = art === 'mute', trem = art === 'tremolo', marc = art === 'marcato';
+      const bend = ev.path ? F.lang.bendCurve(ev, ev.durSec) : null;
       // o legato: a nota que vem ligada da de antes não tem arco novo (entra rápido, com o vibrato já andando), e a
       // que liga na seguinte sai rápido; o staccato é o arco curto; o marcato, o arco que morde no começo
       const slur = !!ev.slur, tie = !!ev.tie;
@@ -570,11 +582,11 @@
           const c = Math.max(3 * f, 900 * Math.pow(2, d * 3.2) * bright);
           lpL.set(c, 0.05); lpR.set(c, 0.05); nz.set(Math.min(9000, 2 * c), 0.1);
           // a altura de cada músico: o vibrato entra devagar (na nota ligada, já está lá) e um fio que anda sozinho
-          const vin = slur ? 1 : Math.max(0, Math.min(1, (t - 0.18) / 0.35));
+          const vin = slur ? 1 : Math.max(0, Math.min(1, (t - 0.18) / 0.35)), bs = bend ? bend(t) : 0;
           for (const x of pl) {
             if ((n & 255) === 0) x.jt = (rng() * 2 - 1) * 4;
             x.j += (x.jt - x.j) * 0.031;
-            x.dt = Math.min(0.45, f * x.k * Math.pow(2, (x.vib * vin * Math.sin(x.vph + TAU * x.rate * t) + x.j / 100) / 12) / sr);
+            x.dt = Math.min(0.45, f * x.k * Math.pow(2, (x.vib * vin * Math.sin(x.vph + TAU * x.rate * t) + x.j / 100 + bs) / 12) / sr);
           }
         }
         nz.run(rng() * 2 - 1);
@@ -617,7 +629,7 @@
       for (let k = 0; k < Pz; k++) {
         one.fill(0);
         const late = Pz > 1 ? Math.floor(rng() * 0.012 * sr) : 0, cents = Pz > 1 ? (rng() * 2 - 1) * 6 : 0;
-        pluck({ decay, bright: 0.3 }, { midi: ev.midi + cents / 100, vel: ev.vel, durSec: ev.durSec }, sr, rng, one, one, late);
+        pluck({ decay, bright: 0.3 }, Object.assign({ midi: ev.midi + cents / 100, vel: ev.vel, durSec: ev.durSec }, ev.path ? { path: ev.path.map((m) => m + cents / 100), bend: ev.bend } : {}), sr, rng, one, one, late);
         const pan = Pz > 1 ? (k / (Pz - 1)) * 0.7 - 0.35 : 0, gl = Math.cos((pan + 1) * Math.PI / 4) * Math.SQRT2, gr = Math.sin((pan + 1) * Math.PI / 4) * Math.SQRT2;
         for (let i = 0; i < n; i++) { bL[i] += one[i] * gl; bR[i] += one[i] * gr; }
       }
@@ -654,7 +666,8 @@
 
   // a altura de um músico: o vibrato (entra devagar; na nota ligada, já está lá) e um fio que anda sozinho. A conta
   // anda de 8 em 8 amostras (o vibrato é lento), e a nota de um metal ainda sobe de leve até o lugar (slide)
-  function wobble(rng, f, vib, rate, cents, slur, slide = 0) {
+  // (bend: a nota que se curva, 3b>3)
+  function wobble(rng, f, vib, rate, cents, slur, slide = 0, bend = null) {
     let j = 0, jt = 0, last = f;
     const ph = rng() * TAU;
     return (t, n) => {
@@ -662,7 +675,7 @@
       if ((n & 255) === 0) jt = (rng() * 2 - 1) * cents;
       j += (jt - j) * 0.016;
       const k = vib * Math.sin(ph + TAU * rate * t) * (slur ? 1 : Math.max(0, Math.min(1, (t - 0.18) / 0.35)));
-      return (last = f * Math.pow(2, (k + j / 100 - (slide && t < 0.3 ? slide * Math.exp(-t / 0.03) : 0)) / 12));
+      return (last = f * Math.pow(2, (k + j / 100 - (slide && t < 0.3 ? slide * Math.exp(-t / 0.03) : 0) + (bend ? bend(t) : 0)) / 12));
     };
   }
   // um metal: a nota de um músico, em mono, em out a partir de off (c: a conta da nota)
@@ -671,7 +684,7 @@
     if (hp) hp.set(B.lo, 0);
     const mhp = c.mute ? new SVF(sr) : null, mbp = c.mute ? new SVF(sr) : null;
     if (c.mute) { mhp.set(Math.max(400, 1.5 * f), 0.1); mbp.set(B.mute, 0.6); }
-    const pitch = wobble(rng, f, c.vib, 5, 2, c.slur, c.slur ? 0 : 0.35);
+    const pitch = wobble(rng, f, c.vib, 5, 2, c.slur, c.slur ? 0 : 0.35, c.bend);
     let ph = 0, ie = 0;
     for (let n = 0; n < c.total; n++) {
       const t = n / sr, e = c.env(n, t);
@@ -690,7 +703,7 @@
   function fluteCore(base, sr, rng, out, off, c) {
     const f = c.f, bp = new SVF(sr), hs = new SVF(sr), ch = new SVF(sr);
     bp.set(f, 0.85); hs.set(Math.min(sr * 0.4, 7000), 0); ch.set(Math.min(sr * 0.4, 2.5 * f + 1500), 0.4);
-    const pitch = wobble(rng, f, c.vib, 5, 3, c.slur);
+    const pitch = wobble(rng, f, c.vib, 5, 3, c.slur, 0, c.bend);
     let ph = 0;
     for (let n = 0; n < c.total; n++) {
       const t = n / sr, d = c.dynF(t), e = c.env(n, t) * (1 + 0.04 * Math.sin(TAU * 5 * t));
@@ -710,7 +723,7 @@
   // pelas ressonâncias fixas da palheta dupla
   function reedCore(base, sr, rng, out, off, c) {
     const f = c.f, lp = new SVF(sr), fm = REED[base] ? REED[base].map(([hz, q, g]) => { const s = new SVF(sr); s.set(hz, Math.min(0.97, 1 - 1 / q)); return { s, g }; }) : null;
-    const pitch = wobble(rng, f, c.vib, 5.2, 2, c.slur), high = c.midi > 70;
+    const pitch = wobble(rng, f, c.vib, 5.2, 2, c.slur, 0, c.bend), high = c.midi > 70;
     let ph = 0;
     for (let n = 0; n < c.total; n++) {
       const t = n / sr, e = c.env(n, t), fq = pitch(t, n), dt = fq / sr;
@@ -751,7 +764,7 @@
       if (trem) e *= 1 - 0.45 * (0.5 + 0.5 * Math.sin(tPh + TAU * tRate * t));
       return (last = e);
     };
-    return { f: mtof(ev.midi), midi: ev.midi, noteN, total: noteN + Math.ceil(release * sr), dynF, slur, env, mute: art === 'mute' && brass,
+    return { f: mtof(ev.midi), midi: ev.midi, bend: ev.path ? F.lang.bendCurve(ev, ev.durSec) : null, noteN, total: noteN + Math.ceil(release * sr), dynF, slur, env, mute: art === 'mute' && brass,
       vib: (o.vibrato ?? spec.vibrato) * (P > 1 ? 0.8 + 0.4 * rng() : 1), bright: Math.pow(2, ((o.bright ?? 0.5) - 0.5) * 2) };
   }
   // cada altura de um sopro, medida uma vez: um músico, em mf, com as opções de partida (com o peso do ouvido, o do

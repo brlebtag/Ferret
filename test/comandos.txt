@@ -83,3 +83,7 @@ musica-longa: test/casos/erros/a_musica_longa.ferret -o test/out/comando-musica-
 eletronica-at4: test/casos/eletronica.ferret --at 4
 eletronica-at6: test/casos/eletronica.ferret --at 6
 eletronica-diff: test/casos/eletronica.ferret --diff test/casos/diff/eletronica_antes.ferret
+bend-at: test/casos/bend.ferret --at 1
+bend-diff: test/casos/bend.ferret --diff test/casos/diff/bend_antes.ferret
+bend-midi: test/casos/bend.ferret -o test/out/comando-bend.mid
+bend-partitura: test/casos/bend.ferret -o test/out/comando-bend.musicxml

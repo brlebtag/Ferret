@@ -37,7 +37,7 @@
     ] },
     { title: 'No editor de notas', note: 'Uma linha de pattern, escolhida no estúdio, abre o editor de notas embaixo.', items: [
       { k: 'clique numa casa vazia', d: 'põe uma nota', w: 'no editor de notas' },
-      { k: 'arrastar uma nota', d: 'muda a altura', w: 'no editor de notas' },
+      { k: 'arrastar uma nota', d: 'muda a altura (a nota que se curva, 3b>3, leva a curva junto)', w: 'no editor de notas' },
       { k: 'arrastar a ponta direita', d: 'muda a duração', w: 'no editor de notas' },
       { k: ['botão direito', 'Delete'], d: 'apaga a nota', w: 'no editor de notas' },
       { k: ['↑', '↓'], d: 'sobe ou desce meio tom a nota escolhida', w: 'no editor de notas' },

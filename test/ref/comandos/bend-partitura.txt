@@ -1,0 +1,5 @@
+# saída: 0
+test/out/comando-bend.musicxml: a partitura, 8 partes e 47 notas, 4 compassos de 4/4, no tom de C, a 100 batidas por minuto
+  as pautas: flauta (Flute), guitarra, voz, teclas (em duas pautas), grave, nuvem (em duas pautas), violino (Violin) e cordas (Violins)
+  as notas que se curvam (3b>3) vão no glissando, que o MuseScore toca no fim da nota de onde ele sai: flauta (1), guitarra (3), voz (2), teclas (1), grave (2), nuvem (2), violino (1) e cordas (4)
+  o timbre, a sala e os efeitos ficam no Ferret: o programa de partitura toca com os sons dele

@@ -19,6 +19,20 @@
   // as duas máquinas (synth e fm) e os nomes prontos feitos com elas: lead é um synth com as opções já escolhidas
   const BASE = { lead: 'synth', strings: 'synth', chip: 'synth', keys: 'fm', organ: 'fm',
     supersaw: 'synth', wobble: 'synth', reese: 'synth', acid: 'synth', sub: 'synth' };
+  // a nota que se curva (3b>3): os timbres que não curvam (o metal e a corda que só se tocam e soam sozinhos)
+  const NO_BEND = new Set(['bell', 'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes']);
+  // a nota que se curva (3b>3, 5>6>5): onde ela está, em semitons acima da primeira, t segundos depois do começo.
+  // A nota se divide em partes iguais, uma por trecho; cada trecho anda nos primeiros bend= segundos dele (sem o
+  // bend=, num quarto da nota), numa curva suave, e segura a nota de chegada até o trecho seguinte
+  function bendCurve(e, durSec) {
+    const pts = [e.midi].concat(e.path), legs = pts.length - 1, seg = durSec / legs;
+    const b = Math.max(1e-4, Math.min(seg, e.bend !== undefined ? e.bend : durSec / 4));
+    return (t) => {
+      const i = Math.max(0, Math.min(legs - 1, Math.floor(t / seg)));
+      const x = Math.max(0, Math.min(1, (t - i * seg) / b));
+      return pts[i] - pts[0] + (pts[i + 1] - pts[i]) * (0.5 - 0.5 * Math.cos(Math.PI * x));
+    };
+  }
   // a música longa: o aviso (acima de 30 min) e o limite do WAV (o tamanho é um número de 32 bits: até 6 h 12 min e
   // uns segundos de som em 48 kHz, 16 bits, estéreo; a sobra fica para a cauda)
   const LONG_SEC = 30 * 60, WAV_SEC = 6 * 3600 + 12 * 60;
@@ -737,7 +751,7 @@
           const cs = colonSplit(ws);
           if (!cs) fail(ln, ws[0].col, `no ${block.kind} ${block.name}, cada linha é "instrumento : passos". Ex.: bumbo : x . . . x . . .`);
           const nm = cs.name.w.replace(/:$/, '');
-          const { rest, opts } = splitOpts(cs.after, ln, ['step', 'oct', 'vel', 'gate'].concat(block.kind === 'pattern' ? ['follow'] : [], FEEL));
+          const { rest, opts } = splitOpts(cs.after, ln, ['step', 'oct', 'vel', 'gate', 'bend'].concat(block.kind === 'pattern' ? ['follow'] : [], FEEL));
           checkFeel(opts, ln);
           block.tracks.push({ inst: nm, instCol: cs.name.col, steps: rest, opts, line: ln });
         } else {
@@ -897,7 +911,7 @@
         const name = ws[1].w;
         // uma versão: pattern tema:b (o choose escolhe qual toca)
         if (name.includes(':') && !/^[^:]+:[a-z0-9]+$/i.test(name)) fail(ln, ws[1].col, `${name}: o nome de uma versão é o do pattern, dois-pontos e uma letra ou número. Ex.: pattern tema:b`);
-        const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate', 'follow'].concat(FEEL));
+        const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate', 'bend', 'follow'].concat(FEEL));
         checkFeel(opts, ln);
         block = { kind: 'pattern', name, opts, tracks: [], line: ln, col: ws[1].col };
         patterns[block.name] = block;
@@ -935,12 +949,12 @@
         if (stingers[name]) fail(ln, nameW.col, `o stinger ${name} já existe (linha ${stingers[name].line})`);
         if (cs) {
           if (!cs.after.length || cs.after[0].w.includes('=')) fail(ln, nameW.col, `stinger ${name}: depois dos dois-pontos vêm o instrumento e os passos. Ex.: stinger ${name} : caixinha 1 3 5 8 step=1/16`);
-          const { rest, opts } = splitOpts(cs.after.slice(1), ln, ['step', 'oct', 'vel', 'gate'].concat(FEEL));
+          const { rest, opts } = splitOpts(cs.after.slice(1), ln, ['step', 'oct', 'vel', 'gate', 'bend'].concat(FEEL));
           checkFeel(opts, ln);
           if (!rest.length) fail(ln, cs.after[0].col, `stinger ${name}: faltam os passos. Ex.: stinger ${name} : ${cs.after[0].w} 1 3 5 8`);
           stingers[name] = { kind: 'stinger', name, opts: {}, tracks: [{ inst: cs.after[0].w, instCol: cs.after[0].col, steps: rest, opts, line: ln }], line: ln, col: nameW.col };
         } else {
-          const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate'].concat(FEEL));
+          const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate', 'bend'].concat(FEEL));
           checkFeel(opts, ln);
           block = { kind: 'stinger', name, opts, tracks: [], line: ln, col: nameW.col };
           stingers[name] = block;
@@ -1175,6 +1189,11 @@
         // gate=: quanto da duração escrita a nota soa (sem ele, soa inteira, como sempre)
         const gate = o.gate !== undefined ? num(o, 'gate', 1, tr.line) : 1;
         if (!(gate > 0)) fail(tr.line, (tr.opts['@gate'] || p.opts['@gate'] || tr.instCol), `gate=${o.gate}: use um número maior que 0, como 0.85 (a nota soa 85% do passo)`);
+        // bend=: em quantos segundos a nota que se curva (3b>3) chega na outra (sem ele, num quarto da nota)
+        const bendAt = tr.opts.bend !== undefined ? [tr.line, tr.opts['@bend']] : [p.line, p.opts['@bend']];
+        const bend = o.bend !== undefined ? num(o, 'bend', null, bendAt[0]) : null;
+        if (bend !== null && !(bend >= 0.01 && bend <= 4)) fail(bendAt[0], bendAt[1], `bend=${o.bend}: são os segundos que a nota que se curva (3b>3) leva para chegar na outra, de 0.01 a 4. Ex.: bend=0.15`);
+        let bent = false;
         const first = notes.length;
         const rng = mulberry32(hash(`${song.seed}|${p.name}|${tr.inst}|${tr.line}`));
         const pick = () => vel[0] + (vel[1] - vel[0]) * rng();
@@ -1266,26 +1285,47 @@
             }
             continue;
           }
-          let midi = null;
-          const m = /^(\d+)([#b]?)([',]*)$/.exec(w);
-          if (m) {
+          // uma nota: um grau (5, 7#, 3', 7,) ou um nome (A4); o grau escrito vai junto (para o tom de outra seção, o
+          // up= e o follow=chord)
+          const one = (x) => {
+            const m = /^(\d+)([#b]?)([',]*)$/.exec(x);
+            if (!m) return { midi: T.parseNoteName(x), dg: null };
             if (Number(m[1]) < 1) fail(tr.line, s.col, 'os graus começam no 1');
-            const shift = (m[3].match(/'/g) || []).length - (m[3].match(/,/g) || []).length;
-            midi = T.degreeToMidi(key, Number(m[1]), m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0, shift, oct);
-          } else midi = T.parseNoteName(w);
-          if (midi === null) fail(tr.line, s.col, `"${s.w}" não é um passo. Use um grau (5, 7#, 3', 7,), uma nota (A4), - (segura) ou . (pausa)`);
+            const acc = m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0, shift = (m[3].match(/'/g) || []).length - (m[3].match(/,/g) || []).length;
+            return { midi: T.degreeToMidi(key, Number(m[1]), acc, shift, oct), dg: [Number(m[1]), acc, shift, oct, follow] };
+          };
+          // 3b>3: a nota sai do 3b e chega no 3 durante a nota (5>6>5: sobe e volta)
+          const pieces = w.split('>');
+          if (pieces.length > 1 && pieces.some((x) => x === '')) fail(tr.line, s.col, `${s.w}: dos dois lados do > vem uma nota, e a nota sai da primeira e chega na outra. Ex.: 3b>3 (a terça menor sobe até a maior), 5>6>5 (sobe e volta)`);
+          const pts = pieces.map(one);
+          if (pieces.length === 1 && pts[0].midi === null) fail(tr.line, s.col, `"${s.w}" não é um passo. Use um grau (5, 7#, 3', 7,), uma nota (A4), - (segura) ou . (pausa)`);
+          const bad = pts.findIndex((x) => x.midi === null);
+          if (bad >= 0) fail(tr.line, s.col, `"${pieces[bad]}" (em ${s.w}) não é uma nota: dos dois lados do > vem um grau (3b>3) ou um nome (Eb4>E4)`);
+          const midi = pts[0].midi;
           cur = mark({ inst: tr.inst, t, dur: step, midi, vel: pick(), line: tr.line, col: s.col, kind: 'pat' }, prob, t);
-          // o grau escrito (para o tom de outra seção, o up= e o follow=chord), fora das notas copiadas
-          if (m) Object.defineProperty(cur, 'dg', { value: [Number(m[1]), m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0, (m[3].match(/'/g) || []).length - (m[3].match(/,/g) || []).length, oct, follow] });
+          // (o grau escrito fica fora das notas copiadas)
+          if (pts[0].dg) Object.defineProperty(cur, 'dg', { value: pts[0].dg });
+          if (pts.length > 1) {
+            const far = pts.find((x) => Math.abs(x.midi - midi) > 24);
+            if (far) fail(tr.line, s.col, `${s.w}: a nota que se curva vai até duas oitavas (24 semitons) longe da primeira`);
+            if (pts.some((x, k) => k && x.midi === pts[k - 1].midi)) warn1(tr.line, s.col, `${s.w}: as duas notas de um > são a mesma, e ali a nota não se curva`);
+            if (NO_BEND.has(inst.type)) warn1(tr.line, s.col, `${tr.inst} é ${inst.type}, que não curva a nota: o ${s.w} toca só a primeira. A nota se curva no synth (e nos nomes prontos dele), no fm, no pluck, no pad, no bass, nas cordas e nos sopros`);
+            cur.path = pts.slice(1).map((x) => x.midi);
+            if (bend !== null) cur.bend = bend;
+            Object.defineProperty(cur, 'pp', { value: pts.slice(1) });
+            bent = true;
+          }
           notes.push(cur);
         }
         checkGroup(group, true);
         if (gate !== 1) for (let k = first; k < notes.length; k++) notes[k].dur *= gate;
+        if (tr.opts.bend !== undefined && !bent) warn1(tr.line, tr.opts['@bend'], `bend=${tr.opts.bend} não muda nada: nenhum passo de ${p.name}/${tr.inst} se curva. Ex.: 3b>3 (a nota sai do 3b e chega no 3)`);
         if (!free && !sawBar && idx % Math.round(spb) !== 0) {
           warn(tr.line, tr.instCol, `${p.name}/${tr.inst} tem ${idx} passos de ${fmtFrac(step)}: não fecha o compasso (${Math.round(spb)} por compasso${mNum !== song.meter[0] || mDen !== song.meter[1] ? ` no ${mNum}/${mDen}` : ''})`);
         }
         length = Math.max(length, idx * step);
       }
+      if (p.opts.bend !== undefined && !notes.some((n) => n.path)) warn1(p.line, p.opts['@bend'], `bend=${p.opts.bend} não muda nada: nenhum passo do ${p.kind} ${p.name} se curva. Ex.: 3b>3 (a nota sai do 3b e chega no 3)`);
       const res = { length: Math.max(barWn, Math.ceil(length / barWn - 1e-9) * barWn), raw: length, notes, follow: followed };
       patCache[ck] = res;
       return res;
@@ -1461,6 +1501,7 @@
             // with=flauta: as notas do pattern tocam na flauta, no lugar do instrumento escrito nele (a bateria fica de fora)
             const withs = it.opts.with !== undefined ? withInsts(it) : null;
             if (withs && pn.notes.every((n) => n.midi === null)) fail(it.line, it.opts['@with'], `o pattern ${p.name} só tem bateria: o with= leva as notas dele para outro instrumento`);
+            if (withs && pn.notes.some((n) => n.path)) for (const w of withs) if (NO_BEND.has(insts[w].type)) warn1(it.line, it.opts['@with'], `${w} é ${insts[w].type}, que não curva a nota: as notas que se curvam no pattern ${p.name} (3b>3) tocam só a primeira`);
             const up = it.opts.up !== undefined ? Number(it.opts.up) : 0;
             if (pn.follow && !prog) fail(it.line, px.col, `o pattern ${p.name} segue o acorde (follow=chord), e a seção ${sec.name} não tem chords=`);
             // a nota no tom da seção, up= graus acima, e no acorde do compasso (follow=chord)
@@ -1476,6 +1517,8 @@
                 if (n.prob !== undefined && !chance(n, t0 + off + n.pt)) continue;
                 const ev = Object.assign({}, n, { t: t0 + off + n.t, dur: Math.min(n.dur, len - off - n.t), vel: n.vel * velMul, play: it.line, pattern: p.name });
                 if (n.midi !== null && (up || (n.dg && (n.dg[4] || skey !== key)))) ev.midi = noteIn(n, off + n.t);
+                // a nota que se curva: cada nota do caminho também no tom da seção, no up= e no acorde
+                if (n.path) ev.path = n.pp.map((x) => (up || (x.dg && (x.dg[4] || skey !== key)) ? noteIn(x, off + n.t) : x.midi));
                 if (!withs) events.push(ev);
                 else if (n.midi !== null) for (const w of withs) events.push(Object.assign({}, ev, { inst: w, line: it.line, col: it.opts['@with'], with: true }));
               }
@@ -1739,12 +1782,13 @@
       const own = bars[bi] && bars[bi].meter, [bn, bd] = own ? bars[bi].meter : song.meter, bg = own ? bars[bi].beats : song.beats;
       const strong = Math.abs(pos) < 1e-9 || (bg ? groupStarts(bg, bd).some((x) => Math.abs(x - pos) < 1e-9) : bn % 2 === 0 && bn >= 4 && Math.abs(pos - wb.len / 2) < 1e-9);
       const pcs = bars[bi] && bars[bi].pcs, kk = barKeys[bi] || key;
-      const pc = ((e.midi % 12) + 12) % 12;
+      // (a nota que se curva vale pela nota onde ela chega: o 3b>3 do blues sai de fora do tom e chega no 3)
+      const em = e.path ? e.path[e.path.length - 1] : e.midi, pc = ((em % 12) + 12) % 12;
       if (!strong || !pcs || (kk === key ? scalePcs : new Set(kk.scale.map((d) => (kk.tonic + d) % 12))).has(pc) || pcs.includes(pc)) continue;
       const k = `${e.line}|${e.col}`;
       if (seenOut.has(k)) continue;
       seenOut.add(k);
-      warn(e.line, e.col, `o instrumento ${e.inst} toca ${T.noteName(kk, e.midi)} no compasso ${bi + 1}, num tempo forte, e ela não é do tom (${kk.name}) nem do acorde (${bars[bi].chord}). Se foi sem querer, confira o grau: o # e o b sobem e descem meio tom.`, { bars: [bi + 1, bi + 1] });
+      warn(e.line, e.col, `o instrumento ${e.inst} toca ${T.noteName(kk, em)}${e.path ? ' (onde a nota que se curva chega)' : ''} no compasso ${bi + 1}, num tempo forte, e ela não é do tom (${kk.name}) nem do acorde (${bars[bi].chord}). Se foi sem querer, confira o grau: o # e o b sobem e descem meio tom.`, { bars: [bi + 1, bi + 1] });
     }
 
     // o balanço escrito no inst vale em toda seção que não escreve a mesma opção (a seção que escreve, manda)
@@ -1998,7 +2042,8 @@
         if (!glides.has(e.inst) || e.midi === null) continue;
         const s = st[e.inst] || (st[e.inst] = { t: -1, cur: [], before: [] });
         if (e.t > s.t + 1e-9) { if (s.cur.length) s.before = s.cur; s.cur = []; s.t = e.t; }
-        s.cur.push(e.midi);
+        // (a nota que se curva acaba na última do caminho: a seguinte escorrega de lá)
+        s.cur.push(e.path ? e.path[e.path.length - 1] : e.midi);
         if (s.before.length) e.prev = s.before.reduce((m, x) => (Math.abs(x - e.midi) < Math.abs(m - e.midi) ? x : m));
       }
     }
@@ -2106,5 +2151,5 @@
     return { i: lo, start: mu(bs[lo]), len: wl(bs[lo]) };
   }
 
-  F.lang = { SKIN_TYPES, WORLD, STROKES, RHYTHMS, rhythmPart, LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, meterOf, beatOf, muBar, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
+  F.lang = { NO_BEND, bendCurve, SKIN_TYPES, WORLD, STROKES, RHYTHMS, rhythmPart, LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, meterOf, beatOf, muBar, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
 })(globalThis.Ferret = globalThis.Ferret || {});

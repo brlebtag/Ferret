@@ -1,6 +1,6 @@
 # O máximo de estilos, em código ou pelos Muse Sounds
 
-**Situação:** em andamento. A etapa 0 foi feita em 10/12/2026 (seção 9): ela não muda a ordem, e muda alguns detalhes da etapa 2. A etapa 1, o som que balança, saiu na 0.25.0 (seção 10): o balanço `cut=300~2400@1/8`, o `lfo=`, o `chop=` e os nomes prontos da eletrônica; o som espera o seu ouvido. A etapa 2, os Muse Sounds, saiu na 0.26.0 (seção 11): o `midi=` com os nomes dos Muse Sounds e o `voice=`, a bateria numa pauta (o grupo de bateria) e o `--musescore-check` parte por parte. A etapa 3, os ritmos com nome e a percussão do Brasil e do mundo, saiu na 0.27.0 (seção 12): quinze tambores com dois toques (o `X` aberto, o `x` abafado) e o `rhythm samba`, com dez ritmos; o som e as levadas esperam o seu ouvido. A etapa 4, o compasso e o andamento livres, saiu na 0.28.0 (seção 13): o `meter=` e o `beats=` numa seção, com os acentos nos grupos, o `rubato=` e a `fermata=`, no MIDI, na partitura e no jogo; o rubato, os acentos e a fermata esperam o seu ouvido. Seguem as etapas, uma versão por vez.
+**Situação:** em andamento. A etapa 0 foi feita em 10/12/2026 (seção 9): ela não muda a ordem, e muda alguns detalhes da etapa 2. A etapa 1, o som que balança, saiu na 0.25.0 (seção 10): o balanço `cut=300~2400@1/8`, o `lfo=`, o `chop=` e os nomes prontos da eletrônica; o som espera o seu ouvido. A etapa 2, os Muse Sounds, saiu na 0.26.0 (seção 11): o `midi=` com os nomes dos Muse Sounds e o `voice=`, a bateria numa pauta (o grupo de bateria) e o `--musescore-check` parte por parte. A etapa 3, os ritmos com nome e a percussão do Brasil e do mundo, saiu na 0.27.0 (seção 12): quinze tambores com dois toques (o `X` aberto, o `x` abafado) e o `rhythm samba`, com dez ritmos; o som e as levadas esperam o seu ouvido. A etapa 4, o compasso e o andamento livres, saiu na 0.28.0 (seção 13): o `meter=` e o `beats=` numa seção, com os acentos nos grupos, o `rubato=` e a `fermata=`, no MIDI, na partitura e no jogo; o rubato, os acentos e a fermata esperam o seu ouvido. A etapa 5, a nota que se curva, saiu na 0.29.0 (seção 14): o `3b>3` e o `5>6>5` dentro do passo e o `bend=`, no pitch bend do MIDI e no glissando da partitura; a curva espera o seu ouvido. Seguem as etapas, uma versão por vez.
 
 **O pedido.** Você perguntou se o Ferret faz EDM e trance, e depois quais estilos ele não faria. A resposta teve três grupos: o que pede a voz, o que pede um instrumento que o Ferret não tem (a guitarra com o amplificador, o piano, o pandeiro, a sanfona) e o que a linguagem não diz (o filtro que balança no tempo, o compasso que muda, a nota que se curva, as notas entre as notas). Então você pediu: "escreva um plano que abrange o máximo de estilos musicais mas que continue sendo feita via código ou usando o Muse Sounds".
 
@@ -502,3 +502,34 @@ As claves do son e da rumba, o tresillo, o sino e o tamborim do samba e o partid
 - **Os acentos:** no começo de cada grupo, o acorde e o arpejo tocam 0.2 mais forte. Dá para ouvir os grupos? É demais?
 - **A fermata:** no fim, depois do rit., o último tempo dura três. Soa natural, ou o fim fica comprido?
 - **Os casos:** `test/casos/rubato.ferret` (o rubato leve na música, o forte numa seção) e `test/casos/compasso_secao.ferret` (o 7/8, o 3/4 e o 5/4 em seguida).
+
+## 14. A etapa 5: a nota que se curva (0.29.0, 10/12/2026)
+
+### Como ficou
+
+- **O `>` dentro do passo:** `3b>3` sai da terça menor e chega na maior, e `5>6>5` sobe e volta. O nome da nota também vale (`Eb4>E4`). A nota se divide em partes iguais, uma para cada ida: em cada parte, ela vai para a nota seguinte logo no começo e fica nela. A ida é macia, começa e termina devagar. A curva vai até duas oitavas (24 semitons) da primeira nota.
+- **O `bend=`:** em quantos segundos a nota chega na outra, de 0.01 a 4, numa linha do pattern ou no pattern inteiro. Sem ele, ela chega num quarto da nota. Um `bend=` sem nenhum `>` não muda nada, e o Ferret avisa.
+- **Os timbres que curvam:** todos os que têm altura: o pluck, o pad, o bass, os sintetizadores (do `synth` ao `sub`), o fm, o keys, o organ, as cordas com arco e o pizz, os metais, as flautas e as palhetas. O bell, o tímpano, a harpa, a celesta, o glockenspiel e os sinos não curvam: tocam só a primeira nota, e o Ferret avisa (também no `with=` para um deles).
+- **O pluck,** a corda calculada, muda o comprimento da corda a cada 16 amostras. Medido nos protótipos (`.claude/prototipos/todos-os-estilos/etapa5/`): todos os timbres seguem a curva 67→69→67, e a corda que se curva não estala. O maior salto no agudo foi de 2,4 dB, contra 2,8 dB numa nota sem curva.
+- **Com o resto da linguagem:** o tom de outra seção, o `up=` e o `follow=chord` levam todos os pontos da curva juntos. O `glide=` da nota seguinte sai de onde a curva chegou. O aviso da nota fora do tom olha a nota onde a curva chega, então a `3b` do blues não avisa.
+- **Para conferir sem ouvir:** a folha desenha a curva. O `--at` escreve `D#4>E4`, e o `--diff` conta a curva que mudou como nota trocada (`E4 → D#4>E4`). No `--info`, a nota mais alta e a mais baixa contam a curva inteira.
+- **No MIDI,** a curva vai no pitch bend, a cada 10 ms, e volta ao meio quando a nota solta. Acima de 2 semitons, o alcance do bend é aberto no começo da trilha (o RPN 0). A linha de comando diz quantas notas se curvam em cada trilha, e que o bend vale o canal inteiro.
+- **Na partitura,** a nota que se curva vira uma nota para cada ponto, ligadas pelo glissando (a linha entre as notas). Medido no MuseScore 4.7.8: ele toca o glissando no fim da nota de onde ele sai, e chega na hora certa. No caso medido, o `3b>3` escorregou de 0,9 a 1,5 s, e o `5>6>5` de 4,9 a 5,2 s e de 6,9 a 7,0 s. Por isso a primeira nota dura até onde a curva chega, arredondada na semicolcheia.
+- **No estúdio,** a grade do pattern desenha a curva por cima da nota. As setas e o arraste levam a curva junto (↑ faz `3b>3` virar `3>4`). As propriedades do pattern ganharam a "curva (s)", que é o `bend=`.
+- **O exemplo `blues`** (`exemplos/blues.ferret`): os doze compassos em lá, o shuffle, o baixo que anda, o órgão no contratempo e a guitarra que curva a nota, com `bend=0.12` nas três frases. O capítulo 9 do guia ganhou "O blues: a nota que se curva"; a referência, "A nota que se curva".
+- **Os casos:** `test/casos/bend.ferret` traz o pluck, o lead com `bend=` e `glide=`, o keys, o bass, o pad, o violino, a flauta e as cordas com `follow=chord`. Uma seção em outro tom tem `up=1` e as cordas em pizz. São quatro erros e quatro avisos em `test/casos/erros/`, e quatro linhas em `test/comandos.txt` (o `--at`, o `--diff`, o MIDI e a partitura). O `test/saidas.js` confere o pitch bend do MIDI e as notas de chegada do glissando na partitura. As músicas de antes soam igual, byte a byte, e o MIDI e a partitura delas também.
+
+### Ficou de fora
+
+- **O sinal de bend da guitarra** na partitura (a seta com "1/2" ou "full"): o glissando toca no MuseScore e se lê em qualquer instrumento. O sinal fica para quando a partitura da guitarra pedir.
+- **Uma curva por nota no MIDI:** o pitch bend vale o canal inteiro, então, num acorde do mesmo instrumento, as outras notas curvam junto. Separar as notas (uma por canal, o MPE) fica para quando aparecer.
+- **O jeito da curva:** a ida é sempre macia, e cada ida tem a mesma parte da nota. Uma curva sob medida (sobe rápido e volta devagar) fica de fora.
+- **O vibrato que entra quando a curva chega** (o da guitarra do blues): o `vibrato=` de hoje entra aos poucos depois de 0,15 s, com ou sem curva.
+
+### O que ouvir
+
+- **O exemplo:** `exemplos/blues.ferret`, na página (Arquivo › Exemplos › Blues). A guitarra curva como uma guitarra de blues? O `bend=0.12` é rápido demais, ou devagar?
+- **A corda:** a nota que se curva no pluck soa como corda puxada, ou como um sintetizador? Tem algum estalo ou zumbido na curva?
+- **A volta:** o `5>6>5` sobe e volta. Soa natural, ou pede uma ida mais rápida que a volta?
+- **Os outros timbres:** em `test/casos/bend.ferret`, a voz do lead, o grave, o pad, o violino, a flauta e as cordas em pizz.
+- **No MuseScore:** `-o blues.musicxml --musescore-check`. O glissando da guitarra no fim da nota soa bem, ou é melhor curvar logo no começo?

@@ -1,0 +1,8 @@
+# espera: e_bend_longe.ferret:5:7 erro: 1>1''': a nota que se curva vai até duas oitavas (24 semitons) longe da primeira
+song key=C
+inst s lead
+pattern p step=1/4
+  s : 1>1''' 5 . .
+section a bars=1
+  play p
+arrange a

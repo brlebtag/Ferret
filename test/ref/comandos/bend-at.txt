@@ -1,0 +1,13 @@
+# saída: 0
+compasso 1 de 4 · seção a · acorde C · de 0:00,0 a 0:02,4
+volume ali: -17,5 LUFS; cada um sozinho: voz -22, grave -22, guitarra -24, cordas -24
+
+as linhas que tocam aqui:
+  linha 14: guitarra : 3b>3 - 5 . 7b>8 - - . | 5>6>5 - - - - - . .   (pattern blues, tocado pela linha 25)
+    3 notas: D#4>E4 G4 A#4>C5
+  linha 15: voz : 1 . Eb4>E4 - . . 5>4 . | 3 - - - 5>3? - 1 -  bend=0.08   (pattern blues, tocado pela linha 25)
+    3 notas: C4 D#4>E4 G4>F4
+  linha 16: grave : 1>5, - . . 1 . . . | 4,>5, - - - . . . .  oct=2   (pattern blues, tocado pela linha 25)
+    2 notas: C2>G1 C2
+  linha 23: cordas : 3>5 - 1 - | 5>3 - - -   (pattern acorde, tocado pela linha 26)
+    2 notas: E4>G4 C4

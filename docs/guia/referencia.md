@@ -259,6 +259,7 @@ Um pattern é um bloco de ritmos e melodias, um instrumento por linha recuada. E
 | `vel=` | `0.8` | a força das notas, de 0 a 1, ou uma faixa sorteada nota a nota: `vel=0.3..0.6` |
 | `gate=` | `1` | quanto do que está escrito a nota soa: com `1`, ela vai até a próxima; com `0.5`, solta na metade. É o mesmo `gate=` dos geradores (o `arp` usa `0.85`) |
 | `swing=` `swing.step=` `loose=` | os do `song` | o balanço e o tempo solto só deste pattern (ou só desta linha). Escrito aqui, o `swing=` balança os pares de passos deste pattern: num `step=1/8`, as colcheias |
+| `bend=` | um quarto da nota | em quantos segundos a [nota que se curva](#a-nota-que-se-curva) (`3b>3`) chega na outra, de `0.01` a `4`. Ex.: `bend=0.15` |
 | `follow=chord` | (no tom) | os graus seguem o acorde de cada compasso: o `1` é a fundamental dele, o `3` e o `5` são a terça e a quinta dele (a terça menor no `Am`, a quinta diminuta no `Bm7b5`), o `7` é a sétima dele; o `2`, o `4` e o `6`, os da escala do tom a partir da fundamental. O `1` fica perto do mi da oitava, como no `root` (com `oct=2`, entre o sol# 1 e o sol 2). Uma linha de baixo escrita uma vez (`baixo : 1 - - 5 5 - - .`) serve para todos os acordes. A seção precisa de `chords=` |
 
 As opções valem para o pattern inteiro ou só para uma linha (no fim dela); a da linha vence.
@@ -272,6 +273,7 @@ As opções valem para o pattern inteiro ou só para uma linha (no fim dela); a 
 | `5'` `5''` | uma ou duas oitavas acima |
 | `5,` `7#,` | uma oitava abaixo (o `,` pode vir depois do `#`) |
 | `A4` `C#5` `Bb3` | a nota pelo nome, sem depender do tom |
+| `3b>3` `5>6>5` | a [nota que se curva](#a-nota-que-se-curva): sai da primeira e chega na outra durante a nota (o bend da guitarra); `5>6>5` sobe e volta. Vale com graus e com nomes (`Eb4>E4`) |
 | `-` | segura a nota de antes por mais um passo |
 | `.` | pausa |
 | `x` `X` | na bateria: toca, e toca forte (força 1). A bateria não aceita graus |
@@ -293,6 +295,29 @@ arrange a
 ```
 
 Os patterns podem ter comprimentos diferentes em cada linha: o pattern dura o da linha mais longa, arredondado para compassos inteiros.
+
+### A nota que se curva
+
+```ferret
+# O bend do blues: a terça menor sobe até a maior (3b>3), o 4 sobe um tom (4>5), o 5 sobe e volta (5>6>5)
+song tempo=88 key=A swing=0.66 swing.step=1/8
+inst guitarra pluck decay=2.4
+pattern lick step=1/8 oct=4 bend=0.12
+  guitarra : . . 3b>3 - 1 - . . | 4>5 - - - 3 1 . . | . . 3b>3 - 1 - 5 - | 5>6>5 - - - - - . .
+section a bars=4
+  play lick
+arrange a
+```
+
+- **`3b>3`:** a nota sai do `3b` e chega no `3` durante a própria nota. É o mesmo `>` das opções (`cut=400>4000` vai de um valor ao outro na seção); aqui, vai de uma nota à outra na nota. Dos dois lados vem um grau (com `#`, `b`, `'` e `,`) ou um nome (`Eb4>E4`). O `-` depois dela segura a nota de chegada.
+- **`5>6>5`, o caminho:** com mais de um `>`, a nota se divide em partes iguais, uma por trecho: sobe na primeira metade e volta na segunda. Até duas oitavas longe da primeira nota.
+- **`bend=`, o tempo da curva:** em quantos segundos a nota chega na outra (`bend=0.12`, o bend rápido da guitarra; `bend=0.5`, o deslize lento). Sem ele, num quarto da nota (num quarto de cada trecho, no `5>6>5`). Vale no pattern inteiro, numa linha dele ou no `stinger`.
+- **No tom e no acorde:** cada nota do caminho segue o tom da seção (`key=`), o `up=` e o `follow=chord`, como a nota de partida. O aviso da nota fora do tom olha onde a curva chega: o `3b>3` sai de fora do tom e chega no `3`.
+- **Quem curva:** o `synth` e os nomes prontos dele (o `lead`, o `acid`, o `sub`…), o `fm` (o `keys`, o `organ`), o `pluck` (a corda esticada), o `pad`, o `bass`, as [cordas da orquestra](#as-cordas-da-orquestra) (também no `art=pizz`) e os [sopros](#os-sopros-da-orquestra). O `bell`, a `harp`, o `timpani`, a `celesta`, o `glockenspiel` e os `chimes` não curvam: tocam a primeira nota, e o `--check` avisa.
+- **O `glide=` continua:** ele escorrega da nota de antes até a nova (o slide); o `>` curva a própria nota. A nota que vem depois de uma curva escorrega de onde a curva chegou.
+- **No MIDI**, a curva vai no pitch bend do canal, a cada 10 ms, e volta ao meio quando a nota solta. O pitch bend vale o canal inteiro: as notas do mesmo instrumento que tocam junto com a curva curvam também. Uma curva de mais de dois semitons abre o alcance do bend no começo da trilha (o RPN 0).
+- **Na partitura**, a curva vira uma nota por ponto do caminho, ligadas pelo glissando, que o MuseScore toca: cada nota vai até onde a curva chega na seguinte (no `bend=`, ou num quarto da nota), na grade de semicolcheia. O MuseScore escorrega no fim da nota de onde o glissando sai, e chega na hora certa.
+- **Na folha** (`--contact`), a nota que se curva é desenhada na altura de cada momento; o `--at` escreve o caminho (`C5>C#5`).
 
 ### O balanço e o ritmo
 

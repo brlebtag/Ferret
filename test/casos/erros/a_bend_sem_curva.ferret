@@ -1,0 +1,9 @@
+# espera: a_bend_sem_curva.ferret:5:20 aviso: bend=0.2 não muda nada: nenhum passo do pattern p se curva. Ex.: 3b>3 (a nota sai do 3b e chega no 3)
+# espera: a_bend_sem_curva.ferret:6:16 aviso: bend=0.1 não muda nada: nenhum passo de p/s se curva. Ex.: 3b>3 (a nota sai do 3b e chega no 3)
+song key=C
+inst s lead
+pattern p step=1/4 bend=0.2
+  s : 3 5 1 .  bend=0.1
+section a bars=1
+  play p
+arrange a

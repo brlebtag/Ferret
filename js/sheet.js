@@ -46,8 +46,8 @@
     const drumNames = Object.keys(insts).filter((n) => insts[n].drum && events.some((e) => e.inst === n));
     let lo = 48, hi = 72;
     if (pitched.length) {
-      lo = pitched.reduce((m, e) => Math.min(m, e.midi), 127) - 2;
-      hi = pitched.reduce((m, e) => Math.max(m, e.midi), 0) + 2;
+      lo = pitched.reduce((m, e) => Math.min(m, e.midi, ...(e.path || [])), 127) - 2;
+      hi = pitched.reduce((m, e) => Math.max(m, e.midi, ...(e.path || [])), 0) + 2;
     }
     const PR = Math.max(260, Math.min(560, (hi - lo + 1) * 8));
     const Y = { sec: 62, bar: 96, roll: 116 };
@@ -164,7 +164,10 @@
     // as notas
     for (const e of pitched) {
       const a = x(e.t * secPerWn), w = Math.max(2, x((e.t + e.dur) * secPerWn) - a - 1);
-      g.rect(a, yOf(e.midi) + 1, w, Math.max(2, rowH - 2), colorOf[e.inst], 0.35 + 0.65 * Math.min(1, e.vel));
+      if (!e.path) { g.rect(a, yOf(e.midi) + 1, w, Math.max(2, rowH - 2), colorOf[e.inst], 0.35 + 0.65 * Math.min(1, e.vel)); continue; }
+      // a nota que se curva (3b>3): um pedaço a cada dois pontos, na altura de cada momento
+      const dSec = e.dur * secPerWn, curve = F.lang.bendCurve(e, dSec);
+      for (let p = 0; p < w; p += 2) g.rect(a + p, yOf(e.midi + curve(p / w * dSec)) + 1, Math.min(2, w - p), Math.max(2, rowH - 2), colorOf[e.inst], 0.35 + 0.65 * Math.min(1, e.vel));
     }
     // a bateria: uma faixa por instrumento, a altura é a força
     drumNames.forEach((n, i) => {

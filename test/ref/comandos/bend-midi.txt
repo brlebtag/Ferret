@@ -1,0 +1,5 @@
+# saída: 0
+test/out/comando-bend.mid: as notas em MIDI, 8 trilhas e 28 notas, a 100 batidas por minuto, em 4/4, no tom de C
+  as notas: guitarra (canal 1), voz (canal 2), teclas (canal 3), grave (canal 4), nuvem (canal 5), violino (canal 6, violin), flauta (canal 7, flute) e cordas (canal 8, violins)
+  as notas que se curvam (3b>3) vão no pitch bend, que vale o canal inteiro: guitarra (3), voz (2), teclas (1), grave (2), nuvem (2), violino (1), flauta (1) e cordas (4)
+  só as notas: o timbre, a sala e os efeitos ficam no Ferret. No outro programa, escolha o instrumento de cada trilha (as com midi= já vão com o dele)

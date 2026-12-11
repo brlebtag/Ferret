@@ -24,14 +24,16 @@ uso:
                                        somados, eles dão a música (para mixar em outro programa)
   ferret musica.ferret -o trilha.mid   a música em MIDI: as notas de cada instrumento numa trilha, com o
                                        andamento e o tom (para levar a outro programa, como o MuseScore); o
-                                       midi= escolhe o instrumento, e a força (dyn=) vai na força das notas
+                                       midi= escolhe o instrumento, a força (dyn=) vai na força das notas, e
+                                       a nota que se curva (3b>3), no pitch bend
   ferret musica.ferret -o godot/trilha.tres   a música do jogo, para o Godot 4: um OGG por trecho (um por camada,
                                        com layer), em fila, que o jogo troca no compasso (cada trecho no
                                        andamento da sua seção); e os efeitos, com o
                                        sorteio das versões (AudioStreamRandomizer)
   ferret godot/trilha.tres --godot-check   o Godot abre a música e diz como entendeu; com --ouvir, toca e compara
   ferret musica.ferret -o musica.musicxml   a partitura: cada instrumento na sua pauta, com a clave, o tom, a força
-                                       (p, f, os crescendos) e os jeitos de tocar, para o MuseScore Studio tocar e
+                                       (p, f, os crescendos), os jeitos de tocar e a nota que se curva (3b>3, no
+                                       glissando), para o MuseScore Studio tocar e
                                        imprimir; o midi= escreve o instrumento de verdade (os da orquestra e os dos
                                        Muse Sounds: piano, guitar, sax, choir…), e o group de bateria junta as
                                        peças numa pauta; com --musescore-check, o MuseScore toca e o Ferret mede
@@ -487,6 +489,8 @@ function writeMidi(text, label, out, { quiet, asJson, doc, finish, failed, say, 
   if (drums.length) say(`  a bateria, no canal 10: ${andList(drums.map((x) => (x.midi ? `${x.name} (${x.midi})` : x.name)))}`);
   const dyn = r.tracks.filter((x) => x.dyn);
   if (dyn.length) say(`  a força (dyn=) vai na força de cada nota e no CC1: ${andList(dyn.map((x) => x.name))}`);
+  const bends = r.tracks.filter((x) => x.bends);
+  if (bends.length) say(`  as notas que se curvam (3b>3) vão no pitch bend, que vale o canal inteiro: ${andList(bends.map((x) => `${x.name} (${x.bends})`))}`);
   if (r.skipped.length) say(`  o riser não tem nota no MIDI: ${andList(r.skipped)} ficou de fora`);
   if (r.shared) say('  AVISO: mais de 15 instrumentos de notas, e o MIDI tem 15 canais para eles: alguns dividem o canal');
   const free = melodic.filter((x) => !x.midi).length + drums.filter((x) => !x.midi).length;
@@ -527,6 +531,8 @@ function writeScore(text, label, out, { quiet, asJson, doc, finish, failed, say,
     };
     const melodic = r.parts.filter((p) => !p.drum), drums = r.parts.filter((p) => p.drum && !p.kit), kits = r.parts.filter((p) => p.kit);
     if (melodic.length) say(`  as pautas: ${andList(melodic.map(desc))}`);
+    const bent = r.parts.filter((p) => p.bends);
+    if (bent.length) say(`  as notas que se curvam (3b>3) vão no glissando, que o MuseScore toca no fim da nota de onde ele sai: ${andList(bent.map((p) => `${p.name} (${p.bends})`))}`);
     for (const p of kits) say(`  a bateria numa pauta (o Drumset, que o MuseScore toca com o Drum Kit dos Muse Sounds): ${p.name}, com ${andList(p.kit)}`);
     if (drums.length) say(`  a percussão, numa linha cada: ${andList(drums.map(desc))}`);
     const dyn = r.parts.filter((p) => p.dyn);

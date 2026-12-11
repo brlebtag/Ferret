@@ -24,7 +24,7 @@ const ROOT = path.join(__dirname, '..');
 const REF = path.join(__dirname, 'ref', 'saidas', 'saidas.json');
 const UPDATE = process.argv.includes('--update');
 const STEMS = ['test/casos/mesa.ferret', 'test/casos/eletronica.ferret'];
-const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', 'test/casos/eletronica.ferret', 'test/casos/forca.ferret', 'test/casos/grupo.ferret', 'test/casos/cordas.ferret', 'test/casos/sopros.ferret', 'test/casos/percussao.ferret', 'test/casos/muse.ferret', 'test/casos/percussao_mundo.ferret', 'test/casos/ritmos.ferret', 'test/casos/compasso_secao.ferret', 'test/casos/rubato.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
+const MIDI = ['test/casos/forma.ferret', 'test/casos/mesa.ferret', 'test/casos/eletronica.ferret', 'test/casos/forca.ferret', 'test/casos/grupo.ferret', 'test/casos/cordas.ferret', 'test/casos/sopros.ferret', 'test/casos/percussao.ferret', 'test/casos/muse.ferret', 'test/casos/percussao_mundo.ferret', 'test/casos/ritmos.ferret', 'test/casos/compasso_secao.ferret', 'test/casos/rubato.ferret', 'test/casos/bend.ferret', ...fs.readdirSync(path.join(ROOT, 'exemplos')).filter((f) => f.endsWith('.ferret')).sort().map((f) => `exemplos/${f}`)];
 const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
 const ref = UPDATE || !fs.existsSync(REF) ? { stems: {}, midi: {}, musicxml: {} } : JSON.parse(fs.readFileSync(REF, 'utf8'));
 const got = { stems: {}, midi: {}, musicxml: {} };
@@ -80,7 +80,7 @@ function readMidi(b) {
       } else {
         const hi = s & 0xf0, ch = s & 15;
         if (hi === 0xc0) { evs.push({ t, ch, kind: 'program', a: b[p++] }); continue; }
-        evs.push({ t, ch, kind: hi === 0x90 ? 'on' : hi === 0x80 ? 'off' : hi === 0xb0 ? 'cc' : '?', a: b[p], v: b[p + 1] });
+        evs.push({ t, ch, kind: hi === 0x90 ? 'on' : hi === 0x80 ? 'off' : hi === 0xb0 ? 'cc' : hi === 0xe0 ? 'bend' : '?', a: b[p], v: b[p + 1] });
         p += 2;
       }
     }
@@ -154,6 +154,17 @@ for (const file of MIDI) {
     if (!inst.drum) {
       const p0 = F.midi.programOf(inst);
       check(progs.length && progs[0].t === 0 && progs[0].a === p0, `${name}.mid: ${info.name} começa no instrumento ${progs[0] && progs[0].a}, e devia ser ${p0}`);
+      // a nota que se curva (3b>3): o pitch bend no canal dela, que volta ao meio quando cada curva solta; acima de
+      // 2 semitons, o alcance aberto no tique 0 (o RPN 0)
+      const bends = evs.filter((e) => e.kind === 'bend'), curved = score.events.filter((x) => x.inst === info.name && x.path);
+      check(!!bends.length === !!curved.length && (info.bends || 0) === curved.length, `${name}.mid: ${info.name} tem ${bends.length} pitch bends e ${curved.length} notas que se curvam`);
+      if (curved.length) {
+        const R = Math.max(2, Math.ceil(Math.max(...curved.flatMap((x) => x.path.map((m) => Math.abs(m - x.midi)))) - 1e-9));
+        const rpn = evs.filter((e) => e.kind === 'cc' && e.t === 0 && [101, 100, 6].includes(e.a)).map((e) => `${e.a}:${e.v}`).join(' ');
+        check(R > 2 ? rpn.startsWith(`101:0 100:0 6:${R}`) : rpn === '', `${name}.mid: ${info.name} curva até ${R} semitons, e o alcance do bend é "${rpn}"`);
+        const last = bends[bends.length - 1];
+        check(bends.every((e) => e.ch === info.channel - 1) && (last.a | (last.v << 7)) === 8192, `${name}.mid: ${info.name}: o pitch bend fora do canal ou sem voltar ao meio no fim`);
+      }
       // cada nota no instrumento do jeito dela
       let bad2 = null;
       for (const e of score.events.filter((x) => x.inst === info.name)) {
@@ -218,6 +229,7 @@ for (const file of MIDI) {
     check(p.measures.length === score.bars.length, `${name}.musicxml: ${info.name} tem ${p.measures.length} compassos, e a música ${score.bars.length}`);
     const tr = info.transpose ? info.transpose[1] + 12 * info.transpose[2] : 0;
     const ons = new Map();
+    let slides = 0;
     let bad = null, start = 0, BARm = BAR;
     for (const m of p.measures) {
       // o tamanho do compasso: o do <time> da partitura (2+2+3 em cima soma 7), que é o do Ferret (meter= da seção)
@@ -241,6 +253,8 @@ for (const file of MIDI) {
         if (!chord) { prevStart = cur; cur += it.dur; pass += it.dur; }
         if (it.body.includes('<rest')) continue;
         if (/<tie type="stop"\/>/.test(it.body)) continue;
+        // (a nota onde o glissando chega é o caminho de uma nota que se curva: o Ferret começa a nota antes dela)
+        if (/<slide type="stop"/.test(it.body)) { slides++; continue; }
         const u = start + at;
         let midi = null;
         if (info.kit) midi = Number((/<instrument id="P\d+-I(\d+)"/.exec(it.body) || [])[1]) - 1;
@@ -263,7 +277,9 @@ for (const file of MIDI) {
     }
     const extra = [...ons.keys()].find((k2) => !want.has(k2)), miss = [...want].find((k2) => !ons.has(k2));
     check(!extra && !miss, `${name}.musicxml: ${info.name}: ${extra ? `a nota ${extra} (divisão|midi) não está no Ferret` : `falta a nota ${miss} (divisão|midi)`}`);
-    check(ons.size === info.notes, `${name}.musicxml: ${info.name} tem ${ons.size} notas, e o Ferret diz ${info.notes}`);
+    check(ons.size + slides === info.notes, `${name}.musicxml: ${info.name} tem ${ons.size + slides} notas, e o Ferret diz ${info.notes}`);
+    const path = score.events.filter((e) => e.inst === info.name && e.path).reduce((s, e) => s + e.path.length, 0);
+    check(slides === path && (info.bends || 0) === score.events.filter((e) => e.inst === info.name && e.path).length, `${name}.musicxml: ${info.name} tem ${slides} notas de chegada de glissando, e o caminho das notas que se curvam tem ${path}`);
     // as marcas de força: quem tem dyn= tem, quem não tem não tem
     const body = p.measures.map((m) => m.items.map((i) => i.body).join('')).join('');
     check(/<dynamics>/.test(body) === !!info.dyn, `${name}.musicxml: ${info.name} ${info.dyn ? 'tem dyn= e não tem' : 'não tem dyn= e tem'} marcas de força`);

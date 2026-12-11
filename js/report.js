@@ -6,6 +6,8 @@
   'use strict';
   const A = F.analyze;
   const { noteName } = F.theory;
+  // o nome de uma nota, com o caminho da que se curva (Eb4>E4)
+  const bentName = (key, e) => noteName(key, e.midi) + (e.path ? e.path.map((m) => '>' + noteName(key, m)).join('') : '');
 
   const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '—');
   const signed = (v, d = 1) => (v > 0 ? '+' : '') + fmt(v, d);
@@ -77,7 +79,7 @@
     }
     for (const n in insts) {
       const evs = events.filter((e) => e.inst === n);
-      const ps = evs.filter((e) => e.midi !== null).map((e) => e.midi);
+      const ps = evs.filter((e) => e.midi !== null).flatMap((e) => (e.path ? [e.midi].concat(e.path) : [e.midi]));
       const r = an.insts[n] && an.insts[n].range;
       d.insts.push({
         name: n, type: insts[n].type, line: insts[n].line, drum: !!insts[n].drum, notes: evs.length,
@@ -152,7 +154,7 @@
       for (const e of events) {
         if (!(e.t * 240 / song.tempo <= tw + 1e-9 && tw < (e.t + e.dur) * 240 / song.tempo)) continue;
         if (!sounding.has(e.inst)) sounding.set(e.inst, []);
-        sounding.get(e.inst).push(e.midi === null ? 'x' : noteName(song.key, e.midi));
+        sounding.get(e.inst).push(e.midi === null ? 'x' : bentName(song.key, e));
       }
       d.at = { sec: tw, beat: Math.floor((score.tempoMap ? (tw - a) / (b - a) : tw / bs - bi) * bw / beatWn + 1e-9) + 1, sounding: [...sounding].map(([inst, notes]) => ({ inst, notes })) };
     }
@@ -174,7 +176,7 @@
       if (!g.drum) {
         const onsets = [];
         for (const e of g.evs.slice().sort((x, y) => x.t - y.t || x.midi - y.midi)) {
-          const last = onsets[onsets.length - 1], nm = noteName(song.key, e.midi);
+          const last = onsets[onsets.length - 1], nm = bentName(song.key, e);
           if (last && Math.abs(last.t - e.t) < 1e-9) last.n.push(nm); else onsets.push({ t: e.t, n: [nm] });
         }
         l.notes = onsets.map((o) => o.n.join('+'));
@@ -287,14 +289,15 @@
       return per.get(k);
     };
     const n = { more: 0, less: 0, swaps: 0, durs: 0, vels: 0 };
-    const nameOf = (sc, m) => (m === null ? 'x' : noteName(sc.song.key, m));
+    const nameOf = (sc, e) => (e.midi === null ? 'x' : bentName(sc.song.key, e));
+    const pathOf = (e) => (e.path ? e.path.join('>') : '');
     for (const [k, en] of gn) {
       const eo = go.get(k) || [];
       const a = en.slice().sort((x, y) => (x.midi || 0) - (y.midi || 0)), b = eo.slice().sort((x, y) => (x.midi || 0) - (y.midi || 0));
       const m = Math.min(a.length, b.length);
       for (let i = 0; i < m; i++) {
         const s = slot(a[i], nw);
-        if (a[i].midi !== b[i].midi) { s.swaps.push(`${nameOf(old, b[i].midi)} → ${nameOf(nw, a[i].midi)}`); s.lines.add(a[i].line); n.swaps++; }
+        if (a[i].midi !== b[i].midi || pathOf(a[i]) !== pathOf(b[i])) { s.swaps.push(`${nameOf(old, b[i])} → ${nameOf(nw, a[i])}`); s.lines.add(a[i].line); n.swaps++; }
         else if (Math.abs(a[i].dur - b[i].dur) > 1e-9) { s.durs++; s.lines.add(a[i].line); n.durs++; }
         else if (Math.abs(a[i].vel - b[i].vel) > 1e-9) { n.vels++; }
       }
