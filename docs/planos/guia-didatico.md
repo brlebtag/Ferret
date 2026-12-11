@@ -121,3 +121,32 @@ O guia velho continua no lugar até a etapa 7, para nenhum link quebrar no meio 
 3. **O nome dos termos.** O guia de hoje evita os termos técnicos ("a sala", e não "reverb"). A Parte 1 ensina teoria, e quem estuda vai encontrar os nomes certos em outros lugares. Recomendo a palavra simples primeiro e o termo técnico logo depois, entre parênteses, uma vez: "a sala (o reverb)".
 4. **A partitura na Parte 1.** Ler pauta não é preciso para usar o Ferret. Recomendo um capítulo curto (o 11), no fim da Parte 1, e não espalhado pelos outros.
 5. **O tamanho.** Pelo plano, são umas 8 a 10 mil linhas, cinco vezes o guia de hoje. Se for muito, a Parte 1 pode ficar com 6 capítulos (juntando os intervalos às escalas, a melodia ao arranjo e a mistura aos instrumentos, e deixando a leitura de fora).
+
+## 9. A etapa 0: o protótipo (11/12/2026)
+
+Os dois capítulos estão em `.claude/prototipos/guia/`, que o git ignora:
+
+- `05-os-acordes.md` (Parte 1): as três notas empilhadas, o maior e o menor, a cifra, os acordes do tom, a tensão e o repouso, as progressões, o tom menor, a sétima, a inversão e a condução das vozes. São umas 300 linhas, com 7 exemplos e 6 imagens.
+- `18-os-geradores.md` (Parte 2): o `chord` (segurado, repetido e no ritmo escrito), o `arp`, o `strum`, o `root` e o `walk`, o `chord power`, a oitava de cada um, as opções, o `euclid` e o `rhythm`, e o `--at` para conferir. São umas 400 linhas, com 12 exemplos e 11 imagens.
+
+Cada capítulo começa pelo lugar dele no livro e termina num resumo e em exercícios ("Para experimentar"). Na Parte 1, cada ideia começa pelo exemplo e só depois ganha o nome.
+
+**As imagens** saem de `figuras.js` (SVG, sem dependência). Os teclados são desenhados; os piano rolls usam as notas que o próprio Ferret calcula, com os compassos e o nome do acorde de cada um.
+
+**O link Tocar** aponta para a página local (`npm run web -- --dir .claude/prototipos/guia`, a configuração `ferret-guia` na porta 5325), que já abre um arquivo pelo `#caminho`. O `#codigo=` da etapa 1 faz o mesmo na página publicada, sem servidor.
+
+**O que as imagens acharam:** o piano roll mostrou dois erros nos exemplos, antes de qualquer escuta:
+
+- no exemplo dos geradores juntos, o tapete e o violão tocavam na mesma altura, o contrário do que o texto dizia. O tapete saiu, e ficaram três instrumentos, um em cada altura;
+- o `chord power` em mi maior fazia o VII diminuto virar um acorde de quinta estranho. O exemplo passou para mi menor (`i VI VII i`, o do rock).
+
+Isso conta a favor das imagens: elas conferem o texto, e não só enfeitam.
+
+**O que o `--check` não pega:** a harpa e o violão na mesma oitava não dão aviso nenhum. O texto dizia que davam; foi corrigido. O aviso de briga não vê dois instrumentos que se misturam sem um sumir (é a ponta solta do plano dos ouvidos).
+
+**O que falta você dizer:**
+
+1. O tom e o tamanho dos capítulos: estão bons, longos demais ou curtos demais?
+2. As imagens ajudam? Faltou alguma (a pauta, a grade do compasso)?
+3. A Parte 1 com termos técnicos entre parênteses ("a fundamental", "a tônica"): ficou claro?
+4. Os exercícios no fim: ficam?
