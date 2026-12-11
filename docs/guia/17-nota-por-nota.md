@@ -168,6 +168,8 @@ arrange a
 
 As linhas podem ter tamanhos diferentes: o pattern dura o da linha mais longa, arredondado para compassos inteiros. Um cuidado: a linha mais curta **não se repete sozinha** dentro do pattern. Uma linha de 1 compasso num pattern de 4 toca no compasso 1 e espera o pattern inteiro voltar. Para uma batida de 1 compasso debaixo de uma melodia de 4, faça dois patterns e toque os dois: `play batida tema`.
 
+Como isso quase sempre é sem querer, o Ferret avisa quando uma linha dura a metade do pattern ou menos. Se for de propósito (uma virada só no primeiro compasso), complete a linha com `.` até o fim: o aviso some e o som fica igual.
+
 ## As opções do pattern
 
 As opções vão na linha do `pattern` (valem para todas as linhas) ou no fim de uma linha (valem só para ela). A da linha vence.
@@ -181,6 +183,7 @@ As opções vão na linha do `pattern` (valem para todas as linhas) ou no fim de
 | `swing=` `swing.step=` `loose=` | os do `song` | o balanço e o tempo solto só deste pattern ou desta linha (no [capítulo 13](13-a-musica.md)) |
 | `bend=` | um quarto da nota | o tempo da [nota que se curva](#a-nota-que-se-curva-3b3) |
 | `follow=chord` | (no tom) | os graus seguem o acorde: [a linha que segue o acorde](#a-linha-que-segue-o-acorde-followchord) |
+| `ahead=` | (no compasso) | com `follow=chord`, troca de acorde um pouco antes do compasso: [o baixo que antecipa](#o-baixo-que-antecipa-ahead) |
 
 ### A força e o tamanho: `vel=` e `gate=`
 
@@ -345,6 +348,28 @@ arrange a
 
 No compasso do C, a linha toca C2 G2 C3 G2 E2; no do Am, A1 E2 A2 E2 C2, com a terça menor. O lá ficou abaixo do dó: o `1` mora entre o sol# 1 e o sol 2, então o baixo não pula de oitava de um acorde para o outro. A seção precisa de `chords=`: sem ela, o Ferret dá erro.
 
+### O baixo que antecipa: `ahead=`
+
+O baixo da salsa e o do jazz chegam no acorde **antes** dele: a última nota do compasso já é a do acorde seguinte. Com **`ahead=1/8`**, a nota que cai na última colcheia do compasso conta a partir do próximo acorde. No último compasso da seção, o próximo é o primeiro da seção seguinte.
+
+```ferret
+# ahead=1/4: o último tempo de cada compasso já toca o 1 do acorde seguinte (o tumbao do baixo da salsa)
+song tempo=100 key=C
+inst baixo bass
+inst piano piano vol=-6
+chords montuno : I IV V IV
+pattern tumbao step=1/4 oct=2 follow=chord ahead=1/4
+  baixo : 1 5 5 1
+section a bars=4 chords=montuno
+  piano : chord 1/4
+  play tumbao
+arrange a loop=a
+```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=RY-xTsQwEER7f8VINFAgLuiOIpIrqvxA-o1t7gyOx_I6wH0Ov0F7P4aOBNGstJrdeTM3kFMQb7uHfQ_i8p1anIkW5kL4ACde4DgXUSVeL19odAKigyfEsfoADccl5hZwS7RlnoRXcZL4SXiBSlK5M8p8XI1tt9vhLZzts4lZ23Y5ieq6lyiZ23xnsvdPxp1YvWJmbksmegwYRowYRlOktVDzH1lbKNc6oGv2ES9MiR_29_-_q8EG7dHhgAM6o8G1yAzBJFXtHivSbkiDLVC_ClhdSpLzRjZSq-RjgCCRxYr5AQ&nome=guia-17-nota-por-nota-11)
+
+No compasso do C, o baixo toca C2 G2 G2 e, no quarto tempo, o F2: o fá do acorde seguinte, que chega um tempo antes. O `--at` mostra as notas de cada compasso. O `ahead=` é uma duração (`1/8`, `1/4`, `1/8.`) menor que o compasso, e só vale com `follow=chord`.
+
 ## O `play`
 
 O `play` vai dentro da seção e toca um ou mais patterns ao mesmo tempo: `play batida tema`. As opções dele valem para todos os patterns da linha:
@@ -379,7 +404,7 @@ section c bars=4 chords=roda
 arrange a b c
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=pZFNTsMwEIX3PsWT2LQSCTT9gyCvUVfsup84prHqeizbKRRxHw7CxVCctmINu9HM6H3z3tzgBd7SqQYj6QMh8odxHT-h1Z5NRMtNoJbRHwhJh-8vAilzIEx6L6vpdc8RXi31iW7zKptERwI1ZN4ZkzeTOgmN3stiPRWR3W7AeZaPK-z1ST4L42JCNI4BNNrasTFqwmpqcWQri9XY7yh4Arzt1f4yUB2HNiJwS6ixwWaLLTbCU0o6uLO9pL2c3T2AVZJLgZFYY4YCFeZYosAcJT6xyFWVJwVKEbVKhh0IDYUoFxhxcsAJnA-qQcGj97gg5gI530y_ajT_0PhVD3FWOGor78v1VVz9XRz5T-fM868EhUBupwfbUOIH&nome=guia-17-nota-por-nota-11)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=pZFNTsMwEIX3PsWT2LQSCTT9gyCvUVfsup84prHqeizbKRRxHw7CxVCctmINu9HM6H3z3tzgBd7SqQYj6QMh8odxHT-h1Z5NRMtNoJbRHwhJh-8vAilzIEx6L6vpdc8RXi31iW7zKptERwI1ZN4ZkzeTOgmN3stiPRWR3W7AeZaPK-z1ST4L42JCNI4BNNrasTFqwmpqcWQri9XY7yh4Arzt1f4yUB2HNiJwS6ixwWaLLTbCU0o6uLO9pL2c3T2AVZJLgZFYY4YCFeZYosAcJT6xyFWVJwVKEbVKhh0IDYUoFxhxcsAJnA-qQcGj97gg5gI530y_ajT_0PhVD3FWOGor78v1VVz9XRz5T-fM868EhUBupwfbUOIH&nome=guia-17-nota-por-nota-12)
 
 
 O `up=` sobe pela escala, e não por meios tons: em sol maior, o `up=2` põe o si em cima do sol e o dó em cima do lá, sempre dentro do tom. Por isso a voz dobrada soa bem. O [capítulo 20](20-a-orquestra.md) usa o `with=` para dobrar a melodia na orquestra.
@@ -408,7 +433,7 @@ section b bars=4 chords=roda
 arrange a b
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=nVExboNAEOzvFSOlxpZjsByiK1xSpXO_wAqQD_Z0e1iy5N-kyAvyAn8sAuxEaVKknNHOaGb2CQfFmYPePllz1CMpenZSd6TwFAiCnrUXuLGhsMIbqlZEGayVuJZBqAXe0QWRe3oFQfn2cXsXlIhSTbD3YborjcrQTGde7MsOJ77YQ2-6QSO0GwQo2bkFtxQ8wbuxOuEsziapqVoJtSJITcjR4VigKAoci8J4ipHDMCeARvZ2s95Dqmgzg8U7R4YEKbbYIEGCFa7YIUE2czPzyyYv_zTaIXvIcEWKBFs8P6zNfaI5DqHEqGzJKFexk2FiKKhNsTSyUyODe-UcFDxGj816b_Az7Le6_I86Lw2FQEOz_OEL&nome=guia-17-nota-por-nota-12)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=nVExboNAEOzvFSOlxpZjsByiK1xSpXO_wAqQD_Z0e1iy5N-kyAvyAn8sAuxEaVKknNHOaGb2CQfFmYPePllz1CMpenZSd6TwFAiCnrUXuLGhsMIbqlZEGayVuJZBqAXe0QWRe3oFQfn2cXsXlIhSTbD3YborjcrQTGde7MsOJ77YQ2-6QSO0GwQo2bkFtxQ8wbuxOuEsziapqVoJtSJITcjR4VigKAoci8J4ipHDMCeARvZ2s95Dqmgzg8U7R4YEKbbYIEGCFa7YIUE2czPzyyYv_zTaIXvIcEWKBFs8P6zNfaI5DqHEqGzJKFexk2FiKKhNsTSyUyODe-UcFDxGj816b_Az7Le6_I86Lw2FQEOz_OEL&nome=guia-17-nota-por-nota-13)
 
 
 - O `choose tema a b` lista as versões, e o `use=` escolhe a que toca. Sem o `use=`, toca a primeira da lista.

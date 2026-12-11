@@ -116,6 +116,29 @@ Os modos que o Ferret conhece:
 | `locrian` | a menor com o 2 e o 5 abaixo | instável, quase não tem casa |
 | `harmonic` | a menor com o 7 meio tom acima | a menor harmônica: o V maior, que puxa forte para a casa |
 | `melodic` | a menor com o 6 e o 7 acima | a menor melódica: o jazz |
+| `pentatonic` | as cinco notas sem meio tom (maior, ou menor com o `m`) | o rock, o folk, a música do Oriente: nada soa errado |
+| `blues` | a maior ou a menor, e as notas de blue contam como do tom | o blues, o rock antigo |
+
+A **pentatônica** e o **blues** seguem o `m` do tom, ao contrário dos outros: `key=Am mode=pentatonic` é a pentatônica menor (A C D E G), e `key=C mode=pentatonic` a maior (C D E G A). A pentatônica tem cinco notas, então o `6` já é o `1` de cima, como no [slendro](#a-afinação-tuning). Os acordes em grau continuam contando na escala de sempre: em `key=Am mode=pentatonic`, o `iv` é o Dm.
+
+O **blues** guarda os sete graus da escala de sempre (no maior, com o 7 meio tom abaixo), e acrescenta as **notas de blue**: a terça, a quinta e a sétima meio tom abaixo (`3b`, `5b`, `7b`; no menor, o `4#`). Elas não dão o aviso de nota fora do tom: são de propósito.
+
+```ferret
+# O blues em lá menor: o 4# (o ré sustenido) cai num tempo forte, e o mode=blues diz que é de propósito
+song tempo=84 key=Am mode=blues swing=0.66
+inst guitarra guitar drive=2 vol=-4
+inst baixo bass
+chords doze : i - - - | iv - i - | v iv i v
+pattern frase step=1/8 oct=4
+  guitarra : 1' - 7 5 4# - 4 3 | 1 - - - . . . .
+pattern linha step=1/4 oct=2 follow=chord
+  baixo : 1 3 5 6
+section a bars=12 chords=doze
+  play frase linha
+arrange a
+```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=TZBLbsMwDET3OsUAWbQF6rROnDQwoEVP0DPIFuMIkUVXkp0myGW6zLpH8MUKf_rBbDgA-TjkAm8obEsBVMP2n6jJsc_ByBa4Z_j-htCGSM5ofkCpDFxbI1LdMPbsIz2CwKhZk5xA2lzw3hL6GzSh8dz0X8FEFoFdNU3KXYYjneVr_X8wnIyr5PNyuxXGhYiqNVF5r-YC2puO5AodW5lkU0-hzAejUCGI8sBeB2i-EHIYJKOuMB2S0V7RDcagE42KkbzD3qtACJEamT7twGWUmcDf5hzpHRK8YDP8I0GGNa5IZ_Zy0i_NGndQP7RspK2wZ2v5JMd0AnPgHCnW2GArApXRsINCoXyQ6QrTHXK4QwCNVec55ogXQy5XEZT4Bg&nome=guia-13-a-musica-4)
 
 Há também os **maqams** da música árabe e os **ragas** da Índia, com as **notas entre as notas** (o quarto de tom): `rast`, `bayati`, `saba`, `hijaz`, `nahawand`, `kurd`, `bhairav`, `yaman` e `kafi`. Escreva como os outros: `key=D mode=rast`. A [referência](referencia.md#as-notas-entre-as-notas) tem as notas de cada um, e o [capítulo 28](28-receitas-do-mundo.md) tem a receita do maqam.
 
@@ -137,7 +160,7 @@ section a bars=8 chords=roda
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=LY1NSsRAEIX3fYoP3Ep00EEJ9GI2A7Ny576SNGOj6QpVrcQreQ0vNuQHiser4nuv7jjxI18uLdX-_5xOah7EmdTodZzEXRve6CTPSlG-x3uUKUtZ10Gzkxa35oNruVLTOGk8HB_5TL_xzJhqsvj08Bxy8bqHV90OW3kn7qH_UBsc00FoufD-sswleOpr1oLQiXl8ZQPjAgb2hhZTrcw0NIH9T7uhNMzMQcykXBMSbg&nome=guia-13-a-musica-4)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=LY1NSsRAEIX3fYoP3Ep00EEJ9GI2A7Ny576SNGOj6QpVrcQreQ0vNuQHiser4nuv7jjxI18uLdX-_5xOah7EmdTodZzEXRve6CTPSlG-x3uUKUtZ10Gzkxa35oNruVLTOGk8HB_5TL_xzJhqsvj08Bxy8bqHV90OW3kn7qH_UBsc00FoufD-sswleOpr1oLQiXl8ZQPjAgb2hhZTrcw0NIH9T7uhNMzMQcykXBMSbg&nome=guia-13-a-musica-5)
 
 <!-- figura: roll compassos=4 titulo="A valsa: um-dois-três, o baixo no um e o piano no dois e no três" largura=620 -->
 ![A valsa no piano roll: em cada compasso, uma nota grave e dois acordes](img/13-valsa.svg)
@@ -164,7 +187,7 @@ section a bars=8 chords=roda
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=ZU7BSsNQELzvVwx4rE1rFAyBd_PuTbzuS541tO9t2N2W9Jf8DX9MYjQIsgy7zLAzc4NnPO4apIx6U2_uW5zztpfBbv8dW9fPDyOTcoCnPEqo93sc0zU8ZeTkScPsFBO7hW8zGoo5etZ4PvLvXkjj8iaFwV0n2g9ScJFT2D4sauRhEgCRzah7F-0NKj2jxTDPBS80snvSAuccRWGexnC3awhrYItXVCsmstT5nMSIrBYaLM5hdiasldqFn19WTIS1VAsV8T9ihYqA8cTXnzLEqlwOCUxf&nome=guia-13-a-musica-5)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=ZU7BSsNQELzvVwx4rE1rFAyBd_PuTbzuS541tO9t2N2W9Jf8DX9MYjQIsgy7zLAzc4NnPO4apIx6U2_uW5zztpfBbv8dW9fPDyOTcoCnPEqo93sc0zU8ZeTkScPsFBO7hW8zGoo5etZ4PvLvXkjj8iaFwV0n2g9ScJFT2D4sauRhEgCRzah7F-0NKj2jxTDPBS80snvSAuccRWGexnC3awhrYItXVCsmstT5nMSIrBYaLM5hdiasldqFn19WTIS1VAsV8T9ihYqA8cTXnzLEqlwOCUxf&nome=guia-13-a-musica-6)
 
 <!-- figura: grade compassos=1 passo=1/8 titulo="O 7/8 em 2+2+3: o baixo e o tambor marcam o começo de cada grupo" -->
 ![A grade de um compasso de 7/8: o baixo e o tambor nos passos 1, 3 e 5](img/13-sete-oitavos.svg)
@@ -191,7 +214,7 @@ section a bars=4 chords=roda
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=NY7BasNADETv-xUDvdZt7MQUDHsOOfWWu7Je7KX2apGUQEI-PthOmYPgwczTB34h1wsZd2BQ7mmO2RgStSShTwSeGdcZJVFOagTlR8ojO-U8wOJc2P80-It3f3wv-d1X41JWW0uM7WwksPSkUJOUB8WNJ1_VOxdGll4h3BM6nHBLOJ1xdoXMouTFQ1CLxdffB3Aw37r3Ljrs0aBGgyf2ayo80aypVtaiReU0BkucQbiQqD9gk_pF6vD_WbdhjDz1i2Ki-2p3JEJ5iCD3Ag&nome=guia-13-a-musica-6)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=NY7BasNADETv-xUDvdZt7MQUDHsOOfWWu7Je7KX2apGUQEI-PthOmYPgwczTB34h1wsZd2BQ7mmO2RgStSShTwSeGdcZJVFOagTlR8ojO-U8wOJc2P80-It3f3wv-d1X41JWW0uM7WwksPSkUJOUB8WNJ1_VOxdGll4h3BM6nHBLOJ1xdoXMouTFQ1CLxdffB3Aw37r3Ljrs0aBGgyf2ayo80aypVtaiReU0BkucQbiQqD9gk_pF6vD_WbdhjDz1i2Ki-2p3JEJ5iCD3Ag&nome=guia-13-a-musica-7)
 
 O rubato conta em frases de quatro compassos. **Cada frase dura o mesmo que sem ele:** o que a música ganha no meio, ela devolve nas pontas. Por isso o loop e as seções seguintes não saem do lugar. A curva de cada frase sai do sorteio do `seed=`.
 
@@ -219,7 +242,7 @@ section a bars=4 chords=roda
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=fU_LasMwELzrKwZ6bUUoIQ4GXQs99db7Wl5sNZLWaJU0-aJ-SH-sJHZCyKHMaeexzDzhAx1Fyr8_0oIUyil4iX7kQIpe4MeQOorIAv0OeXAru3l9BmOfMMneC3pG5TQJVGIVo5KHmXDbLXZ8cm93SUQRZbdJakLWim6fOgGwC343M57CkQBopsI4SHQv60VZqoxUgVnZzsoUKF--8ElxzfhRSq8o0hNavCf6anAIDUJo8NmYiWrlktFRDT0Z3Kq0OMLe4fhwW4NbyfbOZR9SN-9Su718-g84cHQru7Z2ZRuj7GuQDEJHRd0a8yB3HmSwbG5nFqPE_kxGOl0XUSmUBwaZPw&nome=guia-13-a-musica-7)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=fU_LasMwELzrKwZ6bUUoIQ4GXQs99db7Wl5sNZLWaJU0-aJ-SH-sJHZCyKHMaeexzDzhAx1Fyr8_0oIUyil4iX7kQIpe4MeQOorIAv0OeXAru3l9BmOfMMneC3pG5TQJVGIVo5KHmXDbLXZ8cm93SUQRZbdJakLWim6fOgGwC343M57CkQBopsI4SHQv60VZqoxUgVnZzsoUKF--8ElxzfhRSq8o0hNavCf6anAIDUJo8NmYiWrlktFRDT0Z3Kq0OMLe4fhwW4NbyfbOZR9SN-9Su718-g84cHQru7Z2ZRuj7GuQDEJHRd0a8yB3HmSwbG5nFqPE_kxGOl0XUSmUBwaZPw&nome=guia-13-a-musica-8)
 
 Com `swing=0.62`, cada par de semicolcheias vira 62% e 38% do tempo dele. O chimbal deixa de soar como uma máquina de costura e passa a **balançar**. O `0.66` é o balanço de tercina, o mais redondo; acima de `0.7`, o balanço fica manco.
 
@@ -243,7 +266,7 @@ section a bars=4 chords=roda
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=VY5BTsMwEEX3PsWX2IAEKSlRgyJ5w44VO_YTx2rdOp7IY9qkF-IgXAw5CZXQSDOjr_l_3h0-cKTrtQGjJU_h55sRSGDYm4N1JLiXiwv7QpIddLl5fXhEYAyREsPOq6PASjjskWw_sC5ftjjZSb-1mK36udjt8D9FuSBpTTFT35JHZw1N-RZn9vqp3K43OT7nyaJXi9ySGzOyiDIHjp0gckdo4FyNzxrvPR1rnF2tBkrJxgDDofsyxLgxYAVoMKLAONc8lViTHAcQWoqiKyw_dP6RbTNTs6go5hr_usIK1-BC_oRyU2WLp-mGoChGCnsLUr8&nome=guia-13-a-musica-8)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=VY5BTsMwEEX3PsWX2IAEKSlRgyJ5w44VO_YTx2rdOp7IY9qkF-IgXAw5CZXQSDOjr_l_3h0-cKTrtQGjJU_h55sRSGDYm4N1JLiXiwv7QpIddLl5fXhEYAyREsPOq6PASjjskWw_sC5ftjjZSb-1mK36udjt8D9FuSBpTTFT35JHZw1N-RZn9vqp3K43OT7nyaJXi9ySGzOyiDIHjp0gckdo4FyNzxrvPR1rnF2tBkrJxgDDofsyxLgxYAVoMKLAONc8lViTHAcQWoqiKyw_dP6RbTNTs6go5hr_usIK1-BC_oRyU2WLp-mGoChGCnsLUr8&nome=guia-13-a-musica-9)
 
 O prato toca a condução do jazz: no `x x` de cada tempo, a segunda colcheia chega atrasada (o "ding, di-ding"). Só balançam os passos de `1/8` ou menores: o `walk 1/4` do baixo e um `chord hold` ficam no lugar.
 
@@ -267,7 +290,7 @@ section a bars=4 chords=roda
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=Lcw7DsIwEITh3qcYid48hAJEckWVigalX-IFLMBr1k4QJ-IgXAyhpJtf-jQzHJBFCwepQTiLfj8Ez-jIE6IUQqYAL8jM3lkcVZ49j7VBEh3n1mSJFxR-JHG7Cjd-u_2kTIi54EqaCOnedzfTXUV9hoon1GgwBDQtWpO5K0EiCCfS7NYYoftDg-miBmlCn7y8IpbzZYWB725hV9Yu7M6QKsULg8wP&nome=guia-13-a-musica-9)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=Lcw7DsIwEITh3qcYid48hAJEckWVigalX-IFLMBr1k4QJ-IgXAyhpJtf-jQzHJBFCwepQTiLfj8Ez-jIE6IUQqYAL8jM3lkcVZ49j7VBEh3n1mSJFxR-JHG7Cjd-u_2kTIi54EqaCOnedzfTXUV9hoon1GgwBDQtWpO5K0EiCCfS7NYYoftDg-miBmlCn7y8IpbzZYWB725hV9Yu7M6QKsULg8wP&nome=guia-13-a-musica-10)
 
 <!-- figura: roll titulo="seed=7: cada nota com uma força sorteada (as mais claras são as mais fracas)" largura=620 -->
 ![O arpejo com a força sorteada: as notas têm tons diferentes de cor](img/13-seed.svg)
@@ -304,7 +327,7 @@ section a bars=4 chords=roda
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=VY5BTsNADEX3c4ovsQ-t0gQUaRYsZw_dOxOTRE3Gg2dSKRL34SBcDLUpqMgrP31_vwe8zYREE6FXCh03ELAXTHwm1EjcL6GThEhKSMs8aoFXlY-FEUWhIrPdFRUYsnx_EW5l7-wHUpMk9Mg8R7FPO5x4tS_zdlObMaSMNAYBWp4mdOxptSWUz6ztpXSLDKSREKfFn4wfRLsElY7QYMTRwTmHo3MmUs6sAb1kSkiZo90_PkN8tpXB9qhBheJvShT4xP6OFFdyuNvqK6n-Z0xin0cJILSkyR6wedmLl8HNuAFpxBLxq1EaIE60boqGVCn0DDI_&nome=guia-13-a-musica-10)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=VY5BTsNADEX3c4ovsQ-t0gQUaRYsZw_dOxOTRE3Gg2dSKRL34SBcDLUpqMgrP31_vwe8zYREE6FXCh03ELAXTHwm1EjcL6GThEhKSMs8aoFXlY-FEUWhIrPdFRUYsnx_EW5l7-wHUpMk9Mg8R7FPO5x4tS_zdlObMaSMNAYBWp4mdOxptSWUz6ztpXSLDKSREKfFn4wfRLsElY7QYMTRwTmHo3MmUs6sAb1kSkiZo90_PkN8tpXB9qhBheJvShT4xP6OFFdyuNvqK6n-Z0xin0cJILSkyR6wedmLl8HNuAFpxBLxq1EaIE60boqGVCn0DDI_&nome=guia-13-a-musica-11)
 
 | `room=` | a sala |
 |---|---|
@@ -342,7 +365,7 @@ section a bars=4 chords=roda
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=XY_BasMwDIbvfoofdmlh6zrWLSWQww477AV2V2y3VeNYwXKz5O1HmnTQIQyS-Cx9esAHDpwJHgLHaqWEoGOKAlHLgeA8gu89Vpk6X203u_XjlbYnJidTqvCaKYjiwJZaRMHhEp1g1XMcQ7XdvK2NSjwi-7aTqtij8WP1WeM2En8g9Ifjccr2hqPmxaXxo851TTwIalJFL6F6el3al7YWNGybubbEA0EjJT9z78aeJDlFEkco8dXSuUDPBZgLfBemo5x9iqgpsyODZWSJAZu7GJa3hMGyrLwj_v-YSPU2s0QQakpa7TArVZOSwXJqOXdxkuAmi-u9JZJIxsvzbuICjTdNSoni0YPMLw&nome=guia-13-a-musica-11)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=XY_BasMwDIbvfoofdmlh6zrWLSWQww477AV2V2y3VeNYwXKz5O1HmnTQIQyS-Cx9esAHDpwJHgLHaqWEoGOKAlHLgeA8gu89Vpk6X203u_XjlbYnJidTqvCaKYjiwJZaRMHhEp1g1XMcQ7XdvK2NSjwi-7aTqtij8WP1WeM2En8g9Ifjccr2hqPmxaXxo851TTwIalJFL6F6el3al7YWNGybubbEA0EjJT9z78aeJDlFEkco8dXSuUDPBZgLfBemo5x9iqgpsyODZWSJAZu7GJa3hMGyrLwj_v-YSPU2s0QQakpa7TArVZOSwXJqOXdxkuAmi-u9JZJIxsvzbuICjTdNSoni0YPMLw&nome=guia-13-a-musica-12)
 
 É o som do lo-fi: a receita inteira está no [capítulo 26](26-receitas-eletronicas.md). No `--stems`, o chiado do vinil sai num arquivo à parte (o `_vinil`).
 
@@ -366,7 +389,7 @@ section a bars=4
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=XY5BagJBFET3fYqCbHXizEQdhF55gJzhZ_JpBrv_b7q_guBtcpRcLNi6MRTUoihe1Rs-EShx_P3RA2ZNsLMsEnzmqGEFrQiFzhUzcYJQhahRxbeiNVxVCTBOWf20wYmv_viCcItUQ2Kj-BgieURBJWhzXDT69c5lMuMidxqhGmffv0_Q2fyHwxNxQI8BI7bYYYsRA27o0WFE17I9Jocn-95dv-iG7p8afnCVZ1tUQPiiUttejnRtVxyVQhIY5P4A&nome=guia-13-a-musica-12)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=XY5BagJBFET3fYqCbHXizEQdhF55gJzhZ_JpBrv_b7q_guBtcpRcLNi6MRTUoihe1Rs-EShx_P3RA2ZNsLMsEnzmqGEFrQiFzhUzcYJQhahRxbeiNVxVCTBOWf20wYmv_viCcItUQ2Kj-BgieURBJWhzXDT69c5lMuMidxqhGmffv0_Q2fyHwxNxQI8BI7bYYYsRA27o0WFE17I9Jocn-95dv-iG7p8afnCVZ1tUQPiiUttejnRtVxyVQhIY5P4A&nome=guia-13-a-musica-13)
 
 O `--at` mostra onde cada nota caiu, com os centésimos (o centésimo de meio tom): no compasso 1, o metal toca `C4 C#4+20c D#4-30c G4-30c G#4-15c…`. Nenhuma delas cai numa tecla do piano. Com o `pelog` e o `slendro`, o `mode=` fica de fora (o Ferret avisa).
 

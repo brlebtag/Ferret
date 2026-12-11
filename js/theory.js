@@ -27,6 +27,12 @@
     nahawand: { scale: [0, 2, 3, 5, 7, 8, 11], family: 'minor', parent: 9 }, kurd: { scale: [0, 1, 3, 5, 7, 8, 10], family: 'minor', parent: 4 },
     bhairav: { scale: [0, 1, 4, 5, 7, 8, 11], family: 'major', parent: 5 }, yaman: { scale: [0, 2, 4, 6, 7, 9, 11], family: 'major', parent: 5 },
     kafi: { scale: [0, 2, 3, 5, 7, 9, 10], family: 'minor', parent: 2 },
+    // as escalas do rock, do blues e da música do mundo, que seguem o m do tom (key=Am mode=pentatonic é a pentatônica
+    // menor). A pentatônica tem cinco notas: o 6 já é o 1 de cima, como no slendro. O blues tem os sete graus de
+    // sempre, e as notas de blue (a terça, a quinta e a sétima meio tom abaixo) contam como do tom. Os acordes contam
+    // na escala de sempre, maior ou menor (I IV V, i iv v)
+    pentatonic: { scale: [0, 2, 4, 7, 9], minor: [0, 3, 5, 7, 10], family: 'key', parent: 0 },
+    blues: { scale: [0, 2, 4, 5, 7, 9, 10], minor: [0, 2, 3, 5, 7, 8, 10], blue: [3, 6, 10], family: 'key', parent: 0 },
   };
   // a afinação (tuning=): o gamelão tem as notas dele, fora dos doze meios-tons. O pelog tem sete notas na oitava
   // (os graus de 1 a 7, como sempre); o slendro, cinco quase iguais (o 6 já é o 1 da oitava de cima). A afinação
@@ -44,6 +50,11 @@
     const m = MODES[mode];
     if (!m) return null;
     const root = key.name.split(' ')[0].replace(/m$/, '');
+    if (m.family === 'key') {
+      // a pentatônica e o blues: maior ou menor pelo tom (key=Am, ou o tom da música)
+      const minor = key.mode === 'minor', k = parseKey(root + (minor ? 'm' : ''));
+      return Object.assign(k, { scale: minor ? m.minor : m.scale, chordScale: SCALES[minor ? 'minor' : 'major'], blue: m.blue, modeName: mode, name: `${root}${minor ? 'm' : ''} ${mode}` });
+    }
     const k = parseKey(root + (m.family === 'minor' ? 'm' : ''));
     const flats = root.includes('b') || FLAT_MAJOR.includes((k.tonic - m.parent + 12) % 12);
     return Object.assign(k, { scale: m.scale, modeName: mode, name: `${root} ${mode}`, names: flats ? FLAT_NAMES : SHARP_NAMES });
@@ -148,7 +159,7 @@
       const c = parseChord(key, sl[1]);
       if (!c) return null;
       const bass = sl[2] ? (LETTER[sl[2]] + (sl[3] === '#' ? 1 : sl[3] === 'b' ? -1 : 0) + 12) % 12
-        : Math.round(key.tonic + key.scale[(Number(sl[5]) - 1) % key.scale.length] + (sl[4] === 'b' ? -1 : sl[4] === '#' ? 1 : 0) + 12) % 12;
+        : Math.round(key.tonic + (key.chordScale || key.scale)[(Number(sl[5]) - 1) % (key.chordScale || key.scale).length] + (sl[4] === 'b' ? -1 : sl[4] === '#' ? 1 : 0) + 12) % 12;
       return Object.assign(c, { bass, name: `${c.name}/${key.names[bass]}`, token: tok });
     }
     let m = RE_DEG.exec(tok);
@@ -165,7 +176,7 @@
       if (!ints) return null;
       // (no slendro, de cinco notas, o VI e o VII dão a volta. O acorde não tem notas entre as notas: no maqam e no
       // gamelão, a fundamental que cai entre duas vai para a nota inteira mais perto; a melodia fica onde está)
-      const root = Math.round(key.tonic + key.scale[(deg - 1) % key.scale.length] + acc + 12) % 12;
+      const sc = key.chordScale || key.scale, root = Math.round(key.tonic + sc[(deg - 1) % sc.length] + acc + 12) % 12;
       return { root, ints, name: key.names[root] + QNAME[quality] + (m[4] || ''), token: tok };
     }
     m = RE_NAME.exec(tok);
@@ -276,7 +287,7 @@
     const has = (lo, hi) => ints.find((i) => i >= lo && i <= hi);
     // a nota da escala do tom, step passos acima da fundamental (num acorde de fora do tom, a da escala maior)
     const scaleIv = () => {
-      const pcs = key.scale.map((x) => (key.tonic + x) % 12), r = chord.root;
+      const pcs = (key.chordScale || key.scale).map((x) => (key.tonic + x) % 12), r = chord.root;
       if (!pcs.includes(r)) return [0, 2, 4, 5, 7, 9, 11][step];
       let k = step;
       for (let i = 1; i <= 12; i++) if (pcs.includes((r + i) % 12) && --k === 0) return i;

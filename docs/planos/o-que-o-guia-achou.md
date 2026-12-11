@@ -81,3 +81,12 @@ O usuário disse "pode fazer o plano" (11/12/2026). As etapas seguem a recomenda
 - **O caso novo:** `test/casos/baixo_trocado.ferret`; `test/edit.js` confere o fixar.
 - **O guia:** a referência, o capítulo 16 (as duas seções reescritas, com um exemplo e uma imagem novos), as mensagens citadas nos capítulos 12 e 22, a ajuda da página e a skill.
 - Nada que existe muda: antes, a barra e a vírgula davam erro.
+
+## 9. Etapa 3 (0.45.0): as escalas, o baixo que antecipa e a linha curta
+
+- **`mode=pentatonic` e `mode=blues`:** os dois seguem o `m` do tom, ao contrário dos outros modos: `key=Am mode=pentatonic` é a pentatônica menor (A C D E G), e `key=C` a maior. A pentatônica tem cinco graus (o 6 é o 1 de cima, como no slendro). O blues guarda os sete graus de sempre (no maior, com o 7 meio tom abaixo) e conta as notas de blue (a terça, a quinta e a sétima meio tom abaixo; o `4#` do menor) como do tom: o aviso da nota fora do tom não fala delas. Nos dois, os acordes em grau e o `follow=chord` contam na escala maior ou menor de sempre: o `iv` de lá menor continua o Dm.
+- **`ahead=`** (no pattern ou na linha, com `follow=chord`): a nota que cai nesse tanto antes do compasso já conta do acorde seguinte; no último compasso da seção, do primeiro acorde da seção seguinte (ou da do loop). Sem `follow=chord`, ele avisa que não muda nada.
+- **A linha curta:** ficou como era (ela toca uma vez e espera o pattern voltar; trocar mudaria o som de músicas que existem), e agora o Ferret avisa quando a linha dura a metade do pattern ou menos. Para calar: completar com `.`. Nos exemplos e casos, só um exemplo da referência caía no aviso, e era mesmo sem querer (o bumbo parava na metade): ele ganhou os dois compassos que faltavam.
+- **O caso novo:** `test/casos/escalas_blues.ferret`. O caso de erro `e_modo` usava justamente `mode=blues` como modo que não existe: agora usa `mode=gospel`.
+- **O guia:** a referência (o `mode=`, o `ahead=`, as linhas de tamanhos diferentes), o capítulo 13 (a tabela dos modos e um exemplo do blues), o capítulo 17 (o aviso e uma seção do `ahead=` com um exemplo), a ajuda da página e a skill.
+- Nada que existe muda no som: os nomes novos davam erro, e o aviso não mexe nas notas.

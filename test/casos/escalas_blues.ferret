@@ -1,0 +1,24 @@
+# a pentatônica e o blues seguem o m do tom; o ahead= antecipa o acorde; o 4# do blues não dá aviso
+song tempo=96 key=Am mode=blues
+chords doze : i iv,v i/5 v
+inst guitarra guitar drive=2 vol=-6
+inst baixo bass
+inst flauta flute vol=-8
+
+pattern frase step=1/8 oct=4
+  guitarra : 1' - 7 5 4# - 4 3 | 1 - - - . . . .
+pattern tumbao step=1/4 oct=2 follow=chord ahead=1/4
+  baixo : 1 5 5 1
+
+section a bars=4 chords=doze
+  play frase tumbao
+
+section b bars=4 chords=doze mode=pentatonic
+  play tumbao
+pattern escala step=1/8 oct=5
+  flauta : 1 2 3 4 5 6 7 8
+
+section c bars=2 key=C mode=pentatonic
+  play escala
+
+arrange a b c

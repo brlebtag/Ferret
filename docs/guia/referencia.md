@@ -75,7 +75,7 @@ song tempo=84 key=Dm meter=4/4 seed=7 target=-16lufs room=2.4
 |---|---|---|
 | `tempo=` | `100` | batidas por minuto (semínimas), de 20 a 400 |
 | `key=` | `C` | o tom: `D` (ré maior), `Dm` (ré menor), `F#m`, `Bb`… Os graus e os acordes em romano contam a partir dele |
-| `mode=` | (o do tom) | o modo: a escala que os graus usam, a partir da nota do `key=`. `dorian` (menor com o 6 maior), `phrygian` (menor com o 2 meio tom abaixo), `lydian` (maior com o 4 meio tom acima), `mixolydian` (maior com o 7 meio tom abaixo), `locrian`, e as menores `harmonic` (com o 7 meio tom acima) e `melodic` (com o 6 e o 7 acima). Também `major` e `minor`. Com o modo, o `m` do `key=` não conta: `key=D mode=dorian`. Os maqams e os ragas, com as notas entre as notas: `rast`, `bayati`, `saba`, `hijaz`, `nahawand`, `kurd`, `bhairav`, `yaman`, `kafi` (veja [as notas entre as notas](#as-notas-entre-as-notas)) |
+| `mode=` | (o do tom) | o modo: a escala que os graus usam, a partir da nota do `key=`. `dorian` (menor com o 6 maior), `phrygian` (menor com o 2 meio tom abaixo), `lydian` (maior com o 4 meio tom acima), `mixolydian` (maior com o 7 meio tom abaixo), `locrian`, e as menores `harmonic` (com o 7 meio tom acima) e `melodic` (com o 6 e o 7 acima). Também `major` e `minor`. Com o modo, o `m` do `key=` não conta: `key=D mode=dorian`. Os maqams e os ragas, com as notas entre as notas: `rast`, `bayati`, `saba`, `hijaz`, `nahawand`, `kurd`, `bhairav`, `yaman`, `kafi` (veja [as notas entre as notas](#as-notas-entre-as-notas)). A `pentatonic` (cinco notas: o 6 já é o 1 de cima) e o `blues` (os sete graus de sempre, e as notas de blue, a terça, a quinta e a sétima meio tom abaixo, contam como do tom) seguem o `m` do tom: `key=Am mode=pentatonic` é a pentatônica menor. Nos dois, os acordes em grau contam na escala maior ou menor de sempre |
 | `tuning=` | `equal` | a afinação: `equal` (os doze meios-tons iguais, a de sempre), `just` (a justa: cada nota no intervalo justo a partir do tom, os acordes não batem), `pelog` e `slendro` (as notas do gamelão, no lugar da escala) |
 | `meter=` | `4/4` | a fórmula de compasso: `3/4`, `6/8`, `5/4`… (a de baixo: 1, 2, 4, 8 ou 16). Uma seção pode ter o dela (veja [O compasso, o rubato e a fermata](#o-compasso-o-rubato-e-a-fermata)) |
 | `beats=` | (nenhum) | os grupos do compasso, somados com `+`: `beats=2+2+3` no 7/8, `3+3+2` no 8/8. O começo de cada grupo é o tempo forte: o acorde, o arpejo e o `euclid` acentuam ali |
@@ -281,6 +281,7 @@ Um pattern é um bloco de ritmos e melodias, um instrumento por linha recuada. E
 | `swing=` `swing.step=` `loose=` | os do `song` | o balanço e o tempo solto só deste pattern (ou só desta linha). Escrito aqui, o `swing=` balança os pares de passos deste pattern: num `step=1/8`, as colcheias |
 | `bend=` | um quarto da nota | em quantos segundos a [nota que se curva](#a-nota-que-se-curva) (`3b>3`) chega na outra, de `0.01` a `4`. Ex.: `bend=0.15` |
 | `follow=chord` | (no tom) | os graus seguem o acorde de cada compasso: o `1` é a fundamental dele, o `3` e o `5` são a terça e a quinta dele (a terça menor no `Am`, a quinta diminuta no `Bm7b5`), o `7` é a sétima dele; o `2`, o `4` e o `6`, os da escala do tom a partir da fundamental. O `1` fica perto do mi da oitava, como no `root` (com `oct=2`, entre o sol# 1 e o sol 2). Uma linha de baixo escrita uma vez (`baixo : 1 - - 5 5 - - .`) serve para todos os acordes. A seção precisa de `chords=` |
+| `ahead=` | (no compasso) | com `follow=chord`: a nota que cai nesse tanto antes do compasso já conta do acorde seguinte (`ahead=1/8`: a última colcheia; no último compasso da seção, o primeiro acorde da seção seguinte). O baixo que antecipa, da salsa e do jazz. Uma duração menor que o compasso |
 
 As opções valem para o pattern inteiro ou só para uma linha (no fim dela); a da linha vence.
 
@@ -308,15 +309,15 @@ inst flauta bell
 inst bumbo kick
 pattern frase step=1/8 oct=5
   flauta : 1 2 3 - 5 - 3 . | 4# 5 6 5 3 - 1 . | D6 - 7 6 5 - - - | 1 - - - - - - .
-  bumbo  : x . . . x . . . x . . . x . . . | x . . . x . . . x . x . X . . .  step=1/16
+  bumbo  : x . . . x . . . x . . . x . . . | x . . . x . . . x . x . X . . . | x . . . x . . . x . . . x . . . | x . . . x . . . x . x . X . . .  step=1/16
 section a bars=4
   play frase
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dY_daoRADEbv5ykO7G21ne5qi-BdoU9Q6G20syI6MzI_0AUfvlTdu5aPkOSE8CUnPqxwDRINxhL9jJXRh4YhSI4PZCs4n4TeW5y3BkO2xByTceOXV9G7gWTs4lutn5jMrX1Xo4uJ6yw5CZ2Z5x102XaeaewntUhKJrjDOSaztPrxFd-ntlLcVxs0z5wpqCg4U7JyOVFRU21Yb-itpuBlg8WmFX1Uu0rFYU7DN-Wm__L65-Q3Po_-fq-uVTR9Gr1D6CTE9qJgmeW2_6UkBHGDQdQP&nome=guia-referencia-2)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=lZDLSsRAEEX3_RUHZmui7UyiBLIT_ALBbSX2hDDp7tAPcCAfLyaZnQpyKao49aLqwJsVzkGiwViin7Ay-tAwBMnxjmwF55PQe4vz1mDIlphjMm788Cp6N5CMnX2r9QMXc21f1ehi4jxJTkJnpmkDXbad5zL2FzVLSia4fXNMZm71_TO-T22luLU2aB45UlBRcKRk4XSgoqZasV7RS03B0wqLVQt6jzaVin05DZ-Uq37zy4-Zb3v_s-J_M24361pF06fRO4ROQmxPCuZJrttvlIQgbjCI-gI&nome=guia-referencia-2)
 
-Os patterns podem ter comprimentos diferentes em cada linha: o pattern dura o da linha mais longa, arredondado para compassos inteiros.
+Os patterns podem ter comprimentos diferentes em cada linha: o pattern dura o da linha mais longa, arredondado para compassos inteiros. A linha mais curta toca uma vez só, no começo, e espera o pattern voltar; quando ela dura a metade do pattern ou menos, o Ferret avisa (se for de propósito, complete a linha com `.` até o fim).
 
 ### A nota que se curva
 

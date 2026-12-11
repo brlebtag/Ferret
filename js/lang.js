@@ -793,7 +793,7 @@
           const cs = colonSplit(ws);
           if (!cs) fail(ln, ws[0].col, `no ${block.kind} ${block.name}, cada linha é "instrumento : passos". Ex.: bumbo : x . . . x . . .`);
           const nm = cs.name.w.replace(/:$/, '');
-          const { rest, opts } = splitOpts(cs.after, ln, ['step', 'oct', 'vel', 'gate', 'bend'].concat(block.kind === 'pattern' ? ['follow'] : [], FEEL));
+          const { rest, opts } = splitOpts(cs.after, ln, ['step', 'oct', 'vel', 'gate', 'bend'].concat(block.kind === 'pattern' ? ['follow', 'ahead'] : [], FEEL));
           checkFeel(opts, ln);
           block.tracks.push({ inst: nm, instCol: cs.name.col, steps: rest, opts, line: ln });
         } else {
@@ -974,7 +974,7 @@
         const name = ws[1].w;
         // uma versão: pattern tema:b (o choose escolhe qual toca)
         if (name.includes(':') && !/^[^:]+:[a-z0-9]+$/i.test(name)) fail(ln, ws[1].col, `${name}: o nome de uma versão é o do pattern, dois-pontos e uma letra ou número. Ex.: pattern tema:b`);
-        const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate', 'bend', 'follow'].concat(FEEL));
+        const { opts } = splitOpts(ws.slice(2), ln, ['step', 'oct', 'vel', 'gate', 'bend', 'follow', 'ahead'].concat(FEEL));
         checkFeel(opts, ln);
         block = { kind: 'pattern', name, opts, tracks: [], line: ln, col: ws[1].col };
         patterns[block.name] = block;
@@ -1235,6 +1235,7 @@
       if (patCache[ck]) return patCache[ck];
       const notes = [];
       let length = 0, followed = false;
+      const lens = [];
       for (const tr of p.tracks) {
         const inst = insts[tr.inst];
         if (!inst) fail(tr.line, tr.instCol, `o instrumento ${tr.inst} não existe. Crie com: inst ${tr.inst} pluck`);
@@ -1249,6 +1250,11 @@
         if (tr.opts.follow !== undefined && inst.drum) fail(tr.line, tr.opts['@follow'], `follow=chord é para as notas, e ${tr.inst} é bateria`);
         const follow = !free && !inst.drum && o.follow === 'chord';
         if (follow) followed = true;
+        // ahead=1/8: o follow=chord troca de acorde uma colcheia antes do compasso (o baixo da salsa e do jazz)
+        const aheadAt = tr.opts.ahead !== undefined ? [tr.line, tr.opts['@ahead']] : [p.line, p.opts['@ahead']];
+        const ahead = o.ahead !== undefined ? fraction(String(o.ahead)) : 0;
+        if (o.ahead !== undefined && !(ahead > 0 && ahead < barWn)) fail(aheadAt[0], aheadAt[1], `ahead=${o.ahead}: é o quanto antes do compasso a nota troca de acorde, uma duração menor que o compasso. Ex.: ahead=1/8`);
+        if (o.ahead !== undefined && !follow) warn1(aheadAt[0], aheadAt[1], `ahead=${o.ahead} só vale com follow=chord: os graus de ${p.name}/${tr.inst} contam do tom, e não do acorde`);
         const vel = velOpt(o, tr.line, 0.8);
         // gate=: quanto da duração escrita a nota soa (sem ele, soa inteira, como sempre)
         const gate = o.gate !== undefined ? num(o, 'gate', 1, tr.line) : 1;
@@ -1356,7 +1362,7 @@
             if (!m) return { midi: T.parseNoteName(x), dg: null };
             if (Number(m[1]) < 1) fail(tr.line, s.col, 'os graus começam no 1');
             const acc = m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0, shift = (m[3].match(/'/g) || []).length - (m[3].match(/,/g) || []).length;
-            return { midi: T.degreeToMidi(key, Number(m[1]), acc, shift, oct), dg: [Number(m[1]), acc, shift, oct, follow] };
+            return { midi: T.degreeToMidi(key, Number(m[1]), acc, shift, oct), dg: [Number(m[1]), acc, shift, oct, follow, ahead] };
           };
           // 3b>3: a nota sai do 3b e chega no 3 durante a nota (5>6>5: sobe e volta)
           const pieces = w.split('>');
@@ -1388,9 +1394,15 @@
           warn(tr.line, tr.instCol, `${p.name}/${tr.inst} tem ${idx} passos de ${fmtFrac(step)}: não fecha o compasso (${Math.round(spb)} por compasso${mNum !== song.meter[0] || mDen !== song.meter[1] ? ` no ${mNum}/${mDen}` : ''})`);
         }
         length = Math.max(length, idx * step);
+        lens.push([tr, idx * step]);
       }
       if (p.opts.bend !== undefined && !notes.some((n) => n.path)) warn1(p.line, p.opts['@bend'], `bend=${p.opts.bend} não muda nada: nenhum passo do ${p.kind} ${p.name} se curva. Ex.: 3b>3 (a nota sai do 3b e chega no 3)`);
       const res = { length: Math.max(barWn, Math.ceil(length / barWn - 1e-9) * barWn), raw: length, notes, follow: followed };
+      // a linha curta num pattern longo toca uma vez só, e espera o pattern voltar: quase sempre é sem querer
+      const fmtBars = (x) => { const n = Math.round((x / barWn) * 100) / 100; return n === 1 ? '1 compasso' : n < 1 ? `${String(n).replace('.', ',')} compasso` : `${String(n).replace('.', ',')} compassos`; };
+      if (!free) for (const [tr, ln] of lens) {
+        if (ln > 0 && ln <= res.length / 2 + 1e-9) warn1(tr.line, tr.instCol, `${p.name}/${tr.inst} dura ${fmtBars(ln)}, e o pattern ${p.name} dura ${fmtBars(res.length)}: ela toca uma vez só, no começo, e espera o pattern voltar. Para repetir, ponha a linha num pattern dela (play ${p.name} outro); se for de propósito, complete com . até o fim`);
+      }
       patCache[ck] = res;
       return res;
     }
@@ -1586,7 +1598,12 @@
             // a nota no tom da seção, up= graus acima, e no acorde do compasso (follow=chord)
             const noteIn = (n, at) => {
               const dg = n.dg;
-              if (dg && dg[4]) { const b = Math.floor(at / barWn + 1e-9); return T.chordDegreeToMidi(skey, pieceAt(piecesAt(b), at - b * barWn).ch, dg[0] + up, dg[1], dg[2], dg[3]); }
+              if (dg && dg[4]) {
+                // (com ahead=, o acorde de um pouco depois; depois do último compasso, o da seção seguinte)
+                const a2 = at + (dg[5] || 0), b = Math.floor(a2 / barWn + 1e-9);
+                const ch = b >= nBars ? firstOf(nextChord()) : pieceAt(piecesAt(b), a2 - b * barWn).ch;
+                return T.chordDegreeToMidi(skey, ch, dg[0] + up, dg[1], dg[2], dg[3]);
+              }
               if (dg) return T.degreeToMidi(skey, dg[0] + up, dg[1], dg[2], dg[3]);
               return T.shiftInScale(skey, n.midi, up);
             };
@@ -1863,7 +1880,7 @@
 
     // ---------- nota fora do tom e do acorde, longa, num tempo forte (um aviso por passo escrito) ----------
     // (a nota entre as notas: a conta com fração arredonda no milionésimo, para o 3.5 do maqam bater com a escala)
-    const r6 = (x) => Math.round(x * 1e6) / 1e6, pcsOf = (k) => new Set(k.scale.map((d) => r6((k.tonic + d) % 12)));
+    const r6 = (x) => Math.round(x * 1e6) / 1e6, pcsOf = (k) => new Set(k.scale.concat(k.blue || []).map((d) => r6((k.tonic + d) % 12)));
     const scalePcs = pcsOf(key);
     const seenOut = new Set();
     for (const e of events) {
