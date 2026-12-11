@@ -368,12 +368,14 @@
     return h >>> 0;
   }
 
-  // # só é comentário no começo ou depois de um espaço (o 7# é sustenido), e fora das aspas
+  // # só é comentário no começo ou depois de um espaço (o 7# é sustenido), e fora das aspas. O grau de acorde com
+  // sustenido (#iv, #IV°, #ii7, #iv°/5, #iv°,V) também não: ele é o acorde, como os músicos escrevem
+  const SHARP_DEG = /^#(vii|iii|vi|iv|ii|v|i)(°|o|\+|ø)?(maj7|sus2|sus4|add9|7b9|7#9|7b5|11|13|7|9|6)?(\/(?:[A-G][#b]?|[b#]?[1-7]))?(,\S*)?$/i;
   function stripComment(line) {
     let q = false;
     for (let i = 0; i < line.length; i++) {
       if (line[i] === '"') q = !q;
-      else if (!q && line[i] === '#' && (i === 0 || /\s/.test(line[i - 1]))) return line.slice(0, i);
+      else if (!q && line[i] === '#' && (i === 0 || /\s/.test(line[i - 1])) && !(i > 0 && SHARP_DEG.test(line.slice(i).split(/\s/)[0]))) return line.slice(0, i);
     }
     return line;
   }

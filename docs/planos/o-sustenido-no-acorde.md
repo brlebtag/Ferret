@@ -59,3 +59,12 @@ Nada. Nenhuma música que existe tem um `#iv` (ele nunca tocou), então nenhum s
 
 1. O caminho 1 (só o grau escapa) ou o 2 (o comentário pede o espaço)?
 2. A exceção vale em toda linha, ou só na linha `chords`?
+
+## 8. Como ficou (0.51.0)
+
+O usuário disse "pode fazer tudo" (11/12/2026): o caminho 1, valendo em toda linha, como recomendado.
+
+- **`js/lang.js`, na `stripComment`:** um `#` depois de um espaço não começa comentário quando a palavra dele é um grau de acorde com sustenido: `#iv`, `#IV°`, `#ii7`, com o baixo (`#iv°/5`) ou com a vírgula (`#iv7,V`). No começo da linha, o `#` é sempre comentário. O `# texto` e o `#lembrete` continuam sendo comentários, também no fim de uma linha `chords`.
+- **O caso novo** `test/casos/sustenido_no_grau.ferret` toca `C F F#° G | F# D#m7 F#°/G F#m7,G`, com um comentário de cada jeito no fim das linhas.
+- **O capítulo 16** ganhou o exemplo do `I IV #iv° V` (o baixo sobe fá, fá sustenido, sol) e a explicação da exceção; **a referência** diz a exceção na regra do comentário.
+- O som de nenhuma música que existe muda: nenhuma tinha um `#iv`. O exemplo novo espera o ouvido.

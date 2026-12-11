@@ -205,6 +205,24 @@ O `bVII IV I` é a volta do rock: o si bemol, que não está na escala de dó, d
 
 O `b` e o `#` contam a partir do grau **da escala maior** do mesmo tom, como na teoria. Em dó, o `bVII` é o Bb. Em lá menor, ele é o G, o mesmo acorde do `VII`: no tom menor, o sétimo grau já é meio tom mais baixo. Os dois jeitos de escrever dão o mesmo som, e o `bVII` diz de onde o acorde veio. Sem o `b` e o `#`, o grau é o da escala do tom: em lá menor, o `VI` é o F, e o `bVI` também.
 
+O `#` antes do grau sobe meio tom. O mais usado é o `#iv°`, o diminuto que liga o IV ao V subindo pelo baixo: fá, fá sustenido, sol.
+
+```ferret
+# O #iv°: do IV ao V, o baixo sobe de meio em meio tom (fá, fá sustenido, sol), e o diminuto puxa para o V
+song tempo=84 key=C
+inst piano piano
+inst baixo bass
+chords sobe : I IV #iv° V
+section a bars=4 chords=sobe
+  piano : chord 1/4
+  baixo : root 1/2
+arrange a
+```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=LY4xigJBEEXzPsUHExcGRJlgGZjIyMhs8hq7dJu1-w9dPYt7HG-wZ1gvJmOb1IfP59Vb4YhV-Pn_6-CJwwAhhgbEKOFGGEeFV0QNhMaahRHr8-Pe4Py4w2YrmoJnA-P1o4GC8CGGNBdimm-CSbKAGJwxXVA0Tuw_W3zrb793IVnBFCSx3lrU96OYudMXs7eq0uGwSL6MF56eSmCCYJRsfYu67Zetw5va1RbbTevwBnfIZMF2s3OSs6SLQtwT&nome=guia-16-os-acordes-no-ferret-7)
+
+Na linha `chords`, o `#` depois de um espaço costuma começar um comentário. O grau com sustenido é a exceção: `#iv°`, `#IV` e `#ii7` são acordes. O comentário de sempre, com um espaço depois do `#`, continua valendo na mesma linha (`chords sobe : I IV #iv° V   # a subida`).
+
 ## As tensões
 
 Uma **extensão** gruda no fim do acorde, nos dois jeitos (`V7`, `G7`), e soma notas a ele:
@@ -233,7 +251,7 @@ section a bars=8 chords=cores
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=RY5BasMwEEX3OsWDbrUKIakNXhSdZGyJxG2lMRontJArZdUj5GLFdko3H-bB_29eeDMGrcmISk6Wlfj48VyyMGll0DyJmbYIc33cJSZPlvej5-CRGBtP47GL7dbck4iJolf9bzjTcmJOedLuuOMjfXfBjcVmplGKLsC2u5fxS-nFzA1nrfHvuZZAWLSEA2HRciM0hEW85p7gLA3zqAWhl2rdK9tGt244nrZ2w5z1MzqeypaqOm9MapVySoj7BQ&nome=guia-16-os-acordes-no-ferret-7)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=RY5BasMwEEX3OsWDbrUKIakNXhSdZGyJxG2lMRontJArZdUj5GLFdko3H-bB_29eeDMGrcmISk6Wlfj48VyyMGll0DyJmbYIc33cJSZPlvej5-CRGBtP47GL7dbck4iJolf9bzjTcmJOedLuuOMjfXfBjcVmplGKLsC2u5fxS-nFzA1nrfHvuZZAWLSEA2HRciM0hEW85p7gLA3zqAWhl2rdK9tGt244nrZ2w5z1MzqeypaqOm9MapVySoj7BQ&nome=guia-16-os-acordes-no-ferret-8)
 
 
 <!-- figura: teclado notas="C4 E4 G4 B4 | C4 E4 G4 A4 | C4 E4 G4 D5 | C4 D4 G4 | C4 F4 G4" de=C4 ate=E5 titulos="Cmaj7 | C6 | Cadd9 | Csus2 | Csus4" cores="maior|maior|maior|verde|verde" legendas="+ o si | + o lá | + o ré de cima | o ré no lugar do mi | o fá no lugar do mi" colunas=5 tecla=18 titulo="As extensões: a nota que cada uma soma ao dó maior (ou troca)" -->
@@ -264,7 +282,7 @@ section a bars=8 chords=jazz
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=RU5JasNAELzPKwp8FXKUhGgBHXwJ-AO6t6RBadszLaYnsWPyIT8gL9DHghbIpeiqaqpqh4MiWq_Tr1X0ghPd7xUEzOjEwYunBIJmYf306NgRog2d5UAJCB0pLaZOjzibjlhCAgvCl1ziatKSBPp01kfqyaj4AdG6UeqiwNl-1-_QK_uhfkrfntcz1WjHOtsXhr1GjExe5lddeUt8E7SkaroPCb0u41GBuUSTveDo6JSjOeZtiR8wZxmafFdu-oJGbRdZPAgtBa0LrFH1HGWwdVarihtSpP9osG2ocKXLGdn-1VAI5AcLMn8&nome=guia-16-os-acordes-no-ferret-8)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=RU5JasNAELzPKwp8FXKUhGgBHXwJ-AO6t6RBadszLaYnsWPyIT8gL9DHghbIpeiqaqpqh4MiWq_Tr1X0ghPd7xUEzOjEwYunBIJmYf306NgRog2d5UAJCB0pLaZOjzibjlhCAgvCl1ziatKSBPp01kfqyaj4AdG6UeqiwNl-1-_QK_uhfkrfntcz1WjHOtsXhr1GjExe5lddeUt8E7SkaroPCb0u41GBuUSTveDo6JSjOeZtiR8wZxmafFdu-oJGbRdZPAgtBa0LrFH1HGWwdVarihtSpP9osG2ocKXLGdn-1VAI5AcLMn8&nome=guia-16-os-acordes-no-ferret-9)
 
 
 O piano de verdade não toca todas as notas de um acorde de seis notas. O Ferret também não empilha tudo em oitavas: no `chord`, cada nota do acorde entra uma vez, dentro de pouco mais de uma oitava, na inversão que anda menos desde o acorde de antes. O `V13` em fá maior (o C13: C E G Bb D A) sai com as seis notas diferentes numa mão só: G3 Bb3 D4 A4 C5 E5.
@@ -287,7 +305,7 @@ section a bars=4 chords=volta
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=NY1BCsIwFET3OcWAW0EEEQxkpSi9QPe_aahBmyn5sejtxaZuZvF4vNngwqgQz9wHRXqN8BwnUaUF0bTbFiXTC3riikmygLghEWOI_NG_b5RpQAnjRHc64hE-7mxi0oIpSmLdCjqJb6ITVePvzL1i5rMILBrMsb42RoMvkQmCTrK6A6rrFtdgzdqKsd8dDNayRSbLgiRnSUOAmC8&nome=guia-16-os-acordes-no-ferret-9)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=NY1BCsIwFET3OcWAW0EEEQxkpSi9QPe_aahBmyn5sejtxaZuZvF4vNngwqgQz9wHRXqN8BwnUaUF0bTbFiXTC3riikmygLghEWOI_NG_b5RpQAnjRHc64hE-7mxi0oIpSmLdCjqJb6ITVePvzL1i5rMILBrMsb42RoMvkQmCTrK6A6rrFtdgzdqKsd8dDNayRSbLgiRnSUOAmC8&nome=guia-16-os-acordes-no-ferret-10)
 
 <!-- figura: roll titulo="IV,V: o compasso 3 troca de acorde no meio" largura=620 -->
 ![Quatro compassos: C, Am, F e G no mesmo compasso, C](img/16-virgula.svg)
@@ -308,7 +326,7 @@ section a bars=8 chords=rapida meter=2/4
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=Lc0xagMxFIThXqcYyAGWmMUkC6qcxhdwPys9bBGvnnhPNvZ5XOQgvliK3WaK4YP_Az9aHExqWRxNDUmXRnedQLi8_94vhSzYDSO6aSKybB5EYibyjY6ZvWR6cK1ndFmaxu89fuUZD6FU72iFVdddj5nloZjpHtJFLTuMrWRiwhEn3AuOp-CSetEKYqZ5_MJK40YX6WJxN4wBW2BaBS56zQFbZIKpdnwOY6AZ61nA8A8&nome=guia-16-os-acordes-no-ferret-10)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=Lc0xagMxFIThXqcYyAGWmMUkC6qcxhdwPys9bBGvnnhPNvZ5XOQgvliK3WaK4YP_Az9aHExqWRxNDUmXRnedQLi8_94vhSzYDSO6aSKybB5EYibyjY6ZvWR6cK1ndFmaxu89fuUZD6FU72iFVdddj5nloZjpHtJFLTuMrWRiwhEn3AuOp-CSetEKYqZ5_MJK40YX6WJxN4wBW2BaBS56zQFbZIKpdnwOY6AZ61nA8A8&nome=guia-16-os-acordes-no-ferret-11)
 
 
 <!-- figura: roll titulo="meter=2/4: oito compassos de duas batidas, um acorde em cada" largura=620 -->
@@ -336,7 +354,7 @@ section a bars=8 chords=desce
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=Pc4xCsJAEAXQfk7xwVaICmIIbCEWYmVnv9kMyaLZiTtr0CN5Di8mZKPNFJ_H_7PAGbX1T8H9wWhYHVe4FDt83hAc4aSHQD2CZLcEY_TFNoN9_xNy-xNSCS0S94OYcoUrv8yBfNCEwdsg-eYgT9dWlVwnsdH8Aiqcpi9GP42RskteAixqG9WUyNpMmjAXVzlGJ7eGMJdXiCIJ62JDNkYbWoalLw&nome=guia-16-os-acordes-no-ferret-11)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=Pc4xCsJAEAXQfk7xwVaICmIIbCEWYmVnv9kMyaLZiTtr0CN5Di8mZKPNFJ_H_7PAGbX1T8H9wWhYHVe4FDt83hAc4aSHQD2CZLcEY_TFNoN9_xNy-xNSCS0S94OYcoUrv8yBfNCEwdsg-eYgT9dWlVwnsdH8Aiqcpi9GP42RskteAixqG9WUyNpMmjAXVzlGJ7eGMJdXiCIJ62JDNkYbWoalLw&nome=guia-16-os-acordes-no-ferret-12)
 
 
 O piano toca os acordes da lista, e o baixo desce um degrau por compasso: dó, si, lá, sol. Depois da barra vem uma letra (`C/E`, `Am/G`, `D/F#`) ou um grau do tom, de 1 a 7, que aceita o `b` e o `#` (`I/b7`: o C com o si bemol embaixo). O grau conta o tom, e não o acorde: em dó, `V/7` tem o si no baixo, a sétima nota da escala.

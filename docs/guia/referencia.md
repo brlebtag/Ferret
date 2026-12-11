@@ -60,7 +60,7 @@ Os seis comandos, nesta ordem: `song` (tempo, tom), `inst` (cada instrumento), `
 
 ## Comentários e números
 
-- `#` começa um comentário quando vem no começo da linha ou depois de um espaço. Grudado num número, é sustenido: `7#` é o sétimo grau meio tom acima.
+- `#` começa um comentário quando vem no começo da linha ou depois de um espaço. Grudado num número, é sustenido: `7#` é o sétimo grau meio tom acima. Grudado num grau de acorde, também: `#iv°`, `#IV` e `#ii7` são acordes, e não comentários.
 - Durações são frações da semibreve: `1/4` é uma semínima, `1/8` uma colcheia, `1/16` uma semicolcheia. Um compasso de 4/4 tem 16 passos de `1/16`.
 - Os números aceitam fração e decimal: `step=1/8`, `vel=0.6`, `vol=-4`.
 - Um texto vai entre aspas: `"a harpa some"`. Dentro das aspas, o `#` não começa comentário. Aspas dentro do texto não valem (use `'`), e aspas que abrem e não fecham dão erro.

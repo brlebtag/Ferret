@@ -1,0 +1,14 @@
+# O grau com sustenido (#iv°, #IV, #ii7) é um acorde, e não um comentário; o comentário de sempre continua no fim da
+# linha, e também grudado numa palavra que não é grau (#lembrete)
+song tempo=96 key=C
+inst piano piano
+inst baixo bass vol=-4
+chords sobe : I IV #iv° V   # a subida do baixo
+chords mais : #IV #ii7 #iv°/5 #iv7,V   #lembrete
+section a bars=4 chords=sobe
+  piano : chord 1/4 oct=4
+  baixo : root 1/2
+section b bars=4 chords=mais
+  piano : chord 1/4 oct=4
+  baixo : root 1/2
+arrange a b
