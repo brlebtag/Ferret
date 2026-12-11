@@ -102,8 +102,8 @@ O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos timbres abaixo. Tudo
 | opção | padrão | o que faz |
 |---|---|---|
 | `vol=` | `0` | volume em dB: `-6` é a metade da força, `+6` o dobro |
-| `pan=` | `0` | de `-1` (todo à esquerda) a `1` (todo à direita) |
-| `reverb=` | `0.2` | quanto do instrumento vai para a sala (o eco), de 0 a 1 |
+| `pan=` | `0` | de `-1` (todo à esquerda) a `1` (todo à direita). Na orquestra, cada naipe já vem no lugar dele no palco (os violinos à esquerda, os celos à direita) |
+| `reverb=` | `0.2` | quanto do instrumento vai para a sala (o eco), de 0 a 1. Na orquestra, cada naipe já vem com a sala do lugar dele |
 
 **Para a orquestra** (também para todos; sem escrever, nada muda; veja [A orquestra](#a-orquestra-a-força-os-jeitos-de-tocar-e-o-midi)):
 
@@ -119,14 +119,14 @@ O nome é seu (`harpa`, `bumbo`, `nevoa`); o tipo é um dos timbres abaixo. Tudo
 
 | opção | padrão | o que faz |
 |---|---|---|
-| `echo=` | sem eco | o eco no tempo da música: uma duração, como no `step=`. `echo=1/8.` (a colcheia pontuada, o eco clássico), `echo=1/4`, `echo=1/8t` (de tercina). De 1/64 a 1/1 |
+| `echo=` | sem eco | o eco no tempo da música: uma duração. `echo=1/8.` (a colcheia pontuada, o eco clássico), `echo=1/4`, `echo=1/8t` (de tercina). De 1/64 a 1/1 |
 | `echo.mix=` | `0.3` | quanto do som vai para o eco, de 0 a 1 |
 | `echo.feedback=` | `0.35` | quanto cada volta do eco volta de novo, de 0 a 0.9: `0.2` volta duas ou três vezes; `0.7`, muitas. Cada volta sai mais escura e sem o grave |
 | `duck=` | — | o nome de outro instrumento: este abaixa quando ele toca, e volta aos poucos até a batida seguinte. `inst baixo bass duck=bumbo` é o bombear da música de pista |
 | `duck.amount=` | `0.6` | o quanto abaixa, de 0 a 1 (`0.6` é uns 8 dB) |
 | `chorus=` | `0` | de 0 a 1: duas cópias que atrasam e adiantam de leve, uma de cada lado. O som ondula e abre (bom no `pad`, nas `strings`, no `keys`) |
 | `crush=` | sem crush | menos bits, de 2 a 16: `8` já é gasto, `4` é bem sujo. É o som do videogame antigo e do lo-fi |
-| `drive=` | `0` | a saturação, de 0 a 10: `2` esquenta, `6` é sujo. (O `bass` tem o drive dele, com padrão `1.6`) |
+| `drive=` | `0` | a saturação, de 0 a 10: `2` esquenta, `6` é sujo. (O `bass` e a `guitar` têm o drive deles: o do `bass` tem padrão `1.6`) |
 
 O `crush=` e o `drive=` agem nota a nota e medem pelo volume do timbre: o mesmo `drive=2` soa igual com qualquer `vol=`. O eco, o duck e o chorus agem no instrumento depois das notas, antes do `vol=` e do `pan=`; o eco vai para a sala junto com o resto. Na folha de conferência, cada instrumento com `duck=` ganha uma faixa com o volume dele descendo a cada batida. Mudar a mesa, na página, não calcula as notas de novo.
 
@@ -506,7 +506,7 @@ section subida bars=4 chords=pista
   baixo : root 1/4 cut=300~2400@1/8>1/32               # na subida, o balanço acelera
 ```
 
-- **`a~b@tempo`:** a opção vai de `a` até `b` e volta, uma volta a cada `tempo` (uma duração, como no `step=`: `1/8`, `1/4.`, `1/8t`, `2/1`, de 1/64 a 16/1). O relógio é o da música: as voltas contam desde o começo dela e caem junto com o compasso, também numa seção com o andamento que muda (`tempo=140>110`: o balanço freia junto).
+- **`a~b@tempo`:** a opção vai de `a` até `b` e volta, uma volta a cada `tempo` (uma duração: `1/8`, `2/1`, e também a pontuada `1/4.` e a de tercina `1/8t`, que o `step=` não aceita; de 1/64 a 16/1). O relógio é o da música: as voltas contam desde o começo dela e caem junto com o compasso, também numa seção com o andamento que muda (`tempo=140>110`: o balanço freia junto).
 - **Onde vale:** no `cut=` e no `res=` (o filtro anda dentro da nota: um acorde segurado abre e fecha) e no `vol=`, no `pan=` e no `echo.mix=` (na mistura, como um botão girando). No `cut=`, a frequência anda por igual em notas, como no `cut=400>4000`.
 - **No `inst`,** o balanço vale na música inteira, menos nas seções que escrevem a mesma opção. **Numa seção,** vale só ali, e o tempo pode andar: `@1/8>1/32` acelera ao longo dela, e `@1/16>1/2` freia.
 - **`lfo=`, o jeito:** `sine` (o padrão: redondo, começa em `a`), `tri` (sobe e desce em linha reta), `square` (metade da volta em `a`, metade em `b`), `saw` (sobe de `a` até `b` e pula de volta), `down` (desce de `b` até `a` e pula de volta) e `random` (um valor sorteado a cada volta, pelo `seed=`). Ele vale para todos os balanços do instrumento: o do `inst`, na música inteira; o de uma seção, só ali. Os pulos levam uns 4 ms, sem estalo.
@@ -531,7 +531,7 @@ section abertura bars=8 chords=a
 - **`dyn=`, a força do músico**, de `ppp` a `fff` (`ppp` 0.125, `pp` 0.25, `p` 0.375, `mp` 0.5, `mf` 0.625, `f` 0.75, `ff` 0.875, `fff` 1), ou um número de 0 a 1. No `inst`, vale a música inteira; numa linha da seção, só ali, e `dyn=pp>f` anda ao longo dela: a nota segurada cresce por dentro. O `vol=` é o botão da mistura; o `dyn=` é o músico tocando mais forte.
 - **Nas [cordas](#as-cordas-da-orquestra), nos [sopros](#os-sopros-da-orquestra) e no [tímpano](#a-percussão-da-orquestra-e-a-harpa), a força muda o som:** o `pp` é escuro (com o chiado do arco, ou o ar da flauta); o `ff`, brilhante (o metal rasga, a baqueta acorda os agudos da pele). O volume sobe junto, uns 4 dB por degrau. **Nos outros timbres, ela muda o volume:** cada degrau, uns 4 dB (do `pp` ao `ff`, 20 dB), e o `mf` é o volume de sempre. Ela anda como o `vol=`, a cada instante.
 - **O `vel=` continua sendo a força de cada nota**, o acento: a nota soa com os dois juntos.
-- **`art=`, o jeito de tocar:** `staccato` toca metade da nota; `marcato` acentua (a força da nota sobe um terço, até 1) e solta um pouco (três quartos da nota); `legato` liga: cada nota vai até a próxima da mesma linha começar (tira o respiro do `gate=`, mas não as pausas escritas). O `tremolo`, o `pizz` e o `mute` mudam o som das [cordas da orquestra](#as-cordas-da-orquestra); nos [sopros](#os-sopros-da-orquestra), o `tremolo` é o frulato e o `mute`, a surdina dos metais; no [tímpano](#a-percussão-da-orquestra-e-a-harpa), o `tremolo` é o rufo, e o `staccato` abafa a pele (e a barra da celesta, do glockenspiel e dos sinos); nos outros timbres, valem só no MIDI. O jeito vale o instrumento inteiro (no `inst`) ou a seção inteira (numa linha dela), sem `>`.
+- **`art=`, o jeito de tocar:** `staccato` toca metade da nota; `marcato` acentua (a força da nota sobe um terço, até 1) e solta um pouco (três quartos da nota); `legato` liga: cada nota vai até a próxima da mesma linha começar (tira o respiro do `gate=`; uma pausa escrita fica, a não ser que seja menos da metade do tempo até a próxima nota: aí ela também é ligada). Num pattern, o `gate=` já é 1, e o `legato` quase não muda nada: ele aparece com um `gate=` menor ou nos geradores. O `tremolo`, o `pizz` e o `mute` mudam o som das [cordas da orquestra](#as-cordas-da-orquestra); nos [sopros](#os-sopros-da-orquestra), o `tremolo` é o frulato e o `mute`, a surdina dos metais; no [tímpano](#a-percussão-da-orquestra-e-a-harpa), o `tremolo` é o rufo, e o `staccato` abafa a pele (e a barra da celesta, do glockenspiel e dos sinos); nos outros timbres, valem só no MIDI. O jeito vale o instrumento inteiro (no `inst`) ou a seção inteira (numa linha dela), sem `>`.
 - **`midi=`, o instrumento da trilha no MIDI:** o som do Ferret não muda. Os nomes da orquestra também são timbres (`inst violinos violins`, `inst trompas horns`, `inst timpano timpani`): aí o som, a faixa e o MIDI vêm juntos, sem o `midi=`. Os nomes, com a faixa do instrumento de verdade (a nota que soa) e o número do General MIDI:
 
 | família | nomes | faixa | no MIDI |
@@ -1151,7 +1151,7 @@ ask 1..4 "o tema b canta mais que o a?" answer="sim"
 
 **`ask 1..4 "o tema b canta mais que o a?"`: o Claude pergunta.** Ele pergunta só o que nenhuma medida responde. A resposta fica na própria linha: `answer="sim"` ou `answer="não, some no 3"`.
 
-**`pattern tema:b` e `choose tema a b use=b`: versões de um trecho.** O `pattern tema:b` é a versão b do `pattern tema`, que é a versão a (ou escreva `pattern tema:a`). O `choose` lista as versões, e o `use=` escolhe a que toca; sem ele, toca a primeira da lista.
+**`pattern tema:b` e `choose tema a b use=b`: versões de um trecho.** O `pattern tema:b` é a versão b do `pattern tema`, que é a versão a. O nome vale como foi escrito: um `pattern tema` toca com `play tema` (e não com `play tema:a`), e um `pattern tema:a` toca com `play tema:a`, ou pelo `choose`. O `choose` lista as versões, e o `use=` escolhe a que toca; sem ele, toca a primeira da lista.
 
 - `play tema` toca a versão escolhida, e `play tema:b` toca sempre a b.
 - Uma versão que não está em nenhum `choose` não toca, e dá aviso.
@@ -1335,7 +1335,7 @@ Com `sound=musescore`, o som daquela parte vem do MuseScore Studio, com os Muse 
 
 - **O MuseScore toca a parte sozinha:** a partitura dela, como no `-o musica.musicxml` (o instrumento do `midi=`, a força do `dyn=`, o jeito de tocar do `art=`, o swing, o andamento e o compasso de cada seção, a curva da nota como glissando), sem a sala dele. Todas as partes de uma música vão numa vez só; o piano e o coro do exemplo levam uns 8 s.
 - **O som fica guardado** ao lado da música, na pasta `musica.musescore/`: um `.wav` (48 kHz, 16 bits) e um `.json` por parte. O `.json` tem a marca da partitura da parte: o MuseScore só toca de novo a parte cujas notas mudaram. Mudar o `vol=`, o `pan=`, a sala ou outra parte não pede o MuseScore. Para tocar de novo, apague a pasta.
-- **O volume já vem acertado:** o Ferret mede a parte tocada pelo timbre do `inst` (com o `dyn=`) e põe o som do MuseScore no mesmo volume. O `vol=` vale por cima, como em qualquer instrumento: a música fica equilibrada com e sem o MuseScore. O `--info` diz quanto o Ferret acertou (`--json`: `musescore.gainDb`).
+- **O volume já vem acertado:** o Ferret mede a parte tocada pelo timbre do `inst` (com o `dyn=`) e põe o som do MuseScore no mesmo volume. O `vol=` vale por cima, como em qualquer instrumento: a música fica equilibrada com e sem o MuseScore. O `--info --json` diz quanto o Ferret acertou (`musescore.gainDb`).
 - **Na mistura, a parte é um instrumento:** valem o `vol=`, o `pan=` e o `reverb=` (também escritos numa seção), o eco, o chorus, o `duck=` (dela e dos outros), o `chop=`, a sala, o volume final, o loop, a música do jogo (`.tres`) e os canais (`--stems`, com o aviso da licença). Não valem as opções do timbre (`attack=`, `cut=`, `decay=`…) nem o tempo solto (`loose=`): o MuseScore toca na grade.
 - **Sem o MuseScore** (ou sem o som guardado), a parte toca com o timbre do `inst`, e o Ferret avisa, com o conserto. Com o som guardado, o MuseScore não precisa estar no computador.
 - **Na página:** no modo pasta (`npm run web -- --dir pasta`), a página pede o som ao servidor, que usa o guardado ou chama o MuseScore (`npm run web -- --dir pasta --musescore caminho`, ou a variável `FERRET_MUSESCORE`); enquanto ele toca, a parte toca com o timbre, e a linha de baixo diz. Fora do modo pasta (no GitHub), a parte toca com o timbre.
@@ -1368,7 +1368,7 @@ A aba **Estúdio** mostra a música alinhada pelos compassos, e cada gesto vira 
 
 À direita, o quadro **Propriedades** mostra o que está escolhido:
 
-- **a música** (quando nada está escolhido): o andamento, o tom, o modo, o compasso e os grupos dele, o rubato, a sala, o volume final e o `seed=`, com o botão **outro**, que sorteia de novo;
+- **a música** (quando nada está escolhido): o andamento, o tom, o modo, o compasso e os grupos dele, o rubato, o balanço (`swing=`), o tempo solto (`loose=`), a fita (`tape=`), o vinil (`vinyl=`), a sala, o volume final e o `seed=`, com o botão **outro**, que sorteia de novo;
 - **um instrumento:** o timbre e cada opção dele, num controle deslizante, e o **▶ nota de teste**, que toca uma nota só dele;
 - **uma seção:** os compassos, a lista de acordes, o tom, o modo, o andamento, o compasso, os grupos, o rubato e a fermata só dela, e as linhas dela. Na grade do pattern, os passos de um compasso são os do compasso da seção que toca ele;
 - **uma linha de gerador:** o tipo (`chord hold`, `chord x . . x . . x .`, `strum 1/4`, `arp up 1/8`, `root 1/4`, `walk 1/4`…), a oitava, a força, o `gate=` e o botão **fixar em pattern** (mais abaixo; o `strum` não vira pattern, porque o pattern não tem o dedilhado). Numa linha de grupo, só os tipos do `chord`, sem a oitava; o fixar dá uma linha do pattern para cada instrumento;
@@ -1406,7 +1406,7 @@ O cursor numa linha do código escolhe o que ela escreve (o instrumento, a seç�
   - **Dividido:** o código e a folha;
   - **Estúdio:** o estúdio e a folha na tela inteira, sem o código. Na folha, clicar numa nota toca do compasso dela. Um erro aparece na barra de baixo, e clicar nele abre o Dividido na linha.
 - **As divisórias** entre as partes se arrastam: a do código e da coluna da direita (no Código e no Dividido), a do estúdio e da coluna da direita (no Estúdio) e a da altura do estúdio e da folha (no Dividido). Dois cliques numa divisória voltam ao tamanho padrão. Numa tela estreita, como a do celular, as partes ficam uma embaixo da outra, sem divisórias.
-- **Os menus:** Arquivo (Novo, Abrir, Salvar, os exemplos, Baixar WAV, Baixar o loop e [Baixar MIDI](#para-fora-os-canais-e-o-midi)), Editar (Desfazer, Refazer, Ir para a linha), Tocar, Exibir (as vistas e o tema) e Ajuda (a linguagem em um minuto, os atalhos do teclado, o guia e a referência).
+- **Os menus:** Arquivo (Novo, Abrir, Salvar, Baixar todas (.zip), Renomear, Excluir, os exemplos, Baixar WAV, Baixar o loop, [Baixar MIDI](#para-fora-os-canais-e-o-midi) e [Baixar a partitura](#a-partitura-musicxml)), Editar (Desfazer, Refazer, Ir para a linha), Tocar (Tocar, Parar, Do começo e a caixa Repetir o loop), Exibir (as vistas e o tema) e Ajuda (a linguagem em um minuto, os atalhos do teclado, o guia e a referência).
 - **O tema:** Escuro (o padrão), Claro ou Do sistema. A folha e as cores dos instrumentos não mudam com o tema.
 - **A barra de baixo:** se o código está gravado, onde está o cursor, o volume da música e os avisos (clicar leva ao primeiro).
 - **A ajuda:** F1 abre, num painel à direita por cima da página, **a linguagem em um minuto**: um exemplo curto e o resumo de cada parte (os timbres, os estilos, a mesa de efeitos, a harmonia, o som que muda, o MIDI, a orquestra, a conversa com o Claude). Shift+F1 (ou Ctrl+?) abre, no mesmo lugar, **os atalhos do teclado**, com os gestos do mouse e uma busca em cima ("nota" acha tudo o que mexe numa nota). Abrir um fecha o outro, e Esc fecha. O painel não trava a página: a música continua tocando, e dá para escrever no código com ele aberto.

@@ -198,7 +198,7 @@ O número também dá a frequência. Cada meio tom multiplica a frequência pelo
 frequência = 440 × 2 elevado a ((número − 69) ÷ 12)
 ```
 
-É essa conta que o Ferret faz para cada nota, antes de calcular o som. Quando o Ferret grava um arquivo MIDI (o capítulo 24), cada nota vai por esse número.
+É essa conta que o Ferret faz para cada nota, antes de calcular o som. Quando o Ferret grava um arquivo MIDI (o [capítulo 24](24-para-fora.md)), cada nota vai por esse número.
 
 ## Dó, ré, mi e C, D, E
 

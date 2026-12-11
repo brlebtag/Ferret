@@ -313,6 +313,6 @@ arrange pergunta resposta
 3. No exemplo da nota de passagem, ponha uma nota de fora numa batida: troque o primeiro `1` da segunda metade por `2`. Ouça como ela pede para descer ao dó.
 4. Escreva uma melodia de quatro compassos sobre `I vi IV V` que suba até um clímax no terceiro compasso e desça no quarto. Confira: nas batidas, as notas são do acorde?
 
-**No Ferret:** o [capítulo 17](17-nota-por-nota.md) (*Nota por nota*) mostra como escrever a melodia: os graus, as notas pelo nome, os sustenidos e os bemóis, as oitavas e o `up=`, que repete o motivo mais alto sem copiar o pattern. O capítulo 22 mostra o aviso do Ferret quando uma nota longa, num tempo forte, não é do tom nem do acorde.
+**No Ferret:** o [capítulo 17](17-nota-por-nota.md) (*Nota por nota*) mostra como escrever a melodia: os graus, as notas pelo nome, os sustenidos e os bemóis, as oitavas e o `up=`, que repete o motivo mais alto sem copiar o pattern. O [capítulo 22](22-conferir-sem-ouvir.md) mostra o aviso do Ferret quando uma nota longa, num tempo forte, não é do tom nem do acorde.
 
 **Próximo:** [8. O arranjo e a forma](08-o-arranjo-e-a-forma.md).

@@ -36,7 +36,7 @@ A tecla <kbd>F1</kbd> abre a ajuda num painel à direita: a linguagem em um minu
 
 **Para gravar**, o botão **Baixar WAV** baixa a música inteira, e o **Baixar o loop** baixa só a parte que repete (mais abaixo, em [O loop](#o-loop)).
 
-O capítulo 25 mostra a página inteira: os menus, o Estúdio, o Mixer, a conversa.
+O [capítulo 25](25-a-pagina.md) mostra a página inteira: os menus, o Estúdio, o Mixer, a conversa.
 
 ## A página no seu computador
 
@@ -63,7 +63,7 @@ Com `--dir`, cada música da página é um **arquivo** da pasta (e das subpastas
 - **Cada arquivo tem um endereço:** `http://localhost:5318/#temas/chefe.ferret` abre o `chefe.ferret` da subpasta `temas`.
 - **Arquivo › Novo** cria um `.ferret` na pasta.
 
-É o jeito de trabalhar junto com o Claude: ele escreve e confere pelo código, e você ouve e corrige pela página, nos mesmos arquivos. O capítulo 23 conta como os dois conversam dentro do arquivo.
+É o jeito de trabalhar junto com o Claude: ele escreve e confere pelo código, e você ouve e corrige pela página, nos mesmos arquivos. O [capítulo 23](23-a-conversa-no-arquivo.md) conta como os dois conversam dentro do arquivo.
 
 ## A linha de comando
 
@@ -97,9 +97,9 @@ Três comandos para guardar desde já:
 | `ferret musica.ferret -o trilha.wav` | grava com outro nome, ou em outra pasta (`-o sons/trilha.wav`) |
 | `ferret --help` | a ajuda, com todos os comandos |
 
-O `-o` escolhe o nome do arquivo, e o fim do nome escolhe o formato: `.wav`, e também `.ogg` e `.mp3` (pelo [ffmpeg](https://ffmpeg.org)), `.mid` (as notas, em MIDI), `.musicxml` (a partitura) e `.tres` (a música do jogo, para o Godot). O capítulo 24 mostra cada um, e o capítulo 21, o Godot.
+O `-o` escolhe o nome do arquivo, e o fim do nome escolhe o formato: `.wav`, e também `.ogg` e `.mp3` (pelo [ffmpeg](https://ffmpeg.org)), `.mid` (as notas, em MIDI), `.musicxml` (a partitura) e `.tres` (a música do jogo, para o Godot). O [capítulo 24](24-para-fora.md) mostra cada um, e o [capítulo 21](21-a-forma-e-o-jogo.md), o Godot.
 
-Os outros comandos conferem a música sem gravar (`--check`, `--info`, `--at`, `--contact`): eles ficam para o capítulo 22. Por enquanto, guarde só o `--check`, que diz se a música tem algum problema.
+Os outros comandos conferem a música sem gravar (`--check`, `--info`, `--at`, `--contact`): eles ficam para o [capítulo 22](22-conferir-sem-ouvir.md). Por enquanto, guarde só o `--check`, que diz se a música tem algum problema.
 
 ## O primeiro arquivo
 
@@ -178,7 +178,7 @@ Poucas regras valem para o arquivo inteiro:
 - **Os números** aceitam fração e decimal: `1/8`, `0.6`, `-4`. Use o ponto, e não a vírgula: `0.6`, e não `0,6`.
 - **As durações** são frações da nota inteira (a semibreve): `1/4` é a semínima, uma batida no 4/4; `1/8` é a colcheia, meia batida; `1/16` é a semicolcheia. Um compasso de 4/4 tem 16 passos de `1/16`.
 - **O comentário** começa com `#` no começo da linha ou depois de um espaço. Grudado num número, o `#` é o sustenido: `7#` é o sétimo grau meio tom acima. Por isso, um comentário no fim da linha leva um espaço antes do `#`.
-- **Um texto vai entre aspas:** `"a harpa some"`. Dentro das aspas, o `#` não começa comentário. Aspas dentro do texto não valem (use `'`), e aspas que abrem e não fecham dão erro. O texto aparece nas conversas com o Claude (capítulo 23).
+- **Um texto vai entre aspas:** `"a harpa some"`. Dentro das aspas, o `#` não começa comentário. Aspas dentro do texto não valem (use `'`), e aspas que abrem e não fecham dão erro. O texto aparece nas conversas com o Claude ([capítulo 23](23-a-conversa-no-arquivo.md)).
 - **Os nomes da linguagem são em inglês** (`song`, `chord`, `arp`); os seus nomes (os instrumentos, as seções, os patterns) são seus: `harpa`, `refrao`, `batida`.
 
 Os mesmos acordes, com comentários no fim das linhas:
@@ -228,7 +228,7 @@ exemplo.ferret:4:17 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, bV
 
 O `4:17` quer dizer linha 4, coluna 17. Na página, a mensagem aparece embaixo, e um clique nela leva o cursor até lá.
 
-Um **erro** é uma coisa que o Ferret não entende: ele para, e não toca. Um **aviso** é uma coisa que ele entende, mas que provavelmente não é o que você quis (um instrumento que ninguém ouve, uma nota fora do tom): a música toca, e o aviso aparece ao lado. O capítulo 22 mostra cada aviso, com o conserto.
+Um **erro** é uma coisa que o Ferret não entende: ele para, e não toca. Um **aviso** é uma coisa que ele entende, mas que provavelmente não é o que você quis (um instrumento que ninguém ouve, uma nota fora do tom): a música toca, e o aviso aparece ao lado. O [capítulo 22](22-conferir-sem-ouvir.md) mostra cada aviso, com o conserto.
 
 ## Gravar o WAV
 
@@ -296,7 +296,7 @@ No jogo, toque o `fase.wav` uma vez e emende o `fase_loop.wav` em loop. Na pági
 
 Sem introdução, o loop é a música inteira: `arrange a loop=a`. Uma música sem `loop=` grava só o WAV.
 
-O `loop=` aponta para a **primeira** vez que a seção aparece no `arrange`: em `arrange intro a b a loop=a`, a música volta sempre para o primeiro `a`. O capítulo 21 mostra a forma inteira, as camadas que entram com o perigo e a troca de trecho no Godot.
+O `loop=` aponta para a **primeira** vez que a seção aparece no `arrange`: em `arrange intro a b a loop=a`, a música volta sempre para o primeiro `a`. O [capítulo 21](21-a-forma-e-o-jogo.md) mostra a forma inteira, as camadas que entram com o perigo e a troca de trecho no Godot.
 
 Quando você não quer o loop num comando, o `--no-loop` grava só a música inteira.
 

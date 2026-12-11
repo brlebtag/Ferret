@@ -17,6 +17,7 @@ Leia na ordem. Cada exemplo tem um link **▶ Tocar na página**, que abre o exe
 
 
 
+
 ## O guia novo (em construção)
 
 O guia está sendo reescrito, mais devagar e com a teoria da música desde o começo. Os capítulos prontos:
@@ -46,6 +47,11 @@ O guia está sendo reescrito, mais devagar e com a teoria da música desde o com
 - [18. Os geradores](18-os-geradores.md)
 - [19. As seções (`section`)](19-as-secoes.md)
 - [20. A orquestra](20-a-orquestra.md)
+- [21. A forma (`arrange`) e o jogo](21-a-forma-e-o-jogo.md)
+- [22. Conferir sem ouvir](22-conferir-sem-ouvir.md)
+- [23. A conversa no arquivo](23-a-conversa-no-arquivo.md)
+- [24. Para fora](24-para-fora.md)
+- [25. A página](25-a-pagina.md)
 
 Depois do guia, a [referência](referencia.md) tem tudo o que o Ferret entende: cada comando, cada opção e os padrões.
 

@@ -2,7 +2,7 @@
 
 > **Parte 2 · O Ferret, tudo o que ele faz.** Este capítulo usa o que [8. O arranjo e a forma](08-o-arranjo-e-a-forma.md) ensina (a música feita de trechos que mudam), o `song` do [capítulo 13](13-a-musica.md), o `pattern` do [capítulo 17](17-nota-por-nota.md) e os geradores do [capítulo 18](18-os-geradores.md). Ele vem antes do capítulo 20 (*A orquestra*), que mostra a força do músico e os jeitos de tocar.
 
-Uma música não toca igual do começo ao fim. O verso é calmo, o refrão abre, a ponte muda de tom, o fim freia. No Ferret, cada trecho desses é uma **seção** (`section`): um bloco de compassos com os seus acordes, os seus instrumentos e o seu jeito de soar. O `arrange` diz a ordem em que as seções tocam (o capítulo 21 explica o `arrange`, o loop e o jogo).
+Uma música não toca igual do começo ao fim. O verso é calmo, o refrão abre, a ponte muda de tom, o fim freia. No Ferret, cada trecho desses é uma **seção** (`section`): um bloco de compassos com os seus acordes, os seus instrumentos e o seu jeito de soar. O `arrange` diz a ordem em que as seções tocam (o [capítulo 21](21-a-forma-e-o-jogo.md) explica o `arrange`, o loop e o jogo).
 
 Este capítulo mostra tudo o que uma seção muda: quem toca, o tom, o andamento, o compasso, o timbre e o som que balança no tempo da música.
 
@@ -188,7 +188,7 @@ arrange a b fim
 - **O `tempo=110>70` anda em linha reta,** tempo a tempo, de um número ao outro. Os compassos do fim ficam cada vez mais longos: o `--at 11` diz que o compasso 11 vai de 0:20,9 a 0:23,8, quase três segundos, contra pouco mais de dois no começo da música.
 - **O balanço e o tempo solto** (`swing=`, `loose=`) contam no andamento de cada compasso. **O eco no tempo** (`echo=1/8.`) e o chorus seguem o andamento do `song`.
 - **A folha, o `--at`, o `--info` e o estúdio** contam os compassos pelo andamento de cada um.
-- **Na música do jogo,** cada trecho ganha o andamento da sua seção. Com o andamento que muda (`110>70`), o Godot conta os compassos com um andamento só, e a troca no meio do trecho não cai no compasso; o `-o musica.tres` avisa. O capítulo 21 explica.
+- **Na música do jogo,** cada trecho ganha o andamento da sua seção. Com o andamento que muda (`110>70`), o Godot conta os compassos com um andamento só, e a troca no meio do trecho não cai no compasso; o `-o musica.tres` avisa. O [capítulo 21](21-a-forma-e-o-jogo.md) explica.
 
 ## O compasso, o rubato e a fermata
 
@@ -331,7 +331,7 @@ o timbre que a seção muda aqui:
   linha 15: caixa vol=-22>-8, neste compasso de -15 a -11,5
 ```
 
-A folha de conferência ganha uma faixa para cada opção que muda, com o valor ao longo da música, e o `--diff` diz o que mudou no timbre das seções. O capítulo 22 explica os três.
+A folha de conferência ganha uma faixa para cada opção que muda, com o valor ao longo da música, e o `--diff` diz o que mudou no timbre das seções. O [capítulo 22](22-conferir-sem-ouvir.md) explica os três.
 
 ## O som que balança: `~`
 
@@ -481,7 +481,7 @@ Duas coisas o Ferret confere quando o `arrange` tem `loop=`:
 
 - **O balanço que não fecha a volta.** Se o loop acaba no meio de uma volta do balanço, a emenda daria um salto, e o Ferret avisa. Um tempo de volta que cabe nos compassos do loop (`@1/8`, `@1/4`, `@1/1`) sempre fecha.
 
-Na música do jogo, cada trecho sai com o balanço e o recorte no lugar, e os trechos em fila emendam como na música inteira. No MIDI e na partitura, só as notas saem: o balanço e o recorte ficam no som do Ferret (capítulo 24).
+Na música do jogo, cada trecho sai com o balanço e o recorte no lugar, e os trechos em fila emendam como na música inteira. No MIDI e na partitura, só as notas saem: o balanço e o recorte ficam no som do Ferret ([capítulo 24](24-para-fora.md)).
 
 ## Em resumo
 

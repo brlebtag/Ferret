@@ -93,8 +93,23 @@ for (const [w, what] of need) {
   if (![...words].some((x) => x === w || x.startsWith(w))) problems.push(`${rel(refFile)}: falta ${what} \`${w}\``);
 }
 
-// e cada opção da ajuda da linha de comando
 const help = (/const HELP = `([\s\S]*?)`;/.exec(fs.readFileSync(path.join(ROOT, 'cli', 'ferret.js'), 'utf8')) || [])[1] || '';
+
+// a Parte 2 do guia (os capítulos com "> **Parte 2 ·") fala de tudo o que a referência fala: cada comando, tipo e
+// opção acima, e a primeira coluna de cada tabela da referência
+const parte2 = files.filter((f) => fs.readFileSync(f, 'utf8').includes('> **Parte 2 ·'));
+if (parte2.length >= 14) {
+  const p2 = parte2.map((f) => fs.readFileSync(f, 'utf8').replace(/^```[^\n]*\n[\s\S]*?^```$/gm, (m) => m.replace(/^/gm, '`').replace(/$/gm, '`'))).join('\n');
+  const p2words = new Set([...p2.matchAll(/`([^`\n]+)`/g)].flatMap((m) => m[1].split(/[\s,]+/)));
+  const has = (w) => [...p2words].some((x) => x === w || x.startsWith(w)) || p2.includes('`' + w);
+  const falta = new Set();
+  for (const [w, what] of need) if (!has(w)) falta.add(`${what} \`${w}\``);
+  for (const m of prose.matchAll(/^\| `([^`]+)`/gm)) for (const w of m[1].split(/\s+/)) if (w.length > 1 && !/^[a-z]+\.(wav|ferret|png|mid|ogg|mp3|tres|musicxml)$/.test(w) && !has(w)) falta.add(`\`${w}\``);
+  for (const o of new Set(help.match(/--[a-z][a-z-]*/g) || [])) if (!has(o)) falta.add(`a opção da linha de comando \`${o}\``);
+  if (falta.size) problems.push(`a Parte 2 do guia não fala de: ${[...falta].join(', ')}`);
+}
+
+// e cada opção da ajuda da linha de comando
 for (const o of new Set(help.match(/--[a-z][a-z-]*/g) || [])) {
   if (!prose.includes('`' + o)) problems.push(`${rel(refFile)}: falta a opção da linha de comando \`${o}\``);
 }

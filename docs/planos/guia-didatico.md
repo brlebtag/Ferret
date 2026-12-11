@@ -236,3 +236,21 @@ O `tools/figuras.js` ganhou cinco tipos de imagem:
   - o `bVII` num tom menor conta a partir da escala menor: em lá menor, dá F# (os músicos esperam G). O capítulo 16 ensina a escrever `VII` no tom menor;
   - não há dois acordes num compasso nem o baixo trocado (`C/E`). O capítulo 16 mostra os dois caminhos de hoje (o `meter=2/4` e o baixo num pattern);
   - a referência erra sobre o `legato`: ele liga também a pausa menor que metade do tempo até a próxima nota. Consertado na etapa 6.
+
+### Etapa 6 (0.41.0): a Parte 2, capítulos 21 a 25, e a cobertura
+
+- **Como ficou:** cinco capítulos, 2.250 linhas, 31 exemplos e 15 imagens:
+  - "21. A forma (`arrange`) e o jogo": o `arrange` e o loop, o `layer`, o Godot, o `sfx`, o `stinger` e o filme do Weasel;
+  - "22. Conferir sem ouvir": cada aviso com o conserto, a folha parte por parte e os comandos de conferir;
+  - "23. A conversa no arquivo": o `note`, o `ask`, o `choose`, o `lock`, o `--notes` e o trabalho junto com o Claude;
+  - "24. Para fora": os canais, o MIDI, a partitura, o MuseScore, o OGG, o MP3 e o resto da linha de comando;
+  - "25. A página": as partes da tela, os menus, o estúdio, as Propriedades, o Mixer, o editor de notas, os atalhos e as músicas no navegador.
+- **A cobertura:** o `tools/guia.js` confere que a Parte 2 (os capítulos com "Parte 2" no cabeçalho) fala de tudo o que a referência fala: cada comando, timbre e opção, a primeira coluna de cada tabela da referência e cada opção da linha de comando. A primeira conferência achou os ritmos com nome (o `partido`, o `baiao`…), que só a referência listava; o capítulo 18 ganhou a tabela deles.
+- **A referência consertada** (o que os capítulos acharam):
+  - o `legato` liga também a pausa menor que metade do tempo até a próxima nota, e quase não muda um pattern (o `gate=` já é 1);
+  - o balanço `@` aceita a pontuada e a tercina, e o `step=` não;
+  - o `gainDb` do MuseScore está no `--info --json`, e não no `--info`;
+  - o `pattern tema` toca com `play tema`, e não com `play tema:a`;
+  - a orquestra já vem com o lado e a sala de cada naipe; a `guitar` tem o `drive=` dela;
+  - os menus da página: Baixar todas, Renomear, Excluir, Baixar a partitura, Do começo e Repetir o loop; as Propriedades da música: o balanço, o tempo solto, a fita e o vinil.
+- **O que ficou de fora:** a saída do `--diff HEAD` no capítulo 23 foi montada a partir de duas saídas de verdade (o exemplo fica numa pasta que o git ignora). O `--godot-check` e o `--ouvir` citam a saída da referência, porque o Godot não estava nesta máquina.

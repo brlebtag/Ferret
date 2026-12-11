@@ -12,7 +12,7 @@ Este capítulo mostra como o Ferret faz cada uma dessas coisas:
 - **o acorde repartido** (`group`) e **a melodia dobrada** (`with=`);
 - **o que o Ferret confere:** a faixa de cada instrumento, o fôlego dos sopros e quem some debaixo de quem.
 
-O Ferret faz a orquestra **por dentro**: o som de cada instrumento é calculado por ele, sem gravações. E também **por fora**: a partitura e o MIDI levam a música para um programa de orquestra, como o MuseScore Studio. O caminho por fora está no capítulo 24.
+O Ferret faz a orquestra **por dentro**: o som de cada instrumento é calculado por ele, sem gravações. E também **por fora**: a partitura e o MIDI levam a música para um programa de orquestra, como o MuseScore Studio. O caminho por fora está no [capítulo 24](24-para-fora.md).
 
 ## Os instrumentos e o naipe
 
@@ -319,7 +319,7 @@ As regras são as dos livros de orquestração:
 - **O grupo toca o `chord`:** `chord hold`, `chord 1/4`, `chord x . . x`, com o `vel=`, o `gate=` e o balanço de sempre. Os outros geradores (`arp`, `root`, `walk`, `strum`) e o `chord power` são de um instrumento só: o Ferret dá erro e pede a linha de um instrumento do grupo.
 - **O `oct=` fica de fora:** cada um já está na sua faixa. Se você escrever, o Ferret avisa e ignora. Para mudar a faixa de um deles, troque o `midi=` dele.
 - **As opções do timbre escritas na linha do grupo** (`dyn=pp>mf`, `art=`, `vol=`, `cut=`) valem para cada instrumento dele. Uma linha só do timbre também vale (`cordas : dyn=f>p`). Por isso, a mesma opção não pode ir na linha do grupo e na de um instrumento dele, na mesma seção: o Ferret dá erro.
-- **O grupo vale no `with=`** do `play` (a seguir) e numa camada do jogo (`layer`, no capítulo 21).
+- **O grupo vale no `with=`** do `play` (a seguir) e numa camada do jogo (`layer`, no [capítulo 21](21-a-forma-e-o-jogo.md)).
 - **O nome do grupo** não pode ser o de um instrumento.
 - **O `--check` avisa** quando o acorde não cabe nas faixas do grupo (dois instrumentos na mesma nota, ou vozes que se cruzam) e quando o grupo não toca.
 
@@ -355,7 +355,7 @@ Na seção a, os metais crescem do `p` ao `ff`: o som vai de quase redondo a ras
 
 ### O grupo de bateria
 
-Um grupo em que o primeiro instrumento é de bateria (`group bateria : bumbo caixa chimbal`) é outra coisa: ele não reparte nada e não muda o som. Ele junta as peças numa pauta só da partitura, a da bateria. Está no capítulo 24.
+Um grupo em que o primeiro instrumento é de bateria (`group bateria : bumbo caixa chimbal`) é outra coisa: ele não reparte nada e não muda o som. Ele junta as peças numa pauta só da partitura, a da bateria. Está no [capítulo 24](24-para-fora.md).
 
 ## A melodia dobrada: `with=`
 
@@ -465,13 +465,13 @@ o timbre que a seção muda aqui:
   linha 11: violinos dyn=pp>mf, neste compasso de 0,44 a 0,53
 ```
 
-O capítulo 22 explica a folha e os avisos.
+O [capítulo 22](22-conferir-sem-ouvir.md) explica a folha e os avisos.
 
 ## Uma abertura inteira
 
 O `exemplos/orquestra.ferret` (na página, **Arquivo › Exemplos › orquestra**) junta tudo: a abertura de um castelo, em ré menor. Os celos crescem do `pp` ao `f` (`dyn=pp>f`), os violinos picam (`art=staccato`) e as violas beliscam (`art=pizz`) no tema, as trompas e a flauta tocam ligadas (`art=legato` no `inst`), a ponte é toda forte com os violinos em `marcato`, e o fim segura e some (`dyn=mf>ppp`).
 
-Para levar a orquestra ao MuseScore, com as marcas de força, os pontos do staccato, as palavras "pizz." e "arco" e o crescendo escrito na partitura, veja o capítulo 24.
+Para levar a orquestra ao MuseScore, com as marcas de força, os pontos do staccato, as palavras "pizz." e "arco" e o crescendo escrito na partitura, veja o [capítulo 24](24-para-fora.md).
 
 ## Em resumo
 
@@ -494,4 +494,4 @@ Para levar a orquestra ao MuseScore, com as marcas de força, os pontos do stacc
 4. No exemplo da melodia dobrada, troque `with=flauta up=7` por `with=flauta up=2`: a flauta toca uma terça acima, em vez da oitava.
 5. Escreva `dyn=ff>pp` nas cordas do exemplo do grupo: o diminuendo, o contrário do crescendo.
 
-**Próximo:** 21. A forma e o jogo.
+**Próximo:** [21. A forma e o jogo](21-a-forma-e-o-jogo.md).

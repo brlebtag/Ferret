@@ -416,7 +416,7 @@ arrange a b
 - O nome da versão é o do pattern, dois-pontos e uma letra ou um número: `tema:b`, `tema:2`. Para deixar claro, a primeira também pode ser `pattern tema:a`.
 - Uma versão que não está em nenhum `choose` não toca, e dá aviso.
 
-Troque `use=a` por `use=b` e ouça de novo: só a seção `a` muda. É o jeito de você e o Claude compararem ideias no próprio arquivo, e o capítulo 23 mostra a conversa inteira.
+Troque `use=a` por `use=b` e ouça de novo: só a seção `a` muda. É o jeito de você e o Claude compararem ideias no próprio arquivo, e o [capítulo 23](23-a-conversa-no-arquivo.md) mostra a conversa inteira.
 
 ## Para conferir: o que o pattern tocou
 

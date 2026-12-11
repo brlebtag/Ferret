@@ -324,7 +324,7 @@ O `vol=` é o botão da mesa; o `dyn=` é o músico tocando mais forte ou mais f
 
 ## O instrumento de verdade: `midi=` e `voice=`
 
-O Ferret também grava as notas em **MIDI** e em **partitura** (o MusicXML), para outro programa tocar ou imprimir (capítulo 24). O `midi=` diz qual é o **instrumento de verdade** daquela parte:
+O Ferret também grava as notas em **MIDI** e em **partitura** (o MusicXML), para outro programa tocar ou imprimir ([capítulo 24](24-para-fora.md)). O `midi=` diz qual é o **instrumento de verdade** daquela parte:
 
 ```text
 inst trompas organ    midi=horns               # no Ferret, o órgão; no MIDI e na partitura, as trompas
@@ -355,7 +355,7 @@ inst piano keys midi=piano vol=-5 sound=musescore
 - **Sem o MuseScore** (e sem o som guardado), a parte toca com o timbre do `inst`, e o Ferret avisa, com o conserto. Com o som guardado, o MuseScore nem precisa estar no computador.
 - **Vale o instrumento inteiro,** e não numa seção, nem numa peça do grupo de bateria.
 
-O exemplo `exemplos/coral.ferret` tem o coro e o piano. O capítulo 24 mostra como apontar onde o MuseScore está (`--musescore caminho`) e como conferir o som dele.
+O exemplo `exemplos/coral.ferret` tem o coro e o piano. O [capítulo 24](24-para-fora.md) mostra como apontar onde o MuseScore está (`--musescore caminho`) e como conferir o som dele.
 
 ## A faixa de cada timbre
 
