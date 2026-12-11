@@ -280,4 +280,4 @@ Os dois levam só as notas. O som do Ferret, com a sala e o volume medido, só s
 
 **No Ferret:** o capítulo 24 (*Para fora*) mostra a partitura, o MIDI e os canais (`--stems`) por inteiro: a força e os jeitos de tocar que vão para a partitura, o `midi=` que escolhe o instrumento de verdade, e o MuseScore tocando a partitura para o Ferret medir.
 
-**Próximo:** começa a Parte 2, com 12. Começar.
+**Próximo:** começa a Parte 2, com [12. Começar](12-comecar.md).

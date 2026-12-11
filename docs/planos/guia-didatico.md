@@ -214,3 +214,12 @@ O `tools/figuras.js` ganhou cinco tipos de imagem:
   - "11. Ler e escrever música": a pauta, as claves, a armadura, as figuras, a cifra, a partitura e o MIDI.
 - **Os desenhos:** o título longo da pauta não é mais cortado, e a legenda do envelope quebra a linha.
 - **O que ficou de fora:** a pauta só desenha a cabeça da nota (sem haste, pausa, armadura nem compasso). As figuras de duração ficam no piano roll e numa tabela, e o texto avisa isso.
+
+### Etapa 4 (0.39.0): a Parte 2, capítulos 12 a 15
+
+- **Como ficou:** quatro capítulos, 2.080 linhas, 45 exemplos e 26 imagens:
+  - "12. Começar": a página, a linha de comando, o primeiro arquivo linha por linha, o WAV e o loop;
+  - "13. A música (`song`)": cada opção do `song`, do `tempo=` ao `tuning=`;
+  - "14. Os instrumentos (`inst`)": o que vale para todos os timbres: o volume, o lado, a sala, o eco, o `duck=`, o balanço, o `chop=`, o `dyn=`, o `art=`, o `midi=` e o `sound=musescore`;
+  - "15. O catálogo de timbres": os 94 timbres em dez famílias, cada um com o que é, a faixa, as opções e um exemplo; as ondas e o volume de cada família, medidos no som de verdade.
+- **O que os capítulos acharam na referência** (consertado na etapa 6): o balanço `a~b@` dizia aceitar a duração "como no `step=`" (`1/4.`, `1/8t`), mas o `step=` não aceita. A orquestra já vem com o lado e a sala de cada naipe, e a referência não diz isso.

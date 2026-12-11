@@ -10,7 +10,7 @@ Este livro ensina música do zero e, depois, tudo o que o Ferret faz. Ele tem tr
 
 **Como ouvir os exemplos.** Cada exemplo é uma música pequena, escrita em código. Logo abaixo dele há um link **▶ Tocar na página**: ele abre a música na página do Ferret, no navegador. Lá, aperte <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (ou o botão Tocar) para ouvir. Você pode mudar o código e tocar de novo; nada se estraga.
 
-Na Parte 1, você não precisa entender o código. Leia a primeira linha, a que começa com `#`: ela diz o que ouvir. O capítulo 12 ensina a escrever.
+Na Parte 1, você não precisa entender o código. Leia a primeira linha, a que começa com `#`: ela diz o que ouvir. O [capítulo 12](12-comecar.md) ensina a escrever.
 
 Este capítulo começa antes da música: no próprio som. O que é um som, e o que faz um som ser grave ou agudo, forte ou fraco, curto ou longo, de piano ou de flauta.
 
@@ -318,6 +318,6 @@ A música usa as duas coisas: os sons com altura fazem a melodia e a harmonia; o
 3. No exemplo dos harmônicos, apague a linha do `C#5`. O som final fica um pouco menos brilhante?
 4. No exemplo das três notas, troque `inst nevoa pad` por `inst nevoa pad attack=2`. A entrada fica ainda mais lenta.
 
-**No Ferret:** o [capítulo 9](09-os-instrumentos-e-o-timbre.md) volta ao timbre, instrumento por instrumento; o capítulo 15 mostra todos os timbres do Ferret, e o capítulo 14, como mudar o envelope e o filtro de cada um.
+**No Ferret:** o [capítulo 9](09-os-instrumentos-e-o-timbre.md) volta ao timbre, instrumento por instrumento; o [capítulo 15](15-o-catalogo-de-timbres.md) mostra todos os timbres do Ferret, e o [capítulo 14](14-os-instrumentos-no-ferret.md), como mudar o envelope e o filtro de cada um.
 
 **Próximo:** [2. As notas](02-as-notas.md).

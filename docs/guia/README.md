@@ -15,6 +15,7 @@ Leia na ordem. Cada exemplo tem um link **▶ Tocar na página**, que abre o exe
 9. [Os estilos do mundo](09-os-estilos-do-mundo.md): o som que balança no tempo da música (`cut=300~2400@1/8`, `lfo=`), o recorte (`chop=x.xx.`) e os nomes prontos da eletrônica: o trance, o dubstep, o drum and bass, o acid e o trap; os Muse Sounds no MuseScore (o jazz); os tambores do Brasil e do mundo e os ritmos com nome (`rhythm samba`); o compasso de cada seção (`meter=7/8 beats=2+2+3`), o andamento que respira (`rubato=`) e o tempo que segura (`fermata=`), na dança dos Bálcãs; a nota que se curva (`3b>3`, `bend=`), no blues; a guitarra com o amplificador (`guitar drive=8`, `chord power`), no rock, e as cordas do mundo (`nylon`, `cavaco`, `sitar`, `koto`, `oud`…); o piano com o pedal (`piano pedal=1`) e os outros teclados (`clavinet`, `marimba`, `vibraphone`, `gamelan`…); a sanfona do forró (`accordion`), o sax, o bandoneón e os sopros do mundo; o coro sem letra (`vox vowel=a>o`); o maqam com o quarto de tom (`mode=rast`) e o gamelão (`tuning=pelog`).
 
 
+
 ## O guia novo (em construção)
 
 O guia está sendo reescrito, mais devagar e com a teoria da música desde o começo. Os capítulos prontos:
@@ -32,6 +33,13 @@ O guia está sendo reescrito, mais devagar e com a teoria da música desde o com
 - [9. Os instrumentos e o timbre](09-os-instrumentos-e-o-timbre.md)
 - [10. A mistura](10-a-mistura.md)
 - [11. Ler e escrever música](11-ler-e-escrever-musica.md)
+
+**Parte 2 · O Ferret, tudo o que ele faz**
+
+- [12. Começar](12-comecar.md)
+- [13. A música (`song`)](13-a-musica.md)
+- [14. Os instrumentos (`inst`)](14-os-instrumentos-no-ferret.md)
+- [15. O catálogo de timbres](15-o-catalogo-de-timbres.md)
 
 Depois do guia, a [referência](referencia.md) tem tudo o que o Ferret entende: cada comando, cada opção e os padrões.
 

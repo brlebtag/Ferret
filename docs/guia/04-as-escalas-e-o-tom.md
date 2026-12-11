@@ -423,6 +423,6 @@ Nenhuma dessas escalas é "desafinada". O piano é que escolheu uma divisão, a 
 4. No exemplo do maqam, troque o `mode=bayati` por `mode=hijaz`, depois por `mode=saba`. Cada um muda a cor do mesmo tema.
 5. No exemplo do pelog, troque o `tuning=pelog` por `tuning=slendro`. O tema é o mesmo, nos mesmos graus, com outras notas.
 
-**No Ferret:** o `key=`, o `mode=` e o `tuning=` (na música e em cada seção) estão no capítulo 13 e no capítulo 19; os graus, o `#` e o `b` depois do número, e a nota que se curva, no capítulo 17. A [referência](referencia.md#as-notas-entre-as-notas) tem a tabela de todos os maqams e ragas.
+**No Ferret:** o `key=`, o `mode=` e o `tuning=` (na música e em cada seção) estão no [capítulo 13](13-a-musica.md) e no capítulo 19; os graus, o `#` e o `b` depois do número, e a nota que se curva, no capítulo 17. A [referência](referencia.md#as-notas-entre-as-notas) tem a tabela de todos os maqams e ragas.
 
 **Próximo:** [5. Os acordes](05-os-acordes.md).
