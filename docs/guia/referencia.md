@@ -1181,7 +1181,8 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 
 - um compasso do pattern com passos demais ou de menos (com `|`), ou um pattern que não fecha o compasso (o da seção que toca ele: "7 por compasso no 7/8");
 - um `-` no começo de uma linha, que não segura nada;
-- uma opção que não existe ali (`brilho=` no lugar de `bright=`; numa linha da seção, uma opção que não é do gerador nem do timbre daquele instrumento);
+- uma opção que não existe ali (`brilho=` no lugar de `bright=`; numa linha da seção, uma opção que não é do gerador nem do timbre daquele instrumento). Quando há uma de nome parecido, o aviso pergunta por ela: uma letra trocada (`relase=`: "Era release=?") ou a palavra em português (`brilho=`, `sala=`, `oitava=`: "Era bright=?", "Era reverb=?", "Era oct=?");
+- uma linha que dura a metade do pattern ou menos: ela toca uma vez só e espera o pattern voltar (para calar, complete a linha com `.`);
 - um instrumento, pattern, lista de acordes, seção ou grupo que foi escrito e não toca;
 - um acorde que não cabe nas faixas de um grupo (dois instrumentos na mesma nota, ou vozes que se cruzam), e um `oct=` numa linha de grupo;
 - uma versão (`pattern tema:c`) que não está em nenhum `choose`, ou um `choose` que nenhuma seção toca;
@@ -1194,14 +1195,15 @@ floresta.ferret:15:21 erro: "Q7" não é um acorde. Use graus (i, VI, V7, ii°, 
 - um balanço com os dois valores iguais (`cut=400~400@1/8`), um `lfo=` num instrumento que não balança nada e um `chop=` cujas letras não caem nas batidas (`chop=x.x.x`: 5 letras no 4/4);
 - o eco que embola: cada nota volta tantas vezes que passa por cima de umas seis notas diferentes ou mais (o aviso sugere um `echo.feedback=` menor, um `echo.mix=` menor ou um eco mais curto);
 - um `duck=` de um instrumento que não toca nenhuma nota, um `echo.mix=` sem `echo=` e um `duck.amount=` sem `duck=`;
+- o grave que embola: duas notas a menos de uma quarta, tocando juntas lá embaixo (a terça menor abaixo do dó 3, a terça maior abaixo do si bemol 2, as segundas abaixo do mi 3). Conta o acorde de um instrumento e duas linhas que se cruzam; a nota curta (`pizz`, `staccato`, `mute`) não conta;
 - uma nota fora do tom e do acorde, longa (uma semínima ou mais), num tempo forte (o começo do compasso, ou o meio dele em 4/4). Quase sempre é um `#` ou um `b` que escapou. Nota de passagem curta, ou fora do tempo forte, não conta;
 - uma música com mais de 30 minutos: quase sempre é um `bars=` com zeros a mais ([Quanto cabe](#quanto-cabe)).
 
 **Avisos do som** (só com `--check` e `--contact`, ou na página, porque precisam calcular o som):
 
 - um instrumento que mal se ouve: sozinho, ele fica mais de 25 LU abaixo da música (o aviso sugere um `vol=`);
-- instrumentos que brigam: na faixa de frequência em que um instrumento soa mais, os outros somados ficam mais de 15 dB acima dele, por dois compassos seguidos ou mais. Ele some. O aviso diz os compassos, a faixa e quem cobre, com a força de cada um quando ela é escrita (a flauta `pp` debaixo das trompas `ff`); a saída é mudar a oitava de um deles ou baixar o outro (o `dyn=`, quando quem cobre usa a força);
-- o limitador apertando mais de 3 dB: alguma batida passa muito do resto, e o aviso diz em que compasso e qual instrumento pesa mais ali;
+- instrumentos que brigam: na faixa de frequência em que um instrumento soa mais, os outros somados ficam mais de 15 dB acima dele, por dois compassos seguidos ou mais. Ele some. O aviso diz os compassos, a faixa e quem cobre, com a força de cada um quando ela é escrita (a flauta `pp` debaixo das trompas `ff`); a saída é mudar a oitava de um deles ou baixar o outro. O aviso diz quanto baixar e o `vol=` que fica (uns 3 dB além do que passa dos 15), ou pede o `dyn=` quando quem cobre usa a força;
+- o limitador apertando mais de 3 dB: alguma batida passa muito do resto, e o aviso diz em que compasso, qual instrumento pesa mais ali, e quanto baixar o `vol=` dele;
 - um estalo na emenda do loop.
 
 ## Conferir sem ouvir

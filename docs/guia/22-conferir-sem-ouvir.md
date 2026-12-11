@@ -92,10 +92,10 @@ arrange a
 
 
 ```text
-a opção brilho= não existe aqui; ela é ignorada. Use: vol, pan, reverb, dyn, art, midi, voice, lfo, chop, sound, cut, res, env, attack, release, sub, drive, echo, …
+a opção brilho= não existe aqui; ela é ignorada. Era cut=? Use: vol, pan, reverb, dyn, art, midi, voice, lfo, chop, sound, cut, res, env, attack, release, sub, drive, echo, …
 ```
 
-O aviso traz a lista das opções que valem **ali**, para aquele timbre. Numa linha de seção, vale o mesmo: uma opção que não é do gerador nem do timbre daquele instrumento dá aviso. É o jeito mais comum de um erro de digitação passar calado em outras linguagens; no Ferret, ele não passa.
+O aviso sugere a opção de nome parecido: uma letra trocada (`relase=` é o `release=`) ou a palavra em português (`brilho=`: no baixo, o brilho é o `cut=`, o filtro; num `synth`, seria o `bright=`). Depois, traz a lista das opções que valem **ali**, para aquele timbre. Numa linha de seção, vale o mesmo: uma opção que não é do gerador nem do timbre daquele instrumento dá aviso. É o jeito mais comum de um erro de digitação passar calado em outras linguagens; no Ferret, ele não passa.
 
 ### O que foi escrito e não toca
 
@@ -260,7 +260,7 @@ arrange a
 
 ```text
 o instrumento sino mal se ouve: -43 LUFS sozinho, 27 abaixo da música. Suba o vol= dele (ex.: vol=-17, uns 18 abaixo da música) ou tire o instrumento.
-nos compassos 2 a 4, o instrumento sino some: entre 350 e 710 Hz, onde ele soa mais, piano fica 26 dB acima dele. Mude a oitava de um deles (oct=) ou baixe o vol= de piano.
+nos compassos 2 a 4, o instrumento sino some: entre 350 e 710 Hz, onde ele soa mais, piano fica 26 dB acima dele. Mude a oitava de um deles (oct=) ou baixe o vol= de piano uns 14 dB (vol=-14).
 ```
 
 São dois avisos diferentes:
@@ -291,7 +291,7 @@ arrange a
 
 
 ```text
-o limitador apertou 5,4 dB no compasso 3 (5,0 s), e quem mais pesa ali é o instrumento bumbo. Baixe o vol= dele para as batidas não ficarem achatadas.
+o limitador apertou 5,4 dB no compasso 3 (5,0 s), e quem mais pesa ali é o instrumento bumbo. Baixe o vol= dele uns 6 dB (vol=-6) para as batidas não ficarem achatadas.
 ```
 
 O Ferret leva toda música ao mesmo volume (o `target=` do `song`, −16 LUFS) e não deixa o pico passar de −1 dBFS. Quem segura o pico é o **limitador**. Se ele aperta pouco, ninguém ouve. Se aperta mais de 3 dB, a batida fica achatada, sem a pancada. O aviso diz o compasso e quem pesa ali.

@@ -10,6 +10,8 @@
   const MASK_BARS = 2;   // … por dois compassos seguidos ou mais (a floresta chega a 13 num compasso só)
 
   const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
+  // o vol= sugerido, como se escreve no código (com ponto, sem casas à toa)
+  const fmtVol = (v) => String(Math.round(Number(v) * 10) / 10);
 
   // score: o que o lang.parse devolveu; out: o render(score, { stems: true })
   function check(score, out) {
@@ -45,7 +47,7 @@
         const dynOf = (n) => (score.insts[n].opts.dyn !== undefined || (score.autos || []).some((x) => x.inst === n && x.key === 'dyn') ? F.lang.optAt(score, n, 'dyn', mid) ?? F.lang.DYN_MF : null);
         const tag = (n) => { const d = dynOf(n); if (d === null) return n; const D = F.lang.DYN, k = Object.keys(D).reduce((x, y) => (Math.abs(D[y] - d) < Math.abs(D[x] - d) ? y : x)); return `${n} (${k})`; };
         const lower = dynOf(who[0]) !== null ? 'a força (dyn=)' : 'o vol=';
-        warn(insts[r.inst].line, 1, `${where}, o instrumento ${tag(r.inst)} some: entre ${A.bandName(r.lo, r.hi)}, onde ele soa mais, ${who.map(tag).join(' e ')} ${who.length > 1 ? 'ficam' : 'fica'} ${over} dB acima dele. Mude a oitava de um deles (oct=) ou baixe ${lower} de ${who[0]}.`, { bars: [a, b] });
+        warn(insts[r.inst].line, 1, `${where}, o instrumento ${tag(r.inst)} some: entre ${A.bandName(r.lo, r.hi)}, onde ele soa mais, ${who.map(tag).join(' e ')} ${who.length > 1 ? 'ficam' : 'fica'} ${over} dB acima dele. Mude a oitava de um deles (oct=) ou baixe ${lower} de ${who[0]}${lower === 'o vol=' ? ` uns ${over - MASK_DB + 3} dB (vol=${fmtVol((insts[who[0]].opts.vol ?? 0) - (over - MASK_DB + 3))})` : ''}.`, { bars: [a, b] });
       }
     }
 
@@ -60,7 +62,7 @@
       const sec = i / out.sr;
       const where = sec < out.songSec ? `no compasso ${barAt(sec)} (${fmt(sec)} s)` : `na cauda (${fmt(sec)} s)`;
       const line = who ? insts[who].line : song.line;
-      warn(line, 1, `o limitador apertou ${fmt(out.master.limiterDb)} dB ${where}${who ? `, e quem mais pesa ali é o instrumento ${who}` : ''}. Baixe o vol= ${who ? 'dele' : 'do mais forte'} para as batidas não ficarem achatadas.`, sec < out.songSec ? { bars: [barAt(sec), barAt(sec)] } : undefined);
+      warn(line, 1, `o limitador apertou ${fmt(out.master.limiterDb)} dB ${where}${who ? `, e quem mais pesa ali é o instrumento ${who}` : ''}. Baixe o vol= ${who ? `dele uns ${Math.ceil(out.master.limiterDb)} dB (vol=${fmtVol((insts[who].opts.vol ?? 0) - Math.ceil(out.master.limiterDb))})` : 'do mais forte'} para as batidas não ficarem achatadas.`, sec < out.songSec ? { bars: [barAt(sec), barAt(sec)] } : undefined);
     }
 
     // a emenda do loop

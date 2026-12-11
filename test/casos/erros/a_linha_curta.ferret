@@ -1,0 +1,11 @@
+# espera: a_linha_curta.ferret:8:3 aviso: tema/bumbo dura 1 compasso, e o pattern tema dura 4 compassos
+# a batida de um compasso dentro da melodia de quatro: ela toca uma vez só
+song tempo=96 key=C
+inst sino bell
+inst bumbo kick
+pattern tema step=1/4 oct=5
+  sino  : 1 2 3 4 | 5 4 3 2 | 1 2 3 4 | 5 - - -
+  bumbo : x . x .
+section a bars=4
+  play tema
+arrange a

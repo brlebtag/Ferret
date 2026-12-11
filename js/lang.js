@@ -530,6 +530,21 @@
   }
   // uma duração ou um número: 1/8, 1/8. (pontuada: uma vez e meia), 1/8t (de tercina: dois terços), 0.5. A conta
   // multiplica antes de dividir, para 1/8t dar exatamente o mesmo número que 1/12
+  // a opção com o nome parecido: a palavra em português (brilho= é o bright=) ou uma letra trocada (relase=)
+  const OPT_PT = { brilho: ['bright', 'cut', 'tone'], tom: ['key', 'tone'], volume: 'vol', sala: 'reverb', eco: 'echo', oitava: 'oct', forca: 'vel', 'força': 'vel', corte: 'cut', ataque: 'attack', soltura: 'release', duracao: 'decay', 'duração': 'decay', passo: 'step', andamento: 'tempo', modo: 'mode', compasso: 'meter', balanco: 'swing', 'balanço': 'swing', semente: 'seed', afinacao: 'tuning', 'afinação': 'tuning', lado: 'pan', meta: 'target', distorcao: 'drive', 'distorção': 'drive' };
+  function similarOpt(k, known) {
+    const low = k.toLowerCase();
+    for (const o of [].concat(OPT_PT[low] || [])) if (known.includes(o)) return o;
+    const dist = (a, b) => {
+      const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) d[0][j] = j;
+      for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      return d[a.length][b.length];
+    };
+    let best = null, bd = Infinity;
+    for (const o of known) { const v = dist(low, o.toLowerCase()); if (v < bd) { bd = v; best = o; } }
+    return best && bd <= Math.max(1, Math.floor(Math.min(low.length, best.length) / 3)) ? best : null;
+  }
   function fraction(s) {
     const m = /^(\d+)\/(\d+)(\.|t)?$/.exec(s);
     if (m) return m[3] === '.' ? (Number(m[1]) * 3) / (Number(m[2]) * 2) : m[3] === 't' ? (Number(m[1]) * 2) / (Number(m[2]) * 3) : Number(m[1]) / Number(m[2]);
@@ -659,7 +674,7 @@
         const eq = x.w.indexOf('=');
         if (eq > 0) {
           const k = x.w.slice(0, eq), v = x.w.slice(eq + 1);
-          if (known && !known.includes(k)) warn(line, x.col, k === 'players' && known.includes('vol') ? 'o players= (quantos músicos tocam) só vale nos instrumentos da orquestra: as cordas (violins, cello…) e os sopros (horns, flute…); ele é ignorado' : `a opção ${k}= não existe aqui; ela é ignorada. Use: ${known.join(', ')}`);
+          if (known && !known.includes(k)) warn(line, x.col, k === 'players' && known.includes('vol') ? 'o players= (quantos músicos tocam) só vale nos instrumentos da orquestra: as cordas (violins, cello…) e os sopros (horns, flute…); ele é ignorado' : `a opção ${k}= não existe aqui; ela é ignorada.${(() => { const s = similarOpt(k, known); return s ? ` Era ${s}=?` : ''; })()} Use: ${known.join(', ')}`);
           opts[k] = v; opts['@' + k] = x.col;
         } else rest.push(x);
       }
@@ -1956,6 +1971,31 @@
         if (a.a !== a.b && RAMP_KEYS.includes(a.key)) (e.ramp || (e.ramp = {}))[a.key] = [a.a, a.b, a.t0, a.t1];
       }
     }
+    // ---------- o grave que embola: duas notas perto demais, lá embaixo (um aviso por par de instrumentos) ----------
+    // Os limites de sempre dos arranjadores: abaixo deles, o intervalo vira um borrão. A segunda menor embola abaixo
+    // do mi 3, a segunda maior abaixo do mib 3, a terça menor abaixo do dó 3 e a terça maior abaixo do sib 2. Duas
+    // notas do mesmo instrumento só contam se começam juntas (o acorde), e não quando uma ainda soa da anterior. A nota
+    // curta (o pizz, o staccato, a corda abafada) não fica soando: não embola
+    {
+      const LOW = { 1: 52, 2: 51, 3: 48, 4: 46 };
+      const low = events.filter((e) => e.midi !== null && e.midi !== undefined && e.midi < 52 && !(insts[e.inst] && insts[e.inst].drum) && !['pizz', 'staccato', 'mute'].includes(e.art)).sort((x, y) => x.t - y.t);
+      const said = new Set();
+      for (let i = 0; i < low.length; i++) {
+        const a = low[i];
+        for (let j = i + 1; j < low.length && low[j].t < a.t + a.dur - 1 / 16; j++) {
+          const b = low[j], iv = Math.round(Math.abs(a.midi - b.midi));
+          if (!LOW[iv] || Math.min(a.midi, b.midi) >= LOW[iv]) continue;
+          if (a.inst === b.inst ? Math.abs(a.t - b.t) > 1e-6 : Math.min(a.t + a.dur, b.t + b.dur) - b.t < 1 / 16 - 1e-9) continue;
+          const [lo, hi] = a.midi < b.midi ? [a, b] : [b, a], k = [lo.inst, hi.inst].sort().join('|');
+          if (said.has(k)) continue;
+          said.add(k);
+          const bar = wbar(b.t).i + 1, kk = barKeys[bar - 1] || key, nm = (e) => T.noteName(kk, e.midi);
+          const who = lo.inst === hi.inst ? `o instrumento ${hi.inst} toca ${nm(lo)} e ${nm(hi)} juntos` : `o instrumento ${hi.inst} toca ${nm(hi)} junto com o ${nm(lo)} de ${lo.inst}`;
+          warn(hi.line, hi.col || 1, `no compasso ${bar}, ${who}: ${iv === 1 ? 'meio tom' : `${iv} meios-tons`} de distância, lá embaixo, embolam o grave. Suba ${hi.inst} uma oitava (oct=) e deixe ${lo.inst === hi.inst ? 'uma nota só lá embaixo' : `o grave só para o instrumento ${lo.inst}`}`, { bars: [bar, bar] });
+        }
+      }
+    }
+
     // com loop=, o timbre que muda numa seção precisa voltar ao do começo do loop: senão, a volta dá um salto. Só
     // conta quem soa dos dois lados da volta, e só quando a música não tem essa mesma troca de seção (aí ela já se ouve)
     const lastSec = secList[secList.length - 1], firstLoop = secList.find((s) => Math.abs(s.start - loopStart) < 1e-9);

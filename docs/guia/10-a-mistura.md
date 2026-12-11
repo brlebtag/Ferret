@@ -203,7 +203,7 @@ O Ferret mede isso e avisa:
 
 ```text
 nos compassos 1 a 4, o instrumento harpa some: entre 350 e 1.400 Hz, onde ele soa mais,
-cordas fica 19 dB acima dele. Mude a oitava de um deles (oct=) ou baixe o vol= de cordas.
+cordas fica 19 dB acima dele. Mude a oitava de um deles (oct=) ou baixe o vol= de cordas uns 7 dB (vol=-3).
 ```
 
 O aviso já diz as duas saídas, e elas são as mesmas de qualquer mistura:
@@ -240,6 +240,7 @@ Agora as cordas ficam embaixo da melodia, como um tapete, e a harpa canta por ci
 
 A briga mais comum de todas acontece lá embaixo. O grave tem pouco espaço: as notas graves vibram devagar, e duas notas graves perto uma da outra soam como um ronco, e não como um acorde. Ouça o piano tocar os acordes no grave, junto com o baixo, e depois subir.
 
+<!-- aviso: embolam o grave -->
 ```ferret
 # O grave que embola: o piano toca os acordes lá embaixo, junto com o baixo. Na segunda metade, ele sobe duas oitavas
 song tempo=90 key=Dm
@@ -269,7 +270,13 @@ Nos quatro primeiros compassos, o acorde do piano fica entre o dó 2 e o si bemo
 
 A regra que quase todo arranjo segue: **abaixo do dó 3, só um instrumento de cada vez toca notas** (o baixo), e o bumbo bate junto com ele. Os acordes ficam do dó 3 para cima.
 
-Esse caso o `--check` não avisa: o piano e o baixo são ouvidos, os dois, só que embolados. Ele aparece na folha de conferência, no espectrograma: um bloco amarelo grosso na faixa de baixo (de 50 a 200 Hz), que some quando o piano sobe.
+O Ferret avisa quando duas notas perto demais tocam juntas lá embaixo:
+
+```text
+no compasso 1, o instrumento piano toca D2 e F2 juntos: 3 meios-tons de distância, lá embaixo, embolam o grave. Suba piano uma oitava (oct=) e deixe uma nota só lá embaixo
+```
+
+O limite muda com a distância: a terça menor (3 meios-tons) embola abaixo do dó 3, a terça maior abaixo do si bemol 2, e as segundas (1 e 2 meios-tons) já abaixo do mi 3. A quinta e a oitava, não: elas são o power chord e o baixo dobrado. A nota curta (o `pizz`, o `staccato`) não fica soando, e não conta. Na folha de conferência, o grave que embola aparece no espectrograma: um bloco amarelo grosso na faixa de baixo (de 50 a 200 Hz), que some quando o piano sobe.
 
 ## A compressão e o duck (o bumbo que abre espaço)
 

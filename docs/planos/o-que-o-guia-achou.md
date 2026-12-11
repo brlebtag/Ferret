@@ -90,3 +90,14 @@ O usuário disse "pode fazer o plano" (11/12/2026). As etapas seguem a recomenda
 - **O caso novo:** `test/casos/escalas_blues.ferret`. O caso de erro `e_modo` usava justamente `mode=blues` como modo que não existe: agora usa `mode=gospel`.
 - **O guia:** a referência (o `mode=`, o `ahead=`, as linhas de tamanhos diferentes), o capítulo 13 (a tabela dos modos e um exemplo do blues), o capítulo 17 (o aviso e uma seção do `ahead=` com um exemplo), a ajuda da página e a skill.
 - Nada que existe muda no som: os nomes novos davam erro, e o aviso não mexe nas notas.
+
+## 10. Etapa 4 (0.46.0): os avisos
+
+- **A briga (o "some"):** medi, em todos os exemplos, casos e exemplos do guia (311 músicas), quantos dariam o aviso com outro limite. Com os 15 dB de hoje, nenhum; com 12 dB, 32; com 10 dB, 64. Entre os de 12 dB estão o baixo do trance, o piano do jazz, o órgão do blues e as vozes: músicas que o usuário já ouviu e aprovou. **O limite ficou em 15 dB.** O que mudou foi o conserto: o aviso diz quanto baixar quem cobre e o `vol=` que fica (uns 3 dB além do que passa dos 15: "baixe o vol= de cordas uns 7 dB (vol=-3)"), e não só "baixe o vol=". Com a força (`dyn=`), continua pedindo a força.
+- **O grave que embola** (aviso novo, da escrita): duas notas juntas lá embaixo, perto demais, pelos limites de sempre dos arranjadores: as segundas abaixo do mi 3, a terça menor abaixo do dó 3, a terça maior abaixo do si bemol 2. Conta o acorde de um instrumento (as notas que começam juntas) e dois instrumentos que se cruzam por uma semicolcheia ou mais; a nota curta (`pizz`, `staccato`, `mute`) não conta. Um aviso por par de instrumentos. Nos 311, só o exemplo do capítulo 10 que mostra o grave embolado de propósito dá o aviso, e ele ganhou a marca de aviso.
+- **O limitador:** o aviso diz quanto baixar o `vol=` de quem pesa e o valor que fica ("uns 6 dB (vol=-6)"). O volume de partida dos timbres de acorde não mudou: mudaria o som de todas as músicas, e o caso dos quatro instrumentos segurando acordes não voltou a aparecer nos exemplos.
+- **O balanço que troca de tempo no loop** (`@1/16` emendando em `@1/8`): **não ganhou aviso.** O valor não salta na emenda (o aviso de salto já existe para isso); o que muda é o ritmo do balanço, como em qualquer troca de seção. O `chop=` avisa porque o recorte muda de lugar no meio de uma batida.
+- **A opção de nome parecido:** o aviso pergunta "Era bright=?". Vale a palavra em português (`brilho=`, `sala=`, `oitava=`, `volume=`, `ataque=`…; o `brilho=` vira o `bright=`, o `cut=` ou o `tone=`, o que o timbre tiver) e a letra trocada (`relase=`).
+- **Os casos novos:** `test/casos/erros/a_embola.ferret`, `a_opcao_parecida.ferret` e `a_linha_curta.ferret` (o aviso da etapa 3, que ainda não tinha caso).
+- **O guia:** a referência (a lista dos avisos), os capítulos 10 e 22 (os avisos citados com o texto novo), e a skill.
+- Nenhum som muda.

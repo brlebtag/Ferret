@@ -1,0 +1,11 @@
+# espera: a_opcao_parecida.ferret:5:17 aviso: a opção brilho= não existe aqui; ela é ignorada. Era cut=?
+# espera: a_opcao_parecida.ferret:6:17 aviso: a opção relase= não existe aqui; ela é ignorada. Era release=?
+# a palavra em português e a letra trocada: o aviso pergunta pela opção de nome parecido
+song tempo=96 key=C
+inst baixo bass brilho=0.5
+inst tapete pad relase=2
+chords c : I
+section a bars=1 chords=c
+  baixo : root 1/4
+  tapete : chord hold
+arrange a

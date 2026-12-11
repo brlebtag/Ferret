@@ -1,0 +1,13 @@
+# espera: a_embola.ferret:10:1 aviso: no compasso 1, o instrumento piano toca D2 e F2 juntos: 3 meios-tons de distância
+# espera: a_embola.ferret:10:1 aviso: no compasso 1, o instrumento piano toca F2 junto com o D2 de baixo
+# o piano tocando os acordes lá embaixo, junto com o baixo; o pizz do contrabaixo, curto, não conta
+song tempo=90 key=Dm
+inst piano piano
+inst baixo bass
+inst cb contrabass art=pizz
+chords c : i VI
+section a bars=2 chords=c
+  piano : chord 1/4 oct=1
+  baixo : root 1/4
+  cb : root 1/4 oct=2
+arrange a
