@@ -203,7 +203,7 @@ arrange a
 
 O `bVII IV I` é a volta do rock: o si bemol, que não está na escala de dó, deixa o fim mais largo, menos "certinho" que o `V I`. O `bVI bVII I` sobe em dois passos de um tom até a casa: é a chegada triunfal de muita música de videogame.
 
-Um cuidado: o `b` e o `#` contam a partir do grau **da escala do tom**. No tom maior, o `bVII` é o que todo músico espera (o Bb em dó). Num tom menor, o VII já é meio tom mais baixo, então o `VII` sozinho dá o mesmo acorde: em lá menor, escreva `VII` para o sol maior. O `bVII` em lá menor desce mais meio tom e dá o fá# maior.
+O `b` e o `#` contam a partir do grau **da escala maior** do mesmo tom, como na teoria. Em dó, o `bVII` é o Bb. Em lá menor, ele é o G, o mesmo acorde do `VII`: no tom menor, o sétimo grau já é meio tom mais baixo. Os dois jeitos de escrever dão o mesmo som, e o `bVII` diz de onde o acorde veio. Sem o `b` e o `#`, o grau é o da escala do tom: em lá menor, o `VI` é o F, e o `bVI` também.
 
 ## As tensões
 

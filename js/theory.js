@@ -146,6 +146,19 @@
   // Um acorde em grau (i, VI, bVII, V7, ii°) ou com nome (Dm, Bb, C7, Fmaj7). Devolve { root (0..11), ints, name }.
   // Com o baixo trocado (C/E, I/3: o baixo no mi, ou no grau 3 do tom), ganha bass (0..11), a nota do baixo.
   // Vários acordes num compasso (C,G: meio compasso cada) dão { split: [acordes], name }
+  // a distância do grau até a tônica, no acorde. Sem o b e o #, a escala do tom (em lá menor, o VII é o G). Com eles, a
+  // escala maior do mesmo tom, como na teoria: em lá menor, o bVII é o G, e o bVI, o F (até a 0.48, o b contava da escala
+  // do tom, e o bVII de lá menor dava F#)
+  const MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11];
+  function degStep(key, deg, acc) {
+    if (acc) return MAJOR_STEPS[(deg - 1) % 7];
+    const sc = key.chordScale || key.scale;
+    return sc[(deg - 1) % sc.length];
+  }
+
+  // o nome da nota de um grau com b ou #: o bVII de C é o Bb, e o #IV, o F#. Sem eles, os nomes do tom
+  const accNames = (key, acc) => (acc === 'b' ? FLAT_NAMES : acc === '#' ? SHARP_NAMES : key.names);
+
   function parseChord(key, tok) {
     if (tok.includes(',')) {
       const parts = tok.split(',');
@@ -159,8 +172,8 @@
       const c = parseChord(key, sl[1]);
       if (!c) return null;
       const bass = sl[2] ? (LETTER[sl[2]] + (sl[3] === '#' ? 1 : sl[3] === 'b' ? -1 : 0) + 12) % 12
-        : Math.round(key.tonic + (key.chordScale || key.scale)[(Number(sl[5]) - 1) % (key.chordScale || key.scale).length] + (sl[4] === 'b' ? -1 : sl[4] === '#' ? 1 : 0) + 12) % 12;
-      return Object.assign(c, { bass, name: `${c.name}/${key.names[bass]}`, token: tok });
+        : Math.round(key.tonic + degStep(key, Number(sl[5]), sl[4]) + (sl[4] === 'b' ? -1 : sl[4] === '#' ? 1 : 0) + 12) % 12;
+      return Object.assign(c, { bass, name: `${c.name}/${accNames(key, sl[4])[bass]}`, token: tok });
     }
     let m = RE_DEG.exec(tok);
     if (m && m[1] === 'B') m = null; // (o bemol do grau é o b minúsculo: BII não é bII)
@@ -177,8 +190,8 @@
       if (!ints) return null;
       // (no slendro, de cinco notas, o VI e o VII dão a volta. O acorde não tem notas entre as notas: no maqam e no
       // gamelão, a fundamental que cai entre duas vai para a nota inteira mais perto; a melodia fica onde está)
-      const sc = key.chordScale || key.scale, root = Math.round(key.tonic + sc[(deg - 1) % sc.length] + acc + 12) % 12;
-      return { root, ints, name: key.names[root] + QNAME[quality] + (m[4] || ''), token: tok };
+      const root = Math.round(key.tonic + degStep(key, deg, m[1]) + acc + 12) % 12;
+      return { root, ints, name: accNames(key, m[1])[root] + QNAME[quality] + (m[4] || ''), token: tok };
     }
     m = RE_NAME.exec(tok);
     if (m) {

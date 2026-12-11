@@ -245,7 +245,7 @@ Uma lista de acordes, **um por compasso**. A seção que usa a lista (`chords=no
 | `ii°` ou `iio` | diminuto | E° |
 | `iiø` ou `ii7b5` | meio diminuto (o m7b5) | Eø |
 | `III+` | aumentado | F+ |
-| `bII` `#iv` | meio tom abaixo ou acima do grau | Eb, G#m |
+| `bVII` `bVI` `bII` `#iv` | meio tom abaixo ou acima do grau **da escala maior** do mesmo tom: os emprestados. Em ré menor, o `bVII` é o C, como no ré maior | C, Bb, Eb, G#m |
 
 **Com nome:** `Dm`, `F#m`, `Bb`, `C°`, `Eaug`, `G+`, `Bø`.
 

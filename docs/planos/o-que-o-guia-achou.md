@@ -123,3 +123,14 @@ O `tools/figuras.js` ganhou dois tipos de figura e quatro mudanças nas que exis
 - **O comentário do `cli/web.js`** não fala mais da thread: o som é calculado na própria página, com ou sem o servidor.
 - **O `BII`** não vale mais como grau: o bemol do grau é o `b` minúsculo. Antes, o `BII` virava o `bII` sem aviso; agora dá o erro do acorde.
 - O som não muda.
+
+## 13. Etapa 7 (0.49.0): o `bVII` do tom menor
+
+O usuário disse "pode fazer" (11/12/2026), depois de saber que nenhuma música do repositório muda.
+
+- **O `b` e o `#` do grau contam da escala maior do mesmo tom**, como na teoria. Em lá menor, `i bVII bVI V bII` dá `Am G F E Bb` (antes, `Am F# E E A#`). No dó dórico, o `bVII` é o Bb e o `bIII`, o Eb (antes, o A e o D). O baixo trocado segue a mesma regra: em lá menor, `i/b7` tem o G embaixo.
+- **O nome segue o sinal:** o grau com `b` leva o nome com bemol, e o com `#`, o com sustenido. O `bII` de lá menor é o Bb, e não o A#; o `bVII` de dó é o Bb.
+- **Sem o `b` e o `#`, nada muda:** o grau é o da escala do tom (em lá menor, o `VII` é o G).
+- **O som muda** só onde um tom que não é o maior usa `bIII`, `bVI`, `bVII` ou um grau com `#`. No repositório, nenhuma música faz isso: o único grau com bemol num tom menor é o `bII` de `test/casos/acordes.ferret` (em ré menor), que dá o mesmo acorde, com o mesmo nome (Eb). Músicas de fora (as dos jogos) com esses graus num tom menor mudam de som.
+- O caso novo é `test/casos/emprestados_menor.ferret`. O capítulo 16 e a referência explicam a regra nova.
+- **Achado, fora desta etapa:** numa linha `chords`, o `#` depois de um espaço começa um comentário. `chords c : I #iv° V` toca só o `I` e não avisa. Assim, o `#iv` da referência não se escreve. Fica para um plano.

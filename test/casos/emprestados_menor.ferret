@@ -1,0 +1,14 @@
+# O b e o # do grau contam da escala maior do mesmo tom: em lá menor, o bVII é o G e o bVI é o F (como o VII e o VI);
+# no dó dórico, o bVII é o Bb e o bIII, o Eb. O baixo trocado também: i/b7 tem o G embaixo
+song tempo=100 key=Am
+inst piano piano
+inst baixo bass vol=-4
+chords menor : i bVII bVI V i/b7 bII
+chords dorico : i bVII IV bIII
+section a bars=6 chords=menor
+  piano : chord 1/2 oct=4
+  baixo : root 1/4
+section b bars=4 chords=dorico key=C mode=dorian
+  piano : chord 1/2 oct=4
+  baixo : root 1/4
+arrange a b
