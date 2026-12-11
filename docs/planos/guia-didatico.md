@@ -176,3 +176,30 @@ O usuário leu o protótipo e disse "pode seguir", sem mudar o tom, o tamanho ne
 ### O que falta conferir
 
 O link na página publicada só funciona depois do envio, quando o GitHub Pages publicar a 0.36.0.
+
+## 11. As etapas 2 a 7: os capítulos (11/12/2026)
+
+O usuário disse "pode fazer todas as etapas". Os capítulos foram escritos em paralelo, por ajudantes que seguiram os dois capítulos do protótipo como modelo. Cada um conferiu o seu capítulo sozinho: os exemplos sem aviso, as figuras e os links. Cada etapa saiu numa versão, na ordem do plano. Um link para um capítulo de uma etapa seguinte fica como texto até esse capítulo entrar.
+
+### Os desenhos novos
+
+O `tools/figuras.js` ganhou cinco tipos de imagem:
+
+- `onda`: a forma da onda e os harmônicos de cada timbre, com o som de verdade de uma nota;
+- `envelope`: o volume de uma nota ao longo do tempo;
+- `grade`: a grade dos passos do bloco de cima, um instrumento por linha;
+- `circulo`: o círculo das quintas;
+- `pauta`: a pauta, nas claves de sol e de fá, com notas soltas ou empilhadas.
+
+### Etapa 2 (0.37.0): a Parte 1, capítulos 1 a 6
+
+- **Como ficou:** seis capítulos, 2.000 linhas, 54 exemplos e 29 imagens:
+  - "1. O som": a vibração, a altura em Hz, a força, a duração e o timbre;
+  - "2. As notas": as doze notas, a oitava, o C4, o número MIDI, dó ré mi e C D E;
+  - "3. Os intervalos": o meio tom e o tom, os doze intervalos, o que soa parado e o que pede para andar;
+  - "4. As escalas e o tom": a maior e a menor, os modos, a pentatônica e o blues, o círculo das quintas, o maqam, o raga e o gamelão;
+  - "5. Os acordes": o do protótipo, com as imagens geradas;
+  - "6. O ritmo": o pulso, o compasso, as figuras, a grade de 16, a síncope, o swing e o acento.
+
+  O `docs/guia/README.md` ganhou a lista "O guia novo (em construção)". O guia velho continua onde está até a etapa 7.
+- **O que mudou do plano:** o capítulo 6 ensina os nomes da escrita musical (`1/4.`, a semínima pontuada, e `1/8t`, a tercina), mas os exemplos escrevem pela conta. O passo do Ferret não aceita o ponto nem o `t` (só o `echo=` e o balanço `@` aceitam). O capítulo 18 do protótipo dizia que aceitava, e foi consertado.
