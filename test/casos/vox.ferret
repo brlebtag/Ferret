@@ -1,0 +1,19 @@
+# A voz sem letra: o coro (players=8) em cada vogal, a vogal que anda na seção (vowel=a>u, vowel=e>i), o número
+# entre duas vogais (vowel=1.5), o solista (players=1) com a nota que se curva, e o grave e o agudo do coro
+song tempo=80 key=C seed=6
+chords c : I vi IV V
+inst coro vox
+inst meio vox vowel=1.5 players=4 vol=-4
+inst solo vox players=1 vowel=o
+inst grave vox vowel=u vol=-3
+pattern frase step=1/4 oct=4
+  solo : 3 - 2>3 1 | 5 - - . | 6 5 4 3 | 2 - - .
+section a bars=4 chords=c
+  play frase
+  coro : chord 1/1 oct=4 gate=1
+  grave : root 1/2 oct=3
+section b bars=4 chords=c
+  coro : chord 1/2 oct=4 vowel=a>u gate=1
+  meio : chord 1/4 oct=4 vowel=e>i
+  grave : root 1/1 oct=3 gate=1
+arrange a b

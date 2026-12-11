@@ -1,0 +1,6 @@
+# espera: e_vowel_secao.ferret:5:17 erro: vowel=a>y: a vogal é a, e, i, o ou u
+song tempo=100
+inst c vox
+section s bars=1
+  c : chord 1/1 vowel=a>y
+arrange s

@@ -53,7 +53,7 @@
     // os teclados (etapa 8)
     piano: 1.379, harpsichord: 1.374, clavinet: 1.377, marimba: 1.352, xylophone: 1.374, vibraphone: 1.017, gamelan: 1.132, gong: 1.172,
     // os sopros populares (etapa 9)
-    sax: 1.375, accordion: 1.383, bandoneon: 1.513, harmonica: 1.366, bagpipe: 1.367, panflute: 1.373, shakuhachi: 1.46 };
+    vox: 1.315, sax: 1.375, accordion: 1.383, bandoneon: 1.513, harmonica: 1.366, bagpipe: 1.367, panflute: 1.373, shakuhachi: 1.46 };
 
   // shape: o drive= e o crush= da nota que está tocando (null: o som passa como está)
   let shape = null;
@@ -862,6 +862,90 @@
     };
   }
 
+  // ---------- a voz sem letra (o plano todos-os-estilos, etapa 10) ----------
+  // A voz é a serra da garganta (a glote) passando por cinco ressonâncias da boca (os formantes): cada vogal tem as
+  // suas. A tabela é a do soprano e a do baixo; a nota do meio mistura as duas (do C3 ao G4). O coro (players=, 8 de
+  // partida) é cada cantor com a sua altura (±9 centésimos), o seu vibrato, um começo até 40 ms depois e um fio que
+  // anda; a vogal (vowel=) vai de 0 (a) a 4 (u), e numa seção anda de uma a outra (vowel=a>o)
+  const VOX = {
+    soprano: [[[800, 1150, 2900, 3900, 4950], [0, -6, -32, -20, -50], [80, 90, 120, 130, 140]],
+      [[350, 2000, 2800, 3600, 4950], [0, -20, -15, -40, -56], [60, 100, 120, 150, 200]],
+      [[270, 2140, 2950, 3900, 4950], [0, -12, -26, -26, -44], [60, 90, 100, 120, 120]],
+      [[450, 800, 2830, 3800, 4950], [0, -11, -22, -22, -50], [70, 80, 100, 130, 135]],
+      [[325, 700, 2700, 3800, 4950], [0, -16, -35, -40, -60], [50, 60, 170, 180, 200]]],
+    bass: [[[600, 1040, 2250, 2450, 2750], [0, -7, -9, -9, -20], [60, 70, 110, 120, 130]],
+      [[400, 1620, 2400, 2800, 3100], [0, -12, -9, -12, -18], [40, 80, 100, 120, 120]],
+      [[250, 1750, 2600, 3050, 3340], [0, -30, -16, -22, -28], [60, 90, 100, 120, 120]],
+      [[400, 750, 2400, 2600, 2900], [0, -11, -21, -20, -40], [40, 80, 100, 120, 120]],
+      [[350, 600, 2400, 2675, 2950], [0, -20, -32, -28, -36], [40, 80, 100, 120, 120]]],
+  };
+  // os formantes de uma vogal (v de 0 a 4, com vírgula entre duas) numa altura: [Hz, ganho, largura] de cada um
+  function voxFormants(v, midi) {
+    const w = Math.max(0, Math.min(1, (midi - 48) / 19)), i = Math.max(0, Math.min(3, Math.floor(v))), x = Math.max(0, Math.min(1, v - i));
+    const out = [];
+    for (let j = 0; j < 5; j++) {
+      const at = (tab, k) => tab[i][k][j] + (tab[Math.min(4, i + 1)][k][j] - tab[i][k][j]) * x;
+      const mix = (k) => at(VOX.bass, k) + (at(VOX.soprano, k) - at(VOX.bass, k)) * w;
+      out.push([mix(0), Math.pow(10, mix(1) / 20), mix(2)]);
+    }
+    return out;
+  }
+  function voxCore(o, ev, sr, rng, P) {
+    const f0 = mtof(ev.midi), attack = Math.max(0.01, o.attack ?? 0.18), release = Math.max(0.05, ev.tie ? 0.05 : o.release ?? 0.35);
+    const noteN = Math.max(1, Math.floor(ev.durSec * sr)), relN = Math.ceil(release * sr), total = noteN + relN + Math.floor(0.04 * sr);
+    const src = new Float32Array(total), vib = o.vibrato ?? 0.2, bend = ev.path ? F.lang.bendCurve(ev, ev.durSec) : null;
+    for (let c = 0; c < P; c++) {
+      const det = P > 1 ? (c / (P - 1) - 0.5) * 14 + (rng() - 0.5) * 4 : 0, f = f0 * Math.pow(2, det / 1200), vr = 4.8 + rng() * 1.4, vd = vib * (0.8 + rng() * 0.5), ph0 = rng() * TAU;
+      const late = P > 1 && !ev.slur ? Math.floor(rng() * 0.04 * sr) : 0;
+      let ph = rng(), jit = 0, jt = 0, last = 2 * ph - 1;
+      for (let i = late; i < total; i++) {
+        const t = (i - late) / sr;
+        if ((i & 255) === 0) jt = (rng() - 0.5) * 0.12;
+        jit += (jt - jit) * 0.004;
+        const k = (ev.slur ? 1 : Math.min(1, t / 0.5)) * vd * Math.sin(ph0 + TAU * vr * t);
+        const dt = f * Math.pow(2, (k + jit + (bend ? bend(t) : 0)) / 12) / sr;
+        ph += dt; if (ph >= 1) ph -= 1;
+        // o pulso da glote: a diferença da serra (sem o degrau que chia, o blep), com os harmônicos por igual; a
+        // tabela das vogais já diz a altura de cada ressonância
+        const saw = 2 * ph - 1 - blep(ph, dt), s = (saw - last) / (8 * dt + 0.02);
+        last = saw;
+        const n = i - late, a = n < attack * sr ? 0.5 - 0.5 * Math.cos(Math.PI * n / (attack * sr)) : 1;
+        const e = n < noteN ? a : a * Math.max(0, 1 - (n - noteN) / relN);
+        src[i] += s * e;
+      }
+    }
+    // as cinco ressonâncias, em paralelo; a vogal muda devagar (a conta de 32 em 32 amostras)
+    const vowelF = param(o, ev, 'vowel', 0), fl = [0, 1, 2, 3, 4].map(() => new SVF(sr)), tilt = new SVF(sr);
+    tilt.set(Math.min(sr * 0.45, 5200 * Math.pow(2, ((o.bright ?? 0.5) - 0.5) * 2)), 0);
+    let fs = null;
+    const out = new Float32Array(total), norm = 1 / Math.sqrt(P);
+    for (let i = 0; i < total; i++) {
+      if ((i & 31) === 0) {
+        fs = voxFormants(vowelF(i / sr), ev.midi);
+        for (let j = 0; j < 5; j++) { const [hz, , bw] = fs[j]; fl[j].set(hz, (1.414 - Math.max(0.02, Math.min(1.4, bw / hz))) / 1.364); }
+      }
+      let v = 0;
+      for (let j = 0; j < 5; j++) { fl[j].run(src[i]); v += fl[j].band * fs[j][1] * fl[j].k; }
+      out[i] = tilt.run(v) * norm;
+    }
+    return out;
+  }
+  // cada altura medida uma vez (um cantor, a vogal a, em mf), para a nota ir ao mesmo volume na faixa toda
+  const VOX_LEVEL = new Map();
+  function voxLevel(midi, sr) {
+    const key = `${midi.toFixed(2)}|${sr}`;
+    if (VOX_LEVEL.has(key)) return VOX_LEVEL.get(key);
+    const x = voxCore({}, { midi, durSec: 0.6 }, sr, F.lang.mulberry32(1), 1);
+    const g = Math.pow(10, (BODY_REF - kRms(x, Math.floor(0.2 * sr), Math.floor(0.6 * sr))) / 20);
+    VOX_LEVEL.set(key, g);
+    return g;
+  }
+  const voxVoice = (o, ev, sr, rng, L, R, at) => {
+    const P = Math.max(1, Math.min(16, Math.round(o.players ?? 8)));
+    const x = voxCore(o, ev, sr, rng, P), g = (GAIN.vox || 1) * Math.pow(ev.vel, 1.1) * voxLevel(ev.midi, sr);
+    for (let i = 0; i < x.length; i++) { add(L, at + i, x[i] * g); add(R, at + i, x[i] * g); }
+  };
+
   // ---------- a percussão da orquestra e a harpa ----------
   // Cada uma faz a nota em mono, num buffer (core), sem a força da nota (vel); a casca mede cada altura uma vez (o
   // começo da nota, 250 ms, com o peso do ouvido do LUFS) e põe todas no mesmo volume, como nas cordas e nos sopros.
@@ -1386,6 +1470,7 @@
   for (const t of ['violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses']) VOICES[t] = bowed(t);
   for (const t of ['piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba',
     'sax', 'accordion', 'bandoneon', 'harmonica', 'bagpipe', 'panflute', 'shakuhachi']) VOICES[t] = windVoice(t);
+  VOICES.vox = voxVoice;
   VOICES.timpani = hitVoice('timpani', timpaniCore);
   VOICES.harp = hitVoice('harp', harpCore, true);
   for (const t of ['celesta', 'glockenspiel', 'chimes']) VOICES[t] = hitVoice(t, malletCore(t));

@@ -47,17 +47,17 @@ const name = (m) => F.theory.noteName(F.theory.parseKey('C'), m);
 
 const only = process.argv[2];
 const problems = [];
-for (const type of [...Object.keys(F.lang.ORCH), ...Object.keys(F.lang.PERC).filter((t) => F.lang.RANGE[t]), ...F.lang.PLUCKED, ...F.lang.KEYBOARDS]) {
+for (const type of [...Object.keys(F.lang.ORCH), ...Object.keys(F.lang.PERC).filter((t) => F.lang.RANGE[t]), ...F.lang.PLUCKED, ...F.lang.KEYBOARDS, 'vox']) {
   if (only && type !== only) continue;
   const [lo, hi] = F.lang.RANGE[type];
-  const fam = F.lang.ORCH[type] ? F.lang.ORCH[type].family : 'perc';
+  const fam = F.lang.ORCH[type] ? F.lang.ORCH[type].family : type === 'vox' ? 'voice' : 'perc';
   // (as cordas beliscadas também com o abafado: art=mute)
   for (const art of fam === 'bowed' ? [undefined, 'pizz'] : fam === 'brass' || (F.lang.PLUCKED.includes(type) && type !== 'kalimba') || type === 'clavinet' ? [undefined, 'mute'] : [undefined]) {
     const rows = [];
     for (let m = lo; m <= hi; m += 2) {
       // a nota batida ou beliscada (o pizz, a percussão): a altura e o volume do começo dela
       const hit = art === 'pizz' || fam === 'perc';
-      const runs = !hit && F.lang.ORCH[type].players > 1 ? 3 : 1;
+      const runs = type === 'vox' ? 3 : !hit && F.lang.ORCH[type].players > 1 ? 3 : 1;
       let p = null, pw = 0;
       for (let k = 0; k < runs; k++) {
         const n = Math.ceil(2.4 * SR), L = new Float32Array(n), R = new Float32Array(n);

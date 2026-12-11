@@ -12,7 +12,7 @@
     'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes',
     'guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'oud', 'kalimba',
     'piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong',
-    'sax', 'accordion', 'bandoneon', 'harmonica', 'bagpipe', 'panflute', 'shakuhachi',
+    'sax', 'accordion', 'bandoneon', 'harmonica', 'bagpipe', 'panflute', 'shakuhachi', 'vox',
     'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle',
     'surdo', 'zabumba', 'alfaia', 'tamborim', 'pandeiro', 'cuica', 'agogo', 'conga', 'bongo', 'cajon', 'djembe', 'tabla', 'darbuka', 'bodhran', 'taiko'];
   // a percussão do Brasil e do mundo (js/synth.js): cada uma tem dois toques, o X (o aberto, o grave, o do centro) e o x
@@ -121,6 +121,12 @@
   }
   for (const t in ORCH) INST_OPTS[t] = ['players', 'vibrato', 'attack', 'release', 'bright'];
   INST_OPTS.accordion = INST_OPTS.accordion.concat('musette');
+  // a voz sem letra (o plano todos-os-estilos, etapa 10): o coro que canta uma vogal (vowel=, de a até u)
+  INST_OPTS.vox = ['players', 'vowel', 'vibrato', 'attack', 'release', 'bright'];
+  const VOWELS = ['a', 'e', 'i', 'o', 'u'];
+  // a vogal: a letra ou o número de 0 (a) a 4 (u); o número com vírgula fica entre duas (1.5: entre o e e o i)
+  const vowelValue = (s) => { const i = VOWELS.indexOf(String(s)); const n = i >= 0 ? i : /^\d*\.?\d+$/.test(String(s)) ? Number(s) : NaN; return n >= 0 && n <= 4 ? n : NaN; };
+  const vowelErr = (v) => `vowel=${v}: a vogal é a, e, i, o ou u (ou um número de 0 a 4: 1.5 fica entre o e e o i); numa seção, vowel=a>o vai de uma à outra ao longo dela`;
   for (const t of ['timpani', 'harp', 'celesta', 'glockenspiel', 'chimes']) INST_OPTS[t] = ['decay', 'bright'];
   Object.assign(INST_OPTS, { bassdrum: ['tune', 'decay'], cymbals: ['decay', 'tone'], triangle: ['decay', 'tone'] });
   for (const t of PLUCKED) INST_OPTS[t] = ['decay', 'bright'];
@@ -198,7 +204,7 @@
     koto: [107, 55, 89, 'o koto'], oud: [24, 40, 77, 'o oud'], kalimba: [108, 60, 88, 'a kalimba'],
     clavinet: [7, 29, 89, 'o clavinete'], gamelan: [11, 55, 88, 'o metalofone do gamelão'], gong: [14, 36, 72, 'o gongo'],
     sax: [65, 36, 87, 'o sax'], accordion: [21, 41, 93, 'a sanfona'], bandoneon: [23, 36, 91, 'o bandoneón'], harmonica: [22, 60, 96, 'a gaita'],
-    bagpipe: [109, 45, 81, 'a gaita de foles'], panflute: [75, 60, 96, 'a flauta de pã'], shakuhachi: [77, 62, 88, 'o shakuhachi'],
+    bagpipe: [109, 45, 81, 'a gaita de foles'], vox: [52, 36, 84, 'o coro'], panflute: [75, 60, 96, 'a flauta de pã'], shakuhachi: [77, 62, 88, 'o shakuhachi'],
   };
   const MUSE_NAMES = Object.keys(MIDI_INST).filter((x) => !ORCH_MIDI.includes(x));
   Object.assign(MIDI_INST, OTHER_MIDI);
@@ -225,7 +231,7 @@
     return mi ? [mi[1], mi[2]] : RANGE[inst.type];
   }
   for (const t in ORCH) RANGE[t] = MIDI_INST[t].slice(1, 3);
-  for (const t of ['timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', ...PLUCKED, ...KEYBOARDS]) RANGE[t] = MIDI_INST[t].slice(1, 3);
+  for (const t of ['timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', ...PLUCKED, ...KEYBOARDS, 'vox']) RANGE[t] = MIDI_INST[t].slice(1, 3);
   const MIDI_DRUM = { bassdrum: [35, 'o bumbo da orquestra'], cymbals: [49, 'os pratos'], triangle: [81, 'o triângulo'] };
   const ORCH_DRUMS = Object.keys(MIDI_DRUM);
   // a percussão dos Muse Sounds: cada uma é um instrumento na partitura (e a nota dela no canal 10 do MIDI)
@@ -250,7 +256,7 @@
   // as opções do timbre numa seção: as da mistura mudam como um botão girando; as do filtro andam dentro da nota.
   // A força (dyn=) também é da mistura, nos timbres de hoje: ela muda o volume
   const MIX_KEYS = ['vol', 'pan', 'reverb', 'echo.mix', 'dyn'];
-  const RAMP_KEYS = ['cut', 'res'];
+  const RAMP_KEYS = ['cut', 'res', 'vowel'];
   // o valor de uma opção que vai de a até b, em x (de 0 a 1): a frequência anda por igual em notas (cut, tune)
   function autoValue(au, x) {
     // o balanço (cut=300~2400@1/8) segue o relógio da música, também depois do fim da seção (a cauda)
@@ -899,6 +905,11 @@
                   : `midi=${w}: use um instrumento da orquestra (${ORCH_MIDI.join(', ')}), um dos Muse Sounds (${MUSE_NAMES.join(', ')}), outro instrumento (${Object.keys(OTHER_MIDI).join(', ')}) ou o número do General MIDI, de 1 a 128`);
             }
             o[k] = w;
+            continue;
+          }
+          if (k === 'vowel') {
+            o[k] = vowelValue(opts[k]);
+            if (!Number.isFinite(o[k])) fail(ln, opts['@vowel'], vowelErr(opts[k]));
             continue;
           }
           if (k !== 'wave') {
@@ -1598,7 +1609,8 @@
             continue;
           }
           const parts = String(it.opts[k]).split('>');
-          let vals = parts.map(k === 'dyn' ? dynValue : Number);
+          let vals = parts.map(k === 'dyn' ? dynValue : k === 'vowel' ? vowelValue : Number);
+          if (k === 'vowel' && (parts.length > 2 || vals.some((v) => !Number.isFinite(v)))) fail(it.line, col, vowelErr(it.opts[k]));
           // a onda troca de uma vez, na seção inteira (não anda de uma à outra)
           if (k === 'wave') {
             if (parts.length > 1 || !waveOk(it.opts[k])) fail(it.line, col, `wave=${it.opts[k]}: a onda vale a seção inteira (sem >): ${WAVES.join(', ')}, ou duas juntas (wave=saw+square)`);
@@ -2205,5 +2217,5 @@
     return { i: lo, start: mu(bs[lo]), len: wl(bs[lo]) };
   }
 
-  F.lang = { NO_BEND, PLUCKED, KEYBOARDS, OTHER_MIDI, bendCurve, SKIN_TYPES, WORLD, STROKES, RHYTHMS, rhythmPart, LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, meterOf, beatOf, muBar, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
+  F.lang = { VOWELS, NO_BEND, PLUCKED, KEYBOARDS, OTHER_MIDI, bendCurve, SKIN_TYPES, WORLD, STROKES, RHYTHMS, rhythmPart, LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, meterOf, beatOf, muBar, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
 })(globalThis.Ferret = globalThis.Ferret || {});

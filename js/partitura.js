@@ -51,6 +51,8 @@
     accordion: ['Accordion', 'Acc.', 'keyboard.accordion', 'GF'], bandoneon: ['Bandoneon', 'Bn.', 'keyboard.bandoneon', 'GF'],
     harmonica: ['Harmonica', 'Hm.', 'wind.reed.harmonica', 'G'], bagpipe: ['Bagpipe', 'Bagp.', 'wind.pipes.bagpipes', 'G'],
     panflute: ['Pan Flute', 'Pan Fl.', 'wind.flutes.panpipes', 'G'], shakuhachi: ['Shakuhachi', 'Shak.', 'wind.flutes.shakuhachi', 'G'],
+    // a voz sem letra (etapa 10): o coro inteiro numa parte, nas duas pautas
+    vox: ['Choir', 'Ch.', 'voice.female', 'GF'],
     englishhorn: ['English Horn', 'E.H.', 'wind.reed.english-horn', 'G', [-4, -7, 0]], bassclarinet: ['Bass Clarinet', 'B. Cl.', 'wind.reed.clarinet.bass', 'G', [-1, -2, -1]],
   };
   // a bateria: uma pauta de uma linha por instrumento

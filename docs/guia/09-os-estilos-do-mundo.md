@@ -635,3 +635,50 @@ inst shaku   shakuhachi             # o Japão: a flauta de bambu, com muito ar
 ```
 
 A sanfona, o bandoneón e a gaita de foles não respiram: o fole e o saco de ar seguram o som, e o Ferret não avisa do fôlego. Os outros respiram, como os sopros da orquestra. A [referência](referencia.md#os-sopros-populares) tem o que cada um tem de seu.
+
+## O coro sem letra (vox)
+
+O "aah" da trilha épica, do trance e do ambiente é um coro que canta uma vogal. A voz é a garganta passando pela boca: cada vogal é uma forma da boca, que deixa passar umas notas e segura outras. No Ferret, o coro é o `vox`, a vogal é o `vowel=`, e numa seção `vowel=a>o` anda de uma à outra.
+
+```ferret
+# Vozes: o coro sem letra da trilha épica. O vox canta uma vogal (vowel=a, e, i, o ou u); numa seção, vowel=a>o vai
+# de uma à outra ao longo dela, e o coro abre e fecha a boca. O players= é quantos cantores: cada um com a sua altura,
+# o seu vibrato e um começo um pouco depois. O coro não canta palavras; para a letra, use os Muse Sounds
+# (midi=choir voice=soprano sound=musescore).
+song tempo=70 key=Dm seed=12 room=2.4
+
+chords a : i VI III VII
+chords b : iv i VI V
+
+inst altas  vox players=10 vowel=a pan=0.25
+inst baixos vox players=8 vowel=o vol=-3 pan=-0.25
+inst solo   vox players=1 vowel=a vibrato=0.35 vol=-2
+inst cordas pad attack=1.2 vol=-12
+inst tambor timpani vol=-6
+
+pattern tema step=1/4 oct=4
+  solo : 5 - - 6 | 5 - 3 - | 4 - - 3 | 2 - - - vel=0.6..0.8
+pattern rufo step=1/8
+  tambor : 1 . . . . . 1 1 | 1 . . . . . . . oct=2
+
+section a bars=4 chords=a
+  altas  : chord 1/1 oct=3 gate=1 vowel=o>a vel=0.5..0.7
+  baixos : root 1/1 oct=3 gate=1
+  cordas : chord 1/1 oct=5 gate=1
+section b bars=4 chords=b
+  play tema rufo
+  altas  : chord 1/2 oct=3 gate=1 vowel=a>e vel=0.6..0.8
+  baixos : root 1/2 oct=3 gate=1 vowel=o>a
+  cordas : chord 1/1 oct=5 gate=1
+section fim bars=2 chords=a fermata=2
+  altas  : chord 1/1 oct=3 gate=1 vowel=a>u
+  baixos : root 1/1 oct=3 gate=1 vowel=o>u
+  tambor : root 1/1 oct=3
+
+arrange a b fim
+```
+
+- **`vowel=o>a`** na primeira seção: o coro começa de boca fechada (o "ooh") e abre (o "aah"). No fim, `vowel=a>u` fecha de novo.
+- **`players=10`** são dez cantores, cada um um fio desafinado e com o seu vibrato: o coro soa largo. O solista é `players=1`.
+- **`gate=1`** segura a nota até a próxima: sem ele, o coro respira em cada acorde.
+- **O coro não canta palavras.** Para uma letra, use os Muse Sounds (`midi=choir voice=soprano sound=musescore`).

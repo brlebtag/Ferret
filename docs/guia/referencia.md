@@ -185,6 +185,8 @@ As opções das máquinas:
 
 **Os sopros populares:** `sax` (o naipe no `voice=`: `soprano`, `alto`, o de partida, `tenor`, `baritone`), `accordion` (a sanfona, com `musette=`), `bandoneon` (o bandoneón), `harmonica` (a gaita de boca), `bagpipe` (a gaita de foles), `panflute` (a flauta de pã) e `shakuhachi`, com as opções dos sopros da orquestra (`players=`, `vibrato=`, `attack=`, `release=`, `bright=`). Veja [os sopros populares](#os-sopros-populares).
 
+**A voz sem letra:** `vox`, o coro que canta uma vogal (`vowel=`), com `players=` (quantos cantores, 8 de partida), `vibrato=`, `attack=`, `release=` e `bright=`. Veja [a voz sem letra](#a-voz-sem-letra-vox).
+
 **A bateria** (toca só em `pattern`, com `x` e `X`):
 
 | tipo | o som | opções (padrão) |
@@ -219,6 +221,7 @@ Cada timbre tem uma faixa em que soa bem; uma nota fora dela dá aviso (veja [os
 | as cordas da orquestra | a do instrumento de verdade: `violin` G3 a E7, `viola` C3 a E6, `cello` C2 a A5, `contrabass` E1 a G4 (o naipe, a mesma) |
 | os sopros e a percussão da orquestra, a harpa | a do instrumento de verdade (veja [os sopros](#os-sopros-da-orquestra) e [a percussão](#a-percussão-da-orquestra-e-a-harpa)) |
 | as cordas beliscadas e a guitarra | a do instrumento de verdade: `guitar` E2 a D6, `nylon` e `steel` E2 a B5, `cavaco` D4 a A6, `banjo` C3 a E6, `mandolin` G3 a G6, `sitar` C3 a C6, `koto` G3 a F6, `oud` E2 a F5, `kalimba` C4 a E6 |
+| `vox` | C2 a C6 (o baixo do coro até o agudo da soprano) |
 | os sopros populares | a do instrumento de verdade: `sax` a do naipe (o alto C#3 a G#5; o soprano G#3 a D#6, o tenor G#2 a D#5, o barítono C2 a G#4), `accordion` F2 a A6, `bandoneon` C2 a G6, `harmonica` C4 a C7, `bagpipe` A2 a A5 (o bordão embaixo, o tema de G4 para cima), `panflute` C4 a C7, `shakuhachi` D4 a E6 |
 | os teclados | a do instrumento de verdade: `piano` A0 a C8, `harpsichord` e `clavinet` F1 a F6, `marimba` A2 a C7, `vibraphone` F3 a F6, `xylophone` F4 a C8, `gamelan` G3 a E6, `gong` C2 a C5 |
 
@@ -841,6 +844,26 @@ inst bordao  bagpipe                # a gaita de foles: o bordão é outro inst,
 - **A sanfona, o bandoneón e a gaita de foles não respiram** (o fole e o saco de ar seguram o som): não têm o aviso do fôlego, e a nota não se curva (o Ferret avisa e toca a primeira). A gaita de boca, a flauta de pã, o shakuhachi e o sax respiram, como os sopros da orquestra.
 - **O bordão da gaita de foles** é outro `inst bagpipe` na nota segurada, uma ou duas oitavas abaixo (`bordao : 1 - - - - - - - oct=3`).
 - **No MIDI e na partitura,** cada um é o instrumento de verdade. O MuseScore não tem a sanfona, o bandoneón, a gaita e os sopros do mundo nos Muse Sounds: eles tocam com o som básico dele.
+
+### A voz sem letra (vox)
+
+```text
+inst coro  vox                      # 8 cantores, na vogal a
+inst baixo vox vowel=o players=6     # 6 cantores, na vogal o
+inst solo  vox players=1 vibrato=0.35   # uma voz só
+```
+
+```text
+section sobe bars=8
+  coro : chord 1/1 vowel=a>o gate=1   # a vogal anda de a até o ao longo da seção
+```
+
+- **`vowel=`** é a vogal: `a`, `e`, `i`, `o` ou `u` (ou um número de 0 a 4; `1.5` fica entre o e e o i). Numa seção, **`vowel=a>o`** anda de uma à outra ao longo dela: o coro abre e fecha a boca.
+- **`players=`** (8 de partida, de 1 a 16) é quantos cantores: cada um com a sua altura (uns centésimos acima ou abaixo), o seu vibrato e um começo até 40 ms depois. `players=1` é a voz sozinha.
+- **`vibrato=`** (0.2 de partida) é o quanto a voz balança, em semitons; **`attack=`** (0.18 s) e **`release=`** (0.35 s), o começo e o fim da nota; **`bright=`**, o brilho.
+- **A voz** é a garganta (um pulso com todos os harmônicos) por cinco ressonâncias da boca, as de cada vogal (os formantes). A nota grave usa as do baixo; a aguda, as da soprano; o meio, as duas juntas. A nota se curva (`3b>3`).
+- **O vox não canta palavras.** Para a letra, ou para o coro de verdade, use os Muse Sounds: `midi=choir voice=soprano sound=musescore` (veja [a parte do MuseScore](#a-parte-do-musescore-soundmusescore)).
+- **No MIDI,** o vox é o coro do General MIDI (Choir Aahs, o 53); na partitura, o coro numa parte de duas pautas.
 
 ## group: o acorde repartido
 

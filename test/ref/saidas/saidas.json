@@ -55,7 +55,8 @@
     "rock": "0c69de2e0fec4d8d8c75e175029d6927",
     "samba": "ff244422816c51326cef487a0b8e9436",
     "timbres": "35bdb881c41418b397191254e3db1208",
-    "trance": "9e71b316b648265964cebe3a9024f447"
+    "trance": "9e71b316b648265964cebe3a9024f447",
+    "vozes": "5e966c873f445ed02dd67d4960dc4e4f"
   },
   "musicxml": {
     "forma": "2020c62c7b9ada4b1c6c5725ebce72e5",
@@ -88,6 +89,7 @@
     "rock": "56b7436759f70d3ed47a0505195fe7a8",
     "samba": "5801a5cc8ac293c60c92aad87261081f",
     "timbres": "5883dc4ed6f46882cd818b298b2b8031",
-    "trance": "3090f62655166ae5489aeb7c5d6b7c99"
+    "trance": "3090f62655166ae5489aeb7c5d6b7c99",
+    "vozes": "ba99685e3ae6e776e4e54931d0eafc96"
   }
 }
