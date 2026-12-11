@@ -235,9 +235,10 @@ O que você vê lá é tudo o que este capítulo mostrou:
 - **cada instrumento na sua pauta,** com o nome que você deu (`flauta`, `piano`, `baixo`), na ordem da orquestra (a flauta em cima, o piano no meio);
 - **a clave de cada um:** o instrumento de verdade decide (a flauta em sol, o violoncelo em fá); nos outros, o Ferret olha onde as notas caem (o baixo, no grave, vai para a clave de fá). O piano ganha as duas pautas ligadas, a de sol e a de fá, e as notas do dó central para cima vão para a de cima;
 - **a armadura, a fórmula de compasso e o andamento** no começo, e o nome de cada seção em cima, como uma letra de ensaio;
-- **as figuras:** cada nota com a duração dela, as pausas, e a ligadura quando a nota passa da barra.
+- **as figuras:** cada nota com a duração dela, as pausas, e a ligadura quando a nota passa da barra;
+- **a cifra**, em cima da primeira pauta: o nome do acorde de cada compasso (`C`, `Am7`, `Fmaj7`, `G7`), como numa revistinha de violão. Os graus viram nomes: no tom de C, o `vi7` sai `Am7`.
 
-O que a partitura não leva é o que não é nota: o timbre, a sala, o eco. O MuseScore toca com os instrumentos dele, então a música soa parecida, mas não igual. A cifra também fica de fora: os acordes vão como notas, nas pautas de quem os toca, e não como nomes em cima.
+O que a partitura não leva é o que não é nota: o timbre, a sala, o eco. O MuseScore toca com os instrumentos dele, então a música soa parecida, mas não igual.
 
 ## O MIDI
 

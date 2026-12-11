@@ -304,6 +304,17 @@ for (const file of MIDI) {
   }
 }
 
+// ---------- a cifra na partitura: o acorde de cada compasso, quando muda, com o baixo e os dois de um compasso ----------
+{
+  const code = 'song tempo=100 key=C\ninst piano piano\ninst baixo bass\nchords c : I V/B vi7 IV,V\nsection a bars=4 chords=c\n  piano : chord 1/4 oct=4\n  baixo : root 1/2\narrange a\n';
+  const sc = F.lang.parse(code, 'cifra.ferret'), xml = F.partitura.encode(sc, 'cifra').text;
+  const hs = [...xml.matchAll(/<harmony[^>]*>(.*?)<\/harmony>/g)].map((m) => m[1].replace(/<staff>.*?<\/staff>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+  check(hs.join(' | ') === 'C major | G major B | A minor-seventh | F major | G major', `cifra: a partitura escreveu ${hs.join(' | ')}`);
+  check(/<kind text="m7">/.test(xml), 'cifra: o Am7 sem o texto m7');
+  check(!/<harmony/.test(F.partitura.encode(sc, 'cifra', { harmony: false }).text), 'cifra: { harmony: false } escreveu a cifra');
+  check((() => { try { F.lang.parse(code.replace('vi7', 'BII'), 'x.ferret'); return false; } catch (e) { return /BII/.test(e.message); } })(), 'cifra: o BII não deu erro');
+}
+
 // ---------- o --musescore-check, sem o MuseScore: as partes sozinhas, o registro e o conserto ----------
 {
   const MS = require('../cli/musescore');

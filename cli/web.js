@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Ferret — um servidor local para a página (npm run web). A página também abre direto do index.html; pelo
-   servidor, o som é calculado numa thread separada e a página não trava enquanto calcula.
+   servidor, ela ganha o modo pasta e o MuseScore. O som é calculado na própria página, como sem o servidor.
 
      npm run web                        http://localhost:5318
      npm run web -- --port 8080         outra porta

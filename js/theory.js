@@ -163,6 +163,7 @@
       return Object.assign(c, { bass, name: `${c.name}/${key.names[bass]}`, token: tok });
     }
     let m = RE_DEG.exec(tok);
+    if (m && m[1] === 'B') m = null; // (o bemol do grau é o b minúsculo: BII não é bII)
     if (m) {
       const upper = m[2] === m[2].toUpperCase();
       if (!upper && m[2] !== m[2].toLowerCase()) return null; // mistura de maiúscula e minúscula

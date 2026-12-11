@@ -205,8 +205,8 @@
         const lab = `${grp || n} ${a.lfo ? `${a.lfo.text}${a.lfo.shape !== 'sine' ? ` ${a.lfo.shape}` : ''}` : a.a === a.b ? fv(a.a) : `${fv(a.a)}>${fv(a.b)}`}`;
         // o mesmo balanço seguido (o do inst, seção após seção) leva o nome uma vez só
         if (!(prev && prev.lab === lab && Math.abs(prev.t1 - a.t0) < 1e-9)) {
-          // em cima da onda, o nome leva o fundo da faixa, para ler
-          if (a.lfo) g.rect(Math.round(x(a.t0 * secPerWn)) + 2, y0 + 3, Raster.textWidth(lab, S) + 4, 14, LANE);
+          // o nome leva o fundo da faixa, para não ficar por cima da linha (nem da onda)
+          g.rect(Math.round(x(a.t0 * secPerWn)) + 2, y0 + 3, Raster.textWidth(lab, S) + 4, 14, LANE);
           g.text(lab, Math.round(x(a.t0 * secPerWn)) + 4, y0 + 10, TEXT, S);
         }
         prev = { lab, t1: a.t1 };

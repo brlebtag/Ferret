@@ -197,7 +197,7 @@ Para o MuseScore, a partitura (a próxima seção) leva bem mais.
 
 ## A partitura: `-o musica.musicxml`
 
-O **MusicXML** é a partitura em arquivo: as pautas, as claves, as marcas de força, os nomes das seções. O MuseScore Studio (de graça) abre, imprime e toca com os sons dele, os **Muse Sounds**, que são gravações de instrumentos de verdade.
+O **MusicXML** é a partitura em arquivo: as pautas, as claves, a cifra, as marcas de força, os nomes das seções. O MuseScore Studio (de graça) abre, imprime e toca com os sons dele, os **Muse Sounds**, que são gravações de instrumentos de verdade.
 
 ```ferret
 # Para a partitura: as cordas crescem do pp ao f, o clarinete canta, a trompa entra no fim, que freia e segura
@@ -342,7 +342,7 @@ Leia assim:
 
 ```text
 o MuseScore Studio tocou a partitura (banda_musescore.wav, 13,0 s), com os Muse Sounds em 3 das 4 partes; a outra tocou com o som básico dele
-  baixo, com o som básico: o timbre não tem um instrumento de verdade: escreva um com midi= (piano, guitar, sax, choir, os da orquestra… a lista está na referência)
+  baixo, com o som básico: o timbre não tem um instrumento de verdade: escreva um com midi= (piano, guitar, sax, choir, violin, cello, flute, trumpet, os da orquestra; o upright é o piano de armário, e o baixo acústico é contrabass)
 ```
 
 Um instrumento que devia tocar e não tocou pede a coleção dele no Muse Hub ("confira no Muse Hub se a coleção Muse Woodwinds está instalada"). Os Muse Sounds são de graça. O chimbal sozinho (`hat` fora de um grupo de bateria) e o contrabaixo sozinho (`contrabass`) não têm som nos Muse Sounds: o conserto diz para juntar o chimbal num grupo de bateria.

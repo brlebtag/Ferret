@@ -146,7 +146,7 @@ function advice(p, kit) {
   if (none) return `os Muse Sounds não têm ${none}: ele toca com o som básico do MuseScore (o som do Ferret é o da conta)`;
   const c = p.sound && COLLECTIONS.find(([re]) => re.test(p.sound));
   if (c) return `confira no Muse Hub se a coleção ${c[1]} está instalada`;
-  return 'o timbre não tem um instrumento de verdade: escreva um com midi= (piano, guitar, sax, choir, os da orquestra… a lista está na referência)';
+  return 'o timbre não tem um instrumento de verdade: escreva um com midi= (piano, guitar, sax, choir, violin, cello, flute, trumpet, os da orquestra; o upright é o piano de armário, e o baixo acústico é contrabass)';
 }
 
 // ---------- a conferência ----------

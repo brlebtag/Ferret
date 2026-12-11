@@ -165,8 +165,26 @@
 
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  // A música em partitura. Devolve { text, parts: [{ name, instrument, clef, transpose, notes, drum?, dyn? }], skipped }
-  function encode(score, title = 'ferret') {
+  // a cifra de um acorde (o nome que o Ferret dá: Dm7, G/B, Bb°) no <harmony> da partitura: a fundamental, o tipo e o
+  // baixo. O texto do tipo (kind text=) é o do próprio nome, como o MuseScore escreve em cima da pauta
+  const KIND = {
+    '': { '': 'major', 7: 'dominant', maj7: 'major-seventh', 6: 'major-sixth', 9: 'dominant-ninth', 11: 'dominant-11th', 13: 'dominant-13th', sus2: 'suspended-second', sus4: 'suspended-fourth' },
+    m: { '': 'minor', 7: 'minor-seventh', maj7: 'major-minor', 6: 'minor-sixth', 9: 'minor-ninth', 11: 'minor-11th', 13: 'minor-13th' },
+    '°': { '': 'diminished', 7: 'diminished-seventh' }, '+': { '': 'augmented', 7: 'augmented-seventh' }, 'ø': { '': 'half-diminished' },
+  };
+  const FALLBACK = { '': 'major', m: 'minor', '°': 'diminished', '+': 'augmented', 'ø': 'half-diminished' };
+  const stepXml = (tag, l, a) => `<${tag}-step>${l}</${tag}-step>${a ? `<${tag}-alter>${a === '#' ? 1 : -1}</${tag}-alter>` : ''}`;
+  function harmonyXml(name) {
+    const m = /^([A-G])([#b]?)(m|°|\+|ø)?(maj7|sus2|sus4|add9|7b9|7#9|7b5|11|13|7|9|6)?(?:\/([A-G])([#b]?))?$/.exec(name || '');
+    if (!m) return null;
+    const q = m[3] || '', ext = m[4] || '', kind = (KIND[q] && KIND[q][ext]) || FALLBACK[q];
+    return `<root>${stepXml('root', m[1], m[2])}</root><kind text="${esc(q.replace('°', 'dim').replace('+', 'aug').replace('ø', 'm7b5') + ext)}">${kind}</kind>` +
+      (m[5] ? `<bass>${stepXml('bass', m[5], m[6])}</bass>` : '');
+  }
+
+  // A música em partitura. Devolve { text, parts: [{ name, instrument, clef, transpose, notes, drum?, dyn? }], skipped }.
+  // Com { harmony: false }, sem a cifra (a parte que vai sozinha para o MuseScore: a cifra não toca)
+  function encode(score, title = 'ferret', opts = {}) {
     const { song, insts } = score;
     const ck = F.midi.clocks(score);
     const BAR = Math.round(score.barWn * D), nBars = score.bars.length;
@@ -230,7 +248,7 @@
     }
 
     const body = [], list = [];
-    let pid = 0;
+    let pid = 0, harmonyDone = opts.harmony === false;
     for (const unit of units) {
       const name = unit.name, kit = unit.kit ? unit : null;
       // (na bateria numa pauta, o inst é o primeiro da pauta: o volume e o pan de cada peça vão em cada uma)
@@ -337,6 +355,20 @@
           if (it.wedge) dir(it.pos, `<wedge type="${it.wedge}"/>`);
         }
         for (const [pos, m] of marks) dirs.push({ pos, first: true, xml: `<direction placement="below"><direction-type><dynamics><${m}/></dynamics></direction-type>%OFF%${staves > 1 ? '<staff>1</staff>' : ''}<sound dynamics="${PLAY[m]}"/></direction>` });
+      }
+      // a cifra, em cima da primeira pauta com notas: o acorde de cada compasso, quando muda (o IV,V vira dois)
+      if (!harmonyDone && !drum) {
+        harmonyDone = true;
+        let last = null;
+        score.bars.forEach((bar, b) => {
+          const names = (bar.chord || '').split(','), n = names.length;
+          names.forEach((nm, i) => {
+            const xml = harmonyXml(nm);
+            if (!xml || nm === last) return;
+            last = nm;
+            dirs.push({ pos: M0[b] + Math.round((i * ML[b]) / n), first: true, xml: `<harmony placement="above">${xml}%OFF%${staves > 1 ? '<staff>1</staff>' : ''}</harmony>` });
+          });
+        });
       }
       // o pizz e o arco, a surdina: a palavra quando o jeito começa e quando ele acaba
       let pizz = false, mute = false;

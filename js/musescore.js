@@ -23,7 +23,7 @@
 
   // a partitura que o MuseScore toca: a de uma parte só, inteira. É ela que diz se o som guardado vale (o md5 dela)
   function partScore(score, name) {
-    return F.partitura.encode(only(score, name), name).text;
+    return F.partitura.encode(only(score, name), name, { harmony: false }).text;
   }
 
   // o som guardado: um WAV de 16 bits, estéreo, a 48 kHz (o do F.fx.encodeWav). Devolve { L, R } ou null

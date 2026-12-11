@@ -114,3 +114,12 @@ O `tools/figuras.js` ganhou dois tipos de figura e quatro mudanças nas que exis
 - **A pauta com as figuras** (3.7): com o valor em cada nota (`C4/4`, `D4/8`, `E4/2.`), a pausa (`r/4`), a barra (`|`), o compasso (`compasso=3/4`) e a armadura (`armadura=1#`), ela desenha a cabeça cheia ou vazia, a haste, a bandeirinha, o ponto e a pausa. Duas imagens novas no capítulo 11: as figuras, e o ponto e a pausa em sol maior.
 - **As partes da tela** (3.9): `<!-- figura: pagina -->` desenha as cinco partes da página, como o capítulo 25 descreve (a barra do alto, o código, a coluna da direita, as abas do Estúdio e da Folha, a barra de baixo).
 - O som não muda; mudaram só o guia (dez imagens novas, uma refeita) e o `tools/figuras.js`.
+
+## 12. Etapa 6 (0.48.0): as miudezas
+
+- **A cifra na partitura:** o MusicXML ganhou o `<harmony>`. O acorde de cada compasso vai pelo nome, em cima da primeira pauta que tem notas, quando muda; o `IV,V` escreve os dois, cada um na sua metade, e o `G/B` leva o baixo. O tipo vai com o texto do próprio nome (`m7`, `maj7`), como o MuseScore escreve. A parte que vai sozinha para o `--musescore-check` fica sem a cifra: ela não toca, e assim o som guardado das partes (`caso.musescore/`) continua valendo.
+- **O rótulo do `cut` na folha** ganhou o fundo da faixa, como já tinha em cima da onda: ele não fica mais por cima da linha. As imagens do guia que mostram a folha foram refeitas.
+- **O `--musescore-check`** não manda mais "para a referência": a mensagem diz os nomes do `midi=` e lembra que o `upright` é o piano de armário, e o baixo acústico é o `contrabass`.
+- **O comentário do `cli/web.js`** não fala mais da thread: o som é calculado na própria página, com ou sem o servidor.
+- **O `BII`** não vale mais como grau: o bemol do grau é o `b` minúsculo. Antes, o `BII` virava o `bII` sem aviso; agora dá o erro do acorde.
+- O som não muda.
