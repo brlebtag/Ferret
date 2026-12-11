@@ -440,6 +440,6 @@ O compasso já tem os seus acentos naturais: o tempo forte (o 1) pesa mais, e no
 3. No exemplo da síncope, troque o ritmo do piano por `chord . x . x . x . x`: todos os acordes no contratempo. Ainda dá para sentir onde cai a batida?
 4. No exemplo das seis colcheias, troque o 7/8 por `beats=3+2+2` e o bumbo por `X . . x . x .`. O compasso continua mancando, mas de outro jeito.
 
-**No Ferret:** o capítulo 13 (*A música*) mostra o `tempo=`, o `meter=`, o `beats=` e o `swing=` da música inteira; o capítulo 17 mostra o `pattern`, o passo, o `x` e o `X`; o capítulo 19 mostra o compasso e o andamento de cada seção, o `rubato=` e a `fermata=`.
+**No Ferret:** o capítulo 13 (*A música*) mostra o `tempo=`, o `meter=`, o `beats=` e o `swing=` da música inteira; o [capítulo 17](17-nota-por-nota.md) mostra o `pattern`, o passo, o `x` e o `X`; o [capítulo 19](19-as-secoes.md) mostra o compasso e o andamento de cada seção, o `rubato=` e a `fermata=`.
 
 **Próximo:** [7. A melodia](07-a-melodia.md).

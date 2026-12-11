@@ -223,3 +223,16 @@ O `tools/figuras.js` ganhou cinco tipos de imagem:
   - "14. Os instrumentos (`inst`)": o que vale para todos os timbres: o volume, o lado, a sala, o eco, o `duck=`, o balanço, o `chop=`, o `dyn=`, o `art=`, o `midi=` e o `sound=musescore`;
   - "15. O catálogo de timbres": os 94 timbres em dez famílias, cada um com o que é, a faixa, as opções e um exemplo; as ondas e o volume de cada família, medidos no som de verdade.
 - **O que os capítulos acharam na referência** (consertado na etapa 6): o balanço `a~b@` dizia aceitar a duração "como no `step=`" (`1/4.`, `1/8t`), mas o `step=` não aceita. A orquestra já vem com o lado e a sala de cada naipe, e a referência não diz isso.
+
+### Etapa 5 (0.40.0): a Parte 2, capítulos 16 a 20
+
+- **Como ficou:** cinco capítulos, 2.300 linhas, 58 exemplos e 28 imagens:
+  - "16. Os acordes (`chords`)": os graus, as cifras, as tensões, os emprestados, o `-` e o acorde por compasso;
+  - "17. Nota por nota (`pattern`)": cada passo, a força, o sorteio, a nota que se curva, o `play`, as versões e o `follow=chord`;
+  - "18. Os geradores": o do protótipo, mais a tabela dos dez ritmos com nome;
+  - "19. As seções (`section`)": o tom, o andamento e o compasso de cada seção, o timbre que muda, o valor que anda, o balanço e o recorte;
+  - "20. A orquestra": o `dyn=`, o `art=`, o `players=`, o `group` e o `with=`.
+- **O que os capítulos acharam:**
+  - o `bVII` num tom menor conta a partir da escala menor: em lá menor, dá F# (os músicos esperam G). O capítulo 16 ensina a escrever `VII` no tom menor;
+  - não há dois acordes num compasso nem o baixo trocado (`C/E`). O capítulo 16 mostra os dois caminhos de hoje (o `meter=2/4` e o baixo num pattern);
+  - a referência erra sobre o `legato`: ele liga também a pausa menor que metade do tempo até a próxima nota. Consertado na etapa 6.

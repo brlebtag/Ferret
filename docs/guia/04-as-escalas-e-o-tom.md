@@ -248,7 +248,7 @@ arrange a
 
 Essa é a **escala do blues**. A nota nova, o ré#, é a **blue note**: ela fica a meio tom do 4 e do 5, aperta os dois e quase nunca para nela. Ela passa, de raspão, de um para o outro. Junto com o balanço (o swing, do [capítulo 6](06-o-ritmo.md)), é o som do blues, do rock antigo e de muito jazz.
 
-No blues de verdade, o cantor e o guitarrista também curvam a nota, de um lugar a outro do caminho, entre as teclas do piano. A guitarra sobe a terça menor até quase a maior, por exemplo. O capítulo 17 mostra como o Ferret escreve essa curva.
+No blues de verdade, o cantor e o guitarrista também curvam a nota, de um lugar a outro do caminho, entre as teclas do piano. A guitarra sobe a terça menor até quase a maior, por exemplo. O [capítulo 17](17-nota-por-nota.md) mostra como o Ferret escreve essa curva.
 
 ## O círculo das quintas: os tons vizinhos
 
@@ -423,6 +423,6 @@ Nenhuma dessas escalas é "desafinada". O piano é que escolheu uma divisão, a 
 4. No exemplo do maqam, troque o `mode=bayati` por `mode=hijaz`, depois por `mode=saba`. Cada um muda a cor do mesmo tema.
 5. No exemplo do pelog, troque o `tuning=pelog` por `tuning=slendro`. O tema é o mesmo, nos mesmos graus, com outras notas.
 
-**No Ferret:** o `key=`, o `mode=` e o `tuning=` (na música e em cada seção) estão no [capítulo 13](13-a-musica.md) e no capítulo 19; os graus, o `#` e o `b` depois do número, e a nota que se curva, no capítulo 17. A [referência](referencia.md#as-notas-entre-as-notas) tem a tabela de todos os maqams e ragas.
+**No Ferret:** o `key=`, o `mode=` e o `tuning=` (na música e em cada seção) estão no [capítulo 13](13-a-musica.md) e no [capítulo 19](19-as-secoes.md); os graus, o `#` e o `b` depois do número, e a nota que se curva, no [capítulo 17](17-nota-por-nota.md). A [referência](referencia.md#as-notas-entre-as-notas) tem a tabela de todos os maqams e ragas.
 
 **Próximo:** [5. Os acordes](05-os-acordes.md).

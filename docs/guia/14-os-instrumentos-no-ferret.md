@@ -28,7 +28,7 @@ musica.ferret:3:12 erro: tipo de instrumento "harpa" não existe. Use: pluck, be
 
 Dois instrumentos podem ter o mesmo timbre com opções diferentes: `inst sino1 bell decay=1` e `inst sino2 bell decay=4` são dois sinos, um curto e um longo.
 
-Uma opção do `inst` vale a música inteira. Numa seção, ela pode mudar só ali, e até andar de um valor a outro (`vol=-22>-8`): o capítulo 19 mostra como.
+Uma opção do `inst` vale a música inteira. Numa seção, ela pode mudar só ali, e até andar de um valor a outro (`vol=-22>-8`): o [capítulo 19](19-as-secoes.md) mostra como.
 
 ## O volume, o lado e a sala
 
@@ -293,7 +293,7 @@ arrange a
 
 O acorde fica segurado (`chord hold`), e o `chop=` faz o ritmo. A borda de cada passo leva 5 ms, sem estalo. O recorte age antes da sala e do eco: a cauda deles continua soando nos buracos.
 
-Os balanços e o recorte também mudam numa seção: no refrão, o balanço dobra; na subida, ele acelera (`@1/8>1/32`). O capítulo 19 mostra como.
+Os balanços e o recorte também mudam numa seção: no refrão, o balanço dobra; na subida, ele acelera (`@1/8>1/32`). O [capítulo 19](19-as-secoes.md) mostra como.
 
 ## A força e o jeito de tocar: `dyn=` e `art=`
 
@@ -320,7 +320,7 @@ arrange a
 
 [▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=RY9BasMwEEX3OsWHblqoCaZ2oAYtuiq5QPYTe5yoVTRCmgQccp8epBcrthrMbD7z4M38J3xglPT7Q2AIvtipdJCMqxPvgmQc2Lvc0yAZz9Hdbi-vDyyhZy8Z0VEQMAijp4vSLFQ2WcIRyuco9n2Lb57sp3Eh66ouIYOS2lldcJECc5jTMAUbC_r3A6O_KC9kNP1J0pCRZCB02OHqsNtjbyKpcgrzC4SsHG29aSC92tbgoerQosIbKtxRo1rmjgYVtktqy85k7tVJAOFAKdsG5aqdrxqslboCUG8ag7VKhySiOIkfDBA9TctbhlKicGSQ-QM&nome=guia-14-os-instrumentos-no-ferret-9)
 
-O `vol=` é o botão da mesa; o `dyn=` é o músico tocando mais forte ou mais fraco. No `inst`, os dois valem a música inteira. Numa seção, o `dyn=pp>f` cresce do pianíssimo ao forte. O capítulo 20 mostra a orquestra inteira, com a força que anda e os naipes.
+O `vol=` é o botão da mesa; o `dyn=` é o músico tocando mais forte ou mais fraco. No `inst`, os dois valem a música inteira. Numa seção, o `dyn=pp>f` cresce do pianíssimo ao forte. O [capítulo 20](20-a-orquestra.md) mostra a orquestra inteira, com a força que anda e os naipes.
 
 ## O instrumento de verdade: `midi=` e `voice=`
 

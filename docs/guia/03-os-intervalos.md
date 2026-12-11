@@ -268,6 +268,6 @@ O [capítulo 7](07-a-melodia.md) volta a isso, com o contorno e a frase.
 3. No exemplo da resolução, troque o `E4` por `G4`: o fá agora sobe, em vez de descer. A tensão ainda resolve?
 4. Na frase dos saltos, troque o `8` por `7` no último compasso (`1 - 7 - 1 - - .`). Ouça o salto de sétima.
 
-**No Ferret:** as notas pelo nome (`C4`, `F#4`, `Bb3`), os graus (`1`, `5`, `7#`) e as oitavas (`oct=`, `5'`, `5,`) estão no capítulo 17.
+**No Ferret:** as notas pelo nome (`C4`, `F#4`, `Bb3`), os graus (`1`, `5`, `7#`) e as oitavas (`oct=`, `5'`, `5,`) estão no [capítulo 17](17-nota-por-nota.md).
 
 **Próximo:** [4. As escalas e o tom](04-as-escalas-e-o-tom.md).

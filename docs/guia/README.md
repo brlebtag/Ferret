@@ -16,6 +16,7 @@ Leia na ordem. Cada exemplo tem um link **▶ Tocar na página**, que abre o exe
 
 
 
+
 ## O guia novo (em construção)
 
 O guia está sendo reescrito, mais devagar e com a teoria da música desde o começo. Os capítulos prontos:
@@ -40,6 +41,11 @@ O guia está sendo reescrito, mais devagar e com a teoria da música desde o com
 - [13. A música (`song`)](13-a-musica.md)
 - [14. Os instrumentos (`inst`)](14-os-instrumentos-no-ferret.md)
 - [15. O catálogo de timbres](15-o-catalogo-de-timbres.md)
+- [16. Os acordes (`chords`)](16-os-acordes-no-ferret.md)
+- [17. Nota por nota (`pattern`)](17-nota-por-nota.md)
+- [18. Os geradores](18-os-geradores.md)
+- [19. As seções (`section`)](19-as-secoes.md)
+- [20. A orquestra](20-a-orquestra.md)
 
 Depois do guia, a [referência](referencia.md) tem tudo o que o Ferret entende: cada comando, cada opção e os padrões.
 

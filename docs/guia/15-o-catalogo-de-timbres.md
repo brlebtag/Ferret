@@ -6,7 +6,7 @@ O Ferret tem 94 timbres. Nenhum é uma gravação: cada um é uma conta, feita n
 
 Para cada timbre, você encontra o que ele é, as opções dele (as que só ele, ou só a família dele, entende), com o valor de partida, e a **faixa** em que ele soa bem: uma nota fora dela dá um aviso no `--check`. E um exemplo que toca: em muitos, vários timbres da família tocam a mesma frase, uma seção cada, para você comparar.
 
-As opções que valem para **todos** os timbres (o `vol=`, o `pan=`, a sala do `reverb=`, a mesa de efeitos, o balanço) estão no [capítulo 14](14-os-instrumentos-no-ferret.md). A força do músico (`dyn=`) e os jeitos de tocar (`art=`) estão no capítulo 20. Aqui ficam só as do timbre.
+As opções que valem para **todos** os timbres (o `vol=`, o `pan=`, a sala do `reverb=`, a mesa de efeitos, o balanço) estão no [capítulo 14](14-os-instrumentos-no-ferret.md). A força do músico (`dyn=`) e os jeitos de tocar (`art=`) estão no [capítulo 20](20-a-orquestra.md). Aqui ficam só as do timbre.
 
 ## Os sintetizadores
 
@@ -359,7 +359,7 @@ As opções, iguais nos oito:
 - **`release=`** (`0.3`): os segundos para a corda parar depois de soltar.
 - **`bright=`** (`0.5`): o brilho, de 0 (escuro) a 1 (brilhante).
 
-Cada um já vem no seu lugar no palco: o violino à esquerda (`pan=-0.4`), o contrabaixo à direita (`pan=0.5`), todos com mais sala (`reverb=0.35`). Nas cordas, a força (`dyn=`) muda o som: o `pp` é escuro e o `ff` é brilhante. E os jeitos de tocar (`art=pizz`, `art=tremolo`, `art=mute`) mudam também. Os dois estão no capítulo 20.
+Cada um já vem no seu lugar no palco: o violino à esquerda (`pan=-0.4`), o contrabaixo à direita (`pan=0.5`), todos com mais sala (`reverb=0.35`). Nas cordas, a força (`dyn=`) muda o som: o `pp` é escuro e o `ff` é brilhante. E os jeitos de tocar (`art=pizz`, `art=tremolo`, `art=mute`) mudam também. Os dois estão no [capítulo 20](20-a-orquestra.md).
 
 <!-- figura: onda timbres="violin|viola|cello|contrabass" titulos="violin: o violino|viola|cello: o violoncelo|contrabass: o contrabaixo" nota=G3 titulo="As cordas da orquestra, na mesma nota (o sol 3)" -->
 ![As quatro cordas na mesma nota: a serra do arco em todas, com o corpo de cada uma mudando os harmônicos](img/15-ondas-cordas.svg)
@@ -483,7 +483,7 @@ E três tocam na bateria, só em `pattern`, com `x` e `X`:
 | `cymbals` | os pratos a dois, abertos e longos | `decay=2.8`, `tone=0.65` |
 | `triangle` | o triângulo: agudo e longo | `decay=3.5`, `tone=0.5` (o brilho) |
 
-O `tune=`, o `decay=` e o `tone=` são os mesmos da [bateria](#a-bateria). No tímpano, a força (`dyn=`) muda o som, e o `art=tremolo` é o rufo (o capítulo 20).
+O `tune=`, o `decay=` e o `tone=` são os mesmos da [bateria](#a-bateria). No tímpano, a força (`dyn=`) muda o som, e o `art=tremolo` é o rufo (o [capítulo 20](20-a-orquestra.md)).
 
 <!-- figura: onda timbres="harp|celesta|chimes|bell|pluck" titulos="harp: a harpa|celesta|chimes: os sinos|bell (para comparar)|pluck (para comparar)" nota=C5 titulo="A harpa, a celesta e os sinos, ao lado do bell e do pluck (o dó 5)" -->
 ![A harpa com muitos harmônicos, a celesta quase pura e os sinos com os harmônicos espalhados](img/15-ondas-percussao.svg)
@@ -828,7 +828,7 @@ Quinze tambores e sinos de todo lugar, cada um com **dois toques**: o `X` é o a
 - **`tone=`** (`0.5`) é o brilho do toque: `0` é a mão macia, `1` a baqueta dura.
 - **A cuíca** só tem o `tune=`: ela soa o tamanho da nota escrita, e `x - -` segura o gemido.
 
-Para tocar um estilo inteiro sem escrever cada batida, o `rhythm` escreve a parte de cada tambor (o capítulo 18).
+Para tocar um estilo inteiro sem escrever cada batida, o `rhythm` escreve a parte de cada tambor (o [capítulo 18](18-os-geradores.md#a-bateria-que-se-escreve-sozinha)).
 
 ```ferret
 # Os tambores do Brasil, um compasso cada: o surdo com a segunda, a zabumba, a alfaia, o tamborim, o pandeiro, a cuíca e o agogô

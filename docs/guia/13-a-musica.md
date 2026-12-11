@@ -10,7 +10,7 @@ song tempo=84 key=Dm meter=4/4 seed=7 target=-16lufs room=2.4
 
 Toda opção do `song` tem um valor de partida. Sem a linha, a música fica em 100 batidas por minuto, em dó maior, no 4/4. Escreva só o que você quer mudar.
 
-Algumas opções do `song` também valem numa seção (o tom, o modo, o andamento, o compasso, os grupos e o rubato): a seção muda só o trecho dela, e o resto da música fica com o do `song`. O capítulo 19 mostra como.
+Algumas opções do `song` também valem numa seção (o tom, o modo, o andamento, o compasso, os grupos e o rubato): a seção muda só o trecho dela, e o resto da música fica com o do `song`. O [capítulo 19](19-as-secoes.md) mostra como.
 
 ## O andamento: `tempo=`
 
@@ -251,7 +251,7 @@ O prato toca a condução do jazz: no `x x` de cada tempo, a segunda colcheia ch
 
 O `loose=` solta o tempo, como de gente tocando: cada nota adianta ou atrasa um pouco, sorteado, até o tanto escrito. Escreva em milissegundos (`loose=6ms`) ou em segundos (`loose=0.006`), até 50 ms. No exemplo do chimbal, `loose=6ms` tira a precisão de máquina sem que ninguém perceba um erro. Uma nota nunca passa para o compasso de antes: o loop continua cortando no lugar.
 
-O balanço também vale num pattern, numa linha ou num gerador só, no lugar do da música (o capítulo 17 mostra).
+O balanço também vale num pattern, numa linha ou num gerador só, no lugar do da música (o [capítulo 17](17-nota-por-nota.md) mostra).
 
 ## O sorteio: `seed=`
 

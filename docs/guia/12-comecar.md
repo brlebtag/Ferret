@@ -136,15 +136,15 @@ Você ouve uma harpa subindo pelas notas de quatro acordes, um baixo que marca c
 
 **`inst harpa pluck`** cria um **instrumento**. A primeira palavra é o nome, e é você quem escolhe (`harpa`, `violao`, `nevoa`); a segunda é o **timbre**, o tipo de som (`pluck` é uma corda beliscada). Um nome, um timbre, e depois as opções, se quiser. O [capítulo 14](14-os-instrumentos-no-ferret.md) explica o `inst`, e o [15](15-o-catalogo-de-timbres.md), cada timbre.
 
-**`chords roda : I V vi IV`** é uma **lista de acordes**, um por compasso. `roda` é o nome da lista. `I`, `V`, `vi` e `IV` são graus: o primeiro, o quinto, o sexto e o quarto acordes do tom (em dó maior: C, G, Am e F). A maiúscula é o acorde maior, e a minúscula, o menor. O capítulo 16 tem tudo dos acordes.
+**`chords roda : I V vi IV`** é uma **lista de acordes**, um por compasso. `roda` é o nome da lista. `I`, `V`, `vi` e `IV` são graus: o primeiro, o quinto, o sexto e o quarto acordes do tom (em dó maior: C, G, Am e F). A maiúscula é o acorde maior, e a minúscula, o menor. O [capítulo 16](16-os-acordes-no-ferret.md) tem tudo dos acordes.
 
 **`pattern batida`** começa um **pattern**: um ritmo ou uma melodia escrita nota por nota. As linhas recuadas embaixo dele (com espaço no começo) pertencem a ele.
 
-**`  bumbo : x . . . x . . . x . . . x . . .`** diz o que o bumbo toca: `x` bate, `.` espera. São 16 passos de semicolcheia, um compasso de 4/4: o bumbo bate nos quatro tempos. O capítulo 17 ensina a escrever nota por nota.
+**`  bumbo : x . . . x . . . x . . . x . . .`** diz o que o bumbo toca: `x` bate, `.` espera. São 16 passos de semicolcheia, um compasso de 4/4: o bumbo bate nos quatro tempos. O [capítulo 17](17-nota-por-nota.md) ensina a escrever nota por nota.
 
 **`section a bars=4 chords=roda`** é um **trecho** (uma seção) chamado `a`, de quatro compassos, com os acordes da lista `roda`. As linhas recuadas embaixo dela dizem quem toca no trecho.
 
-**`  harpa : arp up 1/8`** e **`  baixo : root 1/4`** são **geradores**: eles tiram as notas dos acordes por você. O `arp up 1/8` toca as notas do acorde uma de cada vez, subindo, a cada colcheia; o `root 1/4` toca a fundamental de cada acorde, a cada batida. O capítulo 18 mostra todos.
+**`  harpa : arp up 1/8`** e **`  baixo : root 1/4`** são **geradores**: eles tiram as notas dos acordes por você. O `arp up 1/8` toca as notas do acorde uma de cada vez, subindo, a cada colcheia; o `root 1/4` toca a fundamental de cada acorde, a cada batida. O [capítulo 18](18-os-geradores.md) mostra todos.
 
 **`  play batida`** toca o pattern `batida` dentro da seção, repetido até ela acabar.
 

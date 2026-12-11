@@ -166,7 +166,7 @@ arrange a
 
 [▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=Nc1RasMwEATQf51ioD8J1K3dpkkI-CP4AD3D1FqMqK0VkhII5DI5Q46QixVbKQvLYxl2XvCN4OgVzmdxUQ-wivFxw0SXMESeBatjvQYV9nEvZw4nq1h1-_UrAlOit4qgEadpCVlBT0uoyzzTJPUDskxB26au8SuXtjPOp_ysXrYJzFmiR5Z-pFWkLKFt3jcGz9gBxxoVugYVrug-Zn8Wb2Z_FW9n74r3qJa54q2MSdJnpx7ED2Nqt_P3kZf_VsMY6QcBzR8&nome=guia-02-as-notas-6)
 
-No Ferret, as notas se escrevem assim mesmo, com a letra, o sinal e o número: `C4`, `F#3`, `Bb5`. Os exemplos deste livro usam esse jeito, e o capítulo 17 mostra outro, pelos graus da escala.
+No Ferret, as notas se escrevem assim mesmo, com a letra, o sinal e o número: `C4`, `F#3`, `Bb5`. Os exemplos deste livro usam esse jeito, e o [capítulo 17](17-nota-por-nota.md) mostra outro, pelos graus da escala.
 
 Um cuidado: nem todo programa conta igual. Alguns chamam o dó do meio de C3. Este livro, o Ferret e a maioria dos livros de música usam C4.
 
@@ -256,6 +256,6 @@ Um aviso: na Alemanha, o si se chama **H**, e o B é o si bemol. Você vai encon
 3. Em "Brilha, brilha, estrelinha", troque cada `5` por `4` na linha da `caixinha`: a melodia desce uma oitava inteira.
 4. Faça a conta: qual é o número MIDI do G4? E do C2? (Respostas: 67 e 36.)
 
-**No Ferret:** o capítulo 17 (*Nota por nota*) mostra todos os jeitos de escrever uma nota: pelo nome (`C#4`), pelo grau da escala (`1`, `3`, `5`) e subindo ou descendo de oitava (`5'`, `5,`).
+**No Ferret:** o [capítulo 17](17-nota-por-nota.md) (*Nota por nota*) mostra todos os jeitos de escrever uma nota: pelo nome (`C#4`), pelo grau da escala (`1`, `3`, `5`) e subindo ou descendo de oitava (`5'`, `5,`).
 
 **Próximo:** [3. Os intervalos](03-os-intervalos.md).
