@@ -9,7 +9,7 @@ inst aberto  hat   decay=0.2 tone=0.6 vol=-11
 inst baixo   bass  cut=700 env=2 res=0.3 drive=2 duck=bumbo vol=-4
 inst tapete  supersaw chop=x.xx.xx.x.xx.xx. duck=bumbo vol=-6
 inst arpejo  synth wave=saw+square voices=2 detune=8 decay=0.18 sustain=0 cut=900~4200@1/1 lfo=tri env=1 echo=1/8. echo.mix=0.25 vol=-5
-inst lead    lead  voices=3 detune=14 reverb=0.4 vol=-8
+inst lead    lead  voices=3 detune=14 reverb=0.4 vol=-8 role=lead
 inst subida  riser tone=0.7 vol=-12
 
 chords pista : i VI III VII

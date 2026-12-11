@@ -271,7 +271,7 @@ Na folha de conferência, os dois aparecem na legenda (o sino com o volume dele 
 São dois avisos diferentes:
 
 - **Mal se ouve:** sozinho, o instrumento fica mais de 25 LU abaixo da música inteira. Ele está lá, mas ninguém percebe. O aviso já sugere um `vol=`.
-- **Some (os instrumentos que brigam):** na faixa de frequência em que ele soa mais, os outros somados ficam mais de 15 dB acima dele, por dois compassos seguidos ou mais. O aviso diz os compassos, a faixa e quem cobre. Quando a força é escrita (`dyn=`), ele diz a de cada um: a flauta `pp` debaixo das trompas `ff`.
+- **Some (os instrumentos que brigam):** na faixa de frequência em que ele soa mais, os outros somados ficam mais de 15 dB acima dele, por dois compassos seguidos ou mais. O aviso diz os compassos, a faixa e quem cobre. **A melodia conta com menos:** com `role=lead` no `inst`, os outros 9 dB acima, num compasso só, já dão o aviso "a melodia, sino, perde a frente". Ela ainda se ouve, mas deixou de ir na frente. Quando a força é escrita (`dyn=`), ele diz a de cada um: a flauta `pp` debaixo das trompas `ff`.
 
 Os dois consertos do capítulo 10 servem: **mudar de altura** (`oct=5` no sino, e ele sai de dentro do piano) ou **mudar o volume** (`vol=-12` no sino, ou o piano mais baixo). Com `oct=5` e `vol=-12`, os dois avisos somem.
 

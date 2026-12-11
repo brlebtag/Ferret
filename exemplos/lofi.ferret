@@ -2,7 +2,7 @@
 song tempo=80 key=F seed=11 room=1.6 swing=0.6 loose=6ms
 
 inst piano   pluck decay=3.5 bright=0.15 reverb=0.25 vol=-8
-inst melodia bell  decay=1.2 bright=0.2 reverb=0.3 vol=-10
+inst melodia bell  decay=1.2 bright=0.2 reverb=0.3 vol=-10 role=lead
 inst baixo   bass  cut=260 env=0.8 drive=1.1 sub=0.8 release=0.2 vol=-3
 inst bumbo   kick  tune=52 decay=0.35 vol=-3
 inst caixa   snare tune=200 decay=0.12 tone=0.55 reverb=0.25 vol=-8

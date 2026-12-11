@@ -138,7 +138,8 @@
   // Quem cobre quem: para cada instrumento com nota, em cada compasso em que ele toca, a oitava em que ele é
   // mais forte, e quanto os outros (somados) passam dele ali. Devolve os trechos de compassos seguidos em que
   // passam de `db` dB, por instrumento: { inst, bars, over (dB, por compasso), lo e hi (as oitavas), by }.
-  function masking(score, out, { db = 15, minBars = 2 } = {}) {
+  // Com lead (a função leadAt), a melodia conta com lead.db e já num compasso só (lead.bars)
+  function masking(score, out, { db = 15, minBars = 2, lead = null } = {}) {
     const an = analyze(score, out);
     const nB = BANDS.length, barN = score.bars.length;
     const names = Object.keys(an.insts);
@@ -150,7 +151,7 @@
       if (score.insts[v].drum) continue;
       let run = null;
       const flush = () => {
-        if (run && run.bars.length >= minBars) found.push(run);
+        if (run && run.bars.length >= (run.lead ? lead.bars : minBars)) found.push(run);
         run = null;
       };
       for (let b = 0; b < barN; b++) {
@@ -166,16 +167,17 @@
           others += p;
           if (p > 0) by.push([o, p]);
         }
-        const over = 10 * Math.log10(others / best);
-        if (over > db) {
+        const over = 10 * Math.log10(others / best), isLead = !!(lead && lead.at(score, v, b));
+        if (over > (isLead ? lead.db : db)) {
           // o trecho segue enquanto ele estiver coberto, mesmo que a oitava mais forte dele mude
           if (run && run.bars[run.bars.length - 1] === b - 1) {
             run.bars.push(b); run.over.push(over);
+            if (isLead) run.lead = true;
             run.lo = Math.min(run.lo, k); run.hi = Math.max(run.hi, k);
             for (const [o, p] of by) run.by[o] = (run.by[o] || 0) + p;
           } else {
             flush();
-            run = { inst: v, lo: k, hi: k, bars: [b], over: [over], by: Object.fromEntries(by) };
+            run = { inst: v, lo: k, hi: k, bars: [b], over: [over], by: Object.fromEntries(by), lead: isLead };
           }
         } else flush();
       }

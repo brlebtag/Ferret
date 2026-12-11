@@ -1,0 +1,12 @@
+# espera: a melodia, sino, perde a frente
+# A melodia (role=lead) no meio dos acordes do piano: com 9 dB, ela já perdeu a frente, mesmo sem sumir
+song tempo=96 key=C
+inst piano piano vol=-2
+inst sino  bell vol=-14 role=lead
+chords c : I vi IV V
+pattern tema step=1/8 oct=5
+  sino : 1 - 3 - 5 - 3 - | 6 - 5 - 3 - 1 - | 4 - 6 - 1' - 6 - | 5 - - - - - . .
+section a bars=4 chords=c
+  piano : chord 1/8 oct=5
+  play tema
+arrange a

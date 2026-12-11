@@ -236,6 +236,38 @@ arrange a
 
 Agora as cordas ficam embaixo da melodia, como um tapete, e a harpa canta por cima. Repare que elas ainda se tocam um pouco (a harpa desce até o dó 4, e as cordas sobem até o lá 4). Não precisa separar tudo: basta que cada um tenha a sua região principal.
 
+### A melodia na frente (role=lead)
+
+O aviso de briga espera o instrumento sumir: os outros 15 dB acima dele, por dois compassos. Para a melodia, isso é tarde. Ela precisa **ir na frente**, e não só se ouvir. Escreva `role=lead` no `inst` da melodia, e o Ferret confere ela mais de perto: os outros 9 dB acima, já num compasso só, dão o aviso.
+
+<!-- aviso: a melodia, harpa, perde a frente -->
+```ferret
+# A harpa é a melodia (role=lead). As cordas, já embaixo dela, ainda tocam alto demais no compasso 2
+song tempo=90 key=C
+inst harpa   pluck vol=-4 role=lead
+inst cordas  strings vol=4
+inst baixo   bass vol=-4
+chords c : I vi IV V
+pattern tema step=1/8 oct=4
+  harpa : 3 - 5 - 6 5 3 - | 1 - 2 3 2 - - . | 4 - 6 - 8 6 4 - | 5 - 4 3 2 - - .
+section a bars=4 chords=c
+  cordas : chord hold oct=3
+  baixo  : root 1/2
+  play tema
+arrange a
+```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=RZAxbsJAEEX7PcWT0iQShgAGEUsuUCouQD-sV7DB9li7GxQkLpMy5-BiETYk3dfMH_3354k1BwmdcP1BaFytlReeg9aurJ1UL2PWEauhkjji4_qNa3biv5TK1TJCfFsJSa00SJ1u40Z8pFWsNp3EqMxM1HZPck2n5dsrR3cu341vY7pnQ1d_2iMnrcss5y988AzhEFPw7T72rnxYDSSwkxjv18YeNFQRS8GGk2ezZWs6ScmF9sYgxOS6cjpZoTaVueFOUTAnY0HGkkWvL0zJmDFnRkbGmAt5v89Ysez1pb_I_z0mOpu8tgg7CbHMGYhKa3h0KYYZB62rnmJueJQpCKqJ6WRmbn-Rcw9tJARp9w4xvw&nome=guia-10-a-mistura-7)
+
+```text
+no compasso 2, a melodia, harpa, perde a frente: entre 350 e 710 Hz, onde ela soa mais,
+cordas fica 9 dB acima dela. Mude a oitava de um deles (oct=) ou baixe o vol= de cordas uns 3 dB (vol=1).
+```
+
+Sem o `role=lead`, a mesma música não dá aviso nenhum: a harpa não some. Com ele, o Ferret diz que ela já não vai na frente. Com `vol=-2` nas cordas, como no exemplo anterior, o aviso some.
+
+O `role=lead` não muda o som. Ele muda o que o Ferret confere e a folha de conferência, que desenha as notas da melodia com um contorno claro. Quando a melodia passa de um instrumento para outro, escreva na seção: `oboe : role=lead` diz que, ali, a melodia é o oboé.
+
 ### O grave que embola
 
 A briga mais comum de todas acontece lá embaixo. O grave tem pouco espaço: as notas graves vibram devagar, e duas notas graves perto uma da outra soam como um ronco, e não como um acorde. Ouça o piano tocar os acordes no grave, junto com o baixo, e depois subir.
@@ -261,7 +293,7 @@ section limpo bars=4 chords=c
 arrange embola limpo
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZG7TsQwEEV7f8WVaDfAvpCI5I4mDXTbT5xRMDie4HFWrLQ_w7fwYyiPRVCBLFny8ejcGfsKT2gTHRlvA4O7WgKVEPSeoiCLI4iCnKSGFeHzY6wh_y4rvAwxC5x0EEzoGo8E5XaIDaHjTA2vwIGhUjOagRTiMx1JjUpskbnrxd7f4pVP9qEzPmpeguf9KMEWm5lPCahJ9RdWHwWoOYQZ3xn3LKlROJTwOFSoqgqHqjI95cwpjqkEzdzb9c0O4rLdG8yeEnsU2KLAGWsU0zpP581PZpRd9hKX50JNSe0Oc7B1Bkv75YxwyVkbLGOUSCJ5vBiLA52mrr69wXe9_Fu7_UtLKVFsL787280X&nome=guia-10-a-mistura-7)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZG7TsQwEEV7f8WVaDfAvpCI5I4mDXTbT5xRMDie4HFWrLQ_w7fwYyiPRVCBLFny8ejcGfsKT2gTHRlvA4O7WgKVEPSeoiCLI4iCnKSGFeHzY6wh_y4rvAwxC5x0EEzoGo8E5XaIDaHjTA2vwIGhUjOagRTiMx1JjUpskbnrxd7f4pVP9qEzPmpeguf9KMEWm5lPCahJ9RdWHwWoOYQZ3xn3LKlROJTwOFSoqgqHqjI95cwpjqkEzdzb9c0O4rLdG8yeEnsU2KLAGWsU0zpP581PZpRd9hKX50JNSe0Oc7B1Bkv75YxwyVkbLGOUSCJ5vBiLA52mrr69wXe9_Fu7_UtLKVFsL787280X&nome=guia-10-a-mistura-8)
 
 <!-- figura: roll compassos=8 titulo="O piano no grave, em cima do baixo (compassos 1 a 4), e depois duas oitavas acima (5 a 8)" -->
 ![O piano em cima do baixo nos quatro primeiros compassos, e duas oitavas acima nos outros quatro](img/10-roll-grave.svg)
@@ -300,7 +332,7 @@ section a bars=4 chords=c
 arrange a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=fVAxbsMwDNz1igM613VaAw0MaMjoqVt2WhJiwZZpSHSbPKFf6pqPFYqcoksLDkeQPPKOD3iDXc3YgiG0OHFwYPTkzwzKQAEEQ5bQk3hLsIx-DT3D4Z0nyX1OWHg1nCpcPzOdQ-8owhLC9St5Q7AOi09CKvF8griwsN49NxjdRR-C8nOSbS1Gb8ZSMIMPPU0YSPIt_birS2OTmtbFxUQfMKvol7quy9T-ZkmXdTmtKPA6i66r1-3SzR96SqlQml8UZQaONsGghcexQ9d1OHadWkjExXl7hMJdMFqcUd3iD1T48dL-N5dRJWfE84z88Zh0g6JHG4W78bbUMPBkwUZ0k9UUUy0is2D3tFfAMtHlrpdipPnkQOob&nome=guia-10-a-mistura-8)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=fVAxbsMwDNz1igM613VaAw0MaMjoqVt2WhJiwZZpSHSbPKFf6pqPFYqcoksLDkeQPPKOD3iDXc3YgiG0OHFwYPTkzwzKQAEEQ5bQk3hLsIx-DT3D4Z0nyX1OWHg1nCpcPzOdQ-8owhLC9St5Q7AOi09CKvF8griwsN49NxjdRR-C8nOSbS1Gb8ZSMIMPPU0YSPIt_birS2OTmtbFxUQfMKvol7quy9T-ZkmXdTmtKPA6i66r1-3SzR96SqlQml8UZQaONsGghcexQ9d1OHadWkjExXl7hMJdMFqcUd3iD1T48dL-N5dRJWfE84z88Zh0g6JHG4W78bbUMPBkwUZ0k9UUUy0is2D3tFfAMtHlrpdipPnkQOob&nome=guia-10-a-mistura-9)
 
 O tapete segura o acorde o compasso inteiro, mas não soa parado: a cada batida do bumbo, ele abaixa de uma vez e volta a crescer até a batida seguinte. O baixo faz o mesmo. O som parece respirar no tempo da música. É o som da música de pista (o house, o trance).
 
@@ -348,7 +380,7 @@ section a bars=4 chords=c
 arrange intro a loop=a
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=lVPLitwwELzrKwr2OvZ6Ht4sBgVynFNO2Xtb7p0RYz0iycss7McEcsg_5Do_FmR5hpCwgWBQN011dfXDd_hiCEbHNAWCtol1oA6zG9wwXX5cvjtQHxgOz3pMwWFwSOQ58QoDe6cjCD0lPRDYpkDI2IIA9aTPBIKigdBPpne1uMNnRG0zoSJYB8PagWEJz4FtJnZQR216GnH5hkEH1olWIBwpeMoxjl8nDgNBOQNWbgUGwVx-xsz54sZE8BRyaU8hKxHR2QMSG-_ketPgxK_yk0FwzshN3SJROHCS1fpBaBtTEQvgpNWpRK6SjpRyBVmtN_BkZVO3Swrpc07pKcaC2GGY1EnOXAWzDAaeBqgpyU3TNAtb8xt4dmsybrJJNvWHklzaB_w4qdMtK2uomroFq6OT6_vHevZqo8-yqbcldR541sbjeNUW-IVDnzGtUEcXhgiFDhpPe-z3ezzt98JTShzssmGB21w6nFHP3ztW4Dax7l-4bG9lEhtCTOxzH3AqyVagiO_QokKFLdazrfGGLSpsUP0RqdDiYX63eFuyqqVYLSKrpJ0tJ46eQpQ7lPalErhuqCsxHN04zEK28762TfMx7yxPoqy7yzeUZtyNm_6HV-C62A4UPCaPa_O7v8qs7x9FPgB6vf50eWSCQiB74KUpwuiclyR-AQ&nome=guia-10-a-mistura-9)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=lVPLitwwELzrKwr2OvZ6Ht4sBgVynFNO2Xtb7p0RYz0iycss7McEcsg_5Do_FmR5hpCwgWBQN011dfXDd_hiCEbHNAWCtol1oA6zG9wwXX5cvjtQHxgOz3pMwWFwSOQ58QoDe6cjCD0lPRDYpkDI2IIA9aTPBIKigdBPpne1uMNnRG0zoSJYB8PagWEJz4FtJnZQR216GnH5hkEH1olWIBwpeMoxjl8nDgNBOQNWbgUGwVx-xsz54sZE8BRyaU8hKxHR2QMSG-_ketPgxK_yk0FwzshN3SJROHCS1fpBaBtTEQvgpNWpRK6SjpRyBVmtN_BkZVO3Swrpc07pKcaC2GGY1EnOXAWzDAaeBqgpyU3TNAtb8xt4dmsybrJJNvWHklzaB_w4qdMtK2uomroFq6OT6_vHevZqo8-yqbcldR541sbjeNUW-IVDnzGtUEcXhgiFDhpPe-z3ezzt98JTShzssmGB21w6nFHP3ztW4Dax7l-4bG9lEhtCTOxzH3AqyVagiO_QokKFLdazrfGGLSpsUP0RqdDiYX63eFuyqqVYLSKrpJ0tJ46eQpQ7lPalErhuqCsxHN04zEK28762TfMx7yxPoqy7yzeUZtyNm_6HV-C62A4UPCaPa_O7v8qs7x9FPgB6vf50eWSCQiB74KUpwuiclyR-AQ&nome=guia-10-a-mistura-10)
 
 ```text
 node cli/ferret.js mistura.ferret --contact

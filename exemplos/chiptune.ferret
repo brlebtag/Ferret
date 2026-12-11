@@ -3,7 +3,7 @@
 # (wave=triangle), a melodia ganha o vibrato= e escorrega de uma nota à outra na ponte (glide=).
 song tempo=150 key=G seed=8 room=0.6
 
-inst lead    chip  duty=0.5 vibrato=0.15 reverb=0.1 vol=-5
+inst lead    chip  duty=0.5 vibrato=0.15 reverb=0.1 vol=-5 role=lead
 inst arpejo  chip  duty=0.25 decay=0.08 sustain=0.3 reverb=0.1 vol=-13
 inst baixo   chip  wave=triangle release=0.02 vol=-2
 inst bumbo   kick  tune=60 decay=0.15 vol=-4

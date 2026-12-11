@@ -9,7 +9,7 @@ chords b : iv i VI V
 
 inst altas  vox players=10 vowel=a pan=0.25
 inst baixos vox players=8 vowel=o vol=-3 pan=-0.25
-inst solo   vox players=1 vowel=a vibrato=0.35 vol=-2
+inst solo   vox players=1 vowel=a vibrato=0.35 vol=-2 role=lead
 inst cordas pad attack=1.2 vol=-12
 inst tambor timpani vol=-6
 

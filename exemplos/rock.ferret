@@ -8,7 +8,7 @@ chords refrao : VI VII i i
 
 inst base   guitar drive=8 pan=-0.45 vol=-1
 inst dobra  guitar drive=8 pan=0.45 vol=-1
-inst solo   guitar drive=4 reverb=0.3 echo=1/8. echo.mix=0.15
+inst solo   guitar drive=4 reverb=0.3 echo=1/8. echo.mix=0.15 role=lead
 inst baixo  bass cut=700 vol=-2
 inst bumbo  kick
 inst caixa  snare vol=-1

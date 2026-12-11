@@ -10,7 +10,7 @@ inst chimbal hat   decay=0.03 vol=-8
 inst aberto  hat   decay=0.18 tone=0.6 vol=-9
 inst baixo   bass  cut=500 env=3 res=0.3 drive=2 vol=-3
 inst tapete  pad   voices=4 detune=10 cut=900 attack=0.3 release=0.8 vol=-8
-inst lead    pad   voices=3 detune=10 attack=0.01 release=0.2 cut=3500 width=0.5 vol=-7
+inst lead    pad   voices=3 detune=10 attack=0.01 release=0.2 cut=3500 width=0.5 vol=-7 role=lead
 
 chords pista : i7 - VImaj7 VII
 

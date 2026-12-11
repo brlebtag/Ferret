@@ -83,3 +83,17 @@ Nada. O som não muda nas duas etapas.
 2. A melodia que muda de instrumento: vale `role=lead` numa seção, ou só no `inst`?
 3. Na etapa 2, a música longa (mais de 42 compassos) passa a ter a folha mais larga também no `--contact`, ou só na página?
 4. Nos exemplos, qual instrumento é a melodia? O ambiente (a harpa ou o sino), a orquestra (a flauta ou a celesta) e os outros, para o `role=lead` ir no lugar certo.
+
+## 7. Como ficou
+
+### Etapa 1: `role=lead` (0.52.0)
+
+As decisões do §6, pelas recomendações: o nome é `role=lead` (1), e ele vale no `inst` e numa seção (2).
+
+- **A opção:** `inst sino bell role=lead`, ou `oboe : role=lead` numa linha da seção (a melodia daquela seção; nas seções sem `role=`, vale a do `inst`). Outro valor é erro: "o papel que o Ferret conhece é role=lead".
+- **O aviso:** a melodia conta com 9 dB e um compasso. A frase muda: "no compasso 2, a melodia, harpa, perde a frente: entre 350 e 710 Hz, onde ela soa mais, cordas fica 9 dB acima dela…". O `vol=` sugerido conta a partir dos 9 dB.
+- **A folha:** as notas da melodia ganham um contorno claro e vão por cima das outras; a legenda diz "(bell, a melodia)".
+- **Os exemplos:** ganharam `role=lead` os seis em que a melodia tem nome: o `lead` do chiptune, do house e do trance, a `melodia` do lofi e o `solo` do rock e do vozes. Nenhum dá aviso. O som não mudou (o md5 dos WAV é o mesmo); só a folha mudou.
+- **Ficou para você (a decisão 4):** o ambiente (a harpa ou o sino?) e a orquestra (a flauta ou a celesta?) continuam sem `role=lead`. Medido: com `role=lead` na harpa do ambiente, o sino cobre ela nos compassos 5 a 7 e no 12 (14 e 19 dB); com a celesta da orquestra, os violinos e as trompas cobrem ela nos compassos 1, 3 e 4 e no 10.
+- **Os testes:** `test/casos/erros/a_melodia_perde.ferret` (o aviso) e `test/casos/melodia_por_secao.ferret` (a melodia que passa da flauta ao oboé).
+- **O guia:** o capítulo 10 ganhou "A melodia na frente (role=lead)", com o exemplo da harpa; o 22, a regra dos 9 dB; a referência, a linha do `role=` e a melodia de uma seção; a skill e o README.

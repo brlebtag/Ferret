@@ -7,7 +7,9 @@
   const QUIET_LU = 25;   // um instrumento mais de 25 LU abaixo da música mal se ouve
   const LIMIT_DB = 3;    // o limitador apertando mais que 3 dB já muda o som (achata as batidas)
   const MASK_DB = 15;    // na oitava em que um instrumento soa mais, os outros 15 dB acima: ele some
-  const MASK_BARS = 2;   // … por dois compassos seguidos ou mais (a floresta chega a 13 num compasso só)
+  const MASK_BARS = 2;
+  const LEAD_DB = 9;     // a melodia (role=lead): os outros 9 dB acima, já num compasso, e ela perdeu a frente
+  const LEAD_BARS = 1;   // … por dois compassos seguidos ou mais (a floresta chega a 13 num compasso só)
 
   const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
   // o vol= sugerido, como se escreve no código (com ponto, sem casas à toa)
@@ -36,18 +38,20 @@
     // instrumentos que brigam: na oitava em que um instrumento soa mais, os outros somados passam dele
     if (out.stems) {
       const A = F.analyze;
-      for (const r of A.masking(score, out, { db: MASK_DB, minBars: MASK_BARS })) {
+      for (const r of A.masking(score, out, { db: MASK_DB, minBars: MASK_BARS, lead: { at: F.lang.leadAt, db: LEAD_DB, bars: LEAD_BARS } })) {
         const total = Object.values(r.by).reduce((a, b) => a + b, 0);
         const who = Object.entries(r.by).filter(([, p]) => p >= total * 0.2).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([n]) => n);
         const a = r.bars[0] + 1, b = r.bars[r.bars.length - 1] + 1;
-        const where = b === a + 1 ? `nos compassos ${a} e ${b}` : `nos compassos ${a} a ${b}`;
+        const where = a === b ? `no compasso ${a}` : b === a + 1 ? `nos compassos ${a} e ${b}` : `nos compassos ${a} a ${b}`;
+        const limit = r.lead ? LEAD_DB : MASK_DB;
         const over = Math.round(r.over.reduce((x, y) => x + y, 0) / r.over.length);
         // com a força (dyn=), o aviso diz a de cada um no meio do trecho (a flauta p debaixo das trompas f)
         const mid = score.bars[r.bars[Math.floor(r.bars.length / 2)]].start + (score.bars[r.bars[Math.floor(r.bars.length / 2)]].len || score.barWn) / 2;
         const dynOf = (n) => (score.insts[n].opts.dyn !== undefined || (score.autos || []).some((x) => x.inst === n && x.key === 'dyn') ? F.lang.optAt(score, n, 'dyn', mid) ?? F.lang.DYN_MF : null);
         const tag = (n) => { const d = dynOf(n); if (d === null) return n; const D = F.lang.DYN, k = Object.keys(D).reduce((x, y) => (Math.abs(D[y] - d) < Math.abs(D[x] - d) ? y : x)); return `${n} (${k})`; };
         const lower = dynOf(who[0]) !== null ? 'a força (dyn=)' : 'o vol=';
-        warn(insts[r.inst].line, 1, `${where}, o instrumento ${tag(r.inst)} some: entre ${A.bandName(r.lo, r.hi)}, onde ele soa mais, ${who.map(tag).join(' e ')} ${who.length > 1 ? 'ficam' : 'fica'} ${over} dB acima dele. Mude a oitava de um deles (oct=) ou baixe ${lower} de ${who[0]}${lower === 'o vol=' ? ` uns ${over - MASK_DB + 3} dB (vol=${fmtVol((insts[who[0]].opts.vol ?? 0) - (over - MASK_DB + 3))})` : ''}.`, { bars: [a, b] });
+        const subj = r.lead ? `a melodia, ${tag(r.inst)}, perde a frente` : `o instrumento ${tag(r.inst)} some`, obj = r.lead ? 'dela' : 'dele';
+        warn(insts[r.inst].line, 1, `${where}, ${subj}: entre ${A.bandName(r.lo, r.hi)}, onde ${r.lead ? 'ela' : 'ele'} soa mais, ${who.map(tag).join(' e ')} ${who.length > 1 ? 'ficam' : 'fica'} ${over} dB acima ${obj}. Mude a oitava de um deles (oct=) ou baixe ${lower} de ${who[0]}${lower === 'o vol=' ? ` uns ${over - limit + 3} dB (vol=${fmtVol((insts[who[0]].opts.vol ?? 0) - (over - limit + 3))})` : ''}.`, { bars: [a, b] });
       }
     }
 
@@ -72,5 +76,5 @@
     return warnings;
   }
 
-  F.check = { check, QUIET_LU, LIMIT_DB, MASK_DB, MASK_BARS };
+  F.check = { check, QUIET_LU, LIMIT_DB, MASK_DB, MASK_BARS, LEAD_DB, LEAD_BARS };
 })(globalThis.Ferret = globalThis.Ferret || {});

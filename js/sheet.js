@@ -89,7 +89,8 @@
     const legend = names.map((n) => {
       const r = an.insts[n] && an.insts[n].range;
       const lv = out.stemLufs && Number.isFinite(out.stemLufs[n]) ? `  ${fmt(out.stemLufs[n], 0)} LUFS` : '  mudo';
-      return { n, label: `${n} (${score.external && score.external[n] ? 'MuseScore' : insts[n].type})${lv}${r ? `  ${A.fmtHz(r.lo)}–${A.fmtHz(r.hi)} Hz` : ''}` };
+      const mel = score.roles && (score.roles.insts.includes(n) || Object.values(score.roles.bySection).some((s) => s.includes(n))) ? ', a melodia' : '';
+      return { n, label: `${n} (${score.external && score.external[n] ? 'MuseScore' : insts[n].type}${mel})${lv}${r ? `  ${A.fmtHz(r.lo)}–${A.fmtHz(r.hi)} Hz` : ''}` };
     });
     const legendRows = [];
     let row = [], rowW = 0;
@@ -161,9 +162,12 @@
     bars.forEach((b) => {
       g.rect(Math.round(x(b.start * secPerWn)), Y.roll, 1, Y.drum + drumNames.length * 22 - Y.roll, secStarts.has(b.start.toFixed(6)) ? '#6b7080' : '#343846');
     });
-    // as notas
-    for (const e of pitched) {
+    // as notas (as da melodia, role=lead, por cima das outras)
+    const leads = new Set(score.roles ? score.roles.insts.concat(...Object.values(score.roles.bySection)) : []);
+    for (const e of leads.size ? [...pitched].sort((p, q) => leads.has(p.inst) - leads.has(q.inst)) : pitched) {
       const a = x(e.t * secPerWn), w = Math.max(2, x((e.t + e.dur) * secPerWn) - a - 1);
+      // (a melodia, role=lead, ganha um contorno claro em volta: se acha de longe)
+      if (leads.has(e.inst)) g.rect(a - 1, yOf(e.midi), w + 2, Math.max(2, rowH - 2) + 2, '#f4efe6', 0.85);
       if (!e.path) { g.rect(a, yOf(e.midi) + 1, w, Math.max(2, rowH - 2), colorOf[e.inst], 0.35 + 0.65 * Math.min(1, e.vel)); continue; }
       // a nota que se curva (3b>3): um pedaço a cada dois pontos, na altura de cada momento
       const dSec = e.dur * secPerWn, curve = F.lang.bendCurve(e, dSec);

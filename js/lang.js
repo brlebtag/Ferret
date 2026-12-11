@@ -53,7 +53,7 @@
   const SYNTH_OPTS = ['wave', 'voices', 'detune', 'width', 'duty', 'attack', 'decay', 'sustain', 'release', 'cut', 'res', 'env', 'glide', 'vibrato'];
   const FM_OPTS = ['ratio', 'index', 'attack', 'decay', 'sustain', 'release', 'vibrato'];
   const INST_OPTS = {
-    common: ['vol', 'pan', 'reverb', 'dyn', 'art', 'midi', 'voice', 'lfo', 'chop', 'sound'],
+    common: ['vol', 'pan', 'reverb', 'dyn', 'art', 'midi', 'voice', 'lfo', 'chop', 'sound', 'role'],
     pluck: ['decay', 'bright'],
     bell: ['decay', 'bright'],
     pad: ['voices', 'detune', 'attack', 'release', 'cut', 'res', 'width'],
@@ -916,6 +916,12 @@
             continue;
           }
           if (k === 'voice') { o[k] = String(opts[k]); continue; }
+          // o papel do instrumento: role=lead é a melodia, que o aviso de briga confere mais de perto
+          if (k === 'role') {
+            if (String(opts[k]) !== 'lead') fail(ln, opts['@role'], `role=${opts[k]}: o papel que o Ferret conhece é role=lead, a melodia (o aviso de briga confere ela mais de perto)`);
+            o[k] = 'lead';
+            continue;
+          }
           // o som que vem do MuseScore (js/musescore.js): o timbre escrito toca quando falta o MuseScore
           if (k === 'sound') {
             if (String(opts[k]) !== 'musescore') fail(ln, opts['@sound'], `sound=${opts[k]}: o som de fora é o do MuseScore Studio, com os Muse Sounds: sound=musescore. Sem o sound=, o som é o do timbre (${type})`);
@@ -1211,6 +1217,7 @@
     const events = [], bars = [], secList = [];
     // as opções do timbre escritas numa seção: { inst, key, a, b, t0, t1 } (de a até b, de t0 a t1, em semibreves)
     const autos = [];
+    const secLeads = {}; // a melodia de cada seção, quando ela escreve role=lead
     const key = song.key;
     const used = { patterns: new Set(), chords: new Set(), sections: new Set(), chooses: new Set(), groups: new Set() };
     // a linha de um grupo (cordas : chord hold dyn=p) vira uma linha para cada instrumento dele: as opções valem para
@@ -1647,6 +1654,12 @@
         for (const k of Object.keys(it.opts)) {
           if (k[0] === '@' || genOpts.includes(k)) continue;
           const col = it.opts['@' + k];
+          // role=lead numa seção: a melodia desta seção é este instrumento (e os outros com role=lead nela)
+          if (k === 'role') {
+            if (String(it.opts[k]) !== 'lead') fail(it.line, col, `role=${it.opts[k]}: o papel que o Ferret conhece é role=lead, a melodia; numa seção, ele diz quem é a melodia ali`);
+            (secLeads[sec.name] || (secLeads[sec.name] = new Set())).add(it.inst);
+            continue;
+          }
           if (!tone.includes(k)) {
             const where = it.grp ? `de cada instrumento do grupo ${it.grp.name}` : `do inst ${it.inst}`;
             if (occ[sx.w] === 1 && (k === 'midi' || k === 'voice' || k === 'sound')) warn1(it.line, col, `o ${k}= vale o instrumento inteiro: escreva na linha ${where}`);
@@ -2262,7 +2275,8 @@
     const conversa = { notes, choices: Object.values(chooses), locks: talk(text).locks };
     // o que foi escrito, para o estúdio da página (js/edit.js): as linhas de cada coisa, com as palavras e as colunas
     const defs = { insts, chords, patterns, sections, arrange, chooses, versionOf, sfx, stingers, groups };
-    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: endWn, tempoMap, tempoInv, loopStart, loopLine: arrange ? arrange.line : null, warnings, talk: conversa, defs,
+    const roles = { insts: Object.keys(insts).filter((n) => insts[n].opts.role === 'lead'), bySection: Object.fromEntries(Object.entries(secLeads).map(([s, v]) => [s, [...v]])) };
+    return { file, song, insts, events, bars, sections: secList, barWn, totalWn: endWn, tempoMap, tempoInv, roles, loopStart, loopLine: arrange ? arrange.line : null, warnings, talk: conversa, defs,
       music, sfx: Object.values(sfx), stingers: stingerList, autos,
       layers: layers.map((l) => ({ name: l.name, insts: l.insts.map((x) => x.w), off: l.off, line: l.line })) };
   }
@@ -2313,5 +2327,12 @@
     return { i: lo, start: mu(bs[lo]), len: wl(bs[lo]) };
   }
 
-  F.lang = { VOWELS, NO_BEND, PLUCKED, KEYBOARDS, OTHER_MIDI, bendCurve, SKIN_TYPES, WORLD, STROKES, RHYTHMS, rhythmPart, LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, meterOf, beatOf, muBar, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
+  // o instrumento é a melodia no compasso b? (role=lead na seção vale ali; senão, o do inst)
+  function leadAt(score, inst, b) {
+    const r = score.roles, bar = score.bars[b];
+    if (!r || !bar) return false;
+    const s = r.bySection[bar.section];
+    return s ? s.includes(inst) : r.insts.includes(inst);
+  }
+  F.lang = { leadAt, VOWELS, NO_BEND, PLUCKED, KEYBOARDS, OTHER_MIDI, bendCurve, SKIN_TYPES, WORLD, STROKES, RHYTHMS, rhythmPart, LFO_KEYS, LFO_SHAPES, LFO_PRESET, parseLfo, lfoPhase, lfoValue, parseChop, chopFits, parse, talk, barAt, barStart, barPos, secEnd, meterOf, beatOf, muBar, setOption, quote, unquote, stripComment, words, fraction, euclid, autoValue, noteLen, MIX_KEYS, RAMP_KEYS, DYN, DYN_MF, dynValue, dynName, dynDb, ARTS, MIDI_INST, MIDI_DRUM, ORCH_MIDI, PERC_MUSE, VOICES, VOICE_DEFAULT, realInst, ORCH, PERC, STAGE, VOICE_DYN, optAt, FX_OPTS, FX_SECTION, FerretError, mulberry32, hash, fmtFrac, INST_TYPES, INST_OPTS, RANGE, DRUMS, BASE, WAVES, SFX_WAVES, SFX_OPTS, longDur };
 })(globalThis.Ferret = globalThis.Ferret || {});
