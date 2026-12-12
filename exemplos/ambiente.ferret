@@ -5,8 +5,8 @@ song tempo=60 key=D seed=4 room=8 target=-18 tape=0.25
 
 inst nevoa  pad   voices=6 detune=14 attack=3 release=4 cut=900 width=1 chorus=0.5 reverb=0.6 vol=-3
 inst brilho pad   voices=4 detune=18 attack=4 release=4 cut=1200 width=1 chorus=0.3 reverb=0.7 vol=-15
-inst harpa  pluck decay=3 bright=0.3 reverb=0.7 pan=-0.3 echo=1/4. echo.mix=0.25 vol=-5
-inst sino   bell  decay=3 bright=0.35 reverb=0.6 pan=0.15 echo=1/8. echo.mix=0.4 echo.feedback=0.45 vol=-6
+inst harpa  pluck decay=3 bright=0.3 reverb=0.7 pan=-0.3 echo=1/4. echo.mix=0.25 vol=2 role=lead
+inst sino   bell  decay=3 bright=0.35 reverb=0.6 pan=0.15 echo=1/8. echo.mix=0.4 echo.feedback=0.45 vol=-10
 
 chords calma : Imaj7 II
 

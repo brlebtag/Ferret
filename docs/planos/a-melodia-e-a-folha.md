@@ -108,3 +108,12 @@ A decisão 3, pela recomendação 4: a folha do `--contact` não muda de largura
 - **Na linha de comando:** `--contact trecho.png --bars 9..12` (ou `--bars 9`) desenha só aqueles compassos, na largura inteira: as notas, a bateria, as curvas, o espectrograma e o volume, cortados na janela. O cabeçalho diz "só os compassos 9 a 12". O `--bars` sem o `--contact`, ao contrário (`12..9`) ou depois do fim da música é erro, com o comando certo.
 - **Os testes:** `uso-bars` e `uso-bars-ordem` em `test/comandos.txt`. A folha de sempre saiu igual, byte a byte (o md5 de cada exemplo).
 - **O guia:** o capítulo 22 ganhou "Só uns compassos: `--bars`"; o 25 e a referência, o zoom; a ajuda da linha de comando, os atalhos (Ctrl+roda), a skill e o README.
+
+### A melodia do ambiente e da orquestra (0.55.1)
+
+Você escolheu: a harpa no ambiente e a flauta na orquestra (a decisão 4).
+
+- **A orquestra:** a flauta ganhou `role=lead`, sem aviso nenhum. O som não mudou.
+- **O ambiente: o som mudou.** Com `role=lead` na harpa, o sino cobria ela nos compassos 5 a 7 (14 dB) e no 12 (19 dB). A harpa subiu 7 dB (`vol=-5` para `vol=2`) e o sino desceu 4 (`vol=-6` para `vol=-10`), e os avisos sumiram.
+- **O que não serviu:** abaixar só o sino não basta, porque a névoa também cobre a harpa. Mudar o `vol=` do sino só na seção `b` dá um salto na volta do loop. Subir a harpa uma oitava passa da faixa dela.
+- **A harpa só toca na seção `b`:** na `a`, quem se ouve por cima da névoa continua sendo o sino, agora 4 dB mais baixo no `vol=`.

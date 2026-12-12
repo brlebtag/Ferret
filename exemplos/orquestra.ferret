@@ -12,7 +12,7 @@ inst baixos   basses
 
 # os sopros: o naipe de 4 trompas e uma flauta, cada um no seu lugar do palco
 inst trompas  horns   art=legato
-inst flauta   flute   art=legato
+inst flauta   flute   art=legato role=lead
 
 # a celesta, uma caixinha de música da orquestra
 inst celesta  celesta dyn=p vol=-5
