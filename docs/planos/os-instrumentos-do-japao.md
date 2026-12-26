@@ -59,7 +59,7 @@ Nada nos arquivos. As trilhas ganham mais instrumentos.
 1. **Aproveitar as contas que já existem** (a flauta, a palheta, o arco, a pele, a barra). O que cada instrumento tem de diferente entra como uma peça pequena, que só ele usa.
 2. **Os nomes japoneses,** como no `koto` e no `taiko`. `shime` e `kane`, sem o resto (`shime-daiko`, `atarigane`), porque são os mais curtos.
 3. **Um tsuzumi só,** o de ombro. O maior, de quadril, sai com `tune=` mais alto e o toque `x`.
-4. **Deixar de fora** o sopro forte do shakuhachi (o muraiki): mudar o som dele mudaria músicas que já existem, e uma opção nova merece o seu próprio plano.
+4. **Deixar de fora** o sopro forte do shakuhachi (o muraiki): mudar o som dele mudaria músicas que já existem, e uma opção nova merece o seu próprio plano ([O muraiki do shakuhachi](o-muraiki.md)).
 
 ## 6. O que falta decidir
 
