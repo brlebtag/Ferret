@@ -183,7 +183,7 @@ As opções das máquinas:
 
 **A percussão da orquestra e a harpa:** `timpani` (o tímpano), `harp` (a harpa), `celesta`, `glockenspiel` e `chimes` (os sinos), que tocam notas, com `decay=` e `bright=`; e, na bateria, `bassdrum` (o bumbo da orquestra), `cymbals` (os pratos a dois) e `triangle` (o triângulo). Veja [a percussão da orquestra e a harpa](#a-percussão-da-orquestra-e-a-harpa).
 
-**As cordas beliscadas e a guitarra:** `guitar` (a guitarra elétrica, com o amplificador: `drive=`), `nylon` e `steel` (o violão de náilon e o de aço), `cavaco`, `banjo`, `mandolin` (o bandolim), `sitar` (com a ponte que zumbe: `buzz=`), `koto`, `oud` e `kalimba`, com `decay=` e `bright=`. O fim da nota escrita abafa a corda, e `art=mute` é o abafado com a palma. Veja [as cordas beliscadas e a guitarra](#as-cordas-beliscadas-e-a-guitarra).
+**As cordas beliscadas e a guitarra:** `guitar` (a guitarra elétrica, com o amplificador: `drive=`), `nylon` e `steel` (o violão de náilon e o de aço), `cavaco`, `banjo`, `mandolin` (o bandolim), `sitar` (com a ponte que zumbe: `buzz=`), `koto`, `shamisen` (com a batida da palheta na pele: `tone=`), `oud` e `kalimba`, com `decay=` e `bright=`. O fim da nota escrita abafa a corda, e `art=mute` é o abafado com a palma. Veja [as cordas beliscadas e a guitarra](#as-cordas-beliscadas-e-a-guitarra).
 
 **Os teclados:** `piano` (o piano acústico, com o pedal: `pedal=`), `harpsichord` (o cravo), `clavinet` (o clavinete), `marimba`, `vibraphone` (o vibrafone, com o motor: `motor=`), `xylophone` (o xilofone), `gamelan` (o metalofone do gamelão) e `gong` (o gongo), com `decay=` e `bright=`. Veja [os teclados](#os-teclados).
 
@@ -224,7 +224,7 @@ Cada timbre tem uma faixa em que soa bem; uma nota fora dela dá aviso (veja [os
 | `sub` | A0 a G3 |
 | as cordas da orquestra | a do instrumento de verdade: `violin` G3 a E7, `viola` C3 a E6, `cello` C2 a A5, `contrabass` E1 a G4 (o naipe, a mesma) |
 | os sopros e a percussão da orquestra, a harpa | a do instrumento de verdade (veja [os sopros](#os-sopros-da-orquestra) e [a percussão](#a-percussão-da-orquestra-e-a-harpa)) |
-| as cordas beliscadas e a guitarra | a do instrumento de verdade: `guitar` E2 a D6, `nylon` e `steel` E2 a B5, `cavaco` D4 a A6, `banjo` C3 a E6, `mandolin` G3 a G6, `sitar` C3 a C6, `koto` G3 a F6, `oud` E2 a F5, `kalimba` C4 a E6 |
+| as cordas beliscadas e a guitarra | a do instrumento de verdade: `guitar` E2 a D6, `nylon` e `steel` E2 a B5, `cavaco` D4 a A6, `banjo` C3 a E6, `mandolin` G3 a G6, `sitar` C3 a C6, `koto` G3 a F6, `shamisen` C3 a C6, `oud` E2 a F5, `kalimba` C4 a E6 |
 | `vox` | C2 a C6 (o baixo do coro até o agudo da soprano) |
 | os sopros populares | a do instrumento de verdade: `sax` a do naipe (o alto C#3 a G#5; o soprano G#3 a D#6, o tenor G#2 a D#5, o barítono C2 a G#4), `accordion` F2 a A6, `bandoneon` C2 a G6, `harmonica` C4 a C7, `bagpipe` A2 a A5 (o bordão embaixo, o tema de G4 para cima), `panflute` C4 a C7, `shakuhachi` D4 a E6 |
 | os teclados | a do instrumento de verdade: `piano` A0 a C8, `harpsichord` e `clavinet` F1 a F6, `marimba` A2 a C7, `vibraphone` F3 a F6, `xylophone` F4 a C8, `gamelan` G3 a E6, `gong` C2 a C5 |
@@ -807,16 +807,18 @@ A corda é a do `pluck` (o dedo, onde a corda é tocada, o tempo de queda), com 
 | `mandolin` | o bandolim | as cordas em par, um pouco desafinadas | `1.4` | `0.66` |
 | `sitar` | o sitar | a ponte que zumbe (`buzz=0.5`) | `4` | `0.75` |
 | `koto` | o koto, a harpa deitada do Japão | a unha de marfim, o corpo comprido | `2.4` | `0.7` |
+| `shamisen` | o shamisen, as três cordas do Japão | a pele, a batida da palheta nela (`tone=0.5`) e o zumbido no grave (`buzz=0.35`) | `0.9` | `0.8` |
 | `oud` | o oud, o alaúde árabe | as cordas em par, o corpo escuro, sem trastes | `1.7` | `0.42` |
 | `kalimba` | a kalimba | uma lingueta de metal, como a celesta (não curva a nota) | `1.8` | `0.5` |
 
 - **`decay=`** é o tempo que a corda soa, em segundos (no grave, mais); **`bright=`** é o dedo ou a palheta: `0` é macio e escuro, `1` é a palheta dura.
 - **O amplificador da guitarra (`drive=`):** `0` é limpo, `3` já suja (o blues, o rock de garagem), `8` é o metal. O canal inteiro passa por ele, e o acorde distorce junto, como no amplificador de verdade; a caixa do alto-falante corta o grave e o agudo. O volume fica parecido com qualquer `drive=` (a menos de 1 dB do limpo). Numa seção, `guitarra : drive=8` vale dali em diante. Na guitarra, o `drive=` é o dela, e não o da [mesa de efeitos](#inst-os-instrumentos).
 - **A ponte do sitar (`buzz=`):** de `0` (sem ponte, a corda lisa) a `1` (zumbe muito). A corda encosta na ponte curva no alto de cada volta, e o zumbido muda de cor enquanto a nota cai.
+- **O shamisen:** o `tone=` é a batida da palheta grande na pele, de `0` (só a corda) a `1` (estala muito); ela cresce mais depressa que a força da nota. O `buzz=` é o zumbido da corda grave (o sawari), de `0` a `1`: inteiro até o fá 3, e nenhum do dó 5 para cima. A nota ligada (`art=legato`) é da mão esquerda: mais macia, sem a batida. Para misturar as duas numa frase, use dois `inst`: um deles com `art=legato`.
 - **`art=mute`** é o abafado com a palma da mão: a corda para logo, e escura. Vale em todas, menos na kalimba. Na partitura, o abafado não sai (o MuseScore não toca); no MIDI, só as notas.
 - **`chord power`** é o acorde de quinta ([os geradores](#section-um-trecho-da-música)). Com a guitarra pesada, ele soa cheio sem embolar: a terça, distorcida, bate com a fundamental.
-- **A nota que se curva** (`3b>3`) vale em todas, menos na kalimba: a guitarra e o koto puxam a corda, o oud e o sitar deslizam.
-- **No MIDI e na partitura**, cada uma é o instrumento de verdade: a guitarra, o violão, o banjo, o sitar, o koto e a kalimba do General MIDI. Os Muse Sounds têm a guitarra e os violões; os outros tocam com o som básico do MuseScore.
+- **A nota que se curva** (`3b>3`) vale em todas, menos na kalimba: a guitarra e o koto puxam a corda, o oud, o sitar e o shamisen deslizam.
+- **No MIDI e na partitura**, cada uma é o instrumento de verdade: a guitarra, o violão, o banjo, o sitar, o koto, o shamisen e a kalimba do General MIDI. Os Muse Sounds têm a guitarra e os violões; os outros tocam com o som básico do MuseScore.
 
 ### Os teclados
 

@@ -1,0 +1,20 @@
+# O shamisen: a batida da palheta na pele (tone=), o zumbido do grave (buzz=), a mão esquerda (art=legato, sem a
+# batida), o abafado (art=mute) e a nota que se curva
+song tempo=96 key=Am mode=phrygian seed=3 room=1 target=-21
+chords ac : i II
+inst sha shamisen vol=-2
+inst mao shamisen art=legato vol=-2
+inst forte shamisen tone=1 buzz=0.8 vol=-4
+inst liso shamisen tone=0 buzz=0 vol=-7
+pattern frase step=1/8 oct=3
+  sha : 1 - . 4 5 - . . | 6>5 - . . 8 - . .
+  mao : . . . . . . 6 5 | . . 4 2 . . . .
+pattern bate step=1/16 oct=3
+  forte : 1 . 1 1 5 . 1 . 8 . 8 8 5 . 1 .
+section a bars=2
+  play frase
+section b bars=2
+  play bate
+section c bars=2 chords=ac
+  liso : arp up 1/8 oct=3 art=mute
+arrange a b c

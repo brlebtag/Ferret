@@ -541,15 +541,17 @@ A corda beliscada pelo dedo ou pela palheta, com o corpo de cada instrumento: as
 | `mandolin` | o bandolim: as cordas em par, um pouco desafinadas | G3 a G6 | `1.4` | `0.66` |
 | `sitar` | o sitar: a ponte que zumbe | C3 a C6 | `4` | `0.75` |
 | `koto` | o koto, a harpa deitada do Japão: a unha de marfim | G3 a F6 | `2.4` | `0.7` |
+| `shamisen` | o shamisen, as três cordas do Japão: a pele e a palheta grande | C3 a C6 | `0.9` | `0.8` |
 | `oud` | o oud, o alaúde árabe: as cordas em par, o corpo escuro | E2 a F5 | `1.7` | `0.42` |
 | `kalimba` | a kalimba: uma lingueta de metal | C4 a E6 | `1.8` | `0.5` |
 
-Todos têm o **`decay=`** (o tempo que a corda soa, em segundos; no grave, mais) e o **`bright=`** (o dedo ou a palheta: 0 é macio e escuro, 1 é a palheta dura). Dois têm uma opção a mais:
+Todos têm o **`decay=`** (o tempo que a corda soa, em segundos; no grave, mais) e o **`bright=`** (o dedo ou a palheta: 0 é macio e escuro, 1 é a palheta dura). Três têm opções a mais:
 
 - **`drive=`** (na `guitar`): o amplificador. `0` é limpo, `3` já suja (o blues, o rock de garagem), `8` é o metal. O acorde inteiro passa pelo amplificador e distorce junto, como no de verdade. O volume fica parecido com qualquer `drive=`. Na guitarra, o `drive=` é o dela, e não o da mesa de efeitos.
-- **`buzz=`** (no `sitar`): a ponte, de `0` (sem ponte, a corda lisa) a `1` (zumbe muito). O de partida é `0.5`. A corda encosta na ponte curva a cada volta, e o zumbido muda de cor enquanto a nota cai.
+- **`buzz=`** (no `sitar`): a ponte, de `0` (sem ponte, a corda lisa) a `1` (zumbe muito). O de partida é `0.5`. A corda encosta na ponte curva a cada volta, e o zumbido muda de cor enquanto a nota cai. No `shamisen`, o zumbido é só das notas graves, e o de partida é `0.35`.
+- **`tone=`** (no `shamisen`): a batida da palheta grande (o bachi) na pele, junto com a corda, de `0` (só a corda) a `1` (estala muito). O de partida é `0.5`. A nota forte bate bem mais que a fraca.
 
-`art=mute` é o abafado com a palma da mão, em todos menos na kalimba. A nota que se curva (`3b>3`) também vale em todos menos na kalimba: a guitarra e o koto puxam a corda, o oud e o sitar deslizam.
+`art=mute` é o abafado com a palma da mão, em todos menos na kalimba. A nota que se curva (`3b>3`) também vale em todos menos na kalimba: a guitarra e o koto puxam a corda, o oud, o sitar e o shamisen deslizam.
 
 <!-- figura: onda timbres="nylon|steel|guitar drive=8|banjo|sitar" titulos="nylon: o violão de náilon|steel: o violão de aço|guitar drive=8: a guitarra distorcida|banjo|sitar" nota=A3 titulo="As cordas dedilhadas, na mesma nota (o lá 3)" -->
 ![O violão de náilon mais macio, o de aço mais brilhante, a guitarra distorcida quase quadrada, o banjo e o sitar](img/15-ondas-dedilhadas.svg)
@@ -620,6 +622,30 @@ arrange cav ban bnd sit kot oud kal
 
 O sitar desliza da terça menor para a maior (`3b>3`), e zumbe mais que o de partida (`buzz=0.8`). O bandolim repete o acorde em semicolcheias: é o jeito dele de segurar uma nota longa.
 
+O shamisen tem dois jeitos de fazer a nota: a palheta, que bate na corda e na pele, e a mão esquerda, que puxa a corda ou bate nela com o dedo. A mão esquerda é o `art=legato`: a nota ligada sai mais macia, sem a batida. Como o `art=` vale a linha inteira do timbre, ela vai num segundo `inst`:
+
+```ferret
+# O shamisen: a palheta e a mão esquerda numa frase lenta, e o jeito forte, com mais batida na pele (tone=)
+song tempo=84 key=Am mode=phrygian seed=5 room=1.2 target=-18
+inst palheta shamisen
+inst mao     shamisen art=legato
+inst forte   shamisen tone=0.8 buzz=0.5 vol=-3
+pattern lenta step=1/8 oct=3
+  palheta : 1 - . 4 5 - . . | 6>5 - . . 1' - . . | 5 . . . 2>1 - - . | 1 . 1 . 1 - - .
+  mao     : . . . . . . 6 5 | . . 4 2 . . 7, 6, | . 6 5 . . . . . | . . . . . . . .
+pattern rapida step=1/16 oct=3
+  forte : 1 . 1 1 5 . 1 . 1' . 1' 1' 5 . 1 . | 1 . 1 1 6 . 5 . 4 . 2 . 1 . 1 1
+section a bars=4
+  play lenta
+section b bars=4 tempo=112
+  play rapida
+arrange a b
+```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=VVJRTgMhEP3fU7zEDzVp11J316YJJp7AM8y243Z1gRWmJm16G4_ixczCligEhrx5wHsDN3hFOJDpA9stCCMNBxYCg2B-vh04fB7Z7wn2aAhvngJjYCu0AMPhnXtxeHNeeIGdMzDUB7Qk_bSFMPLAuBNnWd8XwdkOwmZ0elPhg0_6xcC4Pevx4E9dTxaBea9reOeMVuUaQr5j0Uu1KXobJOu7ak6oIYepXVGQFz1wR-ISIQr8S4iKVuUG7fF81quyxpcb9PKxGEmEvU0eEYRHrR42cDvRjwXy_VsoLFGiQh1jiQua5-ta3WawjrHE-nnasIyYmihxRKRANrCd2ak3qHGJqwrrGJ8WaBYRa_LJ6Z7yf88-PI3TU8xGVJOdpJJsZyEqHqeS9jip2wxdMqlBGdFqcpRdqCLwTnpnQWjJB11NlRrolKqYs-2cnf-AUusrL6ksyHuy3fT32uIX&nome=guia-15-o-catalogo-de-timbres-14)
+
+A primeira nota de cada par da mão esquerda ainda é da palheta; só a segunda, a ligada, sai do dedo.
+
 ## Os sopros populares
 
 Os sopros que não são da orquestra: o sax do jazz, a sanfona do forró, o bandoneón do tango, a gaita do blues e as flautas do mundo.
@@ -684,7 +710,7 @@ section f bars=2 chords=c
 arrange sa st sb a b c d e f
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dVLLbtswELzrKwbo1VbqV9AIUK9FT731viIpWYjMJUgqdYD-Tc499RP8YwVJSbYbRgIEYXZndobcT_jh4NhYdjBsxoGscitI7h0Enww5xw6CJFVgODqDBs8rMLzSbKHAaMhe_njWvALBkW5Z0yriWrJWl786FDrqPUEqNCzoDmh5UHFa4LCVl7eo1A40pgZzeYuD3JGexyOJY1841h28Ohmunx7xrF7rb0WvnY_2EB5H54QkownBC_dC1RFK1YZsH7zfVCdIpYYpEEBCsJU9a5xGp7xX9fYwa8SgrK9_qZAiAjiSPbHuBSU8JQbQUGd6o_DCQ73eTWpsJfH_xadUNFEOgCHdDqOfTYaTiRmvRySObKWDQIXv-FkY8l5ZjQ7OK1NvHr6Aha_3BSabFTYosWu-7nDAIw7YocRvbLBe3hLlotO-15liVThgPSmssc2qYI5Z3ZXC-64ZccCucEr4cPyOwq25eosUsRYF0r1XIGswGsm_NK7OFqLPENN6ZJk3I5sMc1mdLHm7kHN2562qEogzSpxvvvfG89PnpZs1Ng_7ZBsdeVV_Lg-LgMgImIFe0S0t8qOWdmlRuRbKx7_ObnPx477OxMX5viBrSXcq3HFY6yYcHgQkFNriHw&nome=guia-15-o-catalogo-de-timbres-14)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dVLLbtswELzrKwbo1VbqV9AIUK9FT731viIpWYjMJUgqdYD-Tc499RP8YwVJSbYbRgIEYXZndobcT_jh4NhYdjBsxoGscitI7h0Enww5xw6CJFVgODqDBs8rMLzSbKHAaMhe_njWvALBkW5Z0yriWrJWl786FDrqPUEqNCzoDmh5UHFa4LCVl7eo1A40pgZzeYuD3JGexyOJY1841h28Ohmunx7xrF7rb0WvnY_2EB5H54QkownBC_dC1RFK1YZsH7zfVCdIpYYpEEBCsJU9a5xGp7xX9fYwa8SgrK9_qZAiAjiSPbHuBSU8JQbQUGd6o_DCQ73eTWpsJfH_xadUNFEOgCHdDqOfTYaTiRmvRySObKWDQIXv-FkY8l5ZjQ7OK1NvHr6Aha_3BSabFTYosWu-7nDAIw7YocRvbLBe3hLlotO-15liVThgPSmssc2qYI5Z3ZXC-64ZccCucEr4cPyOwq25eosUsRYF0r1XIGswGsm_NK7OFqLPENN6ZJk3I5sMc1mdLHm7kHN2562qEogzSpxvvvfG89PnpZs1Ng_7ZBsdeVV_Lg-LgMgImIFe0S0t8qOWdmlRuRbKx7_ObnPx477OxMX5viBrSXcq3HFY6yYcHgQkFNriHw&nome=guia-15-o-catalogo-de-timbres-15)
 
 Os três saxes tocam o mesmo arpejo, cada um uma oitava abaixo do outro. A sanfona ganhou `musette=25`: mais desafinada que a de partida, ela ondula mais. A gaita de boca curva a terça (`3b>3`). O bordão da gaita de foles é outro `inst bagpipe`, uma oitava abaixo, na nota segurada.
 
@@ -721,7 +747,7 @@ section b bars=4 chords=c
 arrange a b
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jVCxTsMwFNz9FSexgETamqQgRXImFk9s3V9cK7VI_IxtQlv141FjkZntdHp39-4e8IGZzy0YhiPj69uC-mhB6NkQHmf-saOijp9xtIFdAnfuCfeDma9IfHX-RAgcYdxEIrEfkO0UWL3t8Gkv6n0Szqdc_Gc-Y-ZRVXUhE4-FDCNdbExKYnZ9pMxqt6n3KPEszInjMcGghcNBQ2uNg9YiUM42eiSkbIOS2wZssmoEinWLPSpUeMVtQTUq3PCycHJFG5GsyY79vTbFpBqUQGUEyuNtYSC3EusmGChbJVd1_381d-5PjaU8kqAYyQ_L9uIX&nome=guia-15-o-catalogo-de-timbres-15)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jVCxTsMwFNz9FSexgETamqQgRXImFk9s3V9cK7VI_IxtQlv141FjkZntdHp39-4e8IGZzy0YhiPj69uC-mhB6NkQHmf-saOijp9xtIFdAnfuCfeDma9IfHX-RAgcYdxEIrEfkO0UWL3t8Gkv6n0Szqdc_Gc-Y-ZRVXUhE4-FDCNdbExKYnZ9pMxqt6n3KPEszInjMcGghcNBQ2uNg9YiUM42eiSkbIOS2wZssmoEinWLPSpUeMVtQTUq3PCycHJFG5GsyY79vTbFpBqUQGUEyuNtYSC3EusmGChbJVd1_381d-5PjaU8kqAYyQ_L9uIX&nome=guia-15-o-catalogo-de-timbres-16)
 
 O `vox` não canta palavras. Para a letra, ou para o coro gravado, use os Muse Sounds (`midi=choir voice=soprano sound=musescore`, no [capítulo 14](14-os-instrumentos-no-ferret.md#o-som-do-musescore-soundmusescore)).
 
@@ -794,7 +820,7 @@ section d bars=1
 arrange a b c d
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=rVVbjpswFP1nFUfqTyt1UiBKlHHFR9VNzO_F8SRWwKa2MyVVVtRtdGMV2DiQkBn1oStEuOf42PflvMMXlOSEkcRA3U-5JXBdg_AiDW0JSls48-unhdPKfsZWNFpaaDTCcLzv2GpHH6FRVpprCGhw_b0UVfWh8xpphcG3o4DVpejhxpDTidVqByfqRhdZmuIgTsXXRCrrUB7rUgM4SH7wHk6yJQBWkRHe1VBVkwV4RQ1edFU8rAN3L-uSKuzJef_G-6kUxmn0_q3gdCrSxdIzstRTdqR-9Nvs6SBMwHKPOV1nALo33FGJItukEcmnyPKCLCfIYwD6nAE-hz2S52mXYFEEhk_mmPGYDoxFtooRpKtp8D7zo2WrdViWTbJhj2VX6lCeoLuZaPVlAsBPfT79jvmg0pBzwqihZ6wTTZF9ytYJYv0YWiwm1oZnsPMsY2QJYu3ZPU78Pt9lXNSGtvk_akOvsRjZ3HOJtJ3JwUVt6FA2v9_oNOdXGV5taObubK_b-cZzqza0P3tr55mzPU01vVr-t2pXml5t-W9qUTO2dUVOKv0HbX3VGGHA2YTRXq1oe-4w6mzCam9Hptf1880m-Mw7BtLfuuMwwuSzmcZ6GFtUeJb1TB7YvbEYD1t_gzA8vcG0gjupVf8PZGyRd0srOoW7JcKlh7MB9jWKMJ-Hw1eXh0jdXlGfZZ2QMaR2ojsEOLbJbw&nome=guia-15-o-catalogo-de-timbres-16)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=rVVbjpswFP1nFUfqTyt1UiBKlHHFR9VNzO_F8SRWwKa2MyVVVtRtdGMV2DiQkBn1oStEuOf42PflvMMXlOSEkcRA3U-5JXBdg_AiDW0JSls48-unhdPKfsZWNFpaaDTCcLzv2GpHH6FRVpprCGhw_b0UVfWh8xpphcG3o4DVpejhxpDTidVqByfqRhdZmuIgTsXXRCrrUB7rUgM4SH7wHk6yJQBWkRHe1VBVkwV4RQ1edFU8rAN3L-uSKuzJef_G-6kUxmn0_q3gdCrSxdIzstRTdqR-9Nvs6SBMwHKPOV1nALo33FGJItukEcmnyPKCLCfIYwD6nAE-hz2S52mXYFEEhk_mmPGYDoxFtooRpKtp8D7zo2WrdViWTbJhj2VX6lCeoLuZaPVlAsBPfT79jvmg0pBzwqihZ6wTTZF9ytYJYv0YWiwm1oZnsPMsY2QJYu3ZPU78Pt9lXNSGtvk_akOvsRjZ3HOJtJ3JwUVt6FA2v9_oNOdXGV5taObubK_b-cZzqza0P3tr55mzPU01vVr-t2pXml5t-W9qUTO2dUVOKv0HbX3VGGHA2YTRXq1oe-4w6mzCam9Hptf1880m-Mw7BtLfuuMwwuSzmcZ6GFtUeJb1TB7YvbEYD1t_gzA8vcG0gjupVf8PZGyRd0srOoW7JcKlh7MB9jWKMJ-Hw1eXh0jdXlGfZZ2QMaR2ojsEOLbJbw&nome=guia-15-o-catalogo-de-timbres-17)
 
 <!-- figura: grade compassos=2 passo=1/16 titulo="A batida: um passo por casa, os dois primeiros compassos" -->
 ![A grade da batida: o bumbo, a caixa e as palmas juntas, o chimbal nas colcheias e a virada descendo nos três tons](img/15-grade-bateria.svg)
@@ -864,7 +890,7 @@ section s4 bars=2
 arrange s1 s2 s3 s4
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZJNboMwEIX3PsWTuk1oIKitkNi0B-g22wFchBowwqYiVa7UXW-Qi1X-wU5I1FaW8PO8secbmzu8SihqCzFwiUrgeSDZ7FcYW5Si7UlKgZIqyiAgx6ESOgyC5PXYVbQC4ZOKsS2MpP0bNbSCcGc2rdY9dRVvBqEzyvH0VRI4BKgW9embSdHVULztRR5vNnjnh_yFNZ1Urh5ghYvZui4GNXY8f9xYz4FgFjZqmYBZfIh9vk6tN1N6YcMzsBc2XI5NqQ-ywp1ei9owGsF6UooPHfoYUvE-j--fGHwjGSZEZuzcfHSzHzrbtZj5rOmX7LnpbOnh6PZPZp4QBbrknM5fUOYS5-90s6C_s-uKtwl2vuPrlcOIHwLb9iyI8BSZAZoc2K35-BcPQ3jC_8BPWJsRnuFiHZDTi-s0f8R8l5HBiwzeIsIkL1UjOsgYBQ0yT3S_ezqgj4OXLL0keNultw1euvRSRsNAXc11PZno3TJlPw&nome=guia-15-o-catalogo-de-timbres-17)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZJNboMwEIX3PsWTuk1oIKitkNi0B-g22wFchBowwqYiVa7UXW-Qi1X-wU5I1FaW8PO8secbmzu8SihqCzFwiUrgeSDZ7FcYW5Si7UlKgZIqyiAgx6ESOgyC5PXYVbQC4ZOKsS2MpP0bNbSCcGc2rdY9dRVvBqEzyvH0VRI4BKgW9embSdHVULztRR5vNnjnh_yFNZ1Urh5ghYvZui4GNXY8f9xYz4FgFjZqmYBZfIh9vk6tN1N6YcMzsBc2XI5NqQ-ywp1ei9owGsF6UooPHfoYUvE-j--fGHwjGSZEZuzcfHSzHzrbtZj5rOmX7LnpbOnh6PZPZp4QBbrknM5fUOYS5-90s6C_s-uKtwl2vuPrlcOIHwLb9iyI8BSZAZoc2K35-BcPQ3jC_8BPWJsRnuFiHZDTi-s0f8R8l5HBiwzeIsIkL1UjOsgYBQ0yT3S_ezqgj4OXLL0keNultw1euvRSRsNAXc11PZno3TJlPw&nome=guia-15-o-catalogo-de-timbres-18)
 
 O surdo e a segunda conversam: o `X` aberto de um cai onde o outro está abafado. A cuíca segura o gemido no `x - - -`.
 
@@ -902,7 +928,7 @@ section s4 bars=2
 arrange s1 s2 s3 s4
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dZFNboMwEIX3nOJJ3Ua0ENQfJFY9QLdsB7AIIXgQdiQi5TLddtvegItVxgYSksiS38hvxt94_IQvBU1Nxp1QKBjNURa8wbFBzk1LSjFyKigGIWdZ0gaMjGU5_Jkop_3wK01U7EWTDT8bEDRlBzJBQV12rF1JseuGbwkBhqaqZk-xLKFF03Ly8YpanJJPr5JKWw5g1R4ZIgNWXRbtWZoso_Zo7EHAqT0bmwGsujTb1qQTodh1JGfVLEXy4r9Nt1Q1j7eYzlvSWnQSbQClRZsEz--eaxcxevjokcJHOsZn-NfLc-9AvHZwRj_W9pMurPCKZR8fj5h-RD2GubHco9nyftKFtr2kTTOM53zfdXkX58b7iOcvE1p40SVv-oPYTeJ2v-HOy10ThB7mX3vcSepGl3pK5LpiCRUgo04lpr490AltsHjh2gsXb7v2tosXrb3Io64jWQrDU6GpVpH3Dw&nome=guia-15-o-catalogo-de-timbres-18)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dZFNboMwEIX3nOJJ3Ua0ENQfJFY9QLdsB7AIIXgQdiQi5TLddtvegItVxgYSksiS38hvxt94_IQvBU1Nxp1QKBjNURa8wbFBzk1LSjFyKigGIWdZ0gaMjGU5_Jkop_3wK01U7EWTDT8bEDRlBzJBQV12rF1JseuGbwkBhqaqZk-xLKFF03Ly8YpanJJPr5JKWw5g1R4ZIgNWXRbtWZoso_Zo7EHAqT0bmwGsujTb1qQTodh1JGfVLEXy4r9Nt1Q1j7eYzlvSWnQSbQClRZsEz--eaxcxevjokcJHOsZn-NfLc-9AvHZwRj_W9pMurPCKZR8fj5h-RD2GubHco9nyftKFtr2kTTOM53zfdXkX58b7iOcvE1p40SVv-oPYTeJ2v-HOy10ThB7mX3vcSepGl3pK5LpiCRUgo04lpr490AltsHjh2gsXb7v2tosXrb3Io64jWQrDU6GpVpH3Dw&nome=guia-15-o-catalogo-de-timbres-19)
 
 O bodhrán toca em tercinas (`step=1/12`: doze passos por compasso, três por batida), o jeito da música irlandesa, com um pouco mais de baqueta (`tone=0.7`).
 
@@ -917,7 +943,7 @@ O bodhrán toca em tercinas (`step=1/12`: doze passos por compasso, três por ba
 | as cordas da orquestra | `violin` `viola` `cello` `contrabass`, e o naipe `violins` `violas` `cellos` `basses` | `players=` `vibrato=` `attack=` `release=` `bright=` |
 | os sopros da orquestra | `piccolo` `flute` `oboe` `clarinet` `bassoon`, `horn` `trumpet` `trombone` `tuba`, e `horns` `trumpets` `trombones` | os das cordas |
 | a percussão da orquestra | `timpani` `harp` `celesta` `glockenspiel` `chimes`; na bateria, `bassdrum` `cymbals` `triangle` | `decay=` `bright=`; `tune=` `decay=` `tone=` |
-| as cordas dedilhadas | `nylon` `steel` `guitar` `cavaco` `banjo` `mandolin` `sitar` `koto` `oud` `kalimba` | `decay=` `bright=`; `drive=` (guitarra), `buzz=` (sitar) |
+| as cordas dedilhadas | `nylon` `steel` `guitar` `cavaco` `banjo` `mandolin` `sitar` `koto` `shamisen` `oud` `kalimba` | `decay=` `bright=`; `drive=` (guitarra), `buzz=` (sitar e shamisen), `tone=` (shamisen) |
 | os sopros populares | `sax` `accordion` `bandoneon` `harmonica` `bagpipe` `panflute` `shakuhachi` | os das cordas; `voice=` (sax), `musette=` (sanfona) |
 | a voz | `vox` | `vowel=` `players=` `vibrato=` `attack=` `release=` `bright=` |
 | a bateria | `kick` `snare` `clap` `hat` `tom` `cymbal` `shaker` `perc` `riser` | `tune=` `decay=` `tone=` |

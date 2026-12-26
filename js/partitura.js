@@ -41,7 +41,7 @@
     xylophone: ['Xylophone', 'Xyl.', 'pitched-percussion.xylophone', 'G', [0, 0, 1]],
     // as cordas beliscadas que o Ferret calcula (os Muse Sounds não têm: o MuseScore toca com o som básico dele)
     cavaco: ['Cavaquinho', 'Cav.', 'pluck.guitar', 'G'], banjo: ['Banjo', 'Bjo.', 'pluck.banjo', 'G', [0, 0, -1]],
-    mandolin: ['Mandolin', 'Mdn.', 'pluck.mandolin', 'G'], sitar: ['Sitar', 'Sit.', 'pluck.sitar', 'G'], koto: ['Koto', 'Ko.', 'pluck.koto', 'G'],
+    mandolin: ['Mandolin', 'Mdn.', 'pluck.mandolin', 'G'], sitar: ['Sitar', 'Sit.', 'pluck.sitar', 'G'], koto: ['Koto', 'Ko.', 'pluck.koto', 'G'], shamisen: ['Shamisen', 'Sham.', 'pluck.shamisen', 'G'],
     oud: ['Oud', 'Oud', 'pluck.oud', 'G', [0, 0, -1]], kalimba: ['Kalimba', 'Kal.', 'pitched-percussion.kalimba', 'G'],
     // os teclados que os Muse Sounds não têm: o clavinete, o metalofone do gamelão e o gongo (na pauta do vibrafone e
     // dos sinos)

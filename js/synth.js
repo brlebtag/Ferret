@@ -49,7 +49,7 @@
     surdo: 3.1, zabumba: 3.46, alfaia: 3.33, tamborim: 3.34, pandeiro: 3.5, cuica: 2.53, agogo: 3.13, conga: 3.46, bongo: 3.27, 
     cajon: 3.36, djembe: 3.3, tabla: 3.08, darbuka: 3.32, bodhran: 3.46, taiko: 2.75,
     // as cordas beliscadas e a guitarra (a mesma frase do timbres.ferret)
-    guitar: 0.97, nylon: 1.366, steel: 1.366, cavaco: 1.379, banjo: 1.377, mandolin: 1.379, sitar: 1.366, koto: 1.368, oud: 1.372, kalimba: 1.26,
+    guitar: 0.97, nylon: 1.366, steel: 1.366, cavaco: 1.379, banjo: 1.377, mandolin: 1.379, sitar: 1.366, koto: 1.368, shamisen: 1.37, oud: 1.372, kalimba: 1.26,
     // os teclados (etapa 8)
     piano: 1.379, harpsichord: 1.374, clavinet: 1.377, marimba: 1.352, xylophone: 1.374, vibraphone: 1.017, gamelan: 1.132, gong: 1.172,
     // os sopros populares (etapa 9)
@@ -1397,6 +1397,8 @@
     mandolin: { decay: 1.4, ref: 330, bright: 0.66, pick: 0.12, body: 0.85, courses: [2, 4], stop: 0.12 },
     sitar: { decay: 4, ref: 220, bright: 0.75, pick: 0.08, body: 0.5, buzz: 0.5, stop: 0.8 },
     koto: { decay: 2.4, ref: 220, bright: 0.7, pick: 0.15, body: 0.3, stop: 0.4 },
+    // (a pele do banjo num corpo maior; o zumbido só no grave e a batida da palheta: shamisenVoice, abaixo)
+    shamisen: { decay: 0.9, ref: 196, bright: 0.8, pick: 0.08, body: 1.25, buzz: 0.35, stop: 0.07 },
     oud: { decay: 1.7, ref: 110, bright: 0.42, pick: 0.16, body: 0.36, courses: [2, 3], stop: 0.2 },
     // os teclados de corda beliscada e de captador (etapa 8): o cravo (a pena belisca duas cordas, brilhante, e o
     // abafador para a corda quando a tecla sobe) e o clavinete (a corda batida perto do captador: curto e anasalado)
@@ -1432,6 +1434,43 @@
     for (let i = 0; i < fade; i++) out[total - 1 - i] *= i / fade;
     return out;
   };
+  // O shamisen (o plano o-shamisen): a corda de sempre, mais três coisas dele.
+  // O zumbido (o sawari, buzz=): inteiro na corda grave (até o fá 3), sumindo até o dó 5.
+  // A batida do bachi (tone=): a palheta acerta a pele junto com a corda. A altura é a da pele, sempre a mesma, e a
+  // batida cresce mais depressa que a força: a nota fraca quase não tem, a forte estala.
+  // A nota ligada (art=legato) é da mão esquerda, que puxa a corda ou bate nela: sem a palheta, mais macia e mais baixa
+  const DO_SKIN = [[1, 1, 1], [1.58, 0.7, 0.7], [2, 0.45, 0.5], [2.24, 0.4, 0.45], [2.55, 0.3, 0.35], [2.92, 0.2, 0.25]];
+  function bachi(tone, sr, rng) {
+    const ms = modes(DO_SKIN, 310, sr, 0.11), lp = new SVF(sr), total = Math.floor(0.13 * sr), out = new Float32Array(total), fade = Math.floor(0.02 * sr);
+    lp.set(2200 + 3000 * tone, 0.1);
+    // (os modos começam desencontrados, para a batida não fazer um pico só)
+    ms.forEach((m, i) => { m.x = Math.cos(i * 2.3); m.y = Math.sin(i * 2.3); });
+    for (let n = 0; n < total; n++) {
+      let v = 0;
+      for (const m of ms) { const x = (m.x * m.c - m.y * m.s) * m.k; m.y = (m.x * m.s + m.y * m.c) * m.k; m.x = x; v += m.y * m.g; }
+      v = (v * 0.4 + lp.run(rng() * 2 - 1) * 0.9 * Math.exp(-n / (0.005 * sr))) * (n < 16 ? n / 16 : 1);
+      out[n] = n > total - fade ? v * (total - n) / fade : v;
+    }
+    return out;
+  }
+  function shamisenVoice() {
+    const string = plucked('shamisen');
+    const level = (x, sr) => Math.pow(10, (BODY_REF - kRms(x, 0, Math.min(x.length, Math.floor(0.25 * sr)))) / 20);
+    let HIT = null;
+    return (o, ev, sr, rng, L, R, at) => {
+      const left = !!ev.slur, low = Math.max(0, Math.min(1, (72 - ev.midi) / 19));
+      const S = PLUCKED.shamisen, so = Object.assign({}, o, { buzz: (o.buzz ?? S.buzz) * low });
+      if (left) so.bright = Math.max(0, (o.bright ?? S.bright) - 0.25);
+      const x = string(so, ev, sr, rng), g = GAIN.shamisen * Math.pow(ev.vel, 1.2), gs = g * level(x, sr) * (left ? 0.7 : 1);
+      for (let i = 0; i < x.length; i++) { const v = x[i] * gs; add(L, at + i, v); add(R, at + i, v); }
+      const tone = Math.max(0, Math.min(1, o.tone ?? 0.5));
+      if (left || !(tone > 0)) return;
+      // (a batida é medida uma vez, sozinha, com o sorteio fixo; com tone=0.5, na nota forte, fica uns 5 dB abaixo da corda)
+      if (!HIT || HIT.sr !== sr) HIT = { sr, g: level(bachi(0.5, sr, F.lang.mulberry32(1)), sr) };
+      const b = bachi(tone, sr, rng), gb = g * HIT.g * 1.1 * tone * Math.pow(ev.vel, 1.3) * (ev.art === 'mute' ? 0.3 : 1);
+      for (let i = 0; i < b.length; i++) { const v = b[i] * gb; add(L, at + i, v); add(R, at + i, v); }
+    };
+  }
   // O amplificador da guitarra: o canal inteiro passa por ele (o acorde distorce junto, como no amplificador de
   // verdade). O drive= é o ganho de entrada: 0 é limpo, 3 já suja, 8 é o metal. A curva achata o pico (um lado um
   // pouco mais que o outro), o médio-agudo distorce mais, e a caixa do alto-falante corta o grave e o agudo (o que
@@ -1476,6 +1515,7 @@
   for (const t of ['celesta', 'glockenspiel', 'chimes']) VOICES[t] = hitVoice(t, malletCore(t));
   for (const t in SKIN) VOICES[t] = skinVoice(t);
   for (const t in PLUCKED) VOICES[t] = hitVoice(t, plucked(t), true);
+  VOICES.shamisen = shamisenVoice();
   for (const t of ['kalimba', 'marimba', 'xylophone', 'vibraphone', 'gamelan', 'gong']) VOICES[t] = hitVoice(t, malletCore(t));
   VOICES.piano = hitVoice('piano', pianoCore);
 

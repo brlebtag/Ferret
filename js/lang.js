@@ -10,7 +10,7 @@
     'violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses',
     'piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba',
     'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes',
-    'guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'oud', 'kalimba',
+    'guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'shamisen', 'oud', 'kalimba',
     'piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong',
     'sax', 'accordion', 'bandoneon', 'harmonica', 'bagpipe', 'panflute', 'shakuhachi', 'vox',
     'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle',
@@ -26,7 +26,7 @@
   const NO_BEND = new Set(['bell', 'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', 'kalimba', 'accordion', 'bandoneon', 'bagpipe',
     'piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong']);
   // as cordas beliscadas e a guitarra (o plano todos-os-estilos, etapa 7; o som, em js/synth.js)
-  const PLUCKED = ['guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'oud', 'kalimba'];
+  const PLUCKED = ['guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'shamisen', 'oud', 'kalimba'];
   // os teclados (etapa 8): o piano, o cravo, o clavinete e os de barra (a marimba, o vibrafone, o xilofone, o
   // metalofone do gamelão e o gongo)
   const KEYBOARDS = ['piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong'];
@@ -132,6 +132,7 @@
   for (const t of PLUCKED) INST_OPTS[t] = ['decay', 'bright'];
   INST_OPTS.guitar = ['decay', 'bright', 'drive'];
   INST_OPTS.sitar = ['decay', 'bright', 'buzz'];
+  INST_OPTS.shamisen = ['decay', 'bright', 'tone', 'buzz'];
   for (const t of KEYBOARDS) INST_OPTS[t] = ['decay', 'bright'];
   INST_OPTS.piano = ['decay', 'bright', 'pedal'];
   INST_OPTS.vibraphone = ['decay', 'bright', 'motor'];
@@ -201,7 +202,7 @@
   // os instrumentos que os Muse Sounds não têm, e que o Ferret calcula (o timbre com o mesmo nome)
   const OTHER_MIDI = {
     cavaco: [24, 62, 93, 'o cavaquinho'], banjo: [105, 48, 88, 'o banjo'], mandolin: [25, 55, 91, 'o bandolim'], sitar: [104, 48, 84, 'o sitar'],
-    koto: [107, 55, 89, 'o koto'], oud: [24, 40, 77, 'o oud'], kalimba: [108, 60, 88, 'a kalimba'],
+    koto: [107, 55, 89, 'o koto'], shamisen: [106, 48, 84, 'o shamisen'], oud: [24, 40, 77, 'o oud'], kalimba: [108, 60, 88, 'a kalimba'],
     clavinet: [7, 29, 89, 'o clavinete'], gamelan: [11, 55, 88, 'o metalofone do gamelão'], gong: [14, 36, 72, 'o gongo'],
     sax: [65, 36, 87, 'o sax'], accordion: [21, 41, 93, 'a sanfona'], bandoneon: [23, 36, 91, 'o bandoneón'], harmonica: [22, 60, 96, 'a gaita'],
     bagpipe: [109, 45, 81, 'a gaita de foles'], vox: [52, 36, 84, 'o coro'], panflute: [75, 60, 96, 'a flauta de pã'], shakuhachi: [77, 62, 88, 'o shakuhachi'],
@@ -949,7 +950,8 @@
             if (k === 'musette' && !(o[k] >= 0 && o[k] <= 50)) fail(ln, opts['@musette'], `musette=${opts[k]}: o quanto as palhetas da sanfona desafinam entre si, em centésimos, de 0 (uma palheta só) a 50; o de partida é 14`);
             if (k === 'pedal' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@pedal'], `pedal=${opts[k]}: o pedal do piano vai de 0 (sem pedal: o fim da nota abafa a corda) a 1 (a corda soa até sumir); 0.5 é o meio pedal`);
             if (k === 'motor' && !(o[k] >= 0 && o[k] <= 12)) fail(ln, opts['@motor'], `motor=${opts[k]}: o motor do vibrafone, em voltas por segundo, vai de 0 (desligado) a 12; o de partida é 4.5`);
-            if (k === 'buzz' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@buzz'], `buzz=${opts[k]}: a ponte do sitar vai de 0 (sem ponte) a 1 (zumbe muito); o de partida é 0.5`);
+            if (k === 'buzz' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@buzz'], `buzz=${opts[k]}: ${type === 'shamisen' ? 'o zumbido da corda grave do shamisen vai de 0 (corda lisa) a 1 (zumbe muito); o de partida é 0.35' : 'a ponte do sitar vai de 0 (sem ponte) a 1 (zumbe muito); o de partida é 0.5'}`);
+            if (k === 'tone' && type === 'shamisen' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@tone'], `tone=${opts[k]}: a batida da palheta na pele do shamisen vai de 0 (só a corda) a 1 (estala muito); o de partida é 0.5`);
             if (k === 'players' && !(Number.isInteger(o[k]) && o[k] >= 1 && o[k] <= 16)) fail(ln, opts['@players'], `players=${opts[k]}: quantos músicos tocam, um número inteiro de 1 a 16 (o naipe de violinos tem ${ORCH.violins.players}; 1 é o solista)`);
             const r = FX_RANGE[k];
             if (r && (o[k] < r[0] || o[k] > r[1]) && !(k === 'drive' && type === 'bass')) fail(ln, opts['@' + k], `${k}=${opts[k]}: ${r[2]} vai de ${r[0]} a ${r[1]}`);
