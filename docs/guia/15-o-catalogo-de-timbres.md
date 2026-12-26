@@ -659,12 +659,13 @@ Os sopros que não são da orquestra: o sax do jazz, a sanfona do forró, o band
 | `harmonica` | a gaita de boca: uma palheta, brilhante, com o vibrato da mão | C4 a C7 |
 | `bagpipe` | a gaita de foles: anasalada e forte | A2 a A5 |
 | `panflute` | a flauta de pã: o ar que bate na borda do tubo | C4 a C7 |
-| `shakuhachi` | a flauta de bambu do Japão, com muito ar | D4 a E6 |
+| `shakuhachi` | a flauta de bambu do Japão, com muito ar; o sopro forte é o `muraiki=` | D4 a E6 |
 
-As opções são as dos sopros da orquestra (`players=`, `vibrato=`, `attack=`, `release=`, `bright=`), e mais duas:
+As opções são as dos sopros da orquestra (`players=`, `vibrato=`, `attack=`, `release=`, `bright=`), e mais três:
 
 - **`voice=`** (no `sax`): o naipe. `soprano` (G#3 a D#6), `alto` (o de partida), `tenor` (G#2 a D#5) ou `baritone` (C2 a G#4). Ele muda a faixa, o instrumento do MIDI e da partitura, e o som: as ressonâncias do tubo descem do soprano ao barítono.
 - **`musette=`** (na `accordion`): o quanto as palhetas desafinam entre si, em centésimos, de `0` (uma palheta só) a `50`. O de partida é `14`. Mais é o som que ondula da valsa musette; `0` é a sanfona limpa.
+- **`muraiki=`** (no `shakuhachi`): o sopro forte, em que o ar passa da nota, de `0` (o sopro calmo, o de partida) a `1`. Veja [o sopro forte do shakuhachi](#o-sopro-forte-do-shakuhachi).
 
 A sanfona, o bandoneón e a gaita de foles **não respiram** (o fole e o saco de ar seguram o som): não têm o aviso do fôlego, e a nota não se curva. A gaita de boca, as flautas e o sax respiram, e a gaita de boca curva a nota, como no blues.
 
@@ -769,6 +770,31 @@ arrange festa noh palacio historia triste
 
 O acorde do sho é `sus2` e `sus4`, sem a terça: nem alegre nem triste, parado no ar.
 
+### O sopro forte do shakuhachi
+
+O **muraiki** é o sopro que estoura: o músico solta o ar de uma vez, o bambu chia, e a nota aparece no meio do vento. Por um instante ela treme, fora do lugar, e a oitava de cima aparece. Serve para o susto, o começo da luta, o alto da montanha.
+
+- O `muraiki=` vai de `0` (o sopro calmo) a `1`. Com `0.4`, é um sopro mais áspero; com `0.7`, o vento já passa da nota no começo; com `1`, o começo é quase só vento.
+- **A força da nota manda:** a fraca (`vel=0.3`) quase não estoura. A nota ligada (`art=legato`) não estoura, porque o ar já está passando: só chia.
+- **Para misturar os dois sopros** numa frase, use dois `inst`, um calmo e um forte.
+
+```ferret
+# O sopro calmo e o forte na mesma frase: o vento responde
+song tempo=66 key=Am mode=phrygian seed=8 room=2.4 target=-20
+inst calmo shakuhachi
+inst vento shakuhachi muraiki=0.8
+pattern frase step=1/8 oct=4 bend=0.3
+  calmo : 5 - - - 6>5 - 3 - | 2 - - . . . . . | . . 1 - 2 - 3 - | 5 - - - - - . .
+  vento : . . . . . . . . | . . . 1' - - - . | 5 - . . . . . . | . . . . . . 1' -
+section a bars=4
+  play frase
+arrange a
+```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=bY9NasMwEIX3OsWDLrqyazuuCQYVeoKeYWJPbOFIIySlYMjhSy03yaIMDMOb783PC74QxQfBQBcrYAjOEhLDESxHSzgHitxD8M0uCQJHL25kFcVNSGy96K7Dwqv-tLAysvZzWCdDDpF51EcEEaubskWiMHHSRVMp42Lad8aZlutMw2yymvc8VNhrILMYXZVH5SklDi5fhZjY6_rtCBmSbnFiN-qqPCjso3u8o9ii-_itDihwQ7Mp5T1uW65RbJ3M_Pl2UmE_q3_yPbtL1K93PNv_gx6oijwkIw6EE4WoWwX4C635M0UhkJsYpH4A&nome=guia-15-o-catalogo-de-timbres-17)
+
+Use pouco: um ou dois estouros por frase chamam a atenção; em toda nota, vira chiado.
+
 ## A voz: `vox`
 
 O `vox` é o **coro sem letra**: um grupo de cantores que canta uma vogal. A voz é a garganta (um pulso com todos os harmônicos) passando por cinco ressonâncias da boca, as de cada vogal (os **formantes**). A nota grave usa as ressonâncias da voz de baixo; a aguda, as da soprano. A faixa é de C2 a C6.
@@ -802,7 +828,7 @@ section b bars=4 chords=c
 arrange a b
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jVCxTsMwFNz9FSexgETamqQgRXImFk9s3V9cK7VI_IxtQlv141FjkZntdHp39-4e8IGZzy0YhiPj69uC-mhB6NkQHmf-saOijp9xtIFdAnfuCfeDma9IfHX-RAgcYdxEIrEfkO0UWL3t8Gkv6n0Szqdc_Gc-Y-ZRVXUhE4-FDCNdbExKYnZ9pMxqt6n3KPEszInjMcGghcNBQ2uNg9YiUM42eiSkbIOS2wZssmoEinWLPSpUeMVtQTUq3PCycHJFG5GsyY79vTbFpBqUQGUEyuNtYSC3EusmGChbJVd1_381d-5PjaU8kqAYyQ_L9uIX&nome=guia-15-o-catalogo-de-timbres-17)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jVCxTsMwFNz9FSexgETamqQgRXImFk9s3V9cK7VI_IxtQlv141FjkZntdHp39-4e8IGZzy0YhiPj69uC-mhB6NkQHmf-saOijp9xtIFdAnfuCfeDma9IfHX-RAgcYdxEIrEfkO0UWL3t8Gkv6n0Szqdc_Gc-Y-ZRVXUhE4-FDCNdbExKYnZ9pMxqt6n3KPEszInjMcGghcNBQ2uNg9YiUM42eiSkbIOS2wZssmoEinWLPSpUeMVtQTUq3PCycHJFG5GsyY79vTbFpBqUQGUEyuNtYSC3EusmGChbJVd1_381d-5PjaU8kqAYyQ_L9uIX&nome=guia-15-o-catalogo-de-timbres-18)
 
 O `vox` não canta palavras. Para a letra, ou para o coro gravado, use os Muse Sounds (`midi=choir voice=soprano sound=musescore`, no [capítulo 14](14-os-instrumentos-no-ferret.md#o-som-do-musescore-soundmusescore)).
 
@@ -875,7 +901,7 @@ section d bars=1
 arrange a b c d
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=rVVbjpswFP1nFUfqTyt1UiBKlHHFR9VNzO_F8SRWwKa2MyVVVtRtdGMV2DiQkBn1oStEuOf42PflvMMXlOSEkcRA3U-5JXBdg_AiDW0JSls48-unhdPKfsZWNFpaaDTCcLzv2GpHH6FRVpprCGhw_b0UVfWh8xpphcG3o4DVpejhxpDTidVqByfqRhdZmuIgTsXXRCrrUB7rUgM4SH7wHk6yJQBWkRHe1VBVkwV4RQ1edFU8rAN3L-uSKuzJef_G-6kUxmn0_q3gdCrSxdIzstRTdqR-9Nvs6SBMwHKPOV1nALo33FGJItukEcmnyPKCLCfIYwD6nAE-hz2S52mXYFEEhk_mmPGYDoxFtooRpKtp8D7zo2WrdViWTbJhj2VX6lCeoLuZaPVlAsBPfT79jvmg0pBzwqihZ6wTTZF9ytYJYv0YWiwm1oZnsPMsY2QJYu3ZPU78Pt9lXNSGtvk_akOvsRjZ3HOJtJ3JwUVt6FA2v9_oNOdXGV5taObubK_b-cZzqza0P3tr55mzPU01vVr-t2pXml5t-W9qUTO2dUVOKv0HbX3VGGHA2YTRXq1oe-4w6mzCam9Hptf1880m-Mw7BtLfuuMwwuSzmcZ6GFtUeJb1TB7YvbEYD1t_gzA8vcG0gjupVf8PZGyRd0srOoW7JcKlh7MB9jWKMJ-Hw1eXh0jdXlGfZZ2QMaR2ojsEOLbJbw&nome=guia-15-o-catalogo-de-timbres-18)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=rVVbjpswFP1nFUfqTyt1UiBKlHHFR9VNzO_F8SRWwKa2MyVVVtRtdGMV2DiQkBn1oStEuOf42PflvMMXlOSEkcRA3U-5JXBdg_AiDW0JSls48-unhdPKfsZWNFpaaDTCcLzv2GpHH6FRVpprCGhw_b0UVfWh8xpphcG3o4DVpejhxpDTidVqByfqRhdZmuIgTsXXRCrrUB7rUgM4SH7wHk6yJQBWkRHe1VBVkwV4RQ1edFU8rAN3L-uSKuzJef_G-6kUxmn0_q3gdCrSxdIzstRTdqR-9Nvs6SBMwHKPOV1nALo33FGJItukEcmnyPKCLCfIYwD6nAE-hz2S52mXYFEEhk_mmPGYDoxFtooRpKtp8D7zo2WrdViWTbJhj2VX6lCeoLuZaPVlAsBPfT79jvmg0pBzwqihZ6wTTZF9ytYJYv0YWiwm1oZnsPMsY2QJYu3ZPU78Pt9lXNSGtvk_akOvsRjZ3HOJtJ3JwUVt6FA2v9_oNOdXGV5taObubK_b-cZzqza0P3tr55mzPU01vVr-t2pXml5t-W9qUTO2dUVOKv0HbX3VGGHA2YTRXq1oe-4w6mzCam9Hptf1880m-Mw7BtLfuuMwwuSzmcZ6GFtUeJb1TB7YvbEYD1t_gzA8vcG0gjupVf8PZGyRd0srOoW7JcKlh7MB9jWKMJ-Hw1eXh0jdXlGfZZ2QMaR2ojsEOLbJbw&nome=guia-15-o-catalogo-de-timbres-19)
 
 <!-- figura: grade compassos=2 passo=1/16 titulo="A batida: um passo por casa, os dois primeiros compassos" -->
 ![A grade da batida: o bumbo, a caixa e as palmas juntas, o chimbal nas colcheias e a virada descendo nos três tons](img/15-grade-bateria.svg)
@@ -950,7 +976,7 @@ section s4 bars=2
 arrange s1 s2 s3 s4
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZJNboMwEIX3PsWTuk1oIKitkNi0B-g22wFchBowwqYiVa7UXW-Qi1X-wU5I1FaW8PO8secbmzu8SihqCzFwiUrgeSDZ7FcYW5Si7UlKgZIqyiAgx6ESOgyC5PXYVbQC4ZOKsS2MpP0bNbSCcGc2rdY9dRVvBqEzyvH0VRI4BKgW9embSdHVULztRR5vNnjnh_yFNZ1Urh5ghYvZui4GNXY8f9xYz4FgFjZqmYBZfIh9vk6tN1N6YcMzsBc2XI5NqQ-ywp1ei9owGsF6UooPHfoYUvE-j--fGHwjGSZEZuzcfHSzHzrbtZj5rOmX7LnpbOnh6PZPZp4QBbrknM5fUOYS5-90s6C_s-uKtwl2vuPrlcOIHwLb9iyI8BSZAZoc2K35-BcPQ3jC_8BPWJsRnuFiHZDTi-s0f8R8l5HBiwzeIsIkL1UjOsgYBQ0yT3S_ezqgj4OXLL0keNultw1euvRSRsNAXc11PZno3TJlPw&nome=guia-15-o-catalogo-de-timbres-19)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZJNboMwEIX3PsWTuk1oIKitkNi0B-g22wFchBowwqYiVa7UXW-Qi1X-wU5I1FaW8PO8secbmzu8SihqCzFwiUrgeSDZ7FcYW5Si7UlKgZIqyiAgx6ESOgyC5PXYVbQC4ZOKsS2MpP0bNbSCcGc2rdY9dRVvBqEzyvH0VRI4BKgW9embSdHVULztRR5vNnjnh_yFNZ1Urh5ghYvZui4GNXY8f9xYz4FgFjZqmYBZfIh9vk6tN1N6YcMzsBc2XI5NqQ-ywp1ei9owGsF6UooPHfoYUvE-j--fGHwjGSZEZuzcfHSzHzrbtZj5rOmX7LnpbOnh6PZPZp4QBbrknM5fUOYS5-90s6C_s-uKtwl2vuPrlcOIHwLb9iyI8BSZAZoc2K35-BcPQ3jC_8BPWJsRnuFiHZDTi-s0f8R8l5HBiwzeIsIkL1UjOsgYBQ0yT3S_ezqgj4OXLL0keNultw1euvRSRsNAXc11PZno3TJlPw&nome=guia-15-o-catalogo-de-timbres-20)
 
 O surdo e a segunda conversam: o `X` aberto de um cai onde o outro está abafado. A cuíca segura o gemido no `x - - -`.
 
@@ -988,7 +1014,7 @@ section s4 bars=2
 arrange s1 s2 s3 s4
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dZFNboMwEIX3nOJJ3Ua0ENQfJFY9QLdsB7AIIXgQdiQi5TLddtvegItVxgYSksiS38hvxt94_IQvBU1Nxp1QKBjNURa8wbFBzk1LSjFyKigGIWdZ0gaMjGU5_Jkop_3wK01U7EWTDT8bEDRlBzJBQV12rF1JseuGbwkBhqaqZk-xLKFF03Ly8YpanJJPr5JKWw5g1R4ZIgNWXRbtWZoso_Zo7EHAqT0bmwGsujTb1qQTodh1JGfVLEXy4r9Nt1Q1j7eYzlvSWnQSbQClRZsEz--eaxcxevjokcJHOsZn-NfLc-9AvHZwRj_W9pMurPCKZR8fj5h-RD2GubHco9nyftKFtr2kTTOM53zfdXkX58b7iOcvE1p40SVv-oPYTeJ2v-HOy10ThB7mX3vcSepGl3pK5LpiCRUgo04lpr490AltsHjh2gsXb7v2tosXrb3Io64jWQrDU6GpVpH3Dw&nome=guia-15-o-catalogo-de-timbres-20)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dZFNboMwEIX3nOJJ3Ua0ENQfJFY9QLdsB7AIIXgQdiQi5TLddtvegItVxgYSksiS38hvxt94_IQvBU1Nxp1QKBjNURa8wbFBzk1LSjFyKigGIWdZ0gaMjGU5_Jkop_3wK01U7EWTDT8bEDRlBzJBQV12rF1JseuGbwkBhqaqZk-xLKFF03Ly8YpanJJPr5JKWw5g1R4ZIgNWXRbtWZoso_Zo7EHAqT0bmwGsujTb1qQTodh1JGfVLEXy4r9Nt1Q1j7eYzlvSWnQSbQClRZsEz--eaxcxevjokcJHOsZn-NfLc-9AvHZwRj_W9pMurPCKZR8fj5h-RD2GubHco9nyftKFtr2kTTOM53zfdXkX58b7iOcvE1p40SVv-oPYTeJ2v-HOy10ThB7mX3vcSepGl3pK5LpiCRUgo04lpr490AltsHjh2gsXb7v2tosXrb3Io64jWQrDU6GpVpH3Dw&nome=guia-15-o-catalogo-de-timbres-21)
 
 O bodhrán toca em tercinas (`step=1/12`: doze passos por compasso, três por batida), o jeito da música irlandesa, com um pouco mais de baqueta (`tone=0.7`).
 
@@ -1004,7 +1030,7 @@ O bodhrán toca em tercinas (`step=1/12`: doze passos por compasso, três por ba
 | os sopros da orquestra | `piccolo` `flute` `oboe` `clarinet` `bassoon`, `horn` `trumpet` `trombone` `tuba`, e `horns` `trumpets` `trombones` | os das cordas |
 | a percussão da orquestra | `timpani` `harp` `celesta` `glockenspiel` `chimes`; na bateria, `bassdrum` `cymbals` `triangle` | `decay=` `bright=`; `tune=` `decay=` `tone=` |
 | as cordas dedilhadas | `nylon` `steel` `guitar` `cavaco` `banjo` `mandolin` `sitar` `koto` `shamisen` `oud` `kalimba` | `decay=` `bright=`; `drive=` (guitarra), `buzz=` (sitar e shamisen), `tone=` (shamisen) |
-| os sopros populares | `sax` `accordion` `bandoneon` `harmonica` `bagpipe` `panflute` `shakuhachi` | os das cordas; `voice=` (sax), `musette=` (sanfona) |
+| os sopros populares | `sax` `accordion` `bandoneon` `harmonica` `bagpipe` `panflute` `shakuhachi` | os das cordas; `voice=` (sax), `musette=` (sanfona), `muraiki=` (shakuhachi) |
 | os do Japão | `shinobue` `nohkan` `hichiriki` `sho` `kokyu` `biwa` | os das cordas; na biwa, `decay=` `bright=` `tone=` `buzz=` |
 | a voz | `vox` | `vowel=` `players=` `vibrato=` `attack=` `release=` `bright=` |
 | a bateria | `kick` `snare` `clap` `hat` `tom` `cymbal` `shaker` `perc` `riser` | `tune=` `decay=` `tone=` |

@@ -126,6 +126,7 @@
   }
   for (const t in ORCH) INST_OPTS[t] = ['players', 'vibrato', 'attack', 'release', 'bright'];
   INST_OPTS.accordion = INST_OPTS.accordion.concat('musette');
+  INST_OPTS.shakuhachi = INST_OPTS.shakuhachi.concat('muraiki');
   // a voz sem letra (o plano todos-os-estilos, etapa 10): o coro que canta uma vogal (vowel=, de a até u)
   INST_OPTS.vox = ['players', 'vowel', 'vibrato', 'attack', 'release', 'bright'];
   const VOWELS = ['a', 'e', 'i', 'o', 'u'];
@@ -957,6 +958,7 @@
           if (k !== 'wave') {
             o[k] = num(opts, k, 0, ln);
             if (k === 'musette' && !(o[k] >= 0 && o[k] <= 50)) fail(ln, opts['@musette'], `musette=${opts[k]}: o quanto as palhetas da sanfona desafinam entre si, em centésimos, de 0 (uma palheta só) a 50; o de partida é 14`);
+            if (k === 'muraiki' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@muraiki'], `muraiki=${opts[k]}: o sopro forte do shakuhachi vai de 0 (o sopro calmo, o de partida) a 1 (quase só vento no começo da nota)`);
             if (k === 'pedal' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@pedal'], `pedal=${opts[k]}: o pedal do piano vai de 0 (sem pedal: o fim da nota abafa a corda) a 1 (a corda soa até sumir); 0.5 é o meio pedal`);
             if (k === 'motor' && !(o[k] >= 0 && o[k] <= 12)) fail(ln, opts['@motor'], `motor=${opts[k]}: o motor do vibrafone, em voltas por segundo, vai de 0 (desligado) a 12; o de partida é 4.5`);
             if (k === 'buzz' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@buzz'], `buzz=${opts[k]}: ${type === 'shamisen' ? 'o zumbido da corda grave do shamisen vai de 0 (corda lisa) a 1 (zumbe muito); o de partida é 0.35' : type === 'biwa' ? 'o zumbido das cordas da biwa vai de 0 (corda lisa) a 1 (zumbe muito); o de partida é 0.6' : 'a ponte do sitar vai de 0 (sem ponte) a 1 (zumbe muito); o de partida é 0.5'}`);

@@ -1,0 +1,31 @@
+# O muraiki do shakuhachi: a nota forte (estoura), a fraca (quase não), a curvada, a que rola a língua, a curta e a ligada
+# (só chia), e o sopro calmo ao lado do forte
+song tempo=80 key=Am mode=phrygian seed=5 room=1.4 target=-18
+inst calmo  shakuhachi
+inst vento  shakuhachi muraiki=0.8
+inst quase  shakuhachi muraiki=1
+inst ligado shakuhachi muraiki=0.6 art=legato
+pattern frase step=1/8 oct=4
+  calmo : 5 - - 3 2 - . . | . . . . . . . .
+  vento : . . . . . . . . | 1' - - 6>5 - - . .
+pattern forte step=1/4 oct=4
+  quase : 1 5 1' .
+pattern fraca step=1/4 oct=4 vel=0.3
+  quase : 1 5 1' .
+pattern liga step=1/8 oct=4
+  ligado : 1 - 2 3 5 - 3 -
+section a bars=2
+  play frase
+section b bars=1
+  play forte
+section c bars=1
+  play fraca
+section d bars=1
+  play forte
+  quase : art=tremolo
+section e bars=1
+  play forte
+  quase : art=staccato
+section f bars=1
+  play liga
+arrange a b c d e f

@@ -87,6 +87,7 @@
     SPEC[t] = { players: [1, 16, 1, d.players, ''], vibrato: [0, 1, 0.01, d.vibrato, ''], attack: [0.005, 1, 0.005, d.attack, 's'], release: [0.02, 3, 0.01, d.release, 's'], bright: [0, 1, 0.05, 0.5, ''] };
   }
   SPEC.accordion.musette = [0, 50, 1, 14, ' cents'];
+  SPEC.shakuhachi.muraiki = [0, 1, 0.05, 0, ''];
   // a voz sem letra: a vogal vai de 0 (a) a 4 (u)
   SPEC.vox = { players: [1, 16, 1, 8, ''], vowel: [0, 4, 0.1, 0, ''], vibrato: [0, 1, 0.01, 0.2, ''], attack: [0.01, 2, 0.01, 0.18, 's'], release: [0.05, 3, 0.01, 0.35, 's'], bright: [0, 1, 0.05, 0.5, ''] };
   // o pan= e o reverb= que valem sem escrever: os da orquestra têm o lugar no palco
@@ -125,6 +126,7 @@
     piano: { pedal: 'o pedal: 0 é sem pedal (o fim da nota abafa a corda), 1 é a corda que soa até sumir, 0.5 o meio pedal', decay: 'quanto tempo a corda soa no dó 4, sem o abafador (no grave, mais)', bright: 'o martelo: de 0 (macio) a 1 (duro); a força da nota também acende os agudos' },
     vox: { vowel: 'a vogal: 0 é a, 1 é e, 2 é i, 3 é o, 4 é u; com vírgula, fica entre duas (no código, vowel=o)', players: 'quantos cantores: cada um com a sua altura e o seu vibrato' },
     accordion: { musette: 'o musette: o quanto as três palhetas de cada nota desafinam entre si, em centésimos; 0 é uma palheta só, e o som ondula mais quanto maior' },
+    shakuhachi: { muraiki: 'o sopro forte: de 0 (o sopro calmo) a 1 (quase só vento no começo da nota). A nota forte estoura mais; a nota ligada (art=legato) não estoura, só chia' },
     vibraphone: { motor: 'o motor: as voltas por segundo dos discos que abrem e fecham os tubos (o volume ondula); 0 desliga' },
     shamisen: { tone: 'a batida da palheta na pele: de 0 (só a corda) a 1 (estala muito). A nota forte bate mais; a nota ligada (art=legato) não bate', buzz: 'o zumbido da corda grave: de 0 (corda lisa) a 1 (zumbe muito); some nas notas agudas' },
     biwa: { tone: 'a batida da palheta na madeira: de 0 (só a corda) a 1 (estala muito). A nota forte bate mais; a nota ligada (art=legato) não bate', buzz: 'o zumbido das cordas: de 0 (corda lisa) a 1 (zumbe muito)' },
@@ -137,7 +139,7 @@
   TIP_OF.cuica = { tune: 'a nota da cuíca, em Hz: a do toque X (o grave); o x (o agudo) vai junto. O tamanho da nota é o escrito: x - - segura' };
   for (const t in F.lang.ORCH) {
     const what = { bowed: 'do arco', brass: 'do metal', wood: 'do sopro' }[F.lang.ORCH[t].family];
-    TIP_OF[t] = { bright: `o brilho ${what}: de 0 (escuro) a 1 (brilhante); a força (dyn=) também abre o brilho`, vibrato: 'o quanto a nota balança, em semitons: entra devagar, cada músico no seu' };
+    TIP_OF[t] = Object.assign({ bright: `o brilho ${what}: de 0 (escuro) a 1 (brilhante); a força (dyn=) também abre o brilho`, vibrato: 'o quanto a nota balança, em semitons: entra devagar, cada músico no seu' }, TIP_OF[t]);
   }
   const DRIVE_TIP = 'a saturação: 0 é limpo, 2 já esquenta, 6 é sujo';
   const tipOf = (type, k) => (TIP_OF[type] && TIP_OF[type][k]) || TIP[k];

@@ -712,7 +712,38 @@
     }
   }
   // a flauta e o flautim: quase uma onda pura, o sopro em volta da nota, o ar e o "t" curto do começo
+  // o muraiki do shakuhachi (muraiki=, de 0 a 1): o ar estoura no começo, passa da nota e cai até um chiado que fica; a
+  // nota demora a firmar (começa fora do lugar e treme), e a oitava de cima aparece por um instante. A nota fraca quase
+  // não estoura; a ligada não estoura
+  function muraikiCore(sr, rng, out, off, c, m) {
+    const f = c.f, force = Math.min(1, Math.pow(c.vel / 0.8, 1.6)), M = c.slur ? 0 : m * force;
+    const pitch = wobble(rng, f, c.vib, 5, 3, c.slur, 0, c.bend);
+    // o ar: em volta da nota (near), nas ressonâncias do tubo (b1 a b3), largo (wide) e o chiado de cima (hi)
+    const lim = (hz) => Math.min(sr * 0.4, hz), near = new SVF(sr), b1 = new SVF(sr), b2 = new SVF(sr), b3 = new SVF(sr), wide = new SVF(sr), hi = new SVF(sr);
+    near.set(f, 0.85); b1.set(lim(f), 0.45); b2.set(lim(2.05 * f), 0.5); b3.set(lim(3.1 * f), 0.5); wide.set(lim(3200), 0); hi.set(lim(7500), 0);
+    const tau = 0.07 + 0.07 * m, off0 = (rng() < 0.7 ? -1 : 0.6) * (0.5 + 0.4 * rng()) * M;
+    let ph = 0, jit = 0, jt = 0, gust = 0, gt = 0, ea = 0, last = 1, fall = 1;
+    for (let n = 0; n < c.total; n++) {
+      const t = n / sr, d = c.dynF(t), e = c.env(n, t);
+      // o ar nunca é liso (gust), e a nota treme enquanto não firma (jit)
+      if ((n & 511) === 0) { gt = rng() * 2 - 1; jt = rng() * 2 - 1; }
+      gust += (gt - gust) * 0.003; jit += (jt - jit) * 0.004;
+      const loose = Math.exp(-t / 0.13), semi = (off0 + jit * 0.9 * M) * loose;
+      const s1 = Math.sin(TAU * ph), c1 = Math.cos(TAU * ph);
+      ph += pitch(t, n) * (semi ? Math.pow(2, semi / 12) : 1) / sr; if (ph >= 1) ph -= 1;
+      const over = M * 1.1 * Math.exp(-Math.pow((t - 0.075) / 0.045, 2));
+      const tone = (s1 + (0.44 * s1 * c1 + 0.07 * s1 * (3 - 4 * s1 * s1)) * d * c.bright) * (1 - 0.7 * M * loose) * (1 - 0.35 * m) + 2 * s1 * c1 * over * 0.6;
+      const z = rng() * 2 - 1;
+      near.run(z); b1.run(z); b2.run(z); b3.run(z); wide.run(z); hi.run(z);
+      const air = b1.band * 0.5 + b2.band * 0.42 + b3.band * 0.3 + (wide.low - near.low * 0.3) * 0.1 + hi.band * 0.1;
+      const burst = 2.6 * M * Math.exp(-t / tau), stay = (0.5 + 1.3 * m) * m * (0.45 + 0.55 * force) * (1 + 0.5 * gust);
+      // o ar entra quase de uma vez, a nota no ataque dela; no fim, os dois saem juntos, sem degrau
+      if (n < c.noteN) { ea = c.slur ? e : Math.min(1, t / 0.012) * (c.roll ? c.roll(t) : 1); last = e; } else { if (n === c.noteN) fall = last > 0 ? ea / last : 1; ea = e * fall; }
+      out[off + n] += (tone + near.band * 0.35 * AIR.shakuhachi * (1 - 0.5 * m)) * e + air * (burst + stay) * ea;
+    }
+  }
   function fluteCore(base, sr, rng, out, off, c) {
+    if (base === 'shakuhachi' && c.o.muraiki > 0) return muraikiCore(sr, rng, out, off, c, c.o.muraiki);
     const f = c.f, bp = new SVF(sr), hs = new SVF(sr), ch = new SVF(sr);
     bp.set(f, 0.85); hs.set(Math.min(sr * 0.4, 7000), 0); ch.set(Math.min(sr * 0.4, 2.5 * f + 1500), 0.4);
     const pitch = wobble(rng, f, c.vib, 5, 3, c.slur, c.slur ? 0 : SCOOP[base] || 0, c.bend), over = OVER[base] || 1, chiff = CHIFF[base] || 1;
@@ -798,7 +829,7 @@
       out[off + n] += (s + bp.band * 0.015) * e;
     }
   }
-  // a flauta com mais ar: a de pã (o ar que bate na borda do tubo) e o shakuhachi (o sopro que aparece e o muraiki)
+  // a flauta com mais ar: a de pã (o ar que bate na borda do tubo) e o shakuhachi (o sopro que aparece; o forte é o muraikiCore)
   const AIR = { panflute: 2.2, shakuhachi: 3.5, shinobue: 1.7, nohkan: 2.6 };
   // Os sopros do Japão (o plano os-instrumentos-do-japao): o nohkan e o hichiriki entram por baixo da nota e sobem até
   // ela (SCOOP, em semitons; a nota ligada já entra no lugar); a flauta de bambu tem mais do 2º harmônico (OVER) e
@@ -816,7 +847,7 @@
     const noteN = Math.max(1, Math.floor(ev.durSec * sr)), atkN = Math.max(1, attack * sr), relK = Math.pow(10, -3 / (release * sr));
     const brass = spec.family === 'brass';
     // o tremolo dos sopros é o frulato: a língua que rola, o som tremendo de 18 a 24 vezes por segundo
-    const tRate = 18 + 6 * rng(), tPh = rng() * TAU;
+    const tRate = 18 + 6 * rng(), tPh = rng() * TAU, roll = (t) => 1 - 0.45 * (0.5 + 0.5 * Math.sin(tPh + TAU * tRate * t));
     let last = 0;
     const env = (n, t) => {
       if (n >= noteN) return (last *= relK);
@@ -824,21 +855,21 @@
       let e = a < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * a) : 1;
       if (brass && !slur) e *= 0.85 + 0.15 * Math.exp(-t / 0.15);
       if (marc) e *= 1 + 0.6 * Math.exp(-t / 0.05);
-      if (trem) e *= 1 - 0.45 * (0.5 + 0.5 * Math.sin(tPh + TAU * tRate * t));
+      if (trem) e *= roll(t);
       return (last = e);
     };
-    return { o, f: mtof(ev.midi), midi: ev.midi, bend: ev.path ? F.lang.bendCurve(ev, ev.durSec) : null, noteN, total: noteN + Math.ceil(release * sr), dynF, slur, env, mute: art === 'mute' && brass,
+    return { o, vel: ev.vel ?? 0.8, roll: trem ? roll : null, f: mtof(ev.midi), midi: ev.midi, bend: ev.path ? F.lang.bendCurve(ev, ev.durSec) : null, noteN, total: noteN + Math.ceil(release * sr), dynF, slur, env, mute: art === 'mute' && brass,
       vib: (o.vibrato ?? spec.vibrato) * (P > 1 ? 0.8 + 0.4 * rng() : 1), bright: Math.pow(2, ((o.bright ?? 0.5) - 0.5) * 2) };
   }
   // cada altura de um sopro, medida uma vez: um músico, em mf, com as opções de partida (com o peso do ouvido, o do
   // LUFS). A nota vai para o mesmo volume em toda a faixa, como nas cordas. A surdina tira o grave: ela é medida à
   // parte, e fica MUTE_DB abaixo do metal aberto, por igual
   const WIND_LEVEL = new Map(), MUTE_DB = -4;
-  function windLevel(type, midi, sr, mute, voice) {
-    const key = `${type}|${midi.toFixed(2)}|${sr}|${mute ? 1 : 0}|${voice || ''}`;
+  function windLevel(type, midi, sr, mute, voice, muraiki) {
+    const key = `${type}|${midi.toFixed(2)}|${sr}|${mute ? 1 : 0}|${voice || ''}|${muraiki || 0}`;
     if (WIND_LEVEL.has(key)) return WIND_LEVEL.get(key);
     const spec = F.lang.ORCH[type], base = WIND_BASE[type] || type, mf = () => F.lang.DYN_MF;
-    const c = windNote(type, voice ? { voice } : {}, { midi, durSec: 0.8 }, sr, mulberry(1), mf, 1);
+    const c = windNote(type, voice ? { voice } : muraiki ? { muraiki } : {}, { midi, durSec: 0.8 }, sr, mulberry(1), mf, 1);
     c.mute = !!mute;
     const out = new Float32Array(c.total);
     WIND_CORE[spec.family](base, sr, mulberry(2), out, 0, c);
@@ -866,7 +897,7 @@
         const pan = P > 1 ? (k / (P - 1)) * 0.5 - 0.25 : 0, gl = Math.cos((pan + 1) * Math.PI / 4) * Math.SQRT2, gr = Math.sin((pan + 1) * Math.PI / 4) * Math.SQRT2;
         for (let i = 0; i < n; i++) { bL[i] += one[i] * gl; bR[i] += one[i] * gr; }
       }
-      const amp = (GAIN[type] || 0.2) * Math.pow(ev.vel, 1.1) / Math.sqrt(P) * windLevel(type, ev.midi, sr, ev.art === 'mute' && spec.family === 'brass', type === 'sax' ? o.voice : undefined);
+      const amp = (GAIN[type] || 0.2) * Math.pow(ev.vel, 1.1) / Math.sqrt(P) * windLevel(type, ev.midi, sr, ev.art === 'mute' && spec.family === 'brass', type === 'sax' ? o.voice : undefined, o.muraiki);
       let g = amp;
       for (let i = 0; i < n; i++) {
         if ((i & 15) === 0) g = amp * Math.pow(10, DB(dynF(i / sr)) / 20);

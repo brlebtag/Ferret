@@ -187,7 +187,7 @@ As opções das máquinas:
 
 **Os teclados:** `piano` (o piano acústico, com o pedal: `pedal=`), `harpsichord` (o cravo), `clavinet` (o clavinete), `marimba`, `vibraphone` (o vibrafone, com o motor: `motor=`), `xylophone` (o xilofone), `gamelan` (o metalofone do gamelão) `gong` (o gongo) e `rin` (a tigela do templo), com `decay=` e `bright=`. Veja [os teclados](#os-teclados).
 
-**Os sopros populares:** `sax` (o naipe no `voice=`: `soprano`, `alto`, o de partida, `tenor`, `baritone`), `accordion` (a sanfona, com `musette=`), `bandoneon` (o bandoneón), `harmonica` (a gaita de boca), `bagpipe` (a gaita de foles), `panflute` (a flauta de pã) e `shakuhachi`, com as opções dos sopros da orquestra (`players=`, `vibrato=`, `attack=`, `release=`, `bright=`). Veja [os sopros populares](#os-sopros-populares).
+**Os sopros populares:** `sax` (o naipe no `voice=`: `soprano`, `alto`, o de partida, `tenor`, `baritone`), `accordion` (a sanfona, com `musette=`), `bandoneon` (o bandoneón), `harmonica` (a gaita de boca), `bagpipe` (a gaita de foles), `panflute` (a flauta de pã) e `shakuhachi` (o sopro forte: `muraiki=`), com as opções dos sopros da orquestra (`players=`, `vibrato=`, `attack=`, `release=`, `bright=`). Veja [os sopros populares](#os-sopros-populares).
 
 **Os do Japão:** `shinobue`, `nohkan`, `hichiriki`, `sho` e `kokyu`, com as opções dos sopros e das cordas da orquestra; e `biwa`, com as do shamisen. Veja [os instrumentos do Japão](#os-instrumentos-do-japão).
 
@@ -864,6 +864,7 @@ inst alto    sax                    # o sax alto
 inst tenor   sax voice=tenor        # o tenor (soprano, alto, tenor, baritone)
 inst sanfona accordion musette=16   # três palhetas por nota; 0: uma só
 inst bordao  bagpipe                # a gaita de foles: o bordão é outro inst, na nota segurada
+inst vento   shakuhachi muraiki=0.8 # o sopro que estoura; 0: o sopro calmo
 ```
 
 | tipo | o instrumento | o que tem de seu |
@@ -874,10 +875,11 @@ inst bordao  bagpipe                # a gaita de foles: o bordão é outro inst,
 | `harmonica` | a gaita de boca | uma palheta, brilhante, com o vibrato da mão; a nota se curva (`3b>3`), como no blues |
 | `bagpipe` | a gaita de foles | o tubo anasalado e forte, sem respirar |
 | `panflute` | a flauta de pã | a flauta com o ar que bate na borda do tubo |
-| `shakuhachi` | a flauta de bambu do Japão | a flauta com muito ar |
+| `shakuhachi` | a flauta de bambu do Japão | a flauta com muito ar; o `muraiki=` é o sopro forte |
 
 - **O naipe do sax** (`voice=`) muda a faixa, o nome no MIDI e na partitura (o sax tenor, com a transposição dele) e o som: as ressonâncias do tubo descem do soprano ao barítono. Sem o `voice=`, é o alto.
 - **A sanfona, o bandoneón e a gaita de foles não respiram** (o fole e o saco de ar seguram o som): não têm o aviso do fôlego, e a nota não se curva (o Ferret avisa e toca a primeira). A gaita de boca, a flauta de pã, o shakuhachi e o sax respiram, como os sopros da orquestra.
+- **O sopro forte do shakuhachi** (`muraiki=`, de `0`, o de partida, a `1`): o ar estoura no começo da nota e passa dela, a nota treme antes de firmar, a oitava de cima aparece por um instante, e fica um chiado. A nota fraca quase não estoura; a ligada (`art=legato`) só chia. O volume do meio da nota não muda. No MIDI e na partitura, sai a mesma nota. Para misturar com o sopro calmo, use dois `inst`.
 - **O bordão da gaita de foles** é outro `inst bagpipe` na nota segurada, uma ou duas oitavas abaixo (`bordao : 1 - - - - - - - oct=3`).
 - **No MIDI e na partitura,** cada um é o instrumento de verdade. O MuseScore não tem a sanfona, o bandoneón, a gaita e os sopros do mundo nos Muse Sounds: eles tocam com o som básico dele.
 

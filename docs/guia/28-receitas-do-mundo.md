@@ -262,7 +262,7 @@ arrange a b loop=a
 [▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dZDRaoQwEEXf_YoLfWlhtV13FRFS6Gu_oK-jhl1RM5Jkyy74N_2U_lhJoq6UNvOQy8zJvWQe8E7j9xeXIEhTU09oJOpW1QzFlgwe2eCk6WKwR4oDMuRoCINUrJ92YHRs2d3mTN3lTPW5hQTDUttxZFidYOUwsshzdPIm3gYYKRtRQDMPIk2OUauM9TYIx8nQ3Hhu5Cf3Ik4D4WPCsyD9MI9GslZqhZp1QwbGylHsnwtwbcUxChkoN3_KcECKCXvEyHaIvUiQYFqRYsZcJ76DCZI1zvCo-VcaKqka8ZK42M0vSmSIfeWvTh0Qz85LhXTXd_McMQrP5H6aLcwabmmoWK_p0bKSEh_e617T3Lmuk-kf5npnIiNr27ICoSJt_BrHnm7LjkP8SlV_U2FDM0takzpJ54ieeRQU_QA&nome=guia-28-receitas-do-mundo-7)
 
 - **A escala:** a hirajoshi, com os graus `1 2 3 5 6` de lá menor: lá, si, dó, mi e fá. Os dois meios tons (si-dó e mi-fá) dão a cor ([capítulo 4](04-as-escalas-e-o-tom.md)).
-- **Os timbres:** o koto (`koto`), a harpa deitada, tocado com a unha; o shakuhachi (`shakuhachi`), a flauta de bambu, com muito ar; e o taiko (`taiko`), o tambor grande: o `X` é o centro da pele, o `x` é o aro ([capítulo 15](15-o-catalogo-de-timbres.md)).
+- **Os timbres:** o koto (`koto`), a harpa deitada, tocado com a unha; o shakuhachi (`shakuhachi`), a flauta de bambu, com muito ar (para o sopro que estoura, `muraiki=0.7`); e o taiko (`taiko`), o tambor grande: o `X` é o centro da pele, o `x` é o aro ([capítulo 15](15-o-catalogo-de-timbres.md)).
 - **A melodia:** lenta, com espaço. O `6>5` com `bend=0.4` faz a flauta deslizar devagar para baixo, como o sopro que muda ([capítulo 17](17-nota-por-nota.md)).
 - **Os acordes:** não há. O koto toca a escala em arpejo, e as notas se misturam na sala.
 

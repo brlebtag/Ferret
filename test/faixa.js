@@ -5,6 +5,9 @@
 // desafinada, que não pega (o silêncio, o chiado) ou que pula de volume perto das vizinhas aparece aqui. No naipe, os
 // músicos, desafinados de leve, batem entre si, e o volume de uma nota muda um pouco com o sorteio (o seed=): ali,
 // o volume é a média de três sorteios.
+// O shakuhachi é medido também com o muraiki inteiro (muraiki=1): depois do estouro, a nota tem de firmar no
+// lugar. Ali o vento é quase tão forte quanto ela: a altura sai do pico do espectro (o vento engana o YIN), e a clareza
+// pedida é menor.
 // node test/faixa.js [tipo]
 const { F } = require('../cli/runtime');
 
@@ -52,7 +55,7 @@ for (const type of [...Object.keys(F.lang.ORCH), ...Object.keys(F.lang.PERC).fil
   const [lo, hi] = F.lang.RANGE[type];
   const fam = F.lang.ORCH[type] ? F.lang.ORCH[type].family : type === 'vox' ? 'voice' : 'perc';
   // (as cordas beliscadas também com o abafado: art=mute)
-  for (const art of fam === 'bowed' ? [undefined, 'pizz'] : fam === 'brass' || (F.lang.PLUCKED.includes(type) && type !== 'kalimba') || type === 'clavinet' ? [undefined, 'mute'] : [undefined]) {
+  for (const art of fam === 'bowed' ? [undefined, 'pizz'] : fam === 'brass' || (F.lang.PLUCKED.includes(type) && type !== 'kalimba') || type === 'clavinet' ? [undefined, 'mute'] : type === 'shakuhachi' ? [undefined, 'muraiki'] : [undefined]) {
     const rows = [];
     for (let m = lo; m <= hi; m += 2) {
       // a nota batida ou beliscada (o pizz, a percussão): a altura e o volume do começo dela
@@ -61,11 +64,12 @@ for (const type of [...Object.keys(F.lang.ORCH), ...Object.keys(F.lang.PERC).fil
       let p = null, pw = 0;
       for (let k = 0; k < runs; k++) {
         const n = Math.ceil(2.4 * SR), L = new Float32Array(n), R = new Float32Array(n);
-        F.synth.playNote({ type, opts: {} }, { midi: m, vel: 0.8, durSec: 1.5, art }, SR, mulberry32(hash(`faixa|${type}|${m}|${k}`)), L, R, 0);
+        F.synth.playNote({ type, opts: art === 'muraiki' ? { muraiki: 1 } : {} }, { midi: m, vel: 0.8, durSec: 1.5, art: art === 'muraiki' ? undefined : art }, SR, mulberry32(hash(`faixa|${type}|${m}|${k}`)), L, R, 0);
         const x = new Float32Array(n);
         for (let i = 0; i < n; i++) x[i] = (L[i] + R[i]) / 2;
         if (!p) p = yin(x.subarray(Math.floor((hit ? 0.04 : 0.7) * SR)), F.theory.mtof(m));
         if (k === 0 && PEAK.has(type)) p.f = peak(x.subarray(Math.floor(0.02 * SR)), F.theory.mtof(m)).f;
+        if (k === 0 && art === 'muraiki') p.f = peak(x.subarray(Math.floor(0.7 * SR)), F.theory.mtof(m)).f;
         pw += Math.pow(10, (hit ? kDb(x, 0, SR / 4) : kDb(x, Math.floor(0.4 * SR), Math.floor(1.4 * SR))) / 10) / runs;
       }
       rows.push({ m, cents: 1200 * Math.log2(p.f / F.theory.mtof(m)), clarity: p.clarity, db: 10 * Math.log10(pw) });
@@ -73,7 +77,7 @@ for (const type of [...Object.keys(F.lang.ORCH), ...Object.keys(F.lang.PERC).fil
     const mid = median(rows.map((r) => r.db)), label = `${type}${art ? ` (${art})` : ''}`;
     for (const r of rows) {
       if (Math.abs(r.cents) > LIMIT.cents) problems.push(`${label}: ${name(r.m)} desafinada, ${Math.round(r.cents)} cents`);
-      if (r.clarity < LIMIT.clarity) problems.push(`${label}: ${name(r.m)} sem nota clara (clareza ${r.clarity.toFixed(2)})`);
+      if (r.clarity < (art === 'muraiki' ? 0.4 : LIMIT.clarity)) problems.push(`${label}: ${name(r.m)} sem nota clara (clareza ${r.clarity.toFixed(2)})`);
       if (Math.abs(r.db - mid) > LIMIT.db) problems.push(`${label}: ${name(r.m)} ${r.db > mid ? 'mais alta' : 'mais baixa'} que as outras, ${(r.db - mid).toFixed(1)} dB`);
     }
     const ext = (k) => [Math.min(...rows.map((r) => r[k])), Math.max(...rows.map((r) => r[k]))];

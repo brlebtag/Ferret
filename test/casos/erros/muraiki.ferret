@@ -1,0 +1,8 @@
+# espera: o sopro forte do shakuhachi vai de 0
+song tempo=100 key=Am
+inst s shakuhachi muraiki=2
+pattern p
+  s : 1 . 3 .
+section a bars=1
+  play p
+arrange a

@@ -115,4 +115,16 @@ O ar contra a nota, no lá 4 e no mi 5, com a força 0,8 (acima de zero, o ar pa
 - **O volume:** o meio da nota fica igual ao do som de hoje. Com `1`, o começo sai até 4 dB mais forte. O limitador não apertou em nenhuma, e nenhuma deu aviso.
 - **O som de hoje não muda:** na cópia com a opção, o `sopros_populares` e o `maqam` saem iguais às referências dos testes, byte a byte.
 
-**Falta ouvir, para decidir a etapa 1:** se o truque da versão 2 já basta; a 3 ou a 4 (a oitava soa como sopro ou como nota errada?); e quanto vento cada número deve dar.
+**A escolha do usuário (26/12/2026): a versão 4, completa**, com a nota que demora a firmar e a oitava que aparece. A etapa 1 usa a conta dela. A escala dos números fica como no protótipo, de `0` a `1`.
+
+## 8. Como ficou a etapa 1 (0.59.0, 26/12/2026)
+
+- **O som** é o da versão 4: as quatro frases do protótipo com ela saem iguais no Ferret, byte a byte (`muraikiCore`, no `js/synth.js`).
+- **Dois ajustes que o protótipo não tinha:** com `art=tremolo`, o vento treme junto com a nota; e, na nota muito curta, o ar sai junto com ela, sem degrau.
+- **A força** é a da nota (`vel=`). O `dyn=` muda o volume, e não o tamanho do estouro.
+- **A faixa inteira, com `muraiki=1`:** depois que a nota firma, a altura fica a no máximo 9 centésimos do lugar, e o volume muda menos de 0,3 dB de uma nota para outra. O `test/faixa.js` ganhou essa medida. Ali a altura sai do pico do espectro, porque o vento engana a conta de sempre.
+- **No estúdio,** o controle e a dica. A dica do `musette=` da sanfona, que não aparecia, voltou.
+- **O guia:** a seção "O sopro forte do shakuhachi", no capítulo 15, a referência, o README, a skill e uma linha na receita do Japão.
+- **Os testes:** o caso `muraiki` (a nota forte, a fraca, a curvada, a curta, a ligada e a que rola a língua) e o erro do `muraiki=2`.
+
+**Fica aberto:** ouvir o `art=tremolo` e o `art=staccato` com o muraiki, que não estavam no protótipo.
