@@ -714,6 +714,60 @@ arrange sa st sb a b c d e f
 
 Os três saxes tocam o mesmo arpejo, cada um uma oitava abaixo do outro. A sanfona ganhou `musette=25`: mais desafinada que a de partida, ela ondula mais. A gaita de boca curva a terça (`3b>3`). O bordão da gaita de foles é outro `inst bagpipe`, uma oitava abaixo, na nota segurada.
 
+## Os instrumentos do Japão
+
+O koto e o shamisen estão nas cordas dedilhadas, o shakuhachi, nos sopros populares, e o taiko, nos tambores. Estes completam a cena:
+
+| timbre | o que é | onde se ouve | faixa |
+|---|---|---|---|
+| `shinobue` | a flauta de bambu, clara | o festival | A4 a D7 |
+| `nohkan` | a flauta do teatro nô: muito ar, e a nota sobe até o lugar | o teatro, o mistério | C5 a D7 |
+| `hichiriki` | a palheta larga e forte, que entra por baixo da nota | a música da corte | G4 a A5 |
+| `sho` | o órgão de boca: entra devagar, claro e parado | os acordes da corte | A4 a F#6 |
+| `kokyu` | o shamisen tocado com arco: anasalado | a melodia triste | A3 a E6 |
+| `biwa` | o alaúde: a corda que zumbe, a palheta que bate na madeira | o contador de histórias | E2 a E5 |
+
+- Os cinco primeiros têm as opções dos sopros e das cordas da orquestra (`players=`, `vibrato=`, `attack=`, `release=`, `bright=`, `dyn=`). No `nohkan` e no `hichiriki`, a nota ligada (`art=legato`) já entra no lugar, sem subir. O `sho` soa soprando e puxando o ar: não respira, e a nota não se curva. O `kokyu` também toca com o dedo: `art=pizz`.
+- A `biwa` tem as opções do shamisen: `decay=1.8`, `bright=0.72`, `tone=0.5` (a batida da palheta na madeira) e `buzz=0.6` (o zumbido, em todas as notas). O `art=legato` é a mão esquerda, sem a batida.
+
+```ferret
+# O Japão, dois compassos cada: a flauta do festival, a do teatro nô, a corte (o sho parado e o hichiriki), a biwa e o kokyu
+song tempo=72 key=Am seed=9 room=1.8 target=-18
+inst festival shinobue
+inst teatro   nohkan vol=-2
+inst corte    hichiriki vol=-2
+inst boca     sho vol=-4
+inst conto    biwa
+inst arco     kokyu
+chords parado : Asus2 Asus4
+pattern f step=1/8 oct=5
+  festival : 1 2 3 5 6>5 - 3 . | 2 3 2 1 1 - - .
+pattern t step=1/8 oct=5
+  teatro : 3 - - 5>6 - - - . | 5 - 3 2>1 - - - .
+pattern c step=1/4 oct=4
+  corte : 1 3>2 1 . | 2 3 1 .
+pattern b step=1/8 oct=3
+  conto : 1 - . 5, 1 - 3 2 | 3>2 - - . 1 1 5, 1
+pattern k step=1/8 oct=4
+  arco : 1 - 2 3 5>6 - 5 - | 3 - 2 - 1 - - -
+section festa bars=2
+  play f
+section noh bars=2
+  play t
+section palacio bars=2 chords=parado
+  play c
+  boca : chord hold oct=4 vel=0.6
+section historia bars=2
+  play b
+section triste bars=2
+  play k
+arrange festa noh palacio historia triste
+```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=ZZJLjtswEET3OkUB2UwASxnJn3EE0MBss8kZWhRtEZLZAkk7MODb5Aq5wVwsIClpYmejT1d38VVLX_ATP2j8-M0rtKwdJJ9Hco4dJLVUg3Ac6OIJLeOonNdXGlaIr16Rtwzz8ScUJFuv8MJwHWMkSy1DgdFp2Wmre_01dDX6F8Vyz_3tkjk2J3h1Hlm8VejVTbyf4ZRqxXdY5rMoiz082ZPyIi_3mTbOLxhwnTbcXFQqTziA4a4ngysPIq-SluCAT5oHuWFJQY3sUdjMc8YHy8idSmRlrEwJZMe2dXPgGu_u4qp43WQjea-swRHOq1GU3_Zg6cU2w2eGGiUqrLHF7rBFjjUK3GOlQokSOXIUi5P_32mKXWMde7eHXbzn0Sc5Vodyri1OcnbaRKdNhmlJAWh9CIfPIOU_Y80jwDqOhR3VkbXAdhUfAv49-iSUECVIi1H_aBTOj5tNPnEjMUlIcI_ZgtWUI3NKes0mrpHQkHWiyoBxoBuOi2q4e9L8oo00kNQ86UifUaTPOHfLDOnXqJOOjoc24eKqBvFa7Ba_TjvPVj_DNEuDt9p59ST3GVlL5qSmJIF4Jlsc02T2Fw&nome=guia-15-o-catalogo-de-timbres-16)
+
+O acorde do sho é `sus2` e `sus4`, sem a terça: nem alegre nem triste, parado no ar.
+
 ## A voz: `vox`
 
 O `vox` é o **coro sem letra**: um grupo de cantores que canta uma vogal. A voz é a garganta (um pulso com todos os harmônicos) passando por cinco ressonâncias da boca, as de cada vogal (os **formantes**). A nota grave usa as ressonâncias da voz de baixo; a aguda, as da soprano. A faixa é de C2 a C6.
@@ -747,7 +801,7 @@ section b bars=4 chords=c
 arrange a b
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jVCxTsMwFNz9FSexgETamqQgRXImFk9s3V9cK7VI_IxtQlv141FjkZntdHp39-4e8IGZzy0YhiPj69uC-mhB6NkQHmf-saOijp9xtIFdAnfuCfeDma9IfHX-RAgcYdxEIrEfkO0UWL3t8Gkv6n0Szqdc_Gc-Y-ZRVXUhE4-FDCNdbExKYnZ9pMxqt6n3KPEszInjMcGghcNBQ2uNg9YiUM42eiSkbIOS2wZssmoEinWLPSpUeMVtQTUq3PCycHJFG5GsyY79vTbFpBqUQGUEyuNtYSC3EusmGChbJVd1_381d-5PjaU8kqAYyQ_L9uIX&nome=guia-15-o-catalogo-de-timbres-16)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jVCxTsMwFNz9FSexgETamqQgRXImFk9s3V9cK7VI_IxtQlv141FjkZntdHp39-4e8IGZzy0YhiPj69uC-mhB6NkQHmf-saOijp9xtIFdAnfuCfeDma9IfHX-RAgcYdxEIrEfkO0UWL3t8Gkv6n0Szqdc_Gc-Y-ZRVXUhE4-FDCNdbExKYnZ9pMxqt6n3KPEszInjMcGghcNBQ2uNg9YiUM42eiSkbIOS2wZssmoEinWLPSpUeMVtQTUq3PCycHJFG5GsyY79vTbFpBqUQGUEyuNtYSC3EusmGChbJVd1_381d-5PjaU8kqAYyQ_L9uIX&nome=guia-15-o-catalogo-de-timbres-17)
 
 O `vox` não canta palavras. Para a letra, ou para o coro gravado, use os Muse Sounds (`midi=choir voice=soprano sound=musescore`, no [capítulo 14](14-os-instrumentos-no-ferret.md#o-som-do-musescore-soundmusescore)).
 
@@ -820,7 +874,7 @@ section d bars=1
 arrange a b c d
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=rVVbjpswFP1nFUfqTyt1UiBKlHHFR9VNzO_F8SRWwKa2MyVVVtRtdGMV2DiQkBn1oStEuOf42PflvMMXlOSEkcRA3U-5JXBdg_AiDW0JSls48-unhdPKfsZWNFpaaDTCcLzv2GpHH6FRVpprCGhw_b0UVfWh8xpphcG3o4DVpejhxpDTidVqByfqRhdZmuIgTsXXRCrrUB7rUgM4SH7wHk6yJQBWkRHe1VBVkwV4RQ1edFU8rAN3L-uSKuzJef_G-6kUxmn0_q3gdCrSxdIzstRTdqR-9Nvs6SBMwHKPOV1nALo33FGJItukEcmnyPKCLCfIYwD6nAE-hz2S52mXYFEEhk_mmPGYDoxFtooRpKtp8D7zo2WrdViWTbJhj2VX6lCeoLuZaPVlAsBPfT79jvmg0pBzwqihZ6wTTZF9ytYJYv0YWiwm1oZnsPMsY2QJYu3ZPU78Pt9lXNSGtvk_akOvsRjZ3HOJtJ3JwUVt6FA2v9_oNOdXGV5taObubK_b-cZzqza0P3tr55mzPU01vVr-t2pXml5t-W9qUTO2dUVOKv0HbX3VGGHA2YTRXq1oe-4w6mzCam9Hptf1880m-Mw7BtLfuuMwwuSzmcZ6GFtUeJb1TB7YvbEYD1t_gzA8vcG0gjupVf8PZGyRd0srOoW7JcKlh7MB9jWKMJ-Hw1eXh0jdXlGfZZ2QMaR2ojsEOLbJbw&nome=guia-15-o-catalogo-de-timbres-17)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=rVVbjpswFP1nFUfqTyt1UiBKlHHFR9VNzO_F8SRWwKa2MyVVVtRtdGMV2DiQkBn1oStEuOf42PflvMMXlOSEkcRA3U-5JXBdg_AiDW0JSls48-unhdPKfsZWNFpaaDTCcLzv2GpHH6FRVpprCGhw_b0UVfWh8xpphcG3o4DVpejhxpDTidVqByfqRhdZmuIgTsXXRCrrUB7rUgM4SH7wHk6yJQBWkRHe1VBVkwV4RQ1edFU8rAN3L-uSKuzJef_G-6kUxmn0_q3gdCrSxdIzstRTdqR-9Nvs6SBMwHKPOV1nALo33FGJItukEcmnyPKCLCfIYwD6nAE-hz2S52mXYFEEhk_mmPGYDoxFtooRpKtp8D7zo2WrdViWTbJhj2VX6lCeoLuZaPVlAsBPfT79jvmg0pBzwqihZ6wTTZF9ytYJYv0YWiwm1oZnsPMsY2QJYu3ZPU78Pt9lXNSGtvk_akOvsRjZ3HOJtJ3JwUVt6FA2v9_oNOdXGV5taObubK_b-cZzqza0P3tr55mzPU01vVr-t2pXml5t-W9qUTO2dUVOKv0HbX3VGGHA2YTRXq1oe-4w6mzCam9Hptf1880m-Mw7BtLfuuMwwuSzmcZ6GFtUeJb1TB7YvbEYD1t_gzA8vcG0gjupVf8PZGyRd0srOoW7JcKlh7MB9jWKMJ-Hw1eXh0jdXlGfZZ2QMaR2ojsEOLbJbw&nome=guia-15-o-catalogo-de-timbres-18)
 
 <!-- figura: grade compassos=2 passo=1/16 titulo="A batida: um passo por casa, os dois primeiros compassos" -->
 ![A grade da batida: o bumbo, a caixa e as palmas juntas, o chimbal nas colcheias e a virada descendo nos três tons](img/15-grade-bateria.svg)
@@ -890,7 +944,7 @@ section s4 bars=2
 arrange s1 s2 s3 s4
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZJNboMwEIX3PsWTuk1oIKitkNi0B-g22wFchBowwqYiVa7UXW-Qi1X-wU5I1FaW8PO8secbmzu8SihqCzFwiUrgeSDZ7FcYW5Si7UlKgZIqyiAgx6ESOgyC5PXYVbQC4ZOKsS2MpP0bNbSCcGc2rdY9dRVvBqEzyvH0VRI4BKgW9embSdHVULztRR5vNnjnh_yFNZ1Urh5ghYvZui4GNXY8f9xYz4FgFjZqmYBZfIh9vk6tN1N6YcMzsBc2XI5NqQ-ywp1ei9owGsF6UooPHfoYUvE-j--fGHwjGSZEZuzcfHSzHzrbtZj5rOmX7LnpbOnh6PZPZp4QBbrknM5fUOYS5-90s6C_s-uKtwl2vuPrlcOIHwLb9iyI8BSZAZoc2K35-BcPQ3jC_8BPWJsRnuFiHZDTi-s0f8R8l5HBiwzeIsIkL1UjOsgYBQ0yT3S_ezqgj4OXLL0keNultw1euvRSRsNAXc11PZno3TJlPw&nome=guia-15-o-catalogo-de-timbres-18)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZJNboMwEIX3PsWTuk1oIKitkNi0B-g22wFchBowwqYiVa7UXW-Qi1X-wU5I1FaW8PO8secbmzu8SihqCzFwiUrgeSDZ7FcYW5Si7UlKgZIqyiAgx6ESOgyC5PXYVbQC4ZOKsS2MpP0bNbSCcGc2rdY9dRVvBqEzyvH0VRI4BKgW9embSdHVULztRR5vNnjnh_yFNZ1Urh5ghYvZui4GNXY8f9xYz4FgFjZqmYBZfIh9vk6tN1N6YcMzsBc2XI5NqQ-ywp1ei9owGsF6UooPHfoYUvE-j--fGHwjGSZEZuzcfHSzHzrbtZj5rOmX7LnpbOnh6PZPZp4QBbrknM5fUOYS5-90s6C_s-uKtwl2vuPrlcOIHwLb9iyI8BSZAZoc2K35-BcPQ3jC_8BPWJsRnuFiHZDTi-s0f8R8l5HBiwzeIsIkL1UjOsgYBQ0yT3S_ezqgj4OXLL0keNultw1euvRSRsNAXc11PZno3TJlPw&nome=guia-15-o-catalogo-de-timbres-19)
 
 O surdo e a segunda conversam: o `X` aberto de um cai onde o outro está abafado. A cuíca segura o gemido no `x - - -`.
 
@@ -928,7 +982,7 @@ section s4 bars=2
 arrange s1 s2 s3 s4
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dZFNboMwEIX3nOJJ3Ua0ENQfJFY9QLdsB7AIIXgQdiQi5TLddtvegItVxgYSksiS38hvxt94_IQvBU1Nxp1QKBjNURa8wbFBzk1LSjFyKigGIWdZ0gaMjGU5_Jkop_3wK01U7EWTDT8bEDRlBzJBQV12rF1JseuGbwkBhqaqZk-xLKFF03Ly8YpanJJPr5JKWw5g1R4ZIgNWXRbtWZoso_Zo7EHAqT0bmwGsujTb1qQTodh1JGfVLEXy4r9Nt1Q1j7eYzlvSWnQSbQClRZsEz--eaxcxevjokcJHOsZn-NfLc-9AvHZwRj_W9pMurPCKZR8fj5h-RD2GubHco9nyftKFtr2kTTOM53zfdXkX58b7iOcvE1p40SVv-oPYTeJ2v-HOy10ThB7mX3vcSepGl3pK5LpiCRUgo04lpr490AltsHjh2gsXb7v2tosXrb3Io64jWQrDU6GpVpH3Dw&nome=guia-15-o-catalogo-de-timbres-19)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=dZFNboMwEIX3nOJJ3Ua0ENQfJFY9QLdsB7AIIXgQdiQi5TLddtvegItVxgYSksiS38hvxt94_IQvBU1Nxp1QKBjNURa8wbFBzk1LSjFyKigGIWdZ0gaMjGU5_Jkop_3wK01U7EWTDT8bEDRlBzJBQV12rF1JseuGbwkBhqaqZk-xLKFF03Ly8YpanJJPr5JKWw5g1R4ZIgNWXRbtWZoso_Zo7EHAqT0bmwGsujTb1qQTodh1JGfVLEXy4r9Nt1Q1j7eYzlvSWnQSbQClRZsEz--eaxcxevjokcJHOsZn-NfLc-9AvHZwRj_W9pMurPCKZR8fj5h-RD2GubHco9nyftKFtr2kTTOM53zfdXkX58b7iOcvE1p40SVv-oPYTeJ2v-HOy10ThB7mX3vcSepGl3pK5LpiCRUgo04lpr490AltsHjh2gsXb7v2tosXrb3Io64jWQrDU6GpVpH3Dw&nome=guia-15-o-catalogo-de-timbres-20)
 
 O bodhrán toca em tercinas (`step=1/12`: doze passos por compasso, três por batida), o jeito da música irlandesa, com um pouco mais de baqueta (`tone=0.7`).
 
@@ -945,6 +999,7 @@ O bodhrán toca em tercinas (`step=1/12`: doze passos por compasso, três por ba
 | a percussão da orquestra | `timpani` `harp` `celesta` `glockenspiel` `chimes`; na bateria, `bassdrum` `cymbals` `triangle` | `decay=` `bright=`; `tune=` `decay=` `tone=` |
 | as cordas dedilhadas | `nylon` `steel` `guitar` `cavaco` `banjo` `mandolin` `sitar` `koto` `shamisen` `oud` `kalimba` | `decay=` `bright=`; `drive=` (guitarra), `buzz=` (sitar e shamisen), `tone=` (shamisen) |
 | os sopros populares | `sax` `accordion` `bandoneon` `harmonica` `bagpipe` `panflute` `shakuhachi` | os das cordas; `voice=` (sax), `musette=` (sanfona) |
+| os do Japão | `shinobue` `nohkan` `hichiriki` `sho` `kokyu` `biwa` | os das cordas; na biwa, `decay=` `bright=` `tone=` `buzz=` |
 | a voz | `vox` | `vowel=` `players=` `vibrato=` `attack=` `release=` `bright=` |
 | a bateria | `kick` `snare` `clap` `hat` `tom` `cymbal` `shaker` `perc` `riser` | `tune=` `decay=` `tone=` |
 | os tambores do mundo | `surdo` `zabumba` `alfaia` `tamborim` `pandeiro` `cuica` `agogo` `conga` `bongo` `cajon` `djembe` `tabla` `darbuka` `bodhran` `taiko` | `tune=` `decay=` `tone=` (a cuíca, só o `tune=`) |

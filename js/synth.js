@@ -53,7 +53,9 @@
     // os teclados (etapa 8)
     piano: 1.379, harpsichord: 1.374, clavinet: 1.377, marimba: 1.352, xylophone: 1.374, vibraphone: 1.017, gamelan: 1.132, gong: 1.172,
     // os sopros populares (etapa 9)
-    vox: 1.315, sax: 1.375, accordion: 1.383, bandoneon: 1.513, harmonica: 1.366, bagpipe: 1.367, panflute: 1.373, shakuhachi: 1.46 };
+    vox: 1.315, sax: 1.375, accordion: 1.383, bandoneon: 1.513, harmonica: 1.366, bagpipe: 1.367, panflute: 1.373, shakuhachi: 1.46,
+    // os do Japão
+    shinobue: 1.46, nohkan: 1.46, hichiriki: 1.4, sho: 1.6, kokyu: 1.4, biwa: 1.37 };
 
   // shape: o drive= e o crush= da nota que está tocando (null: o som passa como está)
   let shape = null;
@@ -526,9 +528,12 @@
   // lugar no estéreo. (A etapa 0 do plano da orquestra comparou com o arco de verdade, o atrito: nele, a força não
   // mandava no som.) A força (dyn=) é desta voz: o volume e o brilho, dentro da nota
   const BODY = [[275, 10, 1.0], [460, 14, 0.7], [550, 14, 0.8], [1050, 5, 0.45], [2800, 2.5, 0.6], [4400, 3, 0.25]];
-  function bodyFilter(sr, scale, mute) {
+  // o corpo de pele do kokyu, o shamisen com arco: menos grave que a madeira, e anasalado no meio
+  const HIDE = [[430, 6, 0.8], [900, 5, 1.0], [1500, 5, 0.9], [2300, 4, 0.5], [3600, 3, 0.2]];
+  function bodyFilter(sr, scale, mute, hide = false) {
+    const list = hide ? HIDE : BODY;
     // a surdina (art=mute) pesa no cavalete: o agudo do corpo quase some
-    const fl = BODY.map(([hz, q, g]) => { const s = new SVF(sr); s.set(hz * scale, Math.min(0.97, 1 - 1 / q)); return { s, g: mute && hz > 1000 ? g * 0.3 : g }; });
+    const fl = list.map(([hz, q, g]) => { const s = new SVF(sr); s.set(hz * scale, Math.min(0.97, 1 - 1 / q)); return { s, g: mute && hz > 1000 ? g * 0.3 : g }; });
     return (x) => { let y = 0.35 * x; for (const b of fl) { b.s.run(x); y += b.s.band * b.g; } return y; };
   }
   // O corpo ressoa mais em umas notas que em outras: sem conta, o volume pulava até 16 dB de uma nota para a
@@ -539,7 +544,7 @@
     const key = `${type}|${midi.toFixed(2)}|${sr}`;
     if (LEVEL.has(key)) return LEVEL.get(key);
     const f = mtof(midi), n = Math.floor(0.5 * sr), x = new Float32Array(n), dt = f / sr;
-    const lp = new SVF(sr), body = bodyFilter(sr, F.lang.ORCH[type].body, false);
+    const lp = new SVF(sr), body = bodyFilter(sr, F.lang.ORCH[type].body, false, F.lang.ORCH[type].hide);
     lp.set(Math.max(3 * f, 900 * Math.pow(2, F.lang.DYN_MF * 3.2)), 0.05);
     let ph = 0;
     for (let i = 0; i < n; i++) { x[i] = body(lp.run(2 * ph - 1 - blep(ph, dt))); ph += dt; if (ph >= 1) ph -= 1; }
@@ -577,7 +582,7 @@
           gl: Math.cos((pan + 1) * Math.PI / 4) * Math.SQRT2, gr: Math.sin((pan + 1) * Math.PI / 4) * Math.SQRT2 });
       }
       const lpL = new SVF(sr), lpR = new SVF(sr), nz = new SVF(sr);
-      const bodyL = bodyFilter(sr, spec.body, mute), bodyR = bodyFilter(sr, spec.body, mute);
+      const bodyL = bodyFilter(sr, spec.body, mute, spec.hide), bodyR = bodyFilter(sr, spec.body, mute, spec.hide);
       const atkN = attack * sr, relK = Math.pow(10, -3 / (release * sr));
       const amp = (GAIN[type] || 0.2) * Math.pow(ev.vel, 1.1) / Math.sqrt(P) * (mute ? 0.75 : 1) * bodyLevel(type, ev.midi, sr);
       let d = dynF(0), gD = 1, e = 0;
@@ -640,7 +645,7 @@
         for (let i = 0; i < n; i++) { bL[i] += one[i] * gl; bR[i] += one[i] * gr; }
       }
     } finally { shape = sh; }
-    const bodyL = bodyFilter(sr, spec.body, false), bodyR = bodyFilter(sr, spec.body, false);
+    const bodyL = bodyFilter(sr, spec.body, false, spec.hide), bodyR = bodyFilter(sr, spec.body, false, spec.hide);
     const m = Math.min(n, Math.floor(0.25 * sr)), mono = new Float32Array(m);
     for (let i = 0; i < n; i++) {
       bL[i] = bodyL(bL[i]); bR[i] = bodyR(bR[i]);
@@ -673,7 +678,7 @@
   // a altura de um músico: o vibrato (entra devagar; na nota ligada, já está lá) e um fio que anda sozinho. A conta
   // anda de 8 em 8 amostras (o vibrato é lento), e a nota de um metal ainda sobe de leve até o lugar (slide)
   // (bend: a nota que se curva, 3b>3)
-  function wobble(rng, f, vib, rate, cents, slur, slide = 0, bend = null) {
+  function wobble(rng, f, vib, rate, cents, slur, slide = 0, bend = null, slideT = 0.03) {
     let j = 0, jt = 0, last = f;
     const ph = rng() * TAU;
     return (t, n) => {
@@ -681,7 +686,7 @@
       if ((n & 255) === 0) jt = (rng() * 2 - 1) * cents;
       j += (jt - j) * 0.016;
       const k = vib * Math.sin(ph + TAU * rate * t) * (slur ? 1 : Math.max(0, Math.min(1, (t - 0.18) / 0.35)));
-      return (last = f * Math.pow(2, (k + j / 100 - (slide && t < 0.3 ? slide * Math.exp(-t / 0.03) : 0) + (bend ? bend(t) : 0)) / 12));
+      return (last = f * Math.pow(2, (k + j / 100 - (slide && t < 0.3 ? slide * Math.exp(-t / slideT) : 0) + (bend ? bend(t) : 0)) / 12));
     };
   }
   // um metal: a nota de um músico, em mono, em out a partir de off (c: a conta da nota)
@@ -709,20 +714,20 @@
   function fluteCore(base, sr, rng, out, off, c) {
     const f = c.f, bp = new SVF(sr), hs = new SVF(sr), ch = new SVF(sr);
     bp.set(f, 0.85); hs.set(Math.min(sr * 0.4, 7000), 0); ch.set(Math.min(sr * 0.4, 2.5 * f + 1500), 0.4);
-    const pitch = wobble(rng, f, c.vib, 5, 3, c.slur, 0, c.bend);
+    const pitch = wobble(rng, f, c.vib, 5, 3, c.slur, c.slur ? 0 : SCOOP[base] || 0, c.bend), over = OVER[base] || 1, chiff = CHIFF[base] || 1;
     let ph = 0;
     for (let n = 0; n < c.total; n++) {
       const t = n / sr, d = c.dynF(t), e = c.env(n, t) * (1 + 0.04 * Math.sin(TAU * 5 * t));
       // o 2º e o 3º harmônicos a partir do 1º (sen 2x = 2 sen x cos x; sen 3x = sen x (3 − 4 sen² x))
       const s1 = Math.sin(TAU * ph), c1 = Math.cos(TAU * ph);
-      let s = s1 + (0.44 * s1 * c1 + 0.07 * s1 * (3 - 4 * s1 * s1)) * d * c.bright;
+      let s = s1 + (0.44 * s1 * c1 + 0.07 * s1 * (3 - 4 * s1 * s1)) * d * c.bright * over;
       ph += pitch(t, n) / sr; if (ph >= 1) ph -= 1;
       const z = rng() * 2 - 1;
       bp.run(z); hs.run(z); ch.run(z);
       // o sopro em volta da nota, e o ar (mais no piano)
       const air = AIR[base] || 1;
       s += bp.band * 0.35 * air + hs.low * 0.05 * (1.3 - d) * air;
-      if (!c.slur && t < 0.05) s += ch.band * 0.6 * Math.exp(-t / 0.015);
+      if (!c.slur && t < 0.05) s += ch.band * 0.6 * chiff * Math.exp(-t / 0.015);
       out[off + n] += s * e;
     }
   }
@@ -732,7 +737,7 @@
     const sf = base === 'sax' ? SAX_F[c.o.voice || 'alto'] : 1, breath = base === 'sax' ? new SVF(sr) : null;
     if (breath) breath.set(Math.min(sr * 0.4, 1800 * sf), 0.3);
     const f = c.f, lp = new SVF(sr), fm = REED[base] ? REED[base].map(([hz, q, g]) => { const s = new SVF(sr); s.set(Math.min(sr * 0.4, hz * sf), Math.min(0.97, 1 - 1 / q)); return { s, g }; }) : null;
-    const pitch = wobble(rng, f, c.vib, 5.2, 2, c.slur, 0, c.bend), high = c.midi > 70;
+    const pitch = wobble(rng, f, c.vib, 5.2, 2, c.slur, c.slur ? 0 : SCOOP[base] || 0, c.bend, 0.07), high = c.midi > 70;
     let ph = 0;
     for (let n = 0; n < c.total; n++) {
       const t = n / sr, e = c.env(n, t), fq = pitch(t, n), dt = fq / sr;
@@ -766,6 +771,8 @@
     accordion: { reeds: (m) => [[0, 1], [-m, 0.8], [m, 0.8]], width: 0.18, lp: [1800, 5000], vib: 0 },
     bandoneon: { reeds: () => [[0, 1], [1200, 0.4]], width: 0.3, lp: [1000, 2800], vib: 0 },
     harmonica: { reeds: () => [[0, 1]], width: 0.12, lp: [2200, 6500], vib: 1 },
+    // o sho: o tubo de bambu com a palheta de metal, claro e parado, com a oitava e a quinta de cima
+    sho: { reeds: () => [[0, 1], [1200, 0.45], [1902, 0.2]], width: 0.3, lp: [2600, 6000], vib: 0 },
   };
   function freeReedCore(base, sr, rng, out, off, c) {
     const S = FREE[base], mus = base === 'accordion' ? Math.max(0, c.o.musette ?? 14) : 0;
@@ -791,8 +798,13 @@
     }
   }
   // a flauta com mais ar: a de pã (o ar que bate na borda do tubo) e o shakuhachi (o sopro que aparece e o muraiki)
-  const AIR = { panflute: 2.2, shakuhachi: 3.5 };
-  const WOOD_CORE = { flute: fluteCore, piccolo: fluteCore, panflute: fluteCore, shakuhachi: fluteCore, accordion: freeReedCore, bandoneon: freeReedCore, harmonica: freeReedCore };
+  const AIR = { panflute: 2.2, shakuhachi: 3.5, shinobue: 1.7, nohkan: 2.6 };
+  // Os sopros do Japão (o plano os-instrumentos-do-japao): o nohkan e o hichiriki entram por baixo da nota e sobem até
+  // ela (SCOOP, em semitons; a nota ligada já entra no lugar); a flauta de bambu tem mais do 2º harmônico (OVER) e
+  // o "t" do começo mais forte (CHIFF). O hichiriki é a palheta dupla larga, forte no médio
+  const SCOOP = { nohkan: 1.4, hichiriki: 1.6 }, OVER = { shinobue: 1.2, nohkan: 1.6 }, CHIFF = { shinobue: 1.3, nohkan: 2 };
+  REED.hichiriki = [[850, 4, 1], [1750, 4, 0.85], [3000, 3, 0.4]];
+  const WOOD_CORE = { flute: fluteCore, piccolo: fluteCore, panflute: fluteCore, shakuhachi: fluteCore, shinobue: fluteCore, nohkan: fluteCore, sho: freeReedCore, accordion: freeReedCore, bandoneon: freeReedCore, harmonica: freeReedCore };
   const WIND_CORE = { brass: brassCore, wood: (base, ...a) => (WOOD_CORE[base] || reedCore)(base, ...a) };
 
   // a conta de uma nota de sopro para um músico: a altura, a força, o ataque e o jeito de tocar
@@ -1399,6 +1411,8 @@
     koto: { decay: 2.4, ref: 220, bright: 0.7, pick: 0.15, body: 0.3, stop: 0.4 },
     // (a pele do banjo num corpo maior; o zumbido só no grave e a batida da palheta: shamisenVoice, abaixo)
     shamisen: { decay: 0.9, ref: 196, bright: 0.8, pick: 0.08, body: 1.25, buzz: 0.35, stop: 0.07 },
+    // a biwa: a corda grossa, o zumbido em todas as notas e a palheta que bate na madeira (shamisenVoice também)
+    biwa: { decay: 1.8, ref: 110, bright: 0.72, pick: 0.07, body: 0.6, buzz: 0.6, stop: 0.12 },
     oud: { decay: 1.7, ref: 110, bright: 0.42, pick: 0.16, body: 0.36, courses: [2, 3], stop: 0.2 },
     // os teclados de corda beliscada e de captador (etapa 8): o cravo (a pena belisca duas cordas, brilhante, e o
     // abafador para a corda quando a tecla sobe) e o clavinete (a corda batida perto do captador: curto e anasalado)
@@ -1440,8 +1454,10 @@
   // batida cresce mais depressa que a força: a nota fraca quase não tem, a forte estala.
   // A nota ligada (art=legato) é da mão esquerda, que puxa a corda ou bate nela: sem a palheta, mais macia e mais baixa
   const DO_SKIN = [[1, 1, 1], [1.58, 0.7, 0.7], [2, 0.45, 0.5], [2.24, 0.4, 0.45], [2.55, 0.3, 0.35], [2.92, 0.2, 0.25]];
-  function bachi(tone, sr, rng) {
-    const ms = modes(DO_SKIN, 310, sr, 0.11), lp = new SVF(sr), total = Math.floor(0.13 * sr), out = new Float32Array(total), fade = Math.floor(0.02 * sr);
+  // (a biwa: a mesma palheta, na madeira do tampo, mais grave e mais curta; e o zumbido em todas as cordas)
+  const BACHI = { shamisen: { parts: DO_SKIN, f: 310, t60: 0.11, low: true }, biwa: { parts: [[1, 1, 1], [2.1, 0.6, 0.6], [3.4, 0.4, 0.4], [5.2, 0.25, 0.3]], f: 185, t60: 0.08 } };
+  function bachi(type, tone, sr, rng) {
+    const B = BACHI[type], ms = modes(B.parts, B.f, sr, B.t60), lp = new SVF(sr), total = Math.floor(0.13 * sr), out = new Float32Array(total), fade = Math.floor(0.02 * sr);
     lp.set(2200 + 3000 * tone, 0.1);
     // (os modos começam desencontrados, para a batida não fazer um pico só)
     ms.forEach((m, i) => { m.x = Math.cos(i * 2.3); m.y = Math.sin(i * 2.3); });
@@ -1453,21 +1469,21 @@
     }
     return out;
   }
-  function shamisenVoice() {
-    const string = plucked('shamisen');
+  function shamisenVoice(type) {
+    const string = plucked(type);
     const level = (x, sr) => Math.pow(10, (BODY_REF - kRms(x, 0, Math.min(x.length, Math.floor(0.25 * sr)))) / 20);
     let HIT = null;
     return (o, ev, sr, rng, L, R, at) => {
-      const left = !!ev.slur, low = Math.max(0, Math.min(1, (72 - ev.midi) / 19));
-      const S = PLUCKED.shamisen, so = Object.assign({}, o, { buzz: (o.buzz ?? S.buzz) * low });
+      const left = !!ev.slur, low = BACHI[type].low ? Math.max(0, Math.min(1, (72 - ev.midi) / 19)) : 1;
+      const S = PLUCKED[type], so = Object.assign({}, o, { buzz: (o.buzz ?? S.buzz) * low });
       if (left) so.bright = Math.max(0, (o.bright ?? S.bright) - 0.25);
-      const x = string(so, ev, sr, rng), g = GAIN.shamisen * Math.pow(ev.vel, 1.2), gs = g * level(x, sr) * (left ? 0.7 : 1);
+      const x = string(so, ev, sr, rng), g = GAIN[type] * Math.pow(ev.vel, 1.2), gs = g * level(x, sr) * (left ? 0.7 : 1);
       for (let i = 0; i < x.length; i++) { const v = x[i] * gs; add(L, at + i, v); add(R, at + i, v); }
       const tone = Math.max(0, Math.min(1, o.tone ?? 0.5));
       if (left || !(tone > 0)) return;
       // (a batida é medida uma vez, sozinha, com o sorteio fixo; com tone=0.5, na nota forte, fica uns 5 dB abaixo da corda)
-      if (!HIT || HIT.sr !== sr) HIT = { sr, g: level(bachi(0.5, sr, F.lang.mulberry32(1)), sr) };
-      const b = bachi(tone, sr, rng), gb = g * HIT.g * 1.1 * tone * Math.pow(ev.vel, 1.3) * (ev.art === 'mute' ? 0.3 : 1);
+      if (!HIT || HIT.sr !== sr) HIT = { sr, g: level(bachi(type, 0.5, sr, F.lang.mulberry32(1)), sr) };
+      const b = bachi(type, tone, sr, rng), gb = g * HIT.g * 1.1 * tone * Math.pow(ev.vel, 1.3) * (ev.art === 'mute' ? 0.3 : 1);
       for (let i = 0; i < b.length; i++) { const v = b[i] * gb; add(L, at + i, v); add(R, at + i, v); }
     };
   }
@@ -1506,16 +1522,16 @@
     synth: synthVoice('synth'), lead: synthVoice('lead'), strings: synthVoice('strings'), chip: synthVoice('chip'),
     supersaw: synthVoice('supersaw'), wobble: synthVoice('wobble'), reese: synthVoice('reese'), acid: synthVoice('acid'), sub: synthVoice('sub'),
     fm: fmVoice('fm'), keys: fmVoice('keys'), organ: fmVoice('organ') };
-  for (const t of ['violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses']) VOICES[t] = bowed(t);
+  for (const t of ['violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses', 'kokyu']) VOICES[t] = bowed(t);
   for (const t of ['piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba',
-    'sax', 'accordion', 'bandoneon', 'harmonica', 'bagpipe', 'panflute', 'shakuhachi']) VOICES[t] = windVoice(t);
+    'sax', 'accordion', 'bandoneon', 'harmonica', 'bagpipe', 'panflute', 'shakuhachi', 'shinobue', 'nohkan', 'hichiriki', 'sho']) VOICES[t] = windVoice(t);
   VOICES.vox = voxVoice;
   VOICES.timpani = hitVoice('timpani', timpaniCore);
   VOICES.harp = hitVoice('harp', harpCore, true);
   for (const t of ['celesta', 'glockenspiel', 'chimes']) VOICES[t] = hitVoice(t, malletCore(t));
   for (const t in SKIN) VOICES[t] = skinVoice(t);
   for (const t in PLUCKED) VOICES[t] = hitVoice(t, plucked(t), true);
-  VOICES.shamisen = shamisenVoice();
+  for (const t in BACHI) VOICES[t] = shamisenVoice(t);
   for (const t of ['kalimba', 'marimba', 'xylophone', 'vibraphone', 'gamelan', 'gong']) VOICES[t] = hitVoice(t, malletCore(t));
   VOICES.piano = hitVoice('piano', pianoCore);
 

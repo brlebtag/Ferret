@@ -64,3 +64,15 @@ Nada nos arquivos. As trilhas ganham mais instrumentos.
 ## 6. O que falta decidir
 
 Só o ouvido: se cada um lembra o instrumento de verdade. O Claude não ouve, e escolhe os números pelas medidas (a nota, o volume, o tempo de sumir, o espectro) e pelo que se sabe de cada instrumento.
+
+## 7. Como ficou
+
+### Etapa 1: os sopros e as cordas (0.57.0)
+
+- **O `shinobue` e o `nohkan`** são a flauta de sempre, com mais ar, mais do segundo harmônico e um começo mais soprado. O nohkan entra 1,4 semitom abaixo e chega à nota em uns 0,1 s.
+- **O `hichiriki`** é a palheta do oboé com as ressonâncias mais graves e largas (850, 1750 e 3000 Hz), e entra 1,6 semitom abaixo, mais devagar que o nohkan.
+- **O `sho`** é a palheta livre da sanfona, uma só por nota, com a oitava e a quinta de cima, e 0,35 s para entrar.
+- **A `biwa`** usa a mesma conta do shamisen, com a palheta na madeira (185 Hz, uns 0,08 s) e o zumbido em todas as notas.
+- **O `kokyu`** é a conta do violino com outro corpo: cinco ressonâncias de 430 a 3600 Hz, no lugar das da madeira.
+- **As medidas:** cada um afinado na faixa inteira (até 18 centésimos), com a nota clara e no mesmo volume, a menos de 2 dB. O caso novo é o `japao_sopros.ferret`.
+- **Falta ouvir.** O Claude escolheu os números pelas medidas.

@@ -41,7 +41,7 @@
     xylophone: ['Xylophone', 'Xyl.', 'pitched-percussion.xylophone', 'G', [0, 0, 1]],
     // as cordas beliscadas que o Ferret calcula (os Muse Sounds não têm: o MuseScore toca com o som básico dele)
     cavaco: ['Cavaquinho', 'Cav.', 'pluck.guitar', 'G'], banjo: ['Banjo', 'Bjo.', 'pluck.banjo', 'G', [0, 0, -1]],
-    mandolin: ['Mandolin', 'Mdn.', 'pluck.mandolin', 'G'], sitar: ['Sitar', 'Sit.', 'pluck.sitar', 'G'], koto: ['Koto', 'Ko.', 'pluck.koto', 'G'], shamisen: ['Shamisen', 'Sham.', 'pluck.shamisen', 'G'],
+    mandolin: ['Mandolin', 'Mdn.', 'pluck.mandolin', 'G'], sitar: ['Sitar', 'Sit.', 'pluck.sitar', 'G'], koto: ['Koto', 'Ko.', 'pluck.koto', 'G'], shamisen: ['Shamisen', 'Sham.', 'pluck.shamisen', 'G'], biwa: ['Biwa', 'Bi.', 'pluck.biwa', 'G', [0, 0, -1]],
     oud: ['Oud', 'Oud', 'pluck.oud', 'G', [0, 0, -1]], kalimba: ['Kalimba', 'Kal.', 'pitched-percussion.kalimba', 'G'],
     // os teclados que os Muse Sounds não têm: o clavinete, o metalofone do gamelão e o gongo (na pauta do vibrafone e
     // dos sinos)
@@ -51,6 +51,9 @@
     accordion: ['Accordion', 'Acc.', 'keyboard.accordion', 'GF'], bandoneon: ['Bandoneon', 'Bn.', 'keyboard.bandoneon', 'GF'],
     harmonica: ['Harmonica', 'Hm.', 'wind.reed.harmonica', 'G'], bagpipe: ['Bagpipe', 'Bagp.', 'wind.pipes.bagpipes', 'G'],
     panflute: ['Pan Flute', 'Pan Fl.', 'wind.flutes.panpipes', 'G'], shakuhachi: ['Shakuhachi', 'Shak.', 'wind.flutes.shakuhachi', 'G'],
+    // os do Japão (o sho é o sheng do MusicXML, o órgão de boca)
+    shinobue: ['Shinobue', 'Shin.', 'wind.flutes.shinobue', 'G'], nohkan: ['Nohkan', 'Noh.', 'wind.flutes.nohkan', 'G'],
+    hichiriki: ['Hichiriki', 'Hich.', 'wind.reed.hichiriki', 'G'], sho: ['Sho', 'Sho', 'wind.reed.sheng', 'G'], kokyu: ['Kokyu', 'Kok.', 'strings.kokyu', 'G'],
     // a voz sem letra (etapa 10): o coro inteiro numa parte, nas duas pautas
     vox: ['Choir', 'Ch.', 'voice.female', 'GF'],
     englishhorn: ['English Horn', 'E.H.', 'wind.reed.english-horn', 'G', [-4, -7, 0]], bassclarinet: ['Bass Clarinet', 'B. Cl.', 'wind.reed.clarinet.bass', 'G', [-1, -2, -1]],

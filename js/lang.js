@@ -10,9 +10,9 @@
     'violin', 'viola', 'cello', 'contrabass', 'violins', 'violas', 'cellos', 'basses',
     'piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba',
     'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes',
-    'guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'shamisen', 'oud', 'kalimba',
+    'guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'shamisen', 'biwa', 'oud', 'kalimba',
     'piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong',
-    'sax', 'accordion', 'bandoneon', 'harmonica', 'bagpipe', 'panflute', 'shakuhachi', 'vox',
+    'sax', 'accordion', 'bandoneon', 'harmonica', 'bagpipe', 'panflute', 'shakuhachi', 'shinobue', 'nohkan', 'hichiriki', 'sho', 'kokyu', 'vox',
     'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle',
     'surdo', 'zabumba', 'alfaia', 'tamborim', 'pandeiro', 'cuica', 'agogo', 'conga', 'bongo', 'cajon', 'djembe', 'tabla', 'darbuka', 'bodhran', 'taiko'];
   // a percussão do Brasil e do mundo (js/synth.js): cada uma tem dois toques, o X (o aberto, o grave, o do centro) e o x
@@ -23,10 +23,10 @@
   const BASE = { lead: 'synth', strings: 'synth', chip: 'synth', keys: 'fm', organ: 'fm',
     supersaw: 'synth', wobble: 'synth', reese: 'synth', acid: 'synth', sub: 'synth' };
   // a nota que se curva (3b>3): os timbres que não curvam (o metal e a corda que só se tocam e soam sozinhos)
-  const NO_BEND = new Set(['bell', 'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', 'kalimba', 'accordion', 'bandoneon', 'bagpipe',
+  const NO_BEND = new Set(['bell', 'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', 'kalimba', 'accordion', 'bandoneon', 'bagpipe', 'sho',
     'piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong']);
   // as cordas beliscadas e a guitarra (o plano todos-os-estilos, etapa 7; o som, em js/synth.js)
-  const PLUCKED = ['guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'shamisen', 'oud', 'kalimba'];
+  const PLUCKED = ['guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'shamisen', 'biwa', 'oud', 'kalimba'];
   // os teclados (etapa 8): o piano, o cravo, o clavinete e os de barra (a marimba, o vibrafone, o xilofone, o
   // metalofone do gamelão e o gongo)
   const KEYBOARDS = ['piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong'];
@@ -96,6 +96,11 @@
     bandoneon: W('wood', 1, -0.15, 0.35, 0, 0.05, 0.1, 0), harmonica: W('wood', 1, 0.1, 0.3, 0.1, 0.02, 0.06, 15),
     bagpipe: W('wood', 1, 0, 0.4, 0, 0.02, 0.05, 0), panflute: W('wood', 1, 0, 0.45, 0.03, 0.04, 0.12, 8),
     shakuhachi: W('wood', 1, 0, 0.5, 0.15, 0.08, 0.15, 10),
+    // os do Japão (o plano os-instrumentos-do-japao). O sho soa soprando e puxando o ar: não respira. O kokyu é um
+    // shamisen com arco: o corpo dele é a pele, e não a madeira (js/synth.js, bodyFilter)
+    shinobue: W('wood', 1, 0, 0.45, 0.1, 0.04, 0.1, 10), nohkan: W('wood', 1, 0, 0.5, 0.08, 0.05, 0.12, 8),
+    hichiriki: W('wood', 1, 0.1, 0.45, 0.12, 0.06, 0.1, 8), sho: W('wood', 1, -0.1, 0.5, 0, 0.35, 0.5, 0),
+    kokyu: Object.assign(S(1, 1, 0.1), { vibrato: 0.18, hide: true }),
   };
   // a percussão da orquestra e a harpa: o lugar no palco. As de nota (o tímpano, a harpa, a celesta, o glockenspiel e
   // os sinos) tocam em qualquer linha; o bumbo, os pratos e o triângulo são da bateria (só no pattern)
@@ -132,7 +137,7 @@
   for (const t of PLUCKED) INST_OPTS[t] = ['decay', 'bright'];
   INST_OPTS.guitar = ['decay', 'bright', 'drive'];
   INST_OPTS.sitar = ['decay', 'bright', 'buzz'];
-  INST_OPTS.shamisen = ['decay', 'bright', 'tone', 'buzz'];
+  INST_OPTS.shamisen = INST_OPTS.biwa = ['decay', 'bright', 'tone', 'buzz'];
   for (const t of KEYBOARDS) INST_OPTS[t] = ['decay', 'bright'];
   INST_OPTS.piano = ['decay', 'bright', 'pedal'];
   INST_OPTS.vibraphone = ['decay', 'bright', 'motor'];
@@ -206,6 +211,8 @@
     clavinet: [7, 29, 89, 'o clavinete'], gamelan: [11, 55, 88, 'o metalofone do gamelão'], gong: [14, 36, 72, 'o gongo'],
     sax: [65, 36, 87, 'o sax'], accordion: [21, 41, 93, 'a sanfona'], bandoneon: [23, 36, 91, 'o bandoneón'], harmonica: [22, 60, 96, 'a gaita'],
     bagpipe: [109, 45, 81, 'a gaita de foles'], vox: [52, 36, 84, 'o coro'], panflute: [75, 60, 96, 'a flauta de pã'], shakuhachi: [77, 62, 88, 'o shakuhachi'],
+    shinobue: [72, 69, 98, 'o shinobue'], nohkan: [72, 72, 98, 'o nohkan'], hichiriki: [111, 67, 81, 'o hichiriki'], sho: [20, 69, 90, 'o sho'],
+    biwa: [106, 40, 76, 'a biwa'], kokyu: [110, 57, 88, 'o kokyu'],
   };
   const MUSE_NAMES = Object.keys(MIDI_INST).filter((x) => !ORCH_MIDI.includes(x));
   Object.assign(MIDI_INST, OTHER_MIDI);
@@ -950,8 +957,8 @@
             if (k === 'musette' && !(o[k] >= 0 && o[k] <= 50)) fail(ln, opts['@musette'], `musette=${opts[k]}: o quanto as palhetas da sanfona desafinam entre si, em centésimos, de 0 (uma palheta só) a 50; o de partida é 14`);
             if (k === 'pedal' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@pedal'], `pedal=${opts[k]}: o pedal do piano vai de 0 (sem pedal: o fim da nota abafa a corda) a 1 (a corda soa até sumir); 0.5 é o meio pedal`);
             if (k === 'motor' && !(o[k] >= 0 && o[k] <= 12)) fail(ln, opts['@motor'], `motor=${opts[k]}: o motor do vibrafone, em voltas por segundo, vai de 0 (desligado) a 12; o de partida é 4.5`);
-            if (k === 'buzz' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@buzz'], `buzz=${opts[k]}: ${type === 'shamisen' ? 'o zumbido da corda grave do shamisen vai de 0 (corda lisa) a 1 (zumbe muito); o de partida é 0.35' : 'a ponte do sitar vai de 0 (sem ponte) a 1 (zumbe muito); o de partida é 0.5'}`);
-            if (k === 'tone' && type === 'shamisen' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@tone'], `tone=${opts[k]}: a batida da palheta na pele do shamisen vai de 0 (só a corda) a 1 (estala muito); o de partida é 0.5`);
+            if (k === 'buzz' && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@buzz'], `buzz=${opts[k]}: ${type === 'shamisen' ? 'o zumbido da corda grave do shamisen vai de 0 (corda lisa) a 1 (zumbe muito); o de partida é 0.35' : type === 'biwa' ? 'o zumbido das cordas da biwa vai de 0 (corda lisa) a 1 (zumbe muito); o de partida é 0.6' : 'a ponte do sitar vai de 0 (sem ponte) a 1 (zumbe muito); o de partida é 0.5'}`);
+            if (k === 'tone' && (type === 'shamisen' || type === 'biwa') && !(o[k] >= 0 && o[k] <= 1)) fail(ln, opts['@tone'], `tone=${opts[k]}: a batida da palheta ${type === 'biwa' ? 'na madeira da biwa' : 'na pele do shamisen'} vai de 0 (só a corda) a 1 (estala muito); o de partida é 0.5`);
             if (k === 'players' && !(Number.isInteger(o[k]) && o[k] >= 1 && o[k] <= 16)) fail(ln, opts['@players'], `players=${opts[k]}: quantos músicos tocam, um número inteiro de 1 a 16 (o naipe de violinos tem ${ORCH.violins.players}; 1 é o solista)`);
             const r = FX_RANGE[k];
             if (r && (o[k] < r[0] || o[k] > r[1]) && !(k === 'drive' && type === 'bass')) fail(ln, opts['@' + k], `${k}=${opts[k]}: ${r[2]} vai de ${r[0]} a ${r[1]}`);

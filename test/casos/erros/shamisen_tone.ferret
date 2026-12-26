@@ -1,0 +1,8 @@
+# espera: a batida da palheta na pele do shamisen vai de 0
+song tempo=100 key=Am
+inst s shamisen tone=2
+pattern p
+  s : 1 . 3 .
+section a bars=1
+  play p
+arrange a

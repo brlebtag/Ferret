@@ -189,6 +189,8 @@ As opções das máquinas:
 
 **Os sopros populares:** `sax` (o naipe no `voice=`: `soprano`, `alto`, o de partida, `tenor`, `baritone`), `accordion` (a sanfona, com `musette=`), `bandoneon` (o bandoneón), `harmonica` (a gaita de boca), `bagpipe` (a gaita de foles), `panflute` (a flauta de pã) e `shakuhachi`, com as opções dos sopros da orquestra (`players=`, `vibrato=`, `attack=`, `release=`, `bright=`). Veja [os sopros populares](#os-sopros-populares).
 
+**Os do Japão:** `shinobue`, `nohkan`, `hichiriki`, `sho` e `kokyu`, com as opções dos sopros e das cordas da orquestra; e `biwa`, com as do shamisen. Veja [os instrumentos do Japão](#os-instrumentos-do-japão).
+
 **A voz sem letra:** `vox`, o coro que canta uma vogal (`vowel=`), com `players=` (quantos cantores, 8 de partida), `vibrato=`, `attack=`, `release=` e `bright=`. Veja [a voz sem letra](#a-voz-sem-letra-vox).
 
 **A bateria** (toca só em `pattern`, com `x` e `X`):
@@ -227,6 +229,7 @@ Cada timbre tem uma faixa em que soa bem; uma nota fora dela dá aviso (veja [os
 | as cordas beliscadas e a guitarra | a do instrumento de verdade: `guitar` E2 a D6, `nylon` e `steel` E2 a B5, `cavaco` D4 a A6, `banjo` C3 a E6, `mandolin` G3 a G6, `sitar` C3 a C6, `koto` G3 a F6, `shamisen` C3 a C6, `oud` E2 a F5, `kalimba` C4 a E6 |
 | `vox` | C2 a C6 (o baixo do coro até o agudo da soprano) |
 | os sopros populares | a do instrumento de verdade: `sax` a do naipe (o alto C#3 a G#5; o soprano G#3 a D#6, o tenor G#2 a D#5, o barítono C2 a G#4), `accordion` F2 a A6, `bandoneon` C2 a G6, `harmonica` C4 a C7, `bagpipe` A2 a A5 (o bordão embaixo, o tema de G4 para cima), `panflute` C4 a C7, `shakuhachi` D4 a E6 |
+| os do Japão | a do instrumento de verdade: `shinobue` A4 a D7, `nohkan` C5 a D7, `hichiriki` G4 a A5, `sho` A4 a F#6, `kokyu` A3 a E6, `biwa` E2 a E5 |
 | os teclados | a do instrumento de verdade: `piano` A0 a C8, `harpsichord` e `clavinet` F1 a F6, `marimba` A2 a C7, `vibraphone` F3 a F6, `xylophone` F4 a C8, `gamelan` G3 a E6, `gong` C2 a C5 |
 
 ## chords: os acordes
@@ -870,6 +873,24 @@ inst bordao  bagpipe                # a gaita de foles: o bordão é outro inst,
 - **A sanfona, o bandoneón e a gaita de foles não respiram** (o fole e o saco de ar seguram o som): não têm o aviso do fôlego, e a nota não se curva (o Ferret avisa e toca a primeira). A gaita de boca, a flauta de pã, o shakuhachi e o sax respiram, como os sopros da orquestra.
 - **O bordão da gaita de foles** é outro `inst bagpipe` na nota segurada, uma ou duas oitavas abaixo (`bordao : 1 - - - - - - - oct=3`).
 - **No MIDI e na partitura,** cada um é o instrumento de verdade. O MuseScore não tem a sanfona, o bandoneón, a gaita e os sopros do mundo nos Muse Sounds: eles tocam com o som básico dele.
+
+### Os instrumentos do Japão
+
+O `koto` e o `shamisen` estão nas cordas beliscadas, o `shakuhachi`, nos sopros populares, e o `taiko`, na percussão do mundo. Estes são os outros:
+
+| tipo | o instrumento | o que tem de seu |
+|---|---|---|
+| `shinobue` | a flauta de bambu dos festivais | a flauta com mais ar e mais brilho |
+| `nohkan` | a flauta do teatro nô | a nota entra mais de um semitom abaixo e sobe até o lugar; o começo sopra forte |
+| `hichiriki` | a palheta dupla da corte | larga e anasalada; a nota também entra por baixo, mais devagar |
+| `sho` | o órgão de boca, de 17 tubos | entra devagar (`attack=0.35`), claro e parado, para acordes (`chord hold`) |
+| `kokyu` | o shamisen tocado com arco | a conta do violino num corpo de pele, anasalado |
+| `biwa` | o alaúde dos contadores de histórias | a corda grave que zumbe (`buzz=0.6`) e a palheta na madeira (`tone=0.5`) |
+
+- **Os sopros e o kokyu** têm as opções da orquestra: `players=`, `vibrato=`, `attack=`, `release=`, `bright=` e a força (`dyn=`). O `sho` não respira (ele soa soprando e puxando o ar), e a nota dele não se curva.
+- **A nota ligada** (`art=legato`): no `nohkan` e no `hichiriki`, já entra no lugar; na `biwa`, é a da mão esquerda, sem a batida. O `kokyu` tem o `art=pizz`, o `tremolo` e o `mute` das cordas.
+- **A biwa** tem `decay=1.8`, `bright=0.72`, `tone=` e `buzz=`, como o shamisen; o zumbido vale em todas as notas.
+- **No MIDI**, cada um é o mais perto do General MIDI: o flautim (o `shinobue` e o `nohkan`), a shanai (o `hichiriki`), o harmônio (o `sho`), a rabeca (o `kokyu`) e o shamisen (a `biwa`). **Na partitura**, é o instrumento de verdade, com o som básico do MuseScore; o `sho` vai como o sheng, o órgão de boca da China.
 
 ### A voz sem letra (vox)
 

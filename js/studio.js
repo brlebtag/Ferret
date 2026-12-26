@@ -50,6 +50,8 @@
   SPEC.sitar.buzz = [0, 1, 0.05, 0.5, ''];
   SPEC.shamisen.tone = [0, 1, 0.05, 0.5, ''];
   SPEC.shamisen.buzz = [0, 1, 0.05, 0.35, ''];
+  SPEC.biwa.tone = [0, 1, 0.05, 0.5, ''];
+  SPEC.biwa.buzz = [0, 1, 0.05, 0.6, ''];
   SPEC.kalimba = { decay: [0.2, 8, 0.1, 1.8, 's'], bright: [0, 1, 0.05, 0.5, ''] };
   // os teclados (o cravo e o clavinete já vieram com as cordas beliscadas)
   SPEC.piano = { decay: [1, 30, 0.5, 12, 's'], bright: [0, 1, 0.05, 0.5, ''], pedal: [0, 1, 0.05, 0, ''] };
@@ -123,8 +125,9 @@
     accordion: { musette: 'o musette: o quanto as três palhetas de cada nota desafinam entre si, em centésimos; 0 é uma palheta só, e o som ondula mais quanto maior' },
     vibraphone: { motor: 'o motor: as voltas por segundo dos discos que abrem e fecham os tubos (o volume ondula); 0 desliga' },
     shamisen: { tone: 'a batida da palheta na pele: de 0 (só a corda) a 1 (estala muito). A nota forte bate mais; a nota ligada (art=legato) não bate', buzz: 'o zumbido da corda grave: de 0 (corda lisa) a 1 (zumbe muito); some nas notas agudas' },
+    biwa: { tone: 'a batida da palheta na madeira: de 0 (só a corda) a 1 (estala muito). A nota forte bate mais; a nota ligada (art=legato) não bate', buzz: 'o zumbido das cordas: de 0 (corda lisa) a 1 (zumbe muito)' },
     sitar: { buzz: 'a ponte que zumbe: de 0 (sem ponte, uma corda lisa) a 1 (zumbe muito). O zumbido muda de cor enquanto a nota cai' } };
-  for (const t of ['nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'koto', 'shamisen', 'oud']) TIP_OF[t] = Object.assign({ bright: 'o dedo ou a palheta: de 0 (macio, escuro) a 1 (brilhante)', decay: 'quanto tempo a corda soa (no grave, mais); o fim da nota escrita abafa a corda' }, TIP_OF[t]);
+  for (const t of ['nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'koto', 'shamisen', 'biwa', 'oud']) TIP_OF[t] = Object.assign({ bright: 'o dedo ou a palheta: de 0 (macio, escuro) a 1 (brilhante)', decay: 'quanto tempo a corda soa (no grave, mais); o fim da nota escrita abafa a corda' }, TIP_OF[t]);
   for (const t of F.lang.SKIN_TYPES) {
     TIP_OF[t] = { tune: 'a nota da pele, em Hz: a do toque X (o aberto, o grave); o x vai junto', decay: 'quanto tempo a pele soa', tone: 'o brilho do toque: de 0 (a mão macia) a 1 (a baqueta dura)' };
   }
@@ -142,7 +145,8 @@
     violin: 'violino', viola: 'viola', cello: 'violoncelo', contrabass: 'contrabaixo', violins: 'o naipe de violinos', violas: 'o naipe de violas', cellos: 'o naipe de violoncelos', basses: 'o naipe de contrabaixos',
     piccolo: 'flautim', flute: 'flauta', oboe: 'oboé', clarinet: 'clarinete', bassoon: 'fagote', horn: 'trompa', horns: 'o naipe de trompas',
     trumpet: 'trompete', trumpets: 'o naipe de trompetes', trombone: 'trombone', trombones: 'o naipe de trombones', tuba: 'tuba',
-    sax: 'saxofone (o naipe no voice=)', accordion: 'sanfona', bandoneon: 'bandoneón', harmonica: 'gaita de boca', bagpipe: 'gaita de foles', panflute: 'flauta de pã', shakuhachi: 'shakuhachi', vox: 'coro sem letra (a vogal no vowel=)',
+    sax: 'saxofone (o naipe no voice=)', accordion: 'sanfona', bandoneon: 'bandoneón', harmonica: 'gaita de boca', bagpipe: 'gaita de foles', panflute: 'flauta de pã', shakuhachi: 'shakuhachi',
+    shinobue: 'a flauta dos festivais do Japão', nohkan: 'a flauta do teatro nô', hichiriki: 'a palheta da corte do Japão', sho: 'o órgão de boca do Japão', kokyu: 'o shamisen tocado com arco', vox: 'coro sem letra (a vogal no vowel=)',
     timpani: 'tímpano', harp: 'harpa', celesta: 'celesta', glockenspiel: 'glockenspiel', chimes: 'sinos (o sino tubular)',
     bassdrum: 'bumbo da orquestra', cymbals: 'pratos a dois', triangle: 'triângulo',
     surdo: 'o grave do samba', zabumba: 'o bumbo do forró', alfaia: 'o tambor do maracatu', tamborim: 'o tamborzinho do samba',
@@ -150,7 +154,7 @@
     bongo: 'os dois tamborzinhos de Cuba', cajon: 'a caixa de madeira do flamenco', djembe: 'o tambor da África do Oeste',
     tabla: 'os tambores da Índia', darbuka: 'o tambor do mundo árabe', bodhran: 'o tambor da Irlanda', taiko: 'o tambor grande do Japão',
     guitar: 'guitarra elétrica, com o amplificador', nylon: 'violão de náilon', steel: 'violão de aço', cavaco: 'cavaquinho', banjo: 'banjo',
-    mandolin: 'bandolim', sitar: 'sitar, a corda que zumbe', koto: 'koto, a harpa deitada do Japão', shamisen: 'shamisen, as três cordas do Japão', oud: 'oud, o alaúde árabe', kalimba: 'kalimba, as linguetas de metal',
+    mandolin: 'bandolim', sitar: 'sitar, a corda que zumbe', koto: 'koto, a harpa deitada do Japão', shamisen: 'shamisen, as três cordas do Japão', biwa: 'biwa, o alaúde do Japão', oud: 'oud, o alaúde árabe', kalimba: 'kalimba, as linguetas de metal',
     piano: 'piano acústico', harpsichord: 'cravo', clavinet: 'clavinete, o teclado do funk', marimba: 'marimba', vibraphone: 'vibrafone, com o motor',
     xylophone: 'xilofone', gamelan: 'metalofone do gamelão', gong: 'gongo' };
   const KEYS = 'C C# D Eb E F F# G Ab A Bb B Cm C#m Dm Ebm Em Fm F#m Gm G#m Am Bbm Bm'.split(' ');

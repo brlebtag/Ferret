@@ -1,0 +1,8 @@
+# espera: a batida da palheta na madeira da biwa vai de 0
+song tempo=100 key=Am
+inst s biwa tone=2
+pattern p
+  s : 1 . 3 .
+section a bars=1
+  play p
+arrange a
