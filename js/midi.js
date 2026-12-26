@@ -47,7 +47,7 @@
       case 'shaker': return 70;
       case 'tom': { const f = o.tune ?? 120; return f < 90 ? 41 : f < 110 ? 43 : f < 140 ? 45 : f < 175 ? 47 : f < 220 ? 48 : 50; }
       case 'perc': return (o.tone ?? 0.3) >= 0.5 ? 56 : (o.tune ?? 400) >= 300 ? 63 : 64;
-      default: return null; // o riser não tem nota
+      default: return null; // o riser e o kakegoe (o grito) não têm nota
     }
   }
 

@@ -1,0 +1,6 @@
+# saída: 0
+test/out/comando-japao.mid: as notas em MIDI, 7 trilhas e 53 notas, a 88 batidas por minuto, em 4/4, no tom de Dm
+  as notas: templo (canal 1, rin) e curto (canal 2, rin)
+  a bateria, no canal 10: shi, alto, tsu, sino e bloco
+  o kakegoe não tem nota no MIDI: grito e voz ficaram de fora
+  só as notas: o timbre, a sala e os efeitos ficam no Ferret. No outro programa, escolha o instrumento de cada trilha (as com midi= já vão com o dele)

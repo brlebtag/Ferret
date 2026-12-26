@@ -1,0 +1,31 @@
+# A percussão do Japão, com os dois toques: o shime, o tsuzumi (a nota que sobe), o kane, o hyoshigi, o grito
+# (kakegoe) e o rin, a tigela do templo, em notas
+song tempo=88 key=Dm seed=12 room=1.8 target=-20
+inst shi shime
+inst alto shime tune=340 decay=0.1 tone=0.9 vol=-3
+inst tsu tsuzumi
+inst sino kane vol=-4
+inst bloco hyoshigi vol=-3
+inst grito kakegoe
+inst voz kakegoe tune=300 decay=0.5 tone=0.8 vol=-3
+inst templo rin
+inst curto rin decay=2 bright=0.8 art=staccato vol=-3
+pattern festa step=1/16
+  shi : X . x x X . x x X . x x X x X . | X . x x X . x x . . . . . . . .
+  alto : . . . . . . . . . . . . . . . . | . . . . . . . . X x X x X . . .
+  sino : X . x x X . x x X . x x X . x x | X . x x X . x x X . . . . . . .
+pattern no step=1/8
+  tsu : . . . . X . . . | . . x . X . . .
+  grito : X . . . . . x . | . . . . . . . .
+  voz : . . . . . . . . | X . . . . . x .
+  bloco : . . . . . . . X | . . . . . . x X
+pattern reza step=1/4 oct=5
+  templo : 1 - - - | 5 - - -
+  curto : . . 3 . | . 2 1 .
+section a bars=2
+  play festa
+section b bars=2
+  play no
+section c bars=2
+  play reza
+arrange a b c

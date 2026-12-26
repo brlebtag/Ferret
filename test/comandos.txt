@@ -67,6 +67,7 @@ grupo-at6: test/casos/grupo.ferret --at 6
 midi-cordas: test/casos/cordas.ferret -o test/out/comando-cordas.mid
 midi-sopros: test/casos/sopros.ferret -o test/out/comando-sopros.mid
 midi-percussao: test/casos/percussao.ferret -o test/out/comando-percussao.mid
+midi-japao: test/casos/japao_percussao.ferret -o test/out/comando-japao.mid
 # a partitura (0.20.0): o MusicXML, para o MuseScore Studio
 partitura-orquestra: exemplos/orquestra.ferret -o test/out/comando-orquestra.musicxml
 partitura-sopros: test/casos/sopros.ferret -o test/out/comando-sopros.musicxml

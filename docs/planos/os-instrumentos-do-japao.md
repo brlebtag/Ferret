@@ -76,3 +76,13 @@ Só o ouvido: se cada um lembra o instrumento de verdade. O Claude não ouve, e 
 - **O `kokyu`** é a conta do violino com outro corpo: cinco ressonâncias de 430 a 3600 Hz, no lugar das da madeira.
 - **As medidas:** cada um afinado na faixa inteira (até 18 centésimos), com a nota clara e no mesmo volume, a menos de 2 dB. O caso novo é o `japao_sopros.ferret`.
 - **Falta ouvir.** O Claude escolheu os números pelas medidas.
+
+### Etapa 2: a percussão, o rin e o grito (0.58.0)
+
+- **O `shime`, o `kane` e o `hyoshigi`** são a pele, um prato e um bloco de madeira na conta da percussão do mundo, com o toque forte (`X`) e o leve (`x`).
+- **O `tsuzumi`** começa 20% abaixo da nota e sobe em uns 0,1 s. Medido: 206 Hz no toque, 232 Hz um sexto de segundo depois.
+- **O `rin`** é a barra de bronze do gamelão, com a cauda de 8 s. Na primeira conta, as duas barras iguais se anulavam, e a nota sumia e voltava; com a segunda mais fraca, ela só ondula.
+- **O `kakegoe`** usa a garganta e as vogais do `vox`: o "iyo" vai do i ao o enquanto a altura sobe e volta; o "ho" começa com um sopro. Não tem nota no MIDI nem na partitura, e a mensagem agora diz o nome certo do timbre que ficou de fora (antes, era sempre "o riser").
+- **O guia:** os timbres nas tabelas do capítulo 15, e a receita do Japão com dois exemplos novos: o festival, com o shamisen, e o teatro nô.
+- **Os testes:** o caso `japao_percussao.ferret`, e o rin na faixa inteira.
+- **Falta ouvir,** e o grito é o mais incerto dos doze: uma voz calculada é o que o ouvido menos perdoa.

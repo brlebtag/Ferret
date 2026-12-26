@@ -130,6 +130,11 @@ function fromGit(rev, file) {
 }
 
 // "a, b e c"
+// os instrumentos que não têm nota lá fora (o riser, o grito do kakegoe): "o riser não tem nota no MIDI: x ficou de fora"
+const noNote = (score, names, where) => {
+  const types = [...new Set(names.map((n) => score.insts[n].type))];
+  return `  ${andList(types.map((t) => `o ${t}`))} não ${types.length > 1 ? 'têm' : 'tem'} nota ${where}: ${andList(names)} ${names.length > 1 ? 'ficaram' : 'ficou'} de fora`;
+};
 const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
 
 const OUT_KINDS = /\.(wav|ogg|mp3|tres|mid|musicxml)$/i;
@@ -518,7 +523,7 @@ function writeMidi(text, label, out, { quiet, asJson, doc, finish, failed, say, 
   if (dyn.length) say(`  a força (dyn=) vai na força de cada nota e no CC1: ${andList(dyn.map((x) => x.name))}`);
   const bends = r.tracks.filter((x) => x.bends);
   if (bends.length) say(`  as notas que se curvam (3b>3)${bends.some((x) => x.micro) ? ' e as notas entre as notas (o quarto de tom)' : ''} vão no pitch bend, que vale o canal inteiro: ${andList(bends.map((x) => `${x.name} (${x.bends})`))}`);
-  if (r.skipped.length) say(`  o riser não tem nota no MIDI: ${andList(r.skipped)} ficou de fora`);
+  if (r.skipped.length) say(noNote(score, r.skipped, 'no MIDI'));
   if (r.shared) say('  AVISO: mais de 15 instrumentos de notas, e o MIDI tem 15 canais para eles: alguns dividem o canal');
   const free = melodic.filter((x) => !x.midi).length + drums.filter((x) => !x.midi).length;
   say(`  só as notas: o timbre, a sala e os efeitos ficam no Ferret.${!free ? '' : ` No outro programa, escolha o instrumento de cada trilha${free < r.tracks.length ? ' (as com midi= já vão com o dele)' : ''}`}`);
@@ -564,7 +569,7 @@ function writeScore(text, label, out, { quiet, asJson, doc, finish, failed, say,
     if (drums.length) say(`  a percussão, numa linha cada: ${andList(drums.map(desc))}`);
     const dyn = r.parts.filter((p) => p.dyn);
     if (dyn.length) say(`  a força (dyn=) vira as marcas (p, f) e os sinais de crescendo: ${andList(dyn.map((p) => p.name))}`);
-    if (r.skipped.length) say(`  o riser não tem nota na partitura: ${andList(r.skipped)} ficou de fora`);
+    if (r.skipped.length) say(noNote(score, r.skipped, 'na partitura'));
     if (song.swing > 0.5 + 1e-9 || song.loose > 0 || score.events.some((e) => e.dq !== undefined && e.w0 === undefined)) say('  as notas vão na grade: o balanço (swing=) e o tempo solto (loose=) saem retos, e a partitura diz "Swing" em cima');
     say('  o timbre, a sala e os efeitos ficam no Ferret: o programa de partitura toca com os sons dele');
   }

@@ -185,7 +185,7 @@ As opções das máquinas:
 
 **As cordas beliscadas e a guitarra:** `guitar` (a guitarra elétrica, com o amplificador: `drive=`), `nylon` e `steel` (o violão de náilon e o de aço), `cavaco`, `banjo`, `mandolin` (o bandolim), `sitar` (com a ponte que zumbe: `buzz=`), `koto`, `shamisen` (com a batida da palheta na pele: `tone=`), `oud` e `kalimba`, com `decay=` e `bright=`. O fim da nota escrita abafa a corda, e `art=mute` é o abafado com a palma. Veja [as cordas beliscadas e a guitarra](#as-cordas-beliscadas-e-a-guitarra).
 
-**Os teclados:** `piano` (o piano acústico, com o pedal: `pedal=`), `harpsichord` (o cravo), `clavinet` (o clavinete), `marimba`, `vibraphone` (o vibrafone, com o motor: `motor=`), `xylophone` (o xilofone), `gamelan` (o metalofone do gamelão) e `gong` (o gongo), com `decay=` e `bright=`. Veja [os teclados](#os-teclados).
+**Os teclados:** `piano` (o piano acústico, com o pedal: `pedal=`), `harpsichord` (o cravo), `clavinet` (o clavinete), `marimba`, `vibraphone` (o vibrafone, com o motor: `motor=`), `xylophone` (o xilofone), `gamelan` (o metalofone do gamelão) `gong` (o gongo) e `rin` (a tigela do templo), com `decay=` e `bright=`. Veja [os teclados](#os-teclados).
 
 **Os sopros populares:** `sax` (o naipe no `voice=`: `soprano`, `alto`, o de partida, `tenor`, `baritone`), `accordion` (a sanfona, com `musette=`), `bandoneon` (o bandoneón), `harmonica` (a gaita de boca), `bagpipe` (a gaita de foles), `panflute` (a flauta de pã) e `shakuhachi`, com as opções dos sopros da orquestra (`players=`, `vibrato=`, `attack=`, `release=`, `bright=`). Veja [os sopros populares](#os-sopros-populares).
 
@@ -207,7 +207,7 @@ As opções das máquinas:
 | `perc` | percussão de mão | `tune=400` (Hz), `decay=0.15`, `tone=0.3` (0 é a pele: conga, bloco de madeira; 1 é o metal: o cowbell) |
 | `riser` | o ruído que sobe antes da batida voltar, do tamanho da nota: `x - - - - - - -` sobe por meio compasso | `tone=0.6` (até onde o filtro sobe) |
 | `bassdrum` `cymbals` `triangle` | o bumbo, os pratos a dois e o triângulo da orquestra | veja [a percussão da orquestra](#a-percussão-da-orquestra-e-a-harpa) |
-| `surdo` `zabumba` `alfaia` `tamborim` `pandeiro` `cuica` `agogo` `conga` `bongo` `cajon` `djembe` `tabla` `darbuka` `bodhran` `taiko` | a percussão do Brasil e do mundo, com dois toques: o `X` (o aberto, o grave) e o `x` (o abafado, o agudo) | `tune=`, `decay=`, `tone=`; veja [a percussão do mundo](#a-percussão-do-brasil-e-do-mundo) |
+| `surdo` `zabumba` `alfaia` `tamborim` `pandeiro` `cuica` `agogo` `conga` `bongo` `cajon` `djembe` `tabla` `darbuka` `bodhran` `taiko` `shime` `tsuzumi` `kane` `hyoshigi` `kakegoe` | a percussão do Brasil e do mundo, com dois toques: o `X` (o aberto, o grave) e o `x` (o abafado, o agudo) | `tune=`, `decay=`, `tone=`; veja [a percussão do mundo](#a-percussão-do-brasil-e-do-mundo) |
 
 Cada timbre tem uma faixa em que soa bem; uma nota fora dela dá aviso (veja [os avisos](#os-avisos)):
 
@@ -230,7 +230,7 @@ Cada timbre tem uma faixa em que soa bem; uma nota fora dela dá aviso (veja [os
 | `vox` | C2 a C6 (o baixo do coro até o agudo da soprano) |
 | os sopros populares | a do instrumento de verdade: `sax` a do naipe (o alto C#3 a G#5; o soprano G#3 a D#6, o tenor G#2 a D#5, o barítono C2 a G#4), `accordion` F2 a A6, `bandoneon` C2 a G6, `harmonica` C4 a C7, `bagpipe` A2 a A5 (o bordão embaixo, o tema de G4 para cima), `panflute` C4 a C7, `shakuhachi` D4 a E6 |
 | os do Japão | a do instrumento de verdade: `shinobue` A4 a D7, `nohkan` C5 a D7, `hichiriki` G4 a A5, `sho` A4 a F#6, `kokyu` A3 a E6, `biwa` E2 a E5 |
-| os teclados | a do instrumento de verdade: `piano` A0 a C8, `harpsichord` e `clavinet` F1 a F6, `marimba` A2 a C7, `vibraphone` F3 a F6, `xylophone` F4 a C8, `gamelan` G3 a E6, `gong` C2 a C5 |
+| os teclados | a do instrumento de verdade: `piano` A0 a C8, `harpsichord` e `clavinet` F1 a F6, `marimba` A2 a C7, `vibraphone` F3 a F6, `xylophone` F4 a C8, `gamelan` G3 a E6, `gong` C2 a C5, `rin` C4 a C7 |
 
 ## chords: os acordes
 
@@ -732,7 +732,7 @@ pattern bateria
   pandeiro : X x x x X x x x X x x x X x x x   # X é o polegar na pele, x as platinelas
 ```
 
-Quinze tambores e sinos de todo lugar, cada um com **dois toques**: o `X` é o aberto, o grave, o do centro da pele, e o `x` é o outro (o abafado, o agudo, o da borda). O `X` também é mais forte, como em toda a bateria. Eles tocam só em `pattern`, como a bateria, e cada um soa no mesmo volume que o `tom`, sozinho com a mesma frase.
+Vinte tambores, sinos e vozes de todo lugar, cada um com **dois toques**: o `X` é o aberto, o grave, o do centro da pele, e o `x` é o outro (o abafado, o agudo, o da borda). O `X` também é mais forte, como em toda a bateria. Eles tocam só em `pattern`, como a bateria, e cada um soa no mesmo volume que o `tom`, sozinho com a mesma frase.
 
 | tipo | o instrumento | o `X` | o `x` | opções (padrão) |
 |---|---|---|---|---|
@@ -751,10 +751,16 @@ Quinze tambores e sinos de todo lugar, cada um com **dois toques**: o `X` é o a
 | `darbuka` | o tambor do mundo árabe | o dum (o grave) | o tek (a borda) | `tune=110`, `decay=0.45` |
 | `bodhran` | o tambor da Irlanda | aberto | abafado | `tune=82`, `decay=0.5` |
 | `taiko` | o tambor grande do Japão | o don (o centro) | o ka (o aro) | `tune=68`, `decay=1.3` |
+| `shime` | o tambor pequeno e esticado do Japão | a batida seca | a baqueta que só encosta | `tune=265`, `decay=0.2` |
+| `tsuzumi` | o tambor de ombro do teatro nô | o pon, que começa abaixo e sobe | o ta, seco | `tune=235`, `decay=0.42` |
+| `kane` | o pratinho de bronze do festival (o atarigane) | o centro, que soa | a borda, abafada na mão | `tune=1180`, `decay=0.9` |
+| `hyoshigi` | os blocos de madeira do kabuki | o estalo | o toque leve | `tune=1450`, `decay=0.17` |
+| `kakegoe` | o grito dos músicos do nô e do festival | o "iyo", que sobe e volta | o "ho", curto, com um sopro | `tune=220`, `decay=0.75` |
 
+- **O grito (`kakegoe`)** é uma voz, e não um tambor: o `tune=` é a altura dela (de 110 a 200 Hz, voz de homem; de 250 a 400, de mulher), o `decay=`, quanto dura, em segundos, e o `tone=`, a garganta (`0`, solta; `1`, apertada). Ele não tem nota no MIDI nem na partitura, como o `riser`: fica de fora, e o Ferret diz.
 - **`tune=`** é a nota da pele do `X`, em Hz; o `x` vai junto. **`decay=`** é o tempo que a pele soa, e **`tone=`** (`0.5`) o brilho do toque: `0` é a mão macia, `1` a baqueta dura. Cada toque é medido uma vez (o começo dele) e vai para o volume dele: o `tune=` não muda o volume, e o `decay=` muda só a cauda.
-- **No MIDI**, o `X` e o `x` são duas notas onde o General MIDI tem as duas: a conga aberta e a abafada (63 e 62), o bongô grave e o agudo (61 e 60), a cuíca aberta e a abafada (79 e 78), o agogô grave e o agudo (68 e 67), o surdo aberto e o abafado (87 e 86, do General MIDI 2), a zabumba (35 e 37), o cajón (36 e 40), a tabla (45 e 48), a darbuka (47 e 50). Os outros são uma nota só: o tamborim 76, o pandeiro 54, a alfaia 43, o djembê 64, o bodhrán 41 e o taiko 87.
-- **Na [partitura](#a-partitura-musicxml)**, cada um ganha uma pauta, com o nome que o MuseScore reconhece. Medido no MuseScore 4.7.8: 11 dos 15 tocam com os Muse Sounds; o agogô, o cajón, o djembê e a tabla tocam com o som básico dele (os Muse Sounds não têm esses quatro), e o `--musescore-check` diz isso. A partitura escreve os dois toques na mesma linha.
+- **No MIDI**, o `X` e o `x` são duas notas onde o General MIDI tem as duas: a conga aberta e a abafada (63 e 62), o bongô grave e o agudo (61 e 60), a cuíca aberta e a abafada (79 e 78), o agogô grave e o agudo (68 e 67), o surdo aberto e o abafado (87 e 86, do General MIDI 2), a zabumba (35 e 37), o cajón (36 e 40), a tabla (45 e 48), a darbuka (47 e 50). Os outros são uma nota só: o tamborim 76, o pandeiro 54, a alfaia 43, o djembê 64, o bodhrán 41 e o taiko 87. Os do Japão vão no mais perto: o shime no bongô (60 e 61), o tsuzumi na conga (63 e 62), o kane no triângulo (81 e 80) e o hyoshigi nas claves (75).
+- **Na [partitura](#a-partitura-musicxml)**, cada um ganha uma pauta, com o nome que o MuseScore reconhece. Medido no MuseScore 4.7.8, sem os cinco últimos do Japão: 11 dos 15 tocam com os Muse Sounds; o agogô, o cajón, o djembê e a tabla tocam com o som básico dele (os Muse Sounds não têm esses quatro), e o `--musescore-check` diz isso. A partitura escreve os dois toques na mesma linha.
 - **O mesmo nome no `midi=`:** num instrumento de bateria, `midi=surdo` (ou `pandeiro`, `cajon`…) escreve o surdo no MIDI e na partitura, com o som do timbre escrito.
 
 ### Os ritmos com nome
@@ -843,12 +849,13 @@ inst gamelao  gamelan              # o bronze, as duas barras que batem
 | `xylophone` | o xilofone | a barra afinada em 1 e 3, a baqueta dura, curto | `0.7` |
 | `gamelan` | o metalofone do gamelão (o gangsa, o saron) | o bronze; duas barras por nota, 5 Hz uma da outra, que batem (o ombak) | `3.5` |
 | `gong` | o gongo | o grave longo, que bate devagar | `7` |
+| `rin` | o rin, a tigela do templo japonês | o bronze claro, a cauda longa, que ondula devagar | `8` |
 
 - **O piano:** a nota forte acende os agudos (o martelo duro), e o `bright=` muda o martelo. O fim da nota abafa a corda (o abafador), menos nas teclas de cima, que não têm abafador. **`pedal=`** vai de `0` (sem pedal) a `1` (a corda soa até sumir); `0.5` é o meio pedal. Numa seção, `piano : pedal=0` tira o pedal ali. O `decay=` é o tempo que a corda soa, sem o abafador, no dó 4; no grave, mais. A nota de 1 s custa uns 14 ms de conta; com o pedal, uns 34 (a corda soa mais).
 - **`motor=`** (no vibrafone) é o motor, em voltas por segundo: os discos abrem e fecham os tubos, e o volume ondula. `0` desliga; o de partida é `4.5`.
 - **O cravo e o clavinete** são cordas beliscadas: o fim da nota abafa a corda, e `art=mute` abafa logo (o clavinete do funk). As barras (a marimba, o vibrafone, o xilofone, o gamelão, o gongo) soam até sumir, como a celesta; `art=staccato` abafa a barra no fim da nota.
 - **A nota que se curva** (`3b>3`) não vale nos teclados: o Ferret avisa e toca a primeira.
-- **No MIDI e na partitura,** cada um é o instrumento de verdade: o piano, o cravo, a marimba, o vibrafone e o xilofone dos Muse Sounds; o clavinete, o gamelão (na pauta do vibrafone) e o gongo (na pauta dos sinos), com o som básico do MuseScore. O pelog e o slendro, as escalas do gamelão, ficam para a etapa das notas entre as notas.
+- **No MIDI e na partitura,** cada um é o instrumento de verdade: o piano, o cravo, a marimba, o vibrafone e o xilofone dos Muse Sounds; o clavinete, o gamelão (na pauta do vibrafone), o gongo (na pauta dos sinos) e o rin, com o som básico do MuseScore. O pelog e o slendro, as escalas do gamelão, ficam para a etapa das notas entre as notas.
 
 ### Os sopros populares
 
@@ -876,7 +883,7 @@ inst bordao  bagpipe                # a gaita de foles: o bordão é outro inst,
 
 ### Os instrumentos do Japão
 
-O `koto` e o `shamisen` estão nas cordas beliscadas, o `shakuhachi`, nos sopros populares, e o `taiko`, na percussão do mundo. Estes são os outros:
+O `koto` e o `shamisen` estão nas cordas beliscadas, o `shakuhachi`, nos sopros populares, o `rin`, nos teclados, e o `taiko`, o `shime`, o `tsuzumi`, o `kane`, o `hyoshigi` e o `kakegoe`, na [percussão do mundo](#a-percussão-do-brasil-e-do-mundo). Estes são os outros:
 
 | tipo | o instrumento | o que tem de seu |
 |---|---|---|

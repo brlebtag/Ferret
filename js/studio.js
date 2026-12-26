@@ -55,7 +55,7 @@
   SPEC.kalimba = { decay: [0.2, 8, 0.1, 1.8, 's'], bright: [0, 1, 0.05, 0.5, ''] };
   // os teclados (o cravo e o clavinete já vieram com as cordas beliscadas)
   SPEC.piano = { decay: [1, 30, 0.5, 12, 's'], bright: [0, 1, 0.05, 0.5, ''], pedal: [0, 1, 0.05, 0, ''] };
-  for (const [t, d] of [['marimba', 1.1], ['xylophone', 0.7], ['vibraphone', 4.5], ['gamelan', 3.5], ['gong', 7]]) SPEC[t] = { decay: [0.2, 12, 0.1, d, 's'], bright: [0, 1, 0.05, 0.5, ''] };
+  for (const [t, d] of [['marimba', 1.1], ['xylophone', 0.7], ['vibraphone', 4.5], ['gamelan', 3.5], ['gong', 7], ['rin', 8]]) SPEC[t] = { decay: [0.2, t === 'rin' ? 20 : 12, 0.1, d, 's'], bright: [0, 1, 0.05, 0.5, ''] };
   SPEC.vibraphone.motor = [0, 12, 0.1, 4.5, 'Hz'];
   // a percussão do mundo: a nota da pele (o toque X), o tempo que ela soa e o brilho do toque
   for (const [t, tu, dc] of [['surdo', [40, 90, 1, 58], [0.2, 3, 0.05, 1.1]], ['zabumba', [50, 120, 1, 78], [0.1, 1.5, 0.05, 0.5]],
@@ -63,7 +63,9 @@
     ['pandeiro', [120, 300, 1, 170], [0.05, 1, 0.01, 0.22]], ['cuica', [150, 700, 5, 260], null], ['agogo', [400, 1200, 5, 640], [0.1, 2, 0.05, 0.6]],
     ['conga', [150, 350, 1, 205], [0.1, 1.5, 0.05, 0.5]], ['bongo', [200, 500, 1, 300], [0.05, 1, 0.01, 0.3]], ['cajon', [60, 140, 1, 88], [0.1, 1, 0.01, 0.28]],
     ['djembe', [50, 120, 1, 72], [0.1, 1, 0.01, 0.28]], ['tabla', [60, 160, 1, 95], [0.2, 2, 0.05, 0.7]], ['darbuka', [70, 200, 1, 110], [0.1, 1.5, 0.05, 0.45]],
-    ['bodhran', [50, 140, 1, 82], [0.1, 1.5, 0.05, 0.5]], ['taiko', [40, 120, 1, 68], [0.3, 4, 0.05, 1.3]]]) {
+    ['bodhran', [50, 140, 1, 82], [0.1, 1.5, 0.05, 0.5]], ['taiko', [40, 120, 1, 68], [0.3, 4, 0.05, 1.3]],
+    ['shime', [150, 450, 5, 265], [0.05, 1, 0.01, 0.2]], ['tsuzumi', [150, 450, 5, 235], [0.1, 1.5, 0.01, 0.42]], ['kane', [700, 2200, 10, 1180], [0.1, 3, 0.05, 0.9]],
+    ['hyoshigi', [800, 2800, 10, 1450], [0.05, 0.6, 0.01, 0.17]], ['kakegoe', [120, 440, 5, 220], [0.2, 2, 0.05, 0.75]]]) {
     SPEC[t] = dc ? { tune: [...tu, 'Hz'], decay: [...dc, 's'], tone: [0, 1, 0.05, 0.5, ''] } : { tune: [...tu, 'Hz'] };
   }
   // as duas máquinas e os nomes prontos: o padrão de cada opção é o do nome pronto (js/synth.js, PRESETS).
@@ -131,6 +133,7 @@
   for (const t of F.lang.SKIN_TYPES) {
     TIP_OF[t] = { tune: 'a nota da pele, em Hz: a do toque X (o aberto, o grave); o x vai junto', decay: 'quanto tempo a pele soa', tone: 'o brilho do toque: de 0 (a mão macia) a 1 (a baqueta dura)' };
   }
+  TIP_OF.kakegoe = { tune: 'a altura do grito, em Hz: a do X (o iyo); o x (o ho) vai junto. 110 a 200 é voz de homem; 250 a 400, de mulher', decay: 'quanto dura o grito, em segundos', tone: 'a garganta: de 0 (a voz solta) a 1 (apertada, que corta)' };
   TIP_OF.cuica = { tune: 'a nota da cuíca, em Hz: a do toque X (o grave); o x (o agudo) vai junto. O tamanho da nota é o escrito: x - - segura' };
   for (const t in F.lang.ORCH) {
     const what = { bowed: 'do arco', brass: 'do metal', wood: 'do sopro' }[F.lang.ORCH[t].family];
@@ -152,11 +155,12 @@
     surdo: 'o grave do samba', zabumba: 'o bumbo do forró', alfaia: 'o tambor do maracatu', tamborim: 'o tamborzinho do samba',
     pandeiro: 'a pele com platinelas', cuica: 'o tambor que geme', agogo: 'os dois sinos', conga: 'o tambor alto de Cuba',
     bongo: 'os dois tamborzinhos de Cuba', cajon: 'a caixa de madeira do flamenco', djembe: 'o tambor da África do Oeste',
-    tabla: 'os tambores da Índia', darbuka: 'o tambor do mundo árabe', bodhran: 'o tambor da Irlanda', taiko: 'o tambor grande do Japão',
+    tabla: 'os tambores da Índia', darbuka: 'o tambor do mundo árabe', bodhran: 'o tambor da Irlanda', taiko: 'o tambor grande do Japão', shime: 'o tambor pequeno do Japão', tsuzumi: 'o tambor de ombro do teatro nô',
+    kane: 'o sininho de mão do festival', hyoshigi: 'os blocos de madeira do kabuki', kakegoe: 'o grito dos músicos (iyo, ho)',
     guitar: 'guitarra elétrica, com o amplificador', nylon: 'violão de náilon', steel: 'violão de aço', cavaco: 'cavaquinho', banjo: 'banjo',
     mandolin: 'bandolim', sitar: 'sitar, a corda que zumbe', koto: 'koto, a harpa deitada do Japão', shamisen: 'shamisen, as três cordas do Japão', biwa: 'biwa, o alaúde do Japão', oud: 'oud, o alaúde árabe', kalimba: 'kalimba, as linguetas de metal',
     piano: 'piano acústico', harpsichord: 'cravo', clavinet: 'clavinete, o teclado do funk', marimba: 'marimba', vibraphone: 'vibrafone, com o motor',
-    xylophone: 'xilofone', gamelan: 'metalofone do gamelão', gong: 'gongo' };
+    xylophone: 'xilofone', gamelan: 'metalofone do gamelão', gong: 'gongo', rin: 'a tigela que soa no templo' };
   const KEYS = 'C C# D Eb E F F# G Ab A Bb B Cm C#m Dm Ebm Em Fm F#m Gm G#m Am Bbm Bm'.split(' ');
   // os modos (mode=): a escala do tom
   const MODE_CHOICES = ['dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian', 'harmonic', 'melodic'];

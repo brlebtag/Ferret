@@ -266,6 +266,67 @@ arrange a b loop=a
 - **A melodia:** lenta, com espaço. O `6>5` com `bend=0.4` faz a flauta deslizar devagar para baixo, como o sopro que muda ([capítulo 17](17-nota-por-nota.md)).
 - **Os acordes:** não há. O koto toca a escala em arpejo, e as notas se misturam na sala.
 
+O **festival** (o matsuri) é o contrário: rápido, na rua. A flauta canta por cima, o shamisen corre, o tambor pequeno e o sininho não param, e alguém grita.
+
+```ferret
+# Festival japonês: a flauta de bambu, o shamisen, o taiko, o tambor pequeno, o sininho e o grito
+song tempo=132 key=Am seed=21 room=1 swing=0.56 target=-18
+inst flauta   shinobue vol=1 role=lead
+inst shamisen shamisen vol=-5
+inst taiko    taiko vol=-4
+inst shime    shime vol=-10
+inst sininho  kane vol=-16
+inst grito    kakegoe vol=-5
+pattern canto step=1/8 oct=5
+  flauta : 1 - 2 3 5 - 3 2 | 3 - 2 1 2 - . . | 5 - 6>5 3 5 - 3 2 | 1 - 2 3 1 - . .
+pattern corda step=1/8 oct=3
+  shamisen : 1 1 5 1 3 . 2 . | 1 1 5 1 2 . 1 . | 5 5 3 5 6 . 5 . | 3 3 2 1 1 . . .
+pattern rua step=1/16
+  taiko   : X . . . . . x . X . X . . . x .
+  shime   : X . x x X . x x X . x x X x x x
+  sininho : X . x x X . x x X . x x X . x x
+pattern grita step=1/8
+  grito : . . . . . . . . | . . . . . . X . | . . . . . . . . | . . . . . x . x
+section entrada bars=2
+  play rua
+section festa bars=8
+  play rua canto corda grita
+arrange entrada festa loop=festa
+```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=fVLbjpswEH33Vxypr4WuoURRJK_Ul35DXifJLHEBm9pml5X2i_Y3-mOVbSDZtqqQYGbOmTlz4RO-sw_6mXr8oNGaX-_-AMJTT1MgXBgnGk7TZ1j4Kw3as4l2IN3ZbAwn6zDyz4lNinhttLlaMCxap4MV3poWgYfRKllX6PhVfRvgmS-qknDWDkrCv2jTqoey2SGQazmoQu6FNj6svQD-qo09TYxn26uY2bPqmS6ZtvZ3MyKtaDKaOgawGAn6uibqgZHrD7l4IR8WbJkGHZkV2mUoDRfTOuq4tbzKjRQCO4MzmWDhA49KftnDnoNqBNZpDpAoUKFGgwI1KryhThGJCgVKlHhL2O6x-cBa82Rm3fSsu9BHvVrgto2oKNFAokaJKtVfI9GTi2JW26FEkyJ10pUJv9dz06YmdwLbhg84ZmZ6ZpTJP958gW3lmTtj_sc3vufIXU7wP276bp3Fy9w2IbCc6nDXVrks-N47_hX5kxOHmYXnc9DWgE1wdCGcyHlVCWDs6TWuZWM8sQ8Lvr_Dl18jHyw1K8g5Mi1vNXNmb-2okil-Aw&nome=guia-28-receitas-do-mundo-8)
+
+- **Os timbres:** o shinobue (`shinobue`), a flauta dos festivais; o `shamisen`; o shime (`shime`) e o kane (`kane`), que marcam as semicolcheias bem baixinho; e o `kakegoe`, o grito: o `X` é o "iyo", e o `x`, o "ho".
+- **O balanço:** `swing=0.56` atrasa um pouco a segunda nota de cada par ([capítulo 17](17-nota-por-nota.md)).
+
+O **teatro nô** é quase silêncio: um grito, um tambor, e a flauta que sopra de repente. Serve para um fantasma, um templo, a hora antes da luta.
+
+```ferret
+# Teatro nô: o grito, o tambor de ombro, a flauta que sobe até a nota, os blocos de madeira e a tigela do templo
+song tempo=54 key=Dm mode=phrygian seed=33 room=2.8 target=-22
+inst flauta nohkan vol=-3
+inst tambor tsuzumi
+inst grito  kakegoe tune=165 vol=-5
+inst blocos hyoshigi vol=-8
+inst templo rin vol=2
+pattern cena step=1/8
+  grito  : X . . . . . x . | . . X . . . . . | . . . . x . . . | X . . . . . . .
+  tambor : . . . X . . . x | . . . . . X . . | . . . . . X . . | . . . X . . . .
+  blocos : . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . x x X .
+pattern vento step=1/8 oct=5
+  flauta : . . . . . . . . | . . . . . . . . | 5 - 6>5 - - . . . | 2 - - 1 - - . .
+pattern sino step=1/4 oct=4
+  templo : 1 - - - | . . . . | . . . . | . . . .
+section cena bars=4
+  play cena vento sino
+arrange cena cena
+```
+
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jVHLittAELzrKwpytRQsW4sxTE75hBx8bVkdebA0rcy0FnvxD-09f7A_FqSRhNYEEgaGnuqpqn58wQ8m9QL38fsIQe2tygYCpbYUj4ohbellA8LPhnol_OoZQUoG6cc7CE6UNpCAspGzhIHSUsXWExgEtTU3hEqg3HaNJEFcPcZiij2ufDffW7RSseku_l5bcgjMldnt4EVak2cHKPma1aR5nlgXdC7FyeVKDq_SmHQXM1PdGvq3vrURG5sCrnTlWhjaOzbblyLyivhnKv5yl3CxtY25w6Q5Fg5vo1WedKTK3uHMjhCUO7P9ekgwGx1xQracGzI8xmiNPj7lI7LOZ8gSzN0cJ-i0UB6rj6cnwWfktBKc2jx-dnqi_xu54TbILoN4ZaeyTAJyVlMkmNf0f24FUrx8G-50wfLxtZ2xxS9Yt9jtR7v9MK24p-NESFc2f4mSwGe1Mm2xJB9Gka6he4SmpqyThLwnV3PEhyv5Aw&nome=guia-28-receitas-do-mundo-9)
+
+- **Os timbres:** o tsuzumi (`tsuzumi`), em que o `X` sobe depois do toque; o nohkan (`nohkan`), que entra por baixo da nota; o hyoshigi (`hyoshigi`), os blocos que avisam que a cena muda; e o rin (`rin`), a tigela do templo.
+- **O espaço:** a maior parte é pausa. O silêncio entre o grito e o tambor é a música.
+
 ## O coro
 
 O "aah" da trilha épica é um coro que canta uma vogal, sem palavras. A vogal é a forma da boca: cada uma deixa passar umas notas e segura outras. Numa seção, a vogal pode andar: o coro abre e fecha a boca.
@@ -300,7 +361,7 @@ section fim bars=2 chords=a fermata=2
 arrange a b fim
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=lZJNbtswFIT3PMUA3bRApEj0TwwBNFCkG13A-yeJdohIegJJK0nhC3XRU-RihURLrZ0UaaEN8Tjz8HFGn3DPljMwSrYMpxvU2ltCRfDW1A-E1x-dKSnGV_R8oBrUVoTPPT_pWvGWvtyg0t9RUuvZaneDYwPHtXGeoMHwrz-bjloWjtsDvG46VncJHvWL-tbAaV2pVMIyN0rGS1E-sK0cCBkMdjnyPMcuz6d5Mcz7cLUTpnUeVHtyQM_P6Gp60dapNEHgI3TUqiSWq6AtyDyzu9BuzlJGz7WKFqMj-m1xXDOu1s_be1NY8qySeLEKfhlcJduKHDqqQN5T-ajSWAZFepZ4agq28GaIx4S7tejIe23bISiC87pT6e0SXHq1FAgwGVaIEGGN03haIMIJy3G2wAlyPEXoda2SeB3HSbyZ99rjnqe9G4GJIkOKeP5SpDhdTIZvgJDC6dIbbkEoyDq1RGhGkcBURRZmSG_T0bTAgbyeY-MtndlWA9udwNRLNvwH_o1PYMrzevNqUkxUxRVVITDWFvIcHv8epnwPk7b6MsK3mPIvz_sP4L1pArKcg8Re24Y8KfnPkdL2-GGKM97xz9ovpYKspfagh3YHNPEL&nome=guia-28-receitas-do-mundo-8)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=lZJNbtswFIT3PMUA3bRApEj0TwwBNFCkG13A-yeJdohIegJJK0nhC3XRU-RihURLrZ0UaaEN8Tjz8HFGn3DPljMwSrYMpxvU2ltCRfDW1A-E1x-dKSnGV_R8oBrUVoTPPT_pWvGWvtyg0t9RUuvZaneDYwPHtXGeoMHwrz-bjloWjtsDvG46VncJHvWL-tbAaV2pVMIyN0rGS1E-sK0cCBkMdjnyPMcuz6d5Mcz7cLUTpnUeVHtyQM_P6Gp60dapNEHgI3TUqiSWq6AtyDyzu9BuzlJGz7WKFqMj-m1xXDOu1s_be1NY8qySeLEKfhlcJduKHDqqQN5T-ajSWAZFepZ4agq28GaIx4S7tejIe23bISiC87pT6e0SXHq1FAgwGVaIEGGN03haIMIJy3G2wAlyPEXoda2SeB3HSbyZ99rjnqe9G4GJIkOKeP5SpDhdTIZvgJDC6dIbbkEoyDq1RGhGkcBURRZmSG_T0bTAgbyeY-MtndlWA9udwNRLNvwH_o1PYMrzevNqUkxUxRVVITDWFvIcHv8epnwPk7b6MsK3mPIvz_sP4L1pArKcg8Re24Y8KfnPkdL2-GGKM97xz9ovpYKspfagh3YHNPEL&nome=guia-28-receitas-do-mundo-10)
 
 - **Os timbres:** o `vox` é o coro sem letra. O `players=10` são dez cantores, cada um um fio desafinado e com o seu vibrato: o coro soa largo. O solista é `players=1` ([capítulo 15](15-o-catalogo-de-timbres.md)).
 - **A vogal:** o `vowel=o>a` começa de boca fechada (o "ooh") e abre (o "aah"); no fim, `vowel=a>u` fecha de novo ([capítulo 19](19-as-secoes.md)).
@@ -350,7 +411,7 @@ section fim bars=2 chords=escuro
 arrange abertura tema ponte fim
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=lVRBjptAELzzipJyXdi1DU6ENCtFysWn3HxvD40XZaAnM4MTW_uhvCMfixgMeLU-bMSlVV0DVdXNfMJ397NnHxyVINCBXegdoWL0LTT5wEYyfPXQ4iry0I695vYBgsAtwTaaHkCw0gXG3z-oxQUGQ1A3Lby0nHjpjgPbivq8xQ8-q28tPHOlcgRyRw4qXW3hRFq1ydZJ0_mAUyOm6cRfC7-g5IFrMYKajQzYUBi5ggdqfkf0QN7zFQxOWjucfxHXDU1yQRk-UpCRUBvqAwGoTR_4DkGzYT8wpqI6d8riJEalRaJfxFUe7HXvBCUa7HfY7XbY73ZT0_SXQWuJ5jT0sU8shcCuGwP1ga1aPX6B6KCKBJOkEiukSLHGBikKpHjF9lrlSLFBhlesI2cTkW3kFBGZn8SzDo10y6gP5LzKMapTo_QES6jlMJiAFzFV1LQZLdvnOsEypXJ8wULLJ1pbJ0taKEHOoreYLG5xYqOesk2WPWV5MeuLYXxQ2-pxfSMtfnAe_w1lbr5TPYnJ47x9IK0pyHjAJljW7p388YRtLpeFPW_Zm1BiHAlgDZ2ju9nq-O-89Wr6y12j-Y3R-z7zuXfHZn4juiU3u6zvyZ4yuzvASn5174dYDFMspqQng8NNEO2t_3fN2vrZWvuBRbsSyTnqjrxs93hJxYDrpk3-AQ&nome=guia-28-receitas-do-mundo-9)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=lVRBjptAELzzipJyXdi1DU6ENCtFysWn3HxvD40XZaAnM4MTW_uhvCMfixgMeLU-bMSlVV0DVdXNfMJ397NnHxyVINCBXegdoWL0LTT5wEYyfPXQ4iry0I695vYBgsAtwTaaHkCw0gXG3z-oxQUGQ1A3Lby0nHjpjgPbivq8xQ8-q28tPHOlcgRyRw4qXW3hRFq1ydZJ0_mAUyOm6cRfC7-g5IFrMYKajQzYUBi5ggdqfkf0QN7zFQxOWjucfxHXDU1yQRk-UpCRUBvqAwGoTR_4DkGzYT8wpqI6d8riJEalRaJfxFUe7HXvBCUa7HfY7XbY73ZT0_SXQWuJ5jT0sU8shcCuGwP1ga1aPX6B6KCKBJOkEiukSLHGBikKpHjF9lrlSLFBhlesI2cTkW3kFBGZn8SzDo10y6gP5LzKMapTo_QES6jlMJiAFzFV1LQZLdvnOsEypXJ8wULLJ1pbJ0taKEHOoreYLG5xYqOesk2WPWV5MeuLYXxQ2-pxfSMtfnAe_w1lbr5TPYnJ47x9IK0pyHjAJljW7p388YRtLpeFPW_Zm1BiHAlgDZ2ju9nq-O-89Wr6y12j-Y3R-z7zuXfHZn4juiU3u6zvyZ4yuzvASn5174dYDFMspqQng8NNEO2t_3fN2vrZWvuBRbsSyTnqjrxs93hJxYDrpk3-AQ&nome=guia-28-receitas-do-mundo-11)
 
 <!-- figura: roll compassos=4 de=5 insts=baixos,celos,violas,violinos,trompas,flauta titulo="O tema: cada família na sua altura" -->
 ![O piano roll do tema: os contrabaixos e os celos embaixo, as trompas e as violas no meio, os violinos picados e a flauta em cima](img/28-roll-orquestra.svg)
@@ -393,7 +454,7 @@ section fim bars=4 chords=fim fermata=4
 arrange a b a fim
 ```
 
-[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZI9buMwFIR7nWKAbUWt9WtDAMsU7lK5f5LoLLMWySVpAwF0mz3KXmxB6sdQiiBQIWI4mG8eyR94laR0C8L476-GcH_uwg4EpUHWiHeNXo_QMGKgWwrCIK2QntCT8gQNL0ZKIaBBaqBRKK9hhTPSUuK0egsGo_mxwW_xwV86OCEGXsPeO_KaH7K8htV65HnWJP0vbQcHQoszHhLnCy6r2KGFlLjEnVW8yjF4L1E-J1I5_5zBhNHm5jzHQ984q2BIcRaos3kdZ2c-ZHX0RZsh74VVcdAczgvD858n6N7zOsEW0KIGA0OJAgw5GCY0aZRylPEfpGpnKjDhmC6b9bp4iFghyw7Zcc8vvuJXMZjF6Eie1shjGsU6anOXAiUq1Ggw4bRwmz0_Fjg9C1ylottXBZqFsRaZInUpsB5AvqzYprBP34yvAr1JnOi91AqEjqzjFeaL55TgedFteKu4G6y9yiWkjDOEluZGH_MVbpHdp8juW5GxV72LLLbI8Bz3oUG5CjuSJ159r3MAVBsgnnpC1pJ6E-EYQAGT_Ac&nome=guia-28-receitas-do-mundo-10)
+[▶ Tocar na página](https://brlebtag.github.io/Ferret/#codigo=jZI9buMwFIR7nWKAbUWt9WtDAMsU7lK5f5LoLLMWySVpAwF0mz3KXmxB6sdQiiBQIWI4mG8eyR94laR0C8L476-GcH_uwg4EpUHWiHeNXo_QMGKgWwrCIK2QntCT8gQNL0ZKIaBBaqBRKK9hhTPSUuK0egsGo_mxwW_xwV86OCEGXsPeO_KaH7K8htV65HnWJP0vbQcHQoszHhLnCy6r2KGFlLjEnVW8yjF4L1E-J1I5_5zBhNHm5jzHQ984q2BIcRaos3kdZ2c-ZHX0RZsh74VVcdAczgvD858n6N7zOsEW0KIGA0OJAgw5GCY0aZRylPEfpGpnKjDhmC6b9bp4iFghyw7Zcc8vvuJXMZjF6Eie1shjGsU6anOXAiUq1Ggw4bRwmz0_Fjg9C1ylottXBZqFsRaZInUpsB5AvqzYprBP34yvAr1JnOi91AqEjqzjFeaL55TgedFteKu4G6y9yiWkjDOEluZGH_MVbpHdp8juW5GxV72LLLbI8Bz3oUG5CjuSJ159r3MAVBsgnnpC1pJ6E-EYQAGT_Ac&nome=guia-28-receitas-do-mundo-12)
 
 - **O timbre:** o `piano` é a corda dura batida pelo martelo: a nota forte acende os agudos ([capítulo 15](15-o-catalogo-de-timbres.md)).
 - **O pedal:** o `pedal=1` na mão esquerda deixa as notas do arpejo soarem juntas, como o pianista que segura o pedal. A direita tem o meio pedal (`pedal=0.5`): a nota segura um pouco, sem embolar o tema.
@@ -412,7 +473,7 @@ arrange a b a fim
 | maqam | 4/4 | `mode=rast`, `bayati`… | nenhum: o bordão | o oud, a darbuka no maqsum |
 | raga | o tala (o teental, 16 tempos) | `mode=yaman`, `bhairav`, `kafi` | nenhum: a tanpura | o sitar, a tabla, o alap com `rubato=` |
 | gamelão | 4/4, o ciclo fecha no gongo | `tuning=pelog` ou `slendro` | nenhum: as camadas | o `gamelan`, o `gong` |
-| Japão | 4/4, lento | a hirajoshi (`1 2 3 5 6` da menor) | nenhum | o koto, o shakuhachi, o taiko |
+| Japão | 4/4, lento | a hirajoshi (`1 2 3 5 6` da menor) | nenhum | o koto, o shakuhachi, o taiko; no festival, o shinobue, o shamisen e o shime; no teatro, o nohkan e o tsuzumi |
 | coro | 4/4, lento | menor | `i VI III VII` | o `vox` com `vowel=o>a` |
 | orquestra | 4/4 | menor | `i VI III VII`, `iv i V` | os naipes, `dyn=`, `art=` |
 | piano | 4/4, com `rubato=` | maior | `I vi IV V`, `ii V I vi` | o `piano` com `pedal=` |

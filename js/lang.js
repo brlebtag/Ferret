@@ -11,25 +11,25 @@
     'piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'horns', 'trumpet', 'trumpets', 'trombone', 'trombones', 'tuba',
     'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes',
     'guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'shamisen', 'biwa', 'oud', 'kalimba',
-    'piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong',
+    'piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong', 'rin',
     'sax', 'accordion', 'bandoneon', 'harmonica', 'bagpipe', 'panflute', 'shakuhachi', 'shinobue', 'nohkan', 'hichiriki', 'sho', 'kokyu', 'vox',
     'kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle',
-    'surdo', 'zabumba', 'alfaia', 'tamborim', 'pandeiro', 'cuica', 'agogo', 'conga', 'bongo', 'cajon', 'djembe', 'tabla', 'darbuka', 'bodhran', 'taiko'];
+    'surdo', 'zabumba', 'alfaia', 'tamborim', 'pandeiro', 'cuica', 'agogo', 'conga', 'bongo', 'cajon', 'djembe', 'tabla', 'darbuka', 'bodhran', 'taiko', 'shime', 'tsuzumi', 'kane', 'hyoshigi', 'kakegoe'];
   // a percussão do Brasil e do mundo (js/synth.js): cada uma tem dois toques, o X (o aberto, o grave, o do centro) e o x
   // (o abafado, o agudo, o da borda)
-  const SKIN_TYPES = new Set(['surdo', 'zabumba', 'alfaia', 'tamborim', 'pandeiro', 'cuica', 'agogo', 'conga', 'bongo', 'cajon', 'djembe', 'tabla', 'darbuka', 'bodhran', 'taiko']);
+  const SKIN_TYPES = new Set(['surdo', 'zabumba', 'alfaia', 'tamborim', 'pandeiro', 'cuica', 'agogo', 'conga', 'bongo', 'cajon', 'djembe', 'tabla', 'darbuka', 'bodhran', 'taiko', 'shime', 'tsuzumi', 'kane', 'hyoshigi', 'kakegoe']);
   const DRUMS = new Set(['kick', 'snare', 'clap', 'hat', 'tom', 'cymbal', 'shaker', 'perc', 'riser', 'bassdrum', 'cymbals', 'triangle', ...SKIN_TYPES]);
   // as duas máquinas (synth e fm) e os nomes prontos feitos com elas: lead é um synth com as opções já escolhidas
   const BASE = { lead: 'synth', strings: 'synth', chip: 'synth', keys: 'fm', organ: 'fm',
     supersaw: 'synth', wobble: 'synth', reese: 'synth', acid: 'synth', sub: 'synth' };
   // a nota que se curva (3b>3): os timbres que não curvam (o metal e a corda que só se tocam e soam sozinhos)
   const NO_BEND = new Set(['bell', 'timpani', 'harp', 'celesta', 'glockenspiel', 'chimes', 'kalimba', 'accordion', 'bandoneon', 'bagpipe', 'sho',
-    'piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong']);
+    'piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong', 'rin']);
   // as cordas beliscadas e a guitarra (o plano todos-os-estilos, etapa 7; o som, em js/synth.js)
   const PLUCKED = ['guitar', 'nylon', 'steel', 'cavaco', 'banjo', 'mandolin', 'sitar', 'koto', 'shamisen', 'biwa', 'oud', 'kalimba'];
   // os teclados (etapa 8): o piano, o cravo, o clavinete e os de barra (a marimba, o vibrafone, o xilofone, o
   // metalofone do gamelão e o gongo)
-  const KEYBOARDS = ['piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong'];
+  const KEYBOARDS = ['piano', 'harpsichord', 'clavinet', 'marimba', 'vibraphone', 'xylophone', 'gamelan', 'gong', 'rin'];
   // a nota que se curva (3b>3, 5>6>5): onde ela está, em semitons acima da primeira, t segundos depois do começo.
   // A nota se divide em partes iguais, uma por trecho; cada trecho anda nos primeiros bend= segundos dele (sem o
   // bend=, num quarto da nota), numa curva suave, e segura a nota de chegada até o trecho seguinte
@@ -208,7 +208,7 @@
   const OTHER_MIDI = {
     cavaco: [24, 62, 93, 'o cavaquinho'], banjo: [105, 48, 88, 'o banjo'], mandolin: [25, 55, 91, 'o bandolim'], sitar: [104, 48, 84, 'o sitar'],
     koto: [107, 55, 89, 'o koto'], shamisen: [106, 48, 84, 'o shamisen'], oud: [24, 40, 77, 'o oud'], kalimba: [108, 60, 88, 'a kalimba'],
-    clavinet: [7, 29, 89, 'o clavinete'], gamelan: [11, 55, 88, 'o metalofone do gamelão'], gong: [14, 36, 72, 'o gongo'],
+    clavinet: [7, 29, 89, 'o clavinete'], gamelan: [11, 55, 88, 'o metalofone do gamelão'], gong: [14, 36, 72, 'o gongo'], rin: [14, 60, 96, 'o rin'],
     sax: [65, 36, 87, 'o sax'], accordion: [21, 41, 93, 'a sanfona'], bandoneon: [23, 36, 91, 'o bandoneón'], harmonica: [22, 60, 96, 'a gaita'],
     bagpipe: [109, 45, 81, 'a gaita de foles'], vox: [52, 36, 84, 'o coro'], panflute: [75, 60, 96, 'a flauta de pã'], shakuhachi: [77, 62, 88, 'o shakuhachi'],
     shinobue: [72, 69, 98, 'o shinobue'], nohkan: [72, 72, 98, 'o nohkan'], hichiriki: [111, 67, 81, 'o hichiriki'], sho: [20, 69, 90, 'o sho'],
@@ -255,12 +255,14 @@
   // nome dela no midi= e a nota no MIDI
   const WORLD = { surdo: [87, 'o surdo'], zabumba: [35, 'a zabumba'], alfaia: [43, 'a alfaia'], tamborim: [76, 'o tamborim'],
     pandeiro: [54, 'o pandeiro'], agogo: [68, 'o agogô'], cajon: [36, 'o cajón'], djembe: [64, 'o djembê'], tabla: [45, 'a tabla'],
-    darbuka: [47, 'a darbuka'], bodhran: [41, 'o bodhrán'] };
+    darbuka: [47, 'a darbuka'], bodhran: [41, 'o bodhrán'],
+    shime: [60, 'o shime'], tsuzumi: [63, 'o tsuzumi'], kane: [81, 'o kane'], hyoshigi: [75, 'o hyoshigi'] };
   Object.assign(MIDI_DRUM, PERC_MUSE, KIT_MIDI, WORLD);
   // os dois toques no MIDI (o X e o x): a nota do General MIDI de cada um (o surdo, a do General MIDI 2)
   const STROKES = { surdo: [87, 86], zabumba: [35, 37], alfaia: [43, 43], tamborim: [76, 76], pandeiro: [54, 54], cuica: [79, 78],
     agogo: [68, 67], conga: [63, 62], bongo: [61, 60], cajon: [36, 40], djembe: [64, 64], tabla: [45, 48], darbuka: [47, 50],
-    bodhran: [41, 41], taiko: [87, 37] };
+    bodhran: [41, 41], taiko: [87, 37],
+    shime: [60, 61], tsuzumi: [63, 62], kane: [81, 80], hyoshigi: [75, 75] }; // (o kakegoe, o grito, não tem nota)
   // as opções do timbre numa seção: as da mistura mudam como um botão girando; as do filtro andam dentro da nota.
   // A força (dyn=) também é da mistura, nos timbres de hoje: ela muda o volume
   const MIX_KEYS = ['vol', 'pan', 'reverb', 'echo.mix', 'dyn'];
@@ -1155,7 +1157,7 @@
           const own = inst.opts.midi !== undefined && !KIT_MIDI[inst.opts.midi] ? inst.opts.midi : MIDI_DRUM[inst.type] ? inst.type : null;
           const nm = MIDI_DRUM[own] && MIDI_DRUM[own][1], art = nm && nm.split(' ')[0];
           if (own) fail(gr.line, x.col, `${x.w} é ${nm}, que ${/s$/.test(art) ? 'têm' : 'tem'} uma pauta só ${{ o: 'dele', a: 'dela', os: 'deles', as: 'delas' }[art] || 'dele'} na partitura. O grupo de bateria junta as peças da bateria (kick, snare, clap, hat, tom, cymbal, shaker, perc): tire ${x.w} do grupo ${name}`);
-          if (inst.type === 'riser') fail(gr.line, x.col, `${x.w} é um riser, que não tem nota na partitura: tire ele do grupo ${name}`);
+          if (inst.type === 'riser' || inst.type === 'kakegoe') fail(gr.line, x.col, `${x.w} é um ${inst.type}, que não tem nota na partitura: tire ele do grupo ${name}`);
           if (inst.opts.sound === 'musescore') fail(gr.line, x.col, `${x.w} tem sound=musescore, e a bateria numa pauta (o grupo ${name}) ainda não vem do MuseScore: tire o sound=musescore, ou tire ${x.w} do grupo`);
         }
         gr.kit = true;

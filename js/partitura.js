@@ -46,7 +46,7 @@
     // os teclados que os Muse Sounds não têm: o clavinete, o metalofone do gamelão e o gongo (na pauta do vibrafone e
     // dos sinos)
     clavinet: ['Clavinet', 'Clav.', 'keyboard.clavichord.synth', 'GF'], gamelan: ['Gamelan', 'Gam.', 'pitched-percussion.vibraphone', 'G'],
-    gong: ['Gong', 'Gong', 'pitched-percussion.tubular-bells', 'F'],
+    gong: ['Gong', 'Gong', 'pitched-percussion.tubular-bells', 'F'], rin: ['Rin', 'Rin', 'metal.singing-bowl', 'G'],
     // os sopros populares (etapa 9; o sax já estava, por naipe)
     accordion: ['Accordion', 'Acc.', 'keyboard.accordion', 'GF'], bandoneon: ['Bandoneon', 'Bn.', 'keyboard.bandoneon', 'GF'],
     harmonica: ['Harmonica', 'Hm.', 'wind.reed.harmonica', 'G'], bagpipe: ['Bagpipe', 'Bagp.', 'wind.pipes.bagpipes', 'G'],
@@ -76,6 +76,8 @@
     tamborim: ['Tamborim', 'Tamb.', 'drum.tamborim'], pandeiro: ['Pandeiro', 'Pand.', 'drum.tambourine'], agogo: ['Agogô Bells', 'Ago.', 'metal.bells.agogo'],
     cajon: ['Cajón', 'Caj.', 'drum.cajon'], djembe: ['Djembe', 'Dj.', 'drum.djembe'], tabla: ['Tablas', 'Tab.', 'drum.tabla'],
     darbuka: ['Darbuka', 'Darb.', 'drum.doumbek'], bodhran: ['Bodhrán', 'Bod.', 'drum.bodhran'],
+    shime: ['Shime-daiko', 'Shi.', 'drum.shime-daiko'], tsuzumi: ['Tsuzumi', 'Tsu.', 'drum.tsuzumi'], kane: ['Atarigane', 'Kane', 'metal.triangle'],
+    hyoshigi: ['Hyoshigi', 'Hyo.', 'wood.claves'],
     drumset: ['Drumset', 'D. Set', 'drum.group.set'],
   };
   // na bateria numa pauta, o lugar de cada peça (a nota do General MIDI): a altura escrita e a cabeça da nota

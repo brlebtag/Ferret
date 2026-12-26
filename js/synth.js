@@ -55,7 +55,8 @@
     // os sopros populares (etapa 9)
     vox: 1.315, sax: 1.375, accordion: 1.383, bandoneon: 1.513, harmonica: 1.366, bagpipe: 1.367, panflute: 1.373, shakuhachi: 1.46,
     // os do Japão
-    shinobue: 1.46, nohkan: 1.46, hichiriki: 1.4, sho: 1.6, kokyu: 1.4, biwa: 1.37 };
+    shinobue: 1.46, nohkan: 1.46, hichiriki: 1.4, sho: 1.6, kokyu: 1.4, biwa: 1.37, rin: 1.17,
+    shime: 3.6, tsuzumi: 3.3, kane: 3.1, hyoshigi: 3.55, kakegoe: 1.7 };
 
   // shape: o drive= e o crush= da nota que está tocando (null: o som passa como está)
   let shape = null;
@@ -1044,6 +1045,8 @@
     vibraphone: { ref: 440, decay: 4.5, parts: [[1, 1, 1], [4.0, 0.18, 0.3], [10.0, 0.05, 0.12]], click: [3500, 0.002, 0.12], motor: true },
     gamelan: { ref: 523, decay: 3.5, parts: [[1, 1, 1], [2.74, 0.3, 0.4], [5.6, 0.12, 0.2]], click: [4000, 0.002, 0.35], beat: 5 },
     gong: { ref: 110, decay: 7, parts: [[1, 1, 1], [2.0, 0.4, 0.6], [2.95, 0.2, 0.4], [4.1, 0.12, 0.25], [5.3, 0.06, 0.15]], click: [600, 0.01, 0.3], beat: 1.2 },
+    // o rin: a tigela de bronze do templo, com a borda que ondula devagar e a cauda longa
+    rin: { ref: 523, decay: 8, parts: [[1, 1, 1], [2.72, 0.35, 0.55], [5.1, 0.14, 0.3], [8.1, 0.05, 0.12]], click: [1800, 0.003, 0.12], beat: 0.9, mix: 0.78 },
     kalimba: { ref: 523, decay: 1.8, parts: [[1, 1, 1], [5.95, 0.1, 0.25], [15.4, 0.03, 0.08]], click: [3200, 0.002, 0.25] },
     chimes: { ref: 440, decay: 5, parts: [[0.617, 0.12, 1], [1, 0.2, 0.9], [1.21, 0.25, 0.85], [2, 0.7, 0.7], [2.99, 0.5, 0.6], [4.17, 0.35, 0.45], [5.55, 0.18, 0.3]].map(([r, v, d]) => [r * 0.9868, v, d]), click: [5000, 0.003, 0.3] },
   };
@@ -1055,8 +1058,9 @@
     const base = kind === 'chimes' ? 1 : 0; // o parcial da nota: o bright= não mexe nele
     const parts = M.parts.map(([r, v, d], i) => [r, i === base ? v : v * b, d]), kDamp = Math.pow(10, -3 / (0.1 * sr));
     let osc = modes(parts, f, sr, t60);
-    // o gamelão: cada nota são duas barras, uma uns Hz acima da outra, que batem (o ombak, a onda do som)
-    if (M.beat) { osc = modes(parts, f - M.beat / 2, sr, t60).concat(modes(parts, f + M.beat / 2, sr, t60)); for (const p of osc) p.g *= 0.5; }
+    // o gamelão: cada nota são duas barras, uma uns Hz acima da outra, que batem (o ombak, a onda do som). No rin, a
+    // segunda é mais fraca (mix): o som ondula sem parar
+    if (M.beat) { osc = modes(parts, f - M.beat / 2, sr, t60).concat(modes(parts, f + M.beat / 2, sr, t60)); osc.forEach((p, i) => { p.g *= !M.mix ? 0.5 : i < osc.length / 2 ? M.mix : 1 - M.mix; }); }
     for (const p of osc) p.x = p.g;
     // o motor do vibrafone (motor=, voltas por segundo): os discos abrem e fecham o tubo, e o volume ondula
     const motor = M.motor ? Math.max(0, o.motor ?? 4.5) : 0;
@@ -1159,6 +1163,9 @@
   // platinelas), wires (a esteira), wood (o aro: [Hz, tempo, volume]), friction (a cuíca) e sat (a pele que satura)
   const MEMBRANE = [[1, 1, 1], [1.594, 0.55, 0.6], [2.136, 0.4, 0.45], [2.296, 0.3, 0.4], [2.653, 0.22, 0.3], [2.918, 0.18, 0.28], [3.156, 0.14, 0.24], [3.5, 0.1, 0.2]];
   const LOADED = [[1, 1, 1], [2, 0.65, 0.8], [3, 0.4, 0.6], [4, 0.25, 0.5], [5, 0.15, 0.4], [6, 0.08, 0.3]];
+  // o kane (o prato de bronze na mão) e o hyoshigi (o bloco de madeira dura): os modos do prato e os da barra
+  const PLATE = [[1, 1, 1], [1.73, 0.7, 0.7], [2.41, 0.5, 0.5], [3.36, 0.4, 0.35], [4.7, 0.25, 0.2]];
+  const BLOCK = [[1, 1, 1], [2.55, 0.45, 0.45], [4.6, 0.2, 0.25]];
   const AGOGO = [[1, 1, 1], [2.32, 0.45, 0.55], [4.25, 0.25, 0.35], [6.63, 0.12, 0.25]];
   const SKIN = {
     surdo: { X: { f: 58, t60: 1.1, up: 0.5, bend: [0.05, 0.05], hit: [500, 0.012, 0.2] },
@@ -1190,11 +1197,55 @@
       x: { f: 120, t60: 0.12, up: 0.4, hit: [1800, 0.006, 0.24], lv: -5 } },
     taiko: { X: { f: 68, t60: 1.3, up: 0.55, bend: [0.06, 0.05], hit: [1200, 0.012, 0.32], sat: 1.4 },
       x: { f: 0, wood: [1800, 0.012, 1], lv: -6 } },
+    // os do Japão (o plano os-instrumentos-do-japao): o shime (pequeno e esticado: o ten, forte, e o tsu, a baqueta
+    // que só encosta); o tsuzumi (o pon, a mão que aperta as cordas depois do toque: a nota sobe, e o ta, seco); o kane
+    // (o centro do prato, que soa, e a borda abafada na mão); o hyoshigi (o estalo e o toque leve); e o grito
+    shime: { X: { f: 265, t60: 0.2, up: 0.8, bend: [0.03, 0.01], hit: [5500, 0.003, 0.34], sat: 2 },
+      x: { f: 280, t60: 0.07, up: 0.4, hit: [3000, 0.003, 0.16], lv: -7 } },
+    tsuzumi: { X: { f: 235, t60: 0.42, up: 0.35, bend: [-0.2, 0.07], hit: [1500, 0.004, 0.2] },
+      x: { f: 540, t60: 0.06, up: 0.8, hit: [6000, 0.003, 0.4], sat: 2, lv: -3 } },
+    kane: { X: { f: 1180, t60: 0.9, modes: PLATE, up: 1, hit: [7000, 0.002, 0.3] },
+      x: { f: 1420, t60: 0.07, modes: PLATE, up: 1, hit: [7000, 0.002, 0.3], lv: -4 } },
+    hyoshigi: { X: { f: 1450, t60: 0.17, modes: BLOCK, up: 1, hit: [9000, 0.0015, 0.5], sat: 1.5 },
+      x: { f: 1450, t60: 0.06, modes: BLOCK, up: 0.7, hit: [6000, 0.0015, 0.3], lv: -6 } },
+    kakegoe: { X: { f: 220, t60: 0.75, shout: { vowel: [2, 3], pitch: [-2, 5, 3], turn: 0.3 } },
+      x: { f: 175, t60: 0.32, shout: { vowel: [3, 3], pitch: [2, 0, -3], turn: 0.15, breath: 1 }, lv: -2 } },
   };
+  // o kakegoe: a voz de um músico, gritada: a serra da garganta pelas ressonâncias da boca (as do vox), que vai de uma
+  // vogal à outra (o "iyo": do i ao o) enquanto a altura sobe e volta (pitch, em semitons, no começo, em turn e no fim).
+  // O "ho" começa com um sopro. A garganta apertada treme um pouco e satura
+  function shoutBody(s, f, len, tone, sr, rng) {
+    const S = s.shout, total = Math.ceil((len + 0.06) * sr), out = new Float32Array(total), midi = 69 + 12 * Math.log2(f / 440);
+    const fl = [0, 1, 2, 3, 4].map(() => new SVF(sr)), air = new SVF(sr), k = Math.pow(2, 0.12);
+    air.set(1500, 0.4);
+    let ph = 0, last = 0, fs = null, jit = 0, jt = 0;
+    for (let n = 0; n < total; n++) {
+      const t = n / sr, x = Math.min(1, t / len);
+      const semi = x < S.turn ? S.pitch[0] + (S.pitch[1] - S.pitch[0]) * (0.5 - 0.5 * Math.cos(Math.PI * x / S.turn))
+        : S.pitch[1] + (S.pitch[2] - S.pitch[1]) * Math.pow((x - S.turn) / (1 - S.turn), 2);
+      if ((n & 255) === 0) jt = (rng() - 0.5) * 0.7;
+      jit += (jt - jit) * 0.01;
+      const dt = f * Math.pow(2, (semi + jit) / 12) / sr;
+      ph += dt; if (ph >= 1) ph -= 1;
+      const saw = 2 * ph - 1 - blep(ph, dt), z = rng() * 2 - 1, src = (saw - last) / (8 * dt + 0.02) + z * 0.06;
+      last = saw;
+      if ((n & 31) === 0) {
+        fs = voxFormants(S.vowel[0] + (S.vowel[1] - S.vowel[0]) * Math.min(1, x / Math.max(0.01, S.turn)), midi);
+        // (o grito abre a boca: as ressonâncias sobem, e as de cima ficam mais fortes que na voz cantada)
+        for (let j = 0; j < 5; j++) { const [hz, , bw] = fs[j]; fl[j].set(Math.min(sr * 0.4, hz * k), (1.414 - Math.max(0.02, Math.min(1.4, 1.6 * bw / hz))) / 1.364); }
+      }
+      let v = 0;
+      for (let j = 0; j < 5; j++) { fl[j].run(src); v += fl[j].band * Math.pow(fs[j][1], 0.55 + 0.35 * (1 - tone)) * fl[j].k; }
+      const e = Math.min(1, t / 0.03) * (t > len * 0.6 ? Math.max(0, 1 - (t - len * 0.6) / (len * 0.4 + 0.05)) : 1);
+      if (S.breath) { air.run(z); v = v * Math.min(1, t / 0.05) + air.band * 0.5 * Math.exp(-t / 0.03); }
+      out[n] = Math.tanh(v * 1.5) * e;
+    }
+    return out;
+  }
   // a pele de um toque, sem o estalo (ela é a mesma em toda batida com o mesmo tune= e decay=: é feita uma vez)
   const SKIN_BODY = new Map();
   function skinBody(s, f, t60, up, sr) {
-    const key = `${f}|${t60}|${up}|${s.bend}|${s.modes === LOADED ? 'l' : s.modes === AGOGO ? 'a' : 'm'}|${sr}`;
+    const key = `${f}|${t60}|${up}|${s.bend}|${s.modes === LOADED ? 'l' : s.modes === AGOGO ? 'a' : s.modes === PLATE ? 'p' : s.modes === BLOCK ? 'b' : 'm'}|${sr}`;
     if (SKIN_BODY.has(key)) return SKIN_BODY.get(key);
     const list = (s.modes || MEMBRANE).filter(([r]) => f * r < sr * 0.45);
     const total = Math.ceil((t60 + 0.05) * sr), body = new Float32Array(total);
@@ -1250,6 +1301,7 @@
     const tuneK = o.tune !== undefined ? o.tune / spec.X.f : 1, decayK = o.decay !== undefined && spec.X.t60 ? Math.max(0.02, o.decay) / spec.X.t60 : 1;
     const f = s.f * tuneK;
     if (s.friction) return cuica(f, durSec, sr, rng);
+    if (s.shout) return shoutBody(s, f, s.t60 * decayK, tone, sr, rng);
     const up = Math.min(1.5, (s.up || 0) * (0.4 + 1.2 * tone) * (0.6 + 0.5 * vel));
     const body = s.f ? skinBody(s, f, s.t60 * decayK, +up.toFixed(3), sr) : null;
     const skinG = s.skin ?? 1, sat = s.sat || 0;
@@ -1286,7 +1338,8 @@
       const key = `${type}|${X}|${o.tune}|${o.decay}|${o.tone}|${sr}`;
       if (SKIN_LEVEL.has(key)) return SKIN_LEVEL.get(key);
       const x = skinCore(spec, o, X, 0.8, 0.15, sr, F.lang.mulberry32(1));
-      const g = Math.pow(10, (BODY_REF + ((X ? spec.X : spec.x).lv || 0) - kRms(x, 0, Math.min(x.length, Math.floor(0.1 * sr)))) / 20);
+      const w = (X ? spec.X : spec.x).shout ? 0.3 : 0.1; // (o grito entra mais devagar que uma batida)
+      const g = Math.pow(10, (BODY_REF + ((X ? spec.X : spec.x).lv || 0) - kRms(x, 0, Math.min(x.length, Math.floor(w * sr)))) / 20);
       SKIN_LEVEL.set(key, g);
       return g;
     };
@@ -1532,7 +1585,7 @@
   for (const t in SKIN) VOICES[t] = skinVoice(t);
   for (const t in PLUCKED) VOICES[t] = hitVoice(t, plucked(t), true);
   for (const t in BACHI) VOICES[t] = shamisenVoice(t);
-  for (const t of ['kalimba', 'marimba', 'xylophone', 'vibraphone', 'gamelan', 'gong']) VOICES[t] = hitVoice(t, malletCore(t));
+  for (const t of ['kalimba', 'marimba', 'xylophone', 'vibraphone', 'gamelan', 'gong', 'rin']) VOICES[t] = hitVoice(t, malletCore(t));
   VOICES.piano = hitVoice('piano', pianoCore);
 
   // ---------- os efeitos (sfx): ondas simples, a altura e o filtro indo de um valor a outro ----------

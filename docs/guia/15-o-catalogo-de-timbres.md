@@ -276,6 +276,7 @@ Os teclados de verdade: a corda batida ou beliscada, a barra de madeira ou de me
 | `xylophone` | o xilofone: a baqueta dura, curto | F4 a C8 | `0.7` |
 | `gamelan` | o metalofone do gamelão: duas barras de bronze por nota, que batem entre si (o ombak) | G3 a E6 | `3.5` |
 | `gong` | o gongo: o grave longo, que bate devagar | C2 a C5 | `7` |
+| `rin` | o rin, a tigela que soa no templo: a cauda longa, que ondula | C4 a C7 | `8` |
 
 Todos têm o **`decay=`** (o tempo que a nota soa, em segundos) e o **`bright=`** (o martelo ou a baqueta: 0 é macio, 1 é duro). Dois têm uma opção a mais:
 
@@ -716,7 +717,7 @@ Os três saxes tocam o mesmo arpejo, cada um uma oitava abaixo do outro. A sanfo
 
 ## Os instrumentos do Japão
 
-O koto e o shamisen estão nas cordas dedilhadas, o shakuhachi, nos sopros populares, e o taiko, nos tambores. Estes completam a cena:
+O koto e o shamisen estão nas cordas dedilhadas, o shakuhachi, nos sopros populares, o rin, nos teclados, e a percussão (o taiko, o shime, o tsuzumi, o kane, o hyoshigi e o grito, o `kakegoe`), nos [tambores do mundo](#os-tambores-do-mundo). Estes completam a cena:
 
 | timbre | o que é | onde se ouve | faixa |
 |---|---|---|---|
@@ -902,6 +903,11 @@ Quinze tambores e sinos de todo lugar, cada um com **dois toques**: o `X` é o a
 | `darbuka` | o tambor do mundo árabe | o dum (o grave) | o tek (a borda) | `110` | `0.45` |
 | `bodhran` | o tambor da Irlanda | aberto | abafado | `82` | `0.5` |
 | `taiko` | o tambor grande do Japão | o don (o centro) | o ka (o aro) | `68` | `1.3` |
+| `shime` | o tambor pequeno e esticado do Japão | a batida seca | a baqueta que só encosta | `265` | `0.2` |
+| `tsuzumi` | o tambor de ombro do teatro nô | o pon: a nota **sobe** depois do toque | o ta, seco e agudo | `235` | `0.42` |
+| `kane` | o pratinho de bronze do festival, na mão | o centro, que soa | a borda, abafada | `1180` | `0.9` |
+| `hyoshigi` | os dois blocos de madeira do kabuki | o estalo | o toque leve | `1450` | `0.17` |
+| `kakegoe` | o grito dos músicos | o "iyo", que sobe | o "ho", curto | `220` | `0.75` |
 
 - **`tune=`** é a nota da pele do `X`, em Hz; o `x` vai junto. `inst segunda surdo tune=70` é o surdo de segunda, mais agudo.
 - **`decay=`** é o tempo que a pele soa.
@@ -993,7 +999,7 @@ O bodhrán toca em tercinas (`step=1/12`: doze passos por compasso, três por ba
 | os quatro de sempre | `pluck`, `bell`, `pad`, `bass` | `decay=` `bright=`; `voices=` `detune=` `width=` `attack=` `release=` `cut=` `res=`; `env=` `sub=` `drive=` |
 | a máquina `synth` e os nomes prontos | `synth`, `lead`, `strings`, `supersaw`, `chip`, `wobble`, `reese`, `acid`, `sub` | `wave=` `duty=` `voices=` `detune=` `width=` `attack=` `decay=` `sustain=` `release=` `cut=` `res=` `env=` `glide=` `vibrato=` |
 | a máquina `fm` | `fm`, `keys`, `organ` | `ratio=` `index=` `attack=` `decay=` `sustain=` `release=` `vibrato=` |
-| os teclados | `piano`, `harpsichord`, `clavinet`, `marimba`, `vibraphone`, `xylophone`, `gamelan`, `gong` | `decay=` `bright=`; `pedal=` (piano), `motor=` (vibrafone) |
+| os teclados | `piano`, `harpsichord`, `clavinet`, `marimba`, `vibraphone`, `xylophone`, `gamelan`, `gong`, `rin` | `decay=` `bright=`; `pedal=` (piano), `motor=` (vibrafone) |
 | as cordas da orquestra | `violin` `viola` `cello` `contrabass`, e o naipe `violins` `violas` `cellos` `basses` | `players=` `vibrato=` `attack=` `release=` `bright=` |
 | os sopros da orquestra | `piccolo` `flute` `oboe` `clarinet` `bassoon`, `horn` `trumpet` `trombone` `tuba`, e `horns` `trumpets` `trombones` | os das cordas |
 | a percussão da orquestra | `timpani` `harp` `celesta` `glockenspiel` `chimes`; na bateria, `bassdrum` `cymbals` `triangle` | `decay=` `bright=`; `tune=` `decay=` `tone=` |
@@ -1002,7 +1008,7 @@ O bodhrán toca em tercinas (`step=1/12`: doze passos por compasso, três por ba
 | os do Japão | `shinobue` `nohkan` `hichiriki` `sho` `kokyu` `biwa` | os das cordas; na biwa, `decay=` `bright=` `tone=` `buzz=` |
 | a voz | `vox` | `vowel=` `players=` `vibrato=` `attack=` `release=` `bright=` |
 | a bateria | `kick` `snare` `clap` `hat` `tom` `cymbal` `shaker` `perc` `riser` | `tune=` `decay=` `tone=` |
-| os tambores do mundo | `surdo` `zabumba` `alfaia` `tamborim` `pandeiro` `cuica` `agogo` `conga` `bongo` `cajon` `djembe` `tabla` `darbuka` `bodhran` `taiko` | `tune=` `decay=` `tone=` (a cuíca, só o `tune=`) |
+| os tambores do mundo | `surdo` `zabumba` `alfaia` `tamborim` `pandeiro` `cuica` `agogo` `conga` `bongo` `cajon` `djembe` `tabla` `darbuka` `bodhran` `taiko` `shime` `tsuzumi` `kane` `hyoshigi` `kakegoe` | `tune=` `decay=` `tone=` (a cuíca, só o `tune=`) |
 
 ## Para experimentar
 
